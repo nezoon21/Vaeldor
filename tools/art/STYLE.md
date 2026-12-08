@@ -63,3 +63,6 @@ Te same zasady co sklep i kuźnia. Blaty postaci-za-meblem: farmer stoi 12–18 
 
 ## Chata leśnika i strażnica (homes.py, guardhouse.py)
 Te same zasady co dom farmera. Podłoga musi się różnić od ścian: chata ciemne deski z igliwiem (`cabin_floor_tile`), strażnica duże płyty ciosu 8x8 (`guard_floor_tile`), mury to cegły. Stół/lada pod animację NPC ma blat ~28 px nad stopą obiektu, a NPC stoi 14 px za obiektem (blat na wysokości dłoni jak u Pella). Meble pod ścianą nie mogą mieć pełnej wysokości przed postacią (kamienny komin jest w SPRITE'CIE ŚCIANY, kuchnia ma tylko blat). Małe ciemne rekwizyty na ciemnej podłodze (łuki) dostają deskę tła. Kolory „złote” w drewnie (czoła polan) czytają się jak monety: używaj kory.
+
+### HUD v2 (8.12.2026)
+Jedna czcionka: **Grenze** (wszędzie, `--font-head` = `--font-body`). Unikatowe ramki tylko dla panelu gracza, panelu miasta i sakiewki (`src/ui/hudart.js`); podpowiedzi i komunikaty bez ramek. Wcześniejsza sekcja o Pirata One i Alegreya jest nieaktualna.

@@ -1,0 +1,43 @@
+{
+ "_info": "Zasady walki. Dwa tryby do testu (A zwinna, B ciezka); wybor: ?walka=A|B, F8 w grze albo menu pauzy, zapamietany w localStorage. ZAŁOŻENIA: liczby robocze, do wyważenia po testach. rhythm.mash/perfect to ułamki trwania zamachu (0..1), grace w sekundach po zakończeniu zamachu. stances i weaponMods to miejsce na przyszłe typy broni i kamienie żywiołów (pole stance/elem w items.json).",
+ "default": "A",
+ "modes": {
+  "A": {
+   "name": "Zwinna", "staCost": 1.0, "regenDelay": 0.45, "regenMul": 1.0,
+   "rhythm": { "mash": 0.34, "perfect": 0.74, "perfectGrace": 0.16, "grace": 0.38, "bonus": 0.28, "refund": 3, "stumble": 0.35, "stumbleSta": 2 },
+   "finisher": "chain",
+   "enemyWind": 0.9, "enemyCd": 0.85, "enemyDmg": 1.0, "enemyTurn": 3.4,
+   "rollCost": 14, "rollInv": 0.38, "guardCost": 8,
+   "skillCd": 1.0, "skillCost": 1.0, "dashInv": 0.22,
+   "packMax": 2, "packPatience": 1.2, "packWaitsOpening": false,
+   "shieldReduce": 0.85, "poise": 1.0, "brokenTime": 1.5, "arrowSpeed": 150, "arrowWind": 0.8
+  },
+  "B": {
+   "name": "Ciężka", "staCost": 1.6, "regenDelay": 1.0, "regenMul": 0.85,
+   "rhythm": { "mash": 0.58, "perfect": 0.84, "perfectGrace": 0.1, "grace": 0.24, "bonus": 0.4, "refund": 4, "stumble": 0.65, "stumbleSta": 5 },
+   "finisher": "rhythm",
+   "enemyWind": 1.25, "enemyCd": 1.1, "enemyDmg": 1.3, "enemyTurn": 2.0,
+   "rollCost": 20, "rollInv": 0.28, "guardCost": 12,
+   "skillCd": 1.4, "skillCost": 1.3, "dashInv": 0,
+   "packMax": 1, "packPatience": 1.9, "packWaitsOpening": true,
+   "shieldReduce": 0.97, "poise": 1.5, "brokenTime": 1.25, "arrowSpeed": 125, "arrowWind": 1.15
+  }
+ },
+ "skills": {
+  "dash":  { "key": "KeyQ", "cost": 14, "cd": 5, "dmg": 1.45, "reach": 58, "poise": 32 },
+  "whirl": { "key": "KeyR", "cost": 22, "cd": 8, "dmg": 0.95, "radius": 32, "poise": 26 },
+  "smash": { "key": "KeyG", "cost": 18, "cd": 10, "dmg": 1.3, "poise": 999, "stun": 1.2 }
+ },
+ "stances": {
+  "default": { "durMul": 1, "staMul": 1, "dmgMul": 1, "poiseMul": 1 },
+  "light":   { "durMul": 0.85, "staMul": 0.8, "dmgMul": 0.9, "poiseMul": 0.8 },
+  "heavy":   { "durMul": 1.25, "staMul": 1.3, "dmgMul": 1.25, "poiseMul": 1.5 }
+ },
+ "kindStance": { "fist": "default", "knife": "light", "sword": "default", "club": "heavy" },
+ "weaponMods": {
+  "fist":  { "whirl": { "dmg": 0.8 }, "dash": { "cd": 0.8 } },
+  "knife": { "dash": { "cd": 0.7, "reach": 8 }, "smash": { "dmg": 0.85 } },
+  "sword": {},
+  "club":  { "smash": { "dmg": 1.25, "poise": 1 }, "whirl": { "cd": 1.2 } }
+ }
+}

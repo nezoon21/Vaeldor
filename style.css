@@ -7,7 +7,7 @@
   --ink-soft: #5c4026;
   --gold: #c88a2a;
   --font-head: 'Jacquard 12', 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
-  --font-body: 'Alegreya', 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
+  --font-body: 'Grenze', 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
 }
 @media (max-width: 900px), (max-height: 600px) { :root { --px: 2px; } }
 
@@ -577,7 +577,7 @@ html, body {
 #status.dim { opacity: 0; }
 #vitals { position: absolute; left: 14px; bottom: 10px; display: flex; align-items: flex-end; gap: 0; pointer-events: auto; }
 #orb { width: calc(72 * var(--px)); height: calc(68 * var(--px)); image-rendering: pixelated; flex: none; filter: drop-shadow(0 calc(2 * var(--px)) 0 rgba(20, 8, 4, .55)); }
-#vplaque { margin: 0 0 6px calc(-10 * var(--px)); padding: 3px 10px 5px 16px; min-width: 150px; }
+#vplaque { position: relative; margin: 0 0 6px calc(-10 * var(--px)); padding: 3px 10px 5px 16px; min-width: 150px; }
 #st-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
 #st-name { font-weight: 800; font-size: 16px; }
 #st-lvl { font-size: 13px; color: var(--ink-soft); font-style: italic; }
@@ -740,9 +740,9 @@ body.on-title #hud-top, body.on-title #hud-hint, body.on-title #hud-message, bod
 #cal .cal-fog { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 6px; font-style: italic; color: var(--ink-soft); font-size: 13.5px; }
 #cal .cal-next { margin-top: 5px; padding-top: 3px; border-top: 1px dotted #a07c52; font-size: 12.5px; color: var(--ink-soft); display: flex; flex-direction: column; gap: 1px; }
 
-/* ---- typografia (8.12.2026): jedna para krojów. Pirata One = nagłówki, imiona, nazwy; Alegreya = tekst. Liczby zawsze
+/* ---- typografia (8.12.2026): jedna czcionka, Grenze (nagłówki i tekst). Liczby zawsze
    „lining” (równe cyfry), bez kursywy, bez rozstrzelonych wersalików. Ikony wyśrodkowane w wierszu (flex, align-items: center). */
-:root { --font-head: 'Pirata One', 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif; }
+:root { --font-head: 'Grenze', 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif; }
 body { font-variant-numeric: lining-nums; font-feature-settings: 'lnum' 1; }
 html body *, html body *::before, html body *::after { font-style: normal !important; }
 #hud-location { font-size: 27px; line-height: 1.05; letter-spacing: 0; font-weight: 400; }
@@ -804,3 +804,36 @@ html body *, html body *::before, html body *::after { font-style: normal !impor
 .wm-row.dim { opacity: .6; }
 .wm-note { text-align: center; color: var(--ink-soft); font-size: 13px; }
 #wmap-help { margin-top: 6px; padding-top: 3px; border-top: 1px dotted #a07c52; font-size: 12px; text-align: center; color: var(--ink-soft); }
+
+/* ---- HUD v2 (8.12.2026, wersja A „Pergamin”): ramki rysowane w hudart.js (kanwa .pbg za treścią), jedna czcionka Grenze.
+   Unikatowe ramki mają tylko: panel miasta, panel gracza, sakiewka. Podpowiedź [E] i komunikaty bez ramek. */
+.hudp { isolation: isolate; border: 0; background: none; color: var(--ink); }
+.hudp > .pbg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; image-rendering: pixelated; pointer-events: none; }
+#hud-top { display: block; min-width: 0; padding: calc(7 * var(--px)) calc(18 * var(--px)) calc(6 * var(--px)) calc(26 * var(--px)); }
+#hud-top.crenel { padding-top: calc(10 * var(--px)); }
+#hud-compass { position: absolute; left: -6px; top: 50%; width: calc(23 * var(--px)); height: calc(23 * var(--px)); margin-top: calc(-11.5 * var(--px)); filter: drop-shadow(0 3px 0 rgba(0, 0, 0, .4)); }
+#hud-crest { position: absolute; right: -8px; top: calc(2 * var(--px)); width: calc(13 * var(--px)); height: calc(15 * var(--px)); image-rendering: pixelated; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, .4)); }
+#hud-top.crenel #hud-crest { top: calc(5 * var(--px)); }
+#hud-location { font-size: 28px; font-weight: 600; text-shadow: 1px 1px 0 rgba(255, 240, 200, .5); }
+#hud-clock { margin-top: 2px; }
+#hud-time { color: var(--ink); }
+#hud-date, #hud-sub { color: var(--ink-soft); font-size: 14px; }
+#vplaque { position: relative; margin: 0 0 6px calc(-14 * var(--px)); padding: calc(6 * var(--px)) calc(11 * var(--px)) calc(6 * var(--px)) calc(40 * var(--px)); min-width: 0; }
+#st-medal { position: absolute; left: calc(15 * var(--px)); top: 50%; width: calc(19 * var(--px)); height: calc(19 * var(--px)); margin-top: calc(-9.5 * var(--px)); image-rendering: pixelated; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, .4)); }
+#st-name { font-size: 20px; font-weight: 600; }
+#st-lvl { font-size: 14px; color: var(--ink-soft); margin-left: 10px; }
+#st-cls { font-size: 13px; color: var(--ink-soft); line-height: 1.1; }
+#st-xpbg { height: calc(3 * var(--px)); margin-top: 4px; background: #2a1810; box-shadow: 0 0 0 2px #1a0e08, 0 0 0 3px var(--xr, #8a5a1c); }
+#st-xp { background: repeating-linear-gradient(90deg, var(--xc, #e0a838) 0 3px, var(--xd, #b8801c) 3px 6px); }
+#vplaque[data-cls="mage"] { --xc: #7a90ff; --xd: #4a58b8; --xr: #222a6a; }
+#vplaque[data-cls="warrior"] { --xc: #f0705e; --xd: #a02a2a; --xr: #561418; }
+#vplaque[data-cls="archer"] { --xc: #a4d878; --xd: #4a8a38; --xr: #244a22; }
+#purse { padding: calc(6 * var(--px)) calc(8 * var(--px)); right: 16px; bottom: 22px; }
+#hud-gold .money { font-size: 20px; gap: 10px; }
+#hud-hint { position: absolute; left: 50%; top: 14px; transform: translate(-50%, -100%); display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 600; color: #f6ecd0; white-space: nowrap;
+  text-shadow: 0 2px 0 #1a0e08, 2px 0 0 #1a0e08, -2px 0 0 #1a0e08, 0 -1px 0 #1a0e08; animation: hint-up 160ms steps(3) both; }
+#hint-key { width: calc(13 * var(--px)); height: calc(14 * var(--px)); image-rendering: pixelated; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, .45)); animation: key-bob 900ms steps(2) infinite; }
+@keyframes hint-up { from { opacity: 0; margin-top: 6px; } }
+@keyframes key-bob { 50% { transform: translateY(-3px); } }
+#hud-message { border: 0; background: radial-gradient(ellipse closest-side, rgba(14, 9, 6, .6) 0 55%, rgba(14, 9, 6, 0) 100%); padding: 10px 56px 12px; color: #f6ecd0; font-size: 19px; font-weight: 600; line-height: 1.4;
+  text-shadow: 0 2px 0 #1a0e08, 2px 0 0 #1a0e08, -2px 0 0 #1a0e08, 0 -1px 0 #1a0e08; }

@@ -403,3 +403,13 @@ Ostatnia aktualizacja: 8.12.2026 (nowy układ Hollowmere, palisada, mapa świata
 - Etap 1 tylko makiety (bez zmian w grze): wersja A „Pergamin” (jasne wnętrza), wersja B „Ciemna stal”; obie z unikatowymi ramkami dla 3 elementów (panel gracza z kolorem klasy i emblematem, panel miasta wg wielkości osady i godła kontynentu, sakiewka brąz/srebro/złoto), nowym kompasem 23x23, nowym srebrnikiem i popupami bez ramek.
 - Czekam na wybór wersji i czcionki (Metamorphous / Grenze / Almendra / Texturina; kandydaci w tools/hud_mockup/fonts, do gry trafi tylko zwycięzca z OFL).
 - ZAŁOŻENIA: progi sakiewki (<1 korona brąz, <50 koron srebro, reszta złoto), neutralny emblemat = pierścień Zasłony, godło Ardenmarku = dąb.
+
+## HUD v2 wdrożony (8.12.2026), wersja A + czcionka Grenze, porównanie: hud_przed_po.png, makiety: concept/hud/
+- Jedna czcionka w całym UI: Grenze (fonts/, wagi 400/600/800, OFL); Pirata One i Alegreya usunięte (kopia: backup/fonts_przed_grenze/). Zmienne --font-head i --font-body wskazują Grenze; worldmap.js też.
+- src/ui/hudart.js: ramki rysowane pikselami (drawFrame/attachFrame, kanwa .pbg za elementem), tabela RIM (klasa, wielkość osady, kwota), emblematy klas, medalion, godła kontynentów (CONT), kompas, klawisz E.
+  - Panel gracza (status.js): kolor ramki i emblemat wg flags.char.cls (neutralny pierścień, mag laska, wojownik miecz, łucznik łuk; topór tylko w makiecie), kolor paska PD wg klasy, linia z nazwą klasy.
+  - Panel miasta (hud.setTown(size, cont)): wioska = drewno, miasto/stolica = kamień z krenelażem; godło kontynentu w rogu. Na razie stałe village/ardenmark (main nie wywołuje setTown, brak danych o osadach).
+  - Sakiewka: brąz <100 sr, srebro <5000 sr, złoto reszta (ZAŁOŻENIE robocze). Nowy srebrnik w icons.js (coin_silver).
+  - Kompas 23x23: jasna tarcza, róża, N/E/S/W, igła czerwono-niebieska (czerwony grot = kierunek patrzenia).
+  - Popupy bez ramek: podpowiedź [E] = klawisz + tekst nad głową gracza (hud.setHint(text, anchor)), komunikaty (hud-message) jako tekst z obrysem na miękkim cieniu.
+- NIE zrobione: dialog, sklep, karta i inne okna zostały z ramkami pergaminowymi (tylko nowa czcionka); wywołanie setTown dla innych osad; test na małym ekranie (--px 2).

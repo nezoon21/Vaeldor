@@ -11,19 +11,22 @@
   <canvas id="game"></canvas>
 
   <div id="hud">
-    <div id="hud-top" class="frame-sm">
-      <canvas id="hud-compass" width="18" height="18"></canvas>
+    <div id="hud-top" class="hudp">
+      <canvas id="hud-compass" width="23" height="23"></canvas>
       <div id="hud-where">
         <div id="hud-location">Hollowmere</div>
         <div id="hud-clock"><span id="hud-phase"></span><span id="hud-time"></span><span id="hud-date"></span></div>
         <div id="hud-sub"></div>
       </div>
+      <canvas id="hud-crest" width="13" height="15"></canvas>
     </div>
     <div id="status">
       <div id="vitals">
         <canvas id="orb" width="72" height="68"></canvas>
-        <div id="vplaque" class="frame-sm">
+        <div id="vplaque" class="hudp">
+          <canvas id="st-medal" width="19" height="19"></canvas>
           <div id="st-head"><span id="st-name"></span><span id="st-lvl"></span></div>
+          <div id="st-cls"></div>
           <div id="st-xpbg"><div id="st-xp"></div></div>
           <div id="vnums">
             <span class="vn hp" id="vn-hp"><i></i><b id="txt-hp"></b></span>
@@ -33,10 +36,10 @@
         </div>
       </div>
       <div id="hotbar"></div>
-      <div id="purse" class="frame-sm"><div id="hud-gold"></div></div>
+      <div id="purse" class="hudp"><div id="hud-gold"></div></div>
     </div>
-    <div id="hud-hint" class="frame-sm hidden"></div>
-    <div id="hud-message" class="frame-sm hidden"></div>
+    <div id="hud-hint" class="hidden"><canvas id="hint-key" width="13" height="14"></canvas><span id="hint-txt"></span></div>
+    <div id="hud-message" class="hidden"></div>
     <div id="dialogue" class="frame hidden">
       <div id="dlg-pframe"><canvas id="dlg-portrait" width="24" height="22"></canvas></div>
       <div id="dlg-body">

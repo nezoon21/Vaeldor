@@ -18,6 +18,7 @@ const PAL = {
   E: '#f4ead0', F: '#d8c8a0', // jajko, kremowy
   l: '#3a6ab0', L: '#7aaae8', // woda, lód (kalendarz)
   l: '#2a5a9a', L: '#6aa8e8', // woda, mana
+  1: '#1c2636', 2: '#ffffff', 3: '#d6e4f2', 4: '#9db2c8', 5: '#6a819c', 6: '#3a5478', // nowy srebrnik
 };
 const ICONS = {
   sun: ['....oo....', '.o.oYYo.o.', '..oYYYYo..', '.oYYYYYYo.', 'ooYYYYYYoo', 'ooYYYYYYoo', '.oYYYYYYo.', '..oYYYYo..', '.o.oYYo.o.', '....oo....'],
@@ -56,7 +57,9 @@ const ICONS = {
 };
 // Monety: miedziak, srebrnik, złota korona (kolejne waluty z dokumentu świata dojdą tu)
 const COIN = ['..........', '...oooo...', '..oAAaao..', '.oAAooaao.', '.oAAoAaao.', '.oAAAAaao.', '..oaaaao..', '...oooo...', '..........', '..........'];
-for (const [k, l, d] of [['copper', 'U', 'u'], ['silver', 'C', 'c'], ['gold', 'Y', 'y']]) ICONS['coin_' + k] = COIN.map((r) => r.replace(/A/g, l).replace(/a/g, d));
+for (const [k, l, d] of [['copper', 'U', 'u'], ['gold', 'Y', 'y']]) ICONS['coin_' + k] = COIN.map((r) => r.replace(/A/g, l).replace(/a/g, d));
+// srebrnik (8.12.2026): chłodne srebro z wybitym „V” i błyskiem, wyraźnie inne niż miedź i stal
+ICONS.coin_silver = ['..........', '...1111...', '..122341..', '.123333451', '.123636451', '.123363451', '.133334451', '..1344551.', '...1111...', '..........'].map((r) => r.slice(0, 10));
 
 // Pogoda (kalendarz) i znaczniki dni
 Object.assign(ICONS, {

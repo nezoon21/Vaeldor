@@ -247,7 +247,7 @@ export class WorldMap {
 
   text(str, x, y, size = 10, color = '#ffe296', align = 'center') {
     const c = this.ctx;
-    c.font = `bold ${size}px Alegreya, Georgia, serif`;
+    c.font = `bold ${size}px Grenze, Georgia, serif`;
     c.textAlign = align; c.textBaseline = 'middle';
     c.lineWidth = 3; c.strokeStyle = 'rgba(20,12,8,.9)'; c.lineJoin = 'round';
     c.strokeText(str, x, y);

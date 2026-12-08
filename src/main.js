@@ -728,10 +728,11 @@ async function start() {
     const target = talkTo || dialogue.open || player.seat || player.sleep ? null : world.interactableAt(p.x, p.y);
     const seatHere = !talkTo && !target && !player.seat && !player.sleep && !dialogue.open && !fadeDir && !player.atk ? seatNear(p.x, p.y) : null;
     hud.setStatic();
-    if (player.seat && !fadeDir && !dialogue.open) hud.setHint(t(hasAle() ? 'seat.hint_drink' : 'seat.hint'));
-    else if (seatHere) hud.setHint(t('ui.sit'));
-    else if (talkTo && !fadeDir) hud.setHint(t('ui.talk', { name: t(talkTo.def.name) }));
-    else hud.setHint(target && !fadeDir ? t(target.enter ? 'ui.enter' : 'ui.hint', { name: t(target.name) }) : '');
+    const hintAt = { x: (player.x - camera.x) * renderer.cssScale, y: (player.y - 58 - camera.y) * renderer.cssScale };
+    if (player.seat && !fadeDir && !dialogue.open) hud.setHint(t(hasAle() ? 'seat.hint_drink' : 'seat.hint'), hintAt);
+    else if (seatHere) hud.setHint(t('ui.sit'), hintAt);
+    else if (talkTo && !fadeDir) hud.setHint(t('ui.talk', { name: t(talkTo.def.name) }), hintAt);
+    else hud.setHint(target && !fadeDir ? t(target.enter ? 'ui.enter' : 'ui.hint', { name: t(target.name) }) : '', hintAt);
     if (seatHere && input.wasPressed('KeyE')) {
       sitDown(seatHere);
     } else if (!player.seat && talkTo && !fadeDir && input.wasPressed('KeyE') && talkTo.def.bark) {

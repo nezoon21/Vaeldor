@@ -6,4 +6,4 @@ Cały dźwięk w grze (efekty, odgłosy otoczenia, motywy muzyczne) jest generow
 nie korzysta z muzyki z istniejących gier i nie wymaga podawania autorów dźwięku.
 
 ## Czcionki (fonts/)
-Jacquard 12 i Alegreya, licencja SIL OFL, dołączone offline.
+Grenze (jedyna czcionka interfejsu), licencja SIL OFL, dołączone offline.

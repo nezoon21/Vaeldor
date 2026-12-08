@@ -6,35 +6,17 @@ import { icon } from './icons.js';
 import { maxima } from '../world/vitals.js';
 import { xpToNext } from '../world/character.js';
 import { Orb } from './orb.js';
+import { attachFrame, medal, compass, RIM } from './hudart.js';
 
 export const SLOT_COUNT = 5;
 const DIR_VEC = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 
-// Tarcza kompasu 18x18 rysowana pikselami: ciemna tarcza ze złotym rantem, znaczniki stron świata (N czerwone),
-// igła wskazuje kierunek patrzenia (złoty grot, ciemnoczerwony ogon).
+// Kompas (hudart.js): jasna tarcza 23x23, igła wskazuje kierunek patrzenia. Rysunki 4 kierunków robimy raz.
+const compassCache = {};
 function drawCompass(cv, facing) {
   const g = cv.getContext('2d');
-  g.clearRect(0, 0, 18, 18);
-  const px = (x, y, c) => { g.fillStyle = c; g.fillRect(x, y, 1, 1); };
-  for (let y = 0; y < 18; y++) for (let x = 0; x < 18; x++) {
-    const d = Math.hypot(x - 8.5, y - 8.5);
-    if (d <= 9) px(x, y, d > 8.2 ? '#1a0e08' : d > 7 ? (x + y < 17 ? '#f4d878' : '#c88a2a') : d > 6.3 ? '#7a4f10' : '#241610');
-  }
-  px(8, 2, '#d8342a'); px(9, 2, '#d8342a'); px(8, 3, '#d8342a'); px(9, 3, '#d8342a');       // N
-  for (const [x, y] of [[8, 14], [9, 14], [8, 15], [9, 15], [2, 8], [2, 9], [3, 8], [3, 9], [14, 8], [14, 9], [15, 8], [15, 9]]) px(x, y, '#d8c48e');
-  const [dx, dy] = DIR_VEC[facing];
-  // igła: wzdłuż osi kierunku, szerokość zmniejsza się ku końcom
-  for (let k = -4; k <= 5; k++) {
-    const half = k >= 0 ? (k < 2 ? 1 : 0) : (k > -3 ? 1 : 0);
-    const col = k >= 0 ? (k < 3 ? '#ffe27a' : '#ffd04a') : '#8a1a1a';
-    for (let w = -half; w <= half + 1; w++) {
-      const along = dx ? (dx > 0 ? 9 + k : 8 - k) : (dy > 0 ? 9 + k : 8 - k);
-      const cross = 8 + w;
-      if (half === 0 && w === 1) continue;
-      if (dx) px(along, cross, col); else px(cross, along, col);
-    }
-  }
-  px(8, 8, '#2a1a10'); px(9, 9, '#2a1a10'); px(9, 8, '#fff0b0'); px(8, 9, '#fff0b0');
+  g.clearRect(0, 0, 23, 23);
+  g.drawImage(compassCache[facing] || (compassCache[facing] = compass(facing)), 0, 0);
 }
 
 export class Status {
@@ -43,6 +25,9 @@ export class Status {
     this.onUse = onUse;
     const $ = (id) => document.getElementById(id);
     this.el = { root: $('status'), name: $('st-name'), lvl: $('st-lvl'), xp: $('st-xp'), compass: $('hud-compass'), phase: $('hud-phase'), slots: $('hotbar') };
+    this.frame = attachFrame($('vplaque'), 'neutral', { seed: 3 });
+    this.medalEl = $('st-medal');
+    this.clsEl = $('st-cls');
     this.orb = new Orb(document.getElementById('orb'));
     this.nums = {};
     for (const k of ['hp', 'mana', 'sta']) this.nums[k] = { txt: $(`txt-${k}`), box: $(`vn-${k}`) };
@@ -70,8 +55,16 @@ export class Status {
 
   update(flags, dt, facing, time) {
     const c = flags.char, v = flags.vit, m = maxima(flags);
+    const cls = c.cls || 'neutral';
+    if (this.cache.cls !== cls) {   // kolor ramki i emblemat zależą od klasy (przed wyborem: neutralny pierścień Zasłony)
+      this.cache.cls = cls;
+      this.frame.setRim(cls);
+      const g = this.medalEl.getContext('2d'); g.clearRect(0, 0, 19, 19); g.drawImage(medal(cls, RIM[cls] ? cls : 'neutral'), 0, 0);
+      document.getElementById('vplaque').dataset.cls = cls;
+    }
     this.text('name', this.el.name, t('ui.name'));
     this.text('lvl', this.el.lvl, t('ui.lvl', { n: c.level }));
+    this.text('cls', this.clsEl, c.cls ? t(`cls.${c.cls}`) : t('sheet.noclass'));
     const xpPct = c.level >= 10 ? 100 : Math.floor((c.xp / xpToNext(c.level)) * 100);
     if (this.cache.xp !== xpPct) { this.cache.xp = xpPct; this.el.xp.style.width = `${xpPct}%`; }
     let anyLow = false;
