@@ -218,7 +218,7 @@ CP16 = {'copper': dict(L='#f6b878', M='#d08040', N='#b86a30', D='#8a4a22', K='#5
         'silver': dict(L='#ffffff', M='#cdd6e4', N='#b2bdd0', D='#7a869e', K='#4a566e', H='#ffffff'),
         'gold':   dict(L='#fff6b0', M='#f2c442', N='#e4aa30', D='#b87822', K='#7a4612', H='#fffbd0')}
 EMB16 = {
- 'gold':   ['.KK..KK.', 'K.KKKK.K', 'K..KK..K', 'K......K', '.K....K.', '..KKKK..'],  # wieniec laurowy z literą V
+ 'gold':   ['.K....K.', 'D.K..K.D', 'D..KK..D', 'D...K..D', '.D....D.', '..DDDD..'],  # wieniec laurowy z literą V
  'silver': ['..KKKK..', '.K....K.', '.K.KK.K.', '.K.KK.K.', '.K....K.', '..KKKK..'],
  'copper': ['........', '...KK...', '..KKKK..', '..KKKK..', '...KK...', '........'],
 }
