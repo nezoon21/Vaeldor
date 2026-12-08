@@ -1,3 +1,4 @@
+import { COINGFX } from './compassart.js';
 // Ikony przedmiotów 10x10 (pixel art rysowany z mapek znaków). Paleta: kontur ciemny + 3 odcienie.
 const PAL = {
   o: '#2a1a10', // obrys
@@ -18,7 +19,6 @@ const PAL = {
   E: '#f4ead0', F: '#d8c8a0', // jajko, kremowy
   l: '#3a6ab0', L: '#7aaae8', // woda, lód (kalendarz)
   l: '#2a5a9a', L: '#6aa8e8', // woda, mana
-  1: '#1c2636', 2: '#ffffff', 3: '#d6e4f2', 4: '#9db2c8', 5: '#6a819c', 6: '#3a5478', // nowy srebrnik
 };
 const ICONS = {
   sun: ['....oo....', '.o.oYYo.o.', '..oYYYYo..', '.oYYYYYYo.', 'ooYYYYYYoo', 'ooYYYYYYoo', '.oYYYYYYo.', '..oYYYYo..', '.o.oYYo.o.', '....oo....'],
@@ -55,11 +55,10 @@ const ICONS = {
   copper_ring: ['..........', '...oooo...', '..oUUuuo..', '.oUo..ouo.', '.oUo..ouo.', '.oUo..ouo.', '..oUuuuo..', '...oooo...', '..........', '..........'],
   coin: ['..........', '...oooo...', '..oyYYyo..', '.oyYoyYyo.', '.oyYyoYyo.', '.oyYYYyyo.', '..oyyyyo..', '...oooo...', '..........', '..........'],
 };
-// Monety: miedziak, srebrnik, złota korona (kolejne waluty z dokumentu świata dojdą tu)
-const COIN = ['..........', '...oooo...', '..oAAaao..', '.oAAooaao.', '.oAAoAaao.', '.oAAAAaao.', '..oaaaao..', '...oooo...', '..........', '..........'];
-for (const [k, l, d] of [['copper', 'U', 'u'], ['gold', 'Y', 'y']]) ICONS['coin_' + k] = COIN.map((r) => r.replace(/A/g, l).replace(/a/g, d));
-// srebrnik (8.12.2026): chłodne srebro z wybitym „V” i błyskiem, wyraźnie inne niż miedź i stal
-ICONS.coin_silver = ['..........', '...1111...', '..122341..', '.123333451', '.123636451', '.123363451', '.133334451', '..1344551.', '...1111...', '..........'].map((r) => r.slice(0, 10));
+
+// Monety (tools/art/hud_compass.py -> compassart.js): miedź jak dotąd, srebro z podniesionym rantem, złoto z koroną.
+Object.assign(PAL, COINGFX.pal);
+for (const k of ['copper', 'silver', 'gold']) ICONS['coin_' + k] = COINGFX[k];
 
 // Pogoda (kalendarz) i znaczniki dni
 Object.assign(ICONS, {

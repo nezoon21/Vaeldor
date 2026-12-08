@@ -15,12 +15,18 @@ const SLOT_DARK = SV === 2;
 document.body.classList.add(`sv${SV}`);
 const DIR_VEC = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 
-// Kompas (hudart.js): jasna tarcza 23x23, igła wskazuje kierunek patrzenia. Rysunki 4 kierunków robimy raz.
+// Kompas (hudart.js): jasna tarcza, igła wskazuje kierunek patrzenia. Rysunki 4 kierunków robimy raz.
 const compassCache = {};
 function drawCompass(cv, facing) {
+  const img = compassCache[facing] || (compassCache[facing] = compass(facing));
+  if (cv.width !== img.width || cv.height !== img.height) {
+    cv.width = img.width; cv.height = img.height;
+    const st = document.documentElement.style;
+    st.setProperty('--cw', img.width); st.setProperty('--ch', img.height); st.setProperty('--cy', img.cy);
+  }
   const g = cv.getContext('2d');
-  g.clearRect(0, 0, 23, 23);
-  g.drawImage(compassCache[facing] || (compassCache[facing] = compass(facing)), 0, 0);
+  g.clearRect(0, 0, cv.width, cv.height);
+  g.drawImage(img, 0, 0);
 }
 
 export class Status {

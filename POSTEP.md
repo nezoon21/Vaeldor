@@ -441,3 +441,19 @@ Do sprawdzenia przez Anthony'ego w grze: odczucie rytmu, balans A/B, pozycje now
 ### Walka 2, test w prawdziwej grze (8.12.2026, headless Chromium + Playwright, page.route)
 - Sprawdzone w grze: rytm (cios w oknie = perfect, klikanie = potknięcie, oba tryby), Q/R/G, tarczownik (blok, pęknięcie gardy, telegraf), stado wilków, łucznik (linia strzału, strzała w locie), 0 błędów w konsoli. Porównanie: walka2_przed_po.png.
 - Poprawki po zrzutach: telegraf ciosu to teraz klin z szewronami (wilk/bandyta) i przerywana linia z celownikiem (łucznik), Wir ma pierścień cięcia, szerszy bok tarczy, pasek HP wrogów wyżej.
+
+## Mury i miasto: 2 koncepcje do wyboru (8.12.2026), makiety: miasto_mur_A.png, miasto_mur_B.png (obecnie: miasto_mur_obecnie.png)
+- Tylko makiety, NIC nie zmienione w grze/mapie. Kod sprite'ów: tools/art/wallkit.py (kamień, gonty, deski, mech, 5 wariantów oświetlenia: wall_torch, brazier, hang_lantern, post_lantern, pitch_pot), walls_a.py (A: starożytny kamienny mur z blankami, machikułami, kratą, wrotami), walls_b.py (B: kamień + drewno, zadaszona galeria ze strażnikiem w otworze, bramownica z dachem), walls_mock.py (render makiet: `python3 walls_mock.py A|B out.png`).
+- Po wyborze zostaje: eksport sprite'ów do assets (export jak export_palisade.py), przebudowa obiektów muru w hollowmere.json (warianty losowo), strażnicy na murze (A: rysowani przed murem na wysokości chodnika; B: na wierzchu, przycięci do otworu galerii), wrota otwarte/zamknięte wg time (zamknięte = kolizja, furtka i strażnik przepuszczają nocą), pochodnie z lights, walidator.
+
+## Pell naprawia na dworze (9.12.2026), kopie sprzed: backup/przed_naprawy/, porównanie: pell_naprawy_przed_po.png. TESTOWANE w grze (headless Chromium, trasa i efekty sprawdzone zrzutami)
+- Rutyna farmera (data/npcs.json): 5–8 dom, 8–11 NA DWORZE, 11–13 dom, 13–16 NA DWORZE, 16–18 dom, potem karczma i sen jak dawniej. Slot dworu (mapa hollowmere, `faceNear`) to cykl: wychodzi z drzwi (stop 0), idzie przez bramę zagrody do losowej pracy i wraca po następną (jak po narzędzia).
+- 5 prac (pole `job`): naprawa dolnej beli płotu (młotek, wióry), wbijanie słupka kijanką przy zachodnim płocie (kurz, drzazgi), naprawa wozu (młotek), strzecha z drabiny (drabina pojawia się przy ścianie, Pell wchodzi plecami do widza, wciska snop słomy, sypie się słoma), ostrzenie kosy o brusek przy beczce (iskry). Dźwięki: thock, thud, rustle, scrape (sfx.js), tylko gdy gracz < 240 px.
+- Grafika: tools/art/farm_pell.py (anim maul, sharpen, thatch tylko dla farmera, flaga work), eksport samego farmera: tools/art/export_farmer.py (nie rusza reszty assetów). Drabina rysowana kodem w farmfloor.js (ladderImg).
+- Silnik: npc.js (`lift` = wysokość nad ziemią, wchodzenie/schodzenie, `faceNear`: przy graczu przerywa pracę i patrzy), farmfloor.js (outdoor(), burst(), sortables() drabiny), main.js (jedna linia: farm.sortables()).
+- Pomysły: nie pracować w deszczu/śniegu (potrzebna pogoda w npc.update), wariant „up” dla młotka, praca na polu (etap 5).
+
+## Kompas i monety (9.12.2026), porównanie: concept/hud/kompas_monety_przed_po.png, koncepcje: concept/hud/kompas_monety_A_B.png
+- Kompas 37x37 (wariant A „tarcza nawigatora”: złota listwa, ciemny pierścień ze złotymi literami 5x6, jasna tarcza z różą, igła czerwono-niebieska). Klatki 4 kierunków generuje tools/art/hud_compass.py (`python3 hud_compass.py js ../../src/ui/compassart.js`), rozmiar w CSS przez --cw/--ch/--cy ustawiane w status.js.
+- Monety 10x10: miedź jak dotąd, srebro z podniesionym rantem i pierścieniem (wariant B), złoto z koroną i błyskiem. Dane w compassart.js (COINGFX), wpięte w icons.js. Uwaga: miedź jest mniejsza (8 px) niż srebro i złoto (10 px); miedziaka nie ma jeszcze w sakiewce (money() pokazuje korony i srebrniki).
+- Test w grze headless: 0 błędów w konsoli, kompas i sakiewka OK. Usunięte stare SILVER_NEW/COINPAL z hudart.js.

@@ -1,3 +1,4 @@
+import { COMPASS } from './compassart.js';
 // Grafika HUD rysowana pikselami (wersja A „Pergamin”, makieta: concept/hud/hud_wersja_A.png, źródło makiety tools/hud_mockup).
 // Ramki: drawFrame na kanwie za elementem (jasne wnętrze, listwa 2 px ze skosem światła, nity w rogach); kolor i faktura listwy
 // z tabeli RIM: klasa gracza, wielkość osady (wioska/miasto/stolica), kwota w sakiewce (brąz/srebro/złoto).
@@ -167,52 +168,23 @@ export function crest(key, rimKey) {
   return c;
 }
 
-// ---------- kompas 23x23: jasna tarcza, róża wiatrów, N/E/S/W, igła czerwono-niebieska, złota oprawa ----------
+// ---------- kompas: jasna tarcza, róża wiatrów, N/E/S/W, igła czerwono-niebieska, złota oprawa ----------
 const F35 = {
   N: ['X...X', 'XX..X', 'X.X.X', 'X..XX', 'X...X'], E: ['XXX', 'X..', 'XX.', 'X..', 'XXX'],
   S: ['.XX', 'X..', '.X.', '..X', 'XX.'], W: ['X...X', 'X...X', 'X.X.X', 'XX.XX', 'X...X'],
 };
+// Kompas z gotowych klatek (tools/art/hud_compass.py -> compassart.js). Rozmiary w CSS przez --cw/--cy.
+const CVAR = 'A';
+export const COMPASS_CY = { A: 18.5 };
 export function compass(facing) {
-  const c = document.createElement('canvas'); c.width = 23; c.height = 23;
+  const d = COMPASS[CVAR], rows = d.frames[facing];
+  const c = document.createElement('canvas'); c.width = rows[0].length; c.height = rows.length;
   const g = c.getContext('2d');
-  const P = (x, y, col) => { g.fillStyle = col; g.fillRect(x, y, 1, 1); };
-  for (let y = 0; y < 23; y++) for (let x = 0; x < 23; x++) {
-    const d = Math.hypot(x - 11, y - 11);
-    if (d > 11.5) continue;
-    if (d > 10.5) P(x, y, '#1a0e08');
-    else if (d > 8.9) P(x, y, (x + y < 21) ? (d > 9.9 ? '#fff0a0' : '#f0c040') : (d > 9.9 ? '#d79a2c' : '#a8701c'));
-    else if (d > 8.2) P(x, y, '#6a3f10');
-    else P(x, y, d > 4.6 ? '#f3e8c6' : '#fbf4de');
-  }
-  // róża wiatrów: ramiona kardynalne (długie) i diagonalne (krótkie)
-  const rose = '#d9b45a', roseD = '#b88a30';
-  for (let k = 1; k <= 3; k++) { for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) P(11 + dx * k, 11 + dy * k, k > 2 ? roseD : rose); }
-  for (let k = 1; k <= 3; k++) for (const [dx, dy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) P(11 + dx * k, 11 + dy * k, k === 3 ? roseD : rose);
-  // litery
-  const letter = (ch, x0, y0, col) => F35[ch].forEach((row, j) => [...row].forEach((v, i) => { if (v === 'X') P(x0 + i, y0 + j, col); }));
-  letter('N', 9, 3, '#c01c1c'); letter('S', 10, 15, '#2a1608'); letter('W', 3, 9, '#2a1608'); letter('E', 17, 9, '#2a1608');
-  // igła: czerwony grot w stronę patrzenia, niebieski ogon
-  const V = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[facing];
-  const [dx, dy] = V;
-  for (let k = 0; k <= 3; k++) {
-    const half = k < 2 ? 1 : 0;
-    for (let w = -half; w <= half; w++) {
-      const x = 11 + dx * k + (dx ? 0 : w), y = 11 + dy * k + (dy ? 0 : w);
-      P(x, y, k < 2 ? '#e8402a' : '#ff6a4a');
-      if (w === half && half) P(x, y, '#a01c14');
-    }
-    if (k >= 1) for (let w = -(k < 2 ? 1 : 0); w <= (k < 2 ? 1 : 0); w++) {
-      const x = 11 - dx * k + (dx ? 0 : w), y = 11 - dy * k + (dy ? 0 : w);
-      P(x, y, k < 2 ? '#2a5cc0' : '#5a90f0');
-    }
-  }
-  P(11, 11, '#fff0a0'); P(10, 11, '#d79a2c'); P(12, 11, '#d79a2c'); P(11, 10, '#d79a2c'); P(11, 12, '#a8701c');
+  rows.forEach((row, y) => [...row].forEach((ch, x) => { if (d.pal[ch]) { g.fillStyle = d.pal[ch]; g.fillRect(x, y, 1, 1); } }));
+  c.cy = COMPASS_CY[CVAR];
   return c;
 }
 
-export const SILVER_NEW = [
-  '..........', '...oooo...', '..oHHhmo..', '.oHhhhhmdo', '.oHhvhvmdo', '.oHhhvhmdo', '.ohhhhmmdo', '..ohmmddo.', '...oooo...', '..........'];
-export const COINPAL = { o: '#1c2636', H: '#ffffff', h: '#d6e4f2', m: '#9db2c8', d: '#6a819c', v: '#3a5478' };
 // ---------- klawisz E i popupy ----------
 export function keycap(style = 'A') {
   const c = document.createElement('canvas'); c.width = 13; c.height = 14;
