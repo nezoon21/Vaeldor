@@ -21,6 +21,17 @@ function lockImage(kind) {
   return (lockUrl[kind] = c.toDataURL());
 }
 
+const DAILY_CAP = 3;             // maks. przyrost relacji z jednego NPC na dzień
+const CATS = ['talk', 'svc', 'gossip', 'personal'];
+const GOSSIP = ['gossip', 'crowns', 'town', 'nations', 'night', 'posters', 'odo', 'reva', 'dog', 'map', 'shopinfo', 'season', 'house', 'cell'];
+const PERSONAL = ['who', 'found', 'past', 'husband', 'sons', 'light', 'voices', 'medallion', 'how', 'song', 'legend'];
+function catOf(tp) {
+  if (tp.cat) return tp.cat;
+  if (tp.action) return 'svc';
+  if (PERSONAL.includes(tp.id)) return 'personal';
+  if (GOSSIP.includes(tp.id)) return 'gossip';
+  return 'talk';
+}
 const REL_COLORS = ['#8a2030', '#a0522d', '#b8892e', '#8a9a34', '#4f8a3a', '#2e7a76'];
 const $ = (id) => document.getElementById(id);
 
@@ -71,6 +82,7 @@ export class Dialogue {
     this.time = time;
     this.state = npcState(flags, npc.id, npc.def.startRelation ?? 0);
     this.notes = [];
+    this.cat = null;
     this.closing = false;
     const d = npc.def;
     // tematy odblokowane przed tą rozmową nie dostają efektu odblokowania (też w starych zapisach)
@@ -114,6 +126,13 @@ export class Dialogue {
 
   gain(n) {
     if (!n) return;
+    if (n > 0) {
+      // wolniejsza przyjaźń: połowa przyrostu, a dziennie najwyżej DAILY_CAP punktów od jednego NPC
+      if (this.state.gainDay !== this.time.day) { this.state.gainDay = this.time.day; this.state.gainToday = 0; }
+      n = Math.min(Math.ceil(n / 2), DAILY_CAP - (this.state.gainToday || 0));
+      if (n <= 0) return;
+      this.state.gainToday = (this.state.gainToday || 0) + n;
+    }
     const r = changeRelation(this.state, n);
     if (r.delta) this.notes.push(t(r.delta > 0 ? 'dlg.gain' : 'dlg.loss', { n: Math.abs(r.delta) }));
     if (r.levelUp) {
@@ -146,6 +165,21 @@ export class Dialogue {
       const fresh = tp.repeat === 'daily' ? this.state.daily[tp.id] !== this.time.day : !this.state.heard.includes(tp.id);
       out.push({ tp, locked, need, fresh });
     }
+    // Za dużo tematów naraz: grupuj w kategorie (podmenu), na ekranie max ~5 pozycji
+    if (out.length > 5) {
+      if (this.cat) {
+        const sub = out.filter((x) => catOf(x.tp) === this.cat);
+        sub.push({ tp: { id: 'back', label: 'dlg.back' }, locked: false, fresh: false });
+        return sub;
+      }
+      const cats = [];
+      for (const c of CATS) {
+        const items = out.filter((x) => catOf(x.tp) === c);
+        if (items.length) cats.push({ tp: { id: `cat:${c}`, cat: c, label: `dlg.cat.${c}` }, locked: false, fresh: items.some((x) => x.fresh && !x.locked) });
+      }
+      cats.push({ tp: { id: 'bye', label: 'dlg.bye' }, locked: false, fresh: false });
+      return cats;
+    }
     out.push({ tp: { id: 'bye', label: 'dlg.bye' }, locked: false, fresh: false });
     return out;
   }
@@ -155,6 +189,12 @@ export class Dialogue {
     if (!item || item.locked) { play('error'); return; }
     play('select');
     const tp = item.tp;
+    if (tp.cat || tp.id === 'back') {
+      this.cat = tp.cat || null;
+      this.cursor = 0;
+      this.buildMenu();
+      return;
+    }
     this.notes = [];
     if (tp.id === 'bye') {
       this.closing = true;

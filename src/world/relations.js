@@ -5,9 +5,9 @@ export const LEVELS = [
   { key: 'rel.enemy', min: -100 },
   { key: 'rel.dislike', min: -49 },
   { key: 'rel.stranger', min: -9 },
-  { key: 'rel.acquaintance', min: 20 },
-  { key: 'rel.friend', min: 50 },
-  { key: 'rel.confidant', min: 80 },
+  { key: 'rel.acquaintance', min: 30 },
+  { key: 'rel.friend', min: 65 },
+  { key: 'rel.confidant', min: 90 },
 ];
 
 export function levelOf(rel) {

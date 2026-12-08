@@ -385,3 +385,8 @@ Ostatnia aktualizacja: 8.12.2026 (nowy układ Hollowmere, palisada, mapa świata
 ## Ikony atrybutów v2 (8.12.2026), porównanie: karta_ikony_v2.png (v1: karta_atrybuty_przed_po.png)
 - Medaliony 18x18 (złota obwódka ze światłem z lewej-góry, ciemny dysk) z symbolami 12x12: pięść, strzała, księga, tarcza z sercem, oko, korona, koniczyna. Wyświetlane w skali 2 (36 px). Dane w src/ui/icons.js (attr_*), icon() obsługuje teraz dowolny rozmiar (z liczby wierszy). Nowe litery palety m/M/q (medalion), a, h, j, e, z. Generator w scratchpadzie nie jest w repo; mapy znaków są w icons.js.
 - Kopia v1: backup/icons_przed_atrybutami.js (to wersja sprzed v1, nie v1).
+
+## Rozmowy: wolniejsza przyjaźń i kategorie tematów (8.12.2026)
+- Relacje: przyrost = połowa wartości tematu (zaokrąglone w górę), maks. +3 dziennie od jednego NPC (state.gainToday); progi poziomów: Znajomy 30, Przyjaciel 65, Powiernik 90 (relations.js). Straty bez zmian.
+- Menu rozmowy (dialogue.js): gdy tematów >5, ekran główny pokazuje kategorie (Rozmowa, Handel i usługi, Plotki i okolica, Osobiste) + pożegnanie; w podmenu pozycja „Wróć". Kategoria wg tp.cat albo heurystyki catOf (akcja = usługi, listy ID PERSONAL/GOSSIP).
+- Podpowiedź klawiszy: wszystkie teksty pomocy w pl.json są po polsku (ui.help też); angielski tekst pojawia się tylko gdy w localStorage jest vaeldor.lang=en (klawisz L przełącza). Nie odtworzono w przeglądarce, brak testu graficznego (oszczędność tokenów).
