@@ -6,10 +6,10 @@ import { icon } from './icons.js';
 import { maxima } from '../world/vitals.js';
 import { xpToNext } from '../world/character.js';
 import { Orb } from './orb.js';
-import { attachFrame, medal, compass, RIM } from './hudart.js';
+import { attachFrame, medal, compass, RIM, slotNiche, slotMedal, slotBelt } from './hudart.js';
 
 export const SLOT_COUNT = 5;
-// Wygląd slotów: ?sloty=1 (pergamin) lub ?sloty=2 (ciemne wpuszczane pola); wersja zostanie jedna po wyborze właściciela
+// Wygląd slotów (obie ciemne): ?sloty=1 kamienna wnęka z narożnikami, ?sloty=2 medaliony na skórzanym pasie; zostanie jedna po wyborze
 const SV = new URLSearchParams(location.search).get('sloty') === '2' ? 2 : 1;
 const SLOT_DARK = SV === 2;
 document.body.classList.add(`sv${SV}`);
@@ -44,6 +44,7 @@ export class Status {
     for (const id of ['vitals', 'purse', 'hotbar']) ro.observe(document.getElementById(id));
     window.addEventListener('resize', layoutBottom);
     this.layoutBottom = layoutBottom;
+    if (SV === 2) attachFrame(this.el.slots, 'slot', { fn: slotBelt });
     this.nums = {};
     for (const k of ['hp', 'mana', 'sta']) this.nums[k] = { txt: $(`txt-${k}`), box: $(`vn-${k}`) };
     this.alert = $('vnums');
@@ -55,7 +56,7 @@ export class Status {
       s.innerHTML = '<span class="sk"></span><span class="sc"></span>';
       s.querySelector('.sk').textContent = String(i + 1);
       s.addEventListener('click', () => this.onUse(i));
-      attachFrame(s, 'slot', { seed: 20 + i, dark: SLOT_DARK });
+      attachFrame(s, 'slot', { fn: SV === 2 ? slotMedal : slotNiche });
       this.el.slots.appendChild(s);
       this.slotEls.push(s);
     }

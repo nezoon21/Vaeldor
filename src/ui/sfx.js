@@ -122,3 +122,10 @@ SOUNDS.whoosh = () => { tone(180, 0.35, 'sawtooth', 0.02, 0, 0.5); tone(260, 0.3
 SOUNDS.thock = () => { tone(150, 0.07, 'square', 0.05, 0, 0.5); noise(0.05, 900, 1, 0.04); };
 SOUNDS.simmer = () => { noise(0.28, 2600, 0.6, 0.02); tone(420, 0.05, 'sine', 0.015, 0.05); tone(520, 0.04, 'sine', 0.012, 0.14); };
 SOUNDS.grind = () => { for (let i = 0; i < 4; i++) tone(2600 + (i % 2) * 400, 0.08, 'sawtooth', 0.012, i * 0.07); };
+
+// Walka 2: rytm i potknięcie, zapowiedź ciosu, blok na tarczy, pęknięcie gardy, cięciwa łuku
+SOUNDS.cue = () => { tone(1568, 0.07, 'triangle', 0.045); tone(2349, 0.1, 'sine', 0.03, 0.03); };
+SOUNDS.tell = () => { tone(300, 0.09, 'square', 0.03, 0, 1.4); tone(380, 0.08, 'square', 0.025, 0.06, 1.2); };
+SOUNDS.block = () => { noise(0.07, 2400, 2, 0.1); tone(420, 0.1, 'square', 0.06, 0, 0.7); tone(1100, 0.12, 'triangle', 0.035, 0.01); };
+SOUNDS.shatter = () => { noise(0.22, 2000, 0.7, 0.13); tone(95, 0.3, 'sawtooth', 0.09, 0, 0.4); tone(1850, 0.22, 'triangle', 0.06, 0.02, 0.6); tone(1240, 0.2, 'triangle', 0.05, 0.05, 0.6); };
+SOUNDS.twang = () => { tone(190, 0.18, 'triangle', 0.06, 0, 0.55); noise(0.08, 3200, 1.5, 0.05); };

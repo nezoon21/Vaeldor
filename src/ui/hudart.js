@@ -240,10 +240,54 @@ export function attachFrame(host, rim, o = {}) {
   const draw = () => {
     const s = px();
     const w = Math.max(8, Math.ceil(host.offsetWidth / s)), h = Math.max(8, Math.ceil(host.offsetHeight / s));
-    drawFrame(cv, w, h, state.rim, state.seed, o.dark);
+    if (o.fn) o.fn(cv, w, h); else drawFrame(cv, w, h, state.rim, state.seed, o.dark);
   };
   new ResizeObserver(draw).observe(host);
   state.setRim = (r) => { if (r !== state.rim) { state.rim = r; draw(); } };
   state.draw = draw;
   return state;
+}
+
+// ---------- sloty szybkiego dostępu: dwie bryły (ciemne wnętrza) ----------
+const cvp = (cv, w, h) => { cv.width = w; cv.height = h; const g = cv.getContext('2d'); g.clearRect(0, 0, w, h); return { g, P: (x, y, c) => { g.fillStyle = c; g.fillRect(x, y, 1, 1); }, R: (x, y, ww, hh, c) => { g.fillStyle = c; g.fillRect(x, y, ww, hh); } }; };
+// Wersja 1: kamienna wnęka w żelaznej oprawie, złote narożniki, wpuszczone dno (cień u góry i z lewej, odblask z prawej-dołu)
+export function slotNiche(cv, w, h) {
+  const { P, R } = cvp(cv, w, h);
+  R(0, 0, w, h, '#0a0706');
+  R(1, 1, w - 2, h - 2, '#464b58');                        // żelazna oprawa
+  R(1, 1, w - 2, 1, '#8a909e'); R(1, 1, 1, h - 2, '#8a909e');
+  R(1, h - 2, w - 2, 1, '#262a33'); R(w - 2, 1, 1, h - 2, '#262a33');
+  R(3, 3, w - 6, h - 6, '#0a0706');                        // wnęka
+  R(4, 4, w - 8, h - 8, '#2a1c12');
+  R(4, 4, w - 8, 2, '#160e08'); R(4, 4, 2, h - 8, '#160e08');   // cień od góry i lewej
+  R(w - 5, 6, 1, h - 10, '#4a3424'); R(6, h - 5, w - 10, 1, '#4a3424'); // odblask dołu
+  let r = 7;
+  for (let y = 6; y < h - 6; y++) for (let x = 6; x < w - 6; x++) { r = (x * 7 + y * 13) % 11; if (r === 0) P(x, y, '#34241a'); }
+  const br = (x, y, dx, dy) => {                            // złoty narożnik w kształcie L
+    for (let i = 0; i < 4; i++) { P(x + dx * i, y, i ? '#d09a30' : '#fff0a0'); P(x, y + dy * i, i ? '#d09a30' : '#fff0a0'); }
+    P(x + dx, y + dy, '#7a4c10');
+  };
+  br(0, 0, 1, 1); br(w - 1, 0, -1, 1); br(0, h - 1, 1, -1); br(w - 1, h - 1, -1, -1);
+}
+// Wersja 2: okrągły medalion (jak medaliony atrybutów i klasy): złoty pierścień, ciemny dysk
+export function slotMedal(cv, w, h) {
+  const { P } = cvp(cv, w, h);
+  const c = (w - 1) / 2;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const d = Math.hypot(x - c, y - c);
+    if (d > c + 0.5) continue;
+    if (d > c - 1) P(x, y, '#0a0706');
+    else if (d > c - 3) P(x, y, (x + y < w) ? (d > c - 2 ? '#fff0a0' : '#e0b030') : (d > c - 2 ? '#d09a30' : '#8a5a10'));
+    else if (d > c - 4) P(x, y, '#0a0706');
+    else P(x, y, (x + y < w - 1 && d > c - 6) ? '#160e08' : ((x * 7 + y * 13) % 11 === 0 ? '#34241a' : '#2a1c12'));
+  }
+}
+// Pas: skórzana taśma z żelaznymi nitami i przeszyciem, na której wiszą medaliony
+export function slotBelt(cv, w, h) {
+  const { P, R } = cvp(cv, w, h);
+  R(0, 0, w, h, '#0a0706');
+  R(1, 1, w - 2, h - 2, '#4a3020');
+  R(1, 1, w - 2, 1, '#7a5030'); R(1, h - 2, w - 2, 1, '#2a180e');
+  for (let x = 3; x < w - 3; x += 2) { P(x, 3, '#2a180e'); P(x, h - 4, '#2a180e'); }   // przeszycie
+  for (const x of [3, w - 4]) { R(x - 1, Math.floor(h / 2) - 1, 3, 3, '#8a909e'); P(x - 1, Math.floor(h / 2) - 1, '#d8dce4'); P(x + 1, Math.floor(h / 2) + 1, '#464b58'); }
 }

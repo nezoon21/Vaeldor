@@ -839,43 +839,23 @@ html body *, html body *::before, html body *::after { font-style: normal !impor
 #hud-message { border: 0; background: radial-gradient(ellipse closest-side, rgba(14, 9, 6, .6) 0 55%, rgba(14, 9, 6, 0) 100%); padding: 10px 56px 12px; color: #f6ecd0; font-size: 19px; font-weight: 600; line-height: 1.4;
   text-shadow: 0 2px 0 #1a0e08, 2px 0 0 #1a0e08, -2px 0 0 #1a0e08, 0 -1px 0 #1a0e08; }
 
-/* Sloty szybkiego dostępu (8.12.2026): ramka rysowana w hudart.js, numer i licznik jako plakietki na rogach (poza ikoną).
+/* Sloty szybkiego dostępu (8.12.2026): rysowane w hudart.js (slotNiche / slotMedal + slotBelt), plakietki numeru i licznika poza ikoną.
    #hb-skills zostawione na ikony umiejętności (wątek walki): dokładać tam .slot, układ dolnej krawędzi sam się dopasuje. */
 #hotbar { display: flex; align-items: center; gap: calc(8 * var(--px)); }
-#hb-items, #hb-skills { display: flex; gap: calc(3 * var(--px)); }
+#hb-items, #hb-skills { display: flex; gap: calc(3 * var(--px)); position: relative; isolation: isolate; }
 #hb-skills:empty { display: none; }
-#hotbar .slot { position: relative; isolation: isolate; width: calc(19 * var(--px)); height: calc(19 * var(--px)); background: none; border: 0; box-shadow: none; }
+#hb-items > .pbg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; image-rendering: pixelated; pointer-events: none; }
+body.sv2 #hb-items { padding: calc(5 * var(--px)) calc(8 * var(--px)); gap: calc(2 * var(--px)); }
+body.sv2 #hb-items > .pbg { top: calc(8 * var(--px)); height: calc(100% - 16 * var(--px)); }
+#hotbar .slot { position: relative; isolation: isolate; width: calc(19 * var(--px)); height: calc(19 * var(--px)); background: none; border: 0; box-shadow: none; opacity: 1; }
+body.sv2 #hotbar .slot { width: calc(21 * var(--px)); height: calc(21 * var(--px)); }
 #hotbar .slot > .pbg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; image-rendering: pixelated; pointer-events: none; }
-#hotbar .slot:hover { filter: brightness(1.12); }
-#hotbar .slot.empty { opacity: 1; }
+#hotbar .slot:hover { filter: brightness(1.18); }
 #hotbar .slot canvas:not(.pbg) { width: calc(10 * var(--px)); height: calc(10 * var(--px)); }
-#hotbar .slot .sk, #hotbar .slot .sc { position: absolute; min-width: 18px; height: 18px; padding: 0 4px; line-height: 14px; text-align: center; font-size: 13px; font-weight: 800; text-shadow: none; border: 2px solid #1a0e08; z-index: 2; }
-#hotbar .slot .sk { left: -7px; top: -8px; }
-#hotbar .slot .sc { right: -7px; bottom: -8px; }
+#hotbar .slot .sk, #hotbar .slot .sc { position: absolute; height: 18px; line-height: 14px; text-align: center; font-size: 13px; font-weight: 800; text-shadow: none; border: 2px solid #0a0706; z-index: 2; }
+#hotbar .slot .sk { min-width: 18px; padding: 0 3px; color: #f0c050; background: #34281c; box-shadow: inset 0 0 0 1px #8a5a1c; }
+#hotbar .slot .sc { min-width: 18px; padding: 0 4px; right: -7px; bottom: -8px; color: #f6e6b8; background: #1a110b; box-shadow: inset 0 0 0 1px #c88a2a; }
 #hotbar .slot .sc:empty { display: none; }
-body.sv1 #hotbar .slot .sk, body.sv1 #hotbar .slot .sc { background: #ecdcab; color: #2a1a10; box-shadow: inset 0 0 0 1px #c88a2a; }
-body.sv1 #hotbar .slot .sc { color: #6a1622; }
-body.sv2 #hotbar .slot .sk, body.sv2 #hotbar .slot .sc { background: #2a1c12; color: #f6e6b8; box-shadow: inset 0 0 0 1px #c88a2a; }
-body.sv2 #hotbar .slot .sk { color: #f0c050; }
-
-/* ---- pasek umiejętności walki (src/ui/skillbar.js): obok szybkich slotów, ta sama ramka co sloty */
-#skillbar { position: absolute; left: calc(50% + 41.5 * var(--px) + 16px); bottom: 14px; display: flex; gap: calc(2 * var(--px)); align-items: flex-end; pointer-events: none; }
-#skillbar .skill {
-  position: relative; width: calc(14 * var(--px)); height: calc(14 * var(--px)); overflow: hidden;
-  background: linear-gradient(#2e1c34, #1c1024); border: calc(2 * var(--px)) solid #7a5a2c;
-  box-shadow: 0 0 0 var(--px) #2a1a10, inset 0 0 0 var(--px) #14080e;
-  display: flex; align-items: center; justify-content: center;
-}
-#skillbar .skill canvas.ico { width: calc(12 * var(--px)); height: calc(12 * var(--px)); image-rendering: pixelated; }
-#skillbar .skill .cd { position: absolute; left: 0; top: 0; width: 100%; height: 0; background: rgba(12, 6, 14, .72); border-bottom: 1px solid rgba(232, 200, 112, .6); }
-#skillbar .skill .cdn { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 800 13px/1 var(--font-ui, 'Alegreya', serif); color: #fff6dc; text-shadow: 1px 1px 0 #1a0e08, -1px 0 #1a0e08; }
-#skillbar .skill .sk { position: absolute; left: 2px; top: -1px; font: normal 800 11px/1 var(--font-ui, 'Alegreya', serif); color: #e8d4a0; text-shadow: 1px 1px 0 #1a0e08; }
-#skillbar .skill .sc { position: absolute; right: 2px; bottom: 0; font: normal 800 10px/1 var(--font-ui, 'Alegreya', serif); color: #9ad86a; text-decoration: none; text-shadow: 1px 1px 0 #1a0e08, -1px 0 #1a0e08; }
-#skillbar .skill.poor { border-color: #5a3a2a; } #skillbar .skill.poor canvas.ico { opacity: .45; } #skillbar .skill.poor .sc { color: #d85a4a; }
-#skillbar .skill.cool canvas.ico { filter: grayscale(.6) brightness(.7); }
-#skillbar .skill.used { animation: skill-use 300ms steps(5); }
-#skillbar .skill.deny { animation: skill-deny 220ms steps(4); }
-#skillbar .mode { align-self: center; font: 800 11px/1 var(--font-ui, 'Alegreya', serif); color: #c8a860; background: rgba(20, 10, 14, .75); border: 1px solid #5a4020; padding: 2px 5px; margin-left: 4px; }
-@keyframes skill-use { 0% { filter: brightness(2.4); transform: translateY(calc(-3 * var(--px))); } 100% { filter: none; transform: none; } }
-@keyframes skill-deny { 25% { transform: translateX(calc(-1.5 * var(--px))); } 75% { transform: translateX(calc(1.5 * var(--px))); } }
-body.on-title #skillbar { display: none; }
+body.sv1 #hotbar .slot .sk { left: 50%; top: -10px; transform: translateX(-50%); }
+body.sv2 #hotbar .slot .sk { left: -6px; top: -6px; width: 20px; min-width: 20px; height: 20px; padding: 0; border-radius: 50%; background: #e0b030; color: #1a0e08; box-shadow: inset 0 0 0 1px #fff0a0, inset -1px -1px 0 1px #8a5a10; }
+#hotbar .slot.empty .sk { opacity: .55; }
