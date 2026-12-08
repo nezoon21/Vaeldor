@@ -241,7 +241,7 @@ def coin16(metal):
     for (x, y) in mask:
         rows[y][x] = 'K'
     for (x, y) in mask:                       # relief: lewa/górna krawędź w ciemnym brązie, światło pod emblematem
-        if ((x - 1, y) not in mask) or ((x, y - 1) not in mask): rows[y][x] = 'D'
+        if metal != 'gold' and (((x - 1, y) not in mask) or ((x, y - 1) not in mask)): rows[y][x] = 'D'
         if (x, y + 1) not in mask and rows[y + 1][x] in 'MNLD' and (x, y + 1) not in mask: rows[y + 1][x] = 'H' if rows[y + 1][x] != 'D' else 'D'
     return [''.join(r) for r in rows]
 COIN16 = {m: coin16(m) for m in CP16}
