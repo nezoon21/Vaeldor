@@ -452,7 +452,7 @@ async function start() {
         if (dist > w.S.radius + 8) continue;
         any = true; hitEnemy(e, { cx: player.x, cy: player.y - 8, big: false, mult: w.S.dmg * st.dmgMul, poise: w.S.poise * st.poiseMul, skill: 'whirl' });
       }
-      fx.wave(player.x, player.y - 8, true); fx.burst(player.x, player.y - 2, 'dust', 14); fx.shake(any ? 3 : 1.2); if (any) hitstop = Math.max(hitstop, 4);
+      fx.wave(player.x, player.y - 8, true); fx.cue(player.x, player.y - 4, 'whirl'); fx.burst(player.x, player.y - 2, 'dust', 14); fx.shake(any ? 3 : 1.2); if (any) hitstop = Math.max(hitstop, 4);
     }
     if (w.t >= 0.52) { player.facing = w.face0; whirl = null; }
   }

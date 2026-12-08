@@ -6,7 +6,7 @@ const PAL = {
 };
 const SHIELD = {
   front: ['.ooooooo.', 'oRRRRRRRo', 'orWWwWWro', 'orWbBbWro', 'orwBBBwro', 'orWbBbWro', 'orWWwWWro', '.orWWWWro', '..orWWro.', '...orro..', '....oo...'],
-  side: ['.oo.', 'oRRo', 'orWo', 'orWo', 'orbo', 'orBo', 'orbo', 'orWo', 'orWo', 'orro', '.oo.'],
+  side: ['..oo.', '.oRRo', 'orWWo', 'orWWo', 'orbBo', 'orBBo', 'orbBo', 'orWWo', 'orWWo', '.orro', '..oo.'],
   back: ['.ooooooo.', 'oxwwNwwxo', 'oxwNwwNxo', 'oxNwwNwxo', 'oxwwNwwxo', 'oxwNwwNxo', 'oxNwwNwxo', '.oxwwNxo.', '..oxwxo..', '...ooo...'],
 };
 const BOW = {

@@ -370,13 +370,27 @@ export class Enemy {
       len = this.def.dash * STRIKE_T + this.def.hitRange; w = this.ai === 'pack' ? 3 : 5;
     }
     const col = u > 0.66 ? '#ff4a30' : u > 0.33 ? '#ff9a3a' : '#ffd060', ox = this.x, oy = this.y - 2;
-    ctx.globalAlpha = 0.25 + 0.5 * u; ctx.fillStyle = col;
-    const n = Math.ceil(len / 4), reach = Math.max(2, Math.round(n * (this.ai === 'archer' ? 1 : 0.35 + 0.65 * u)));
-    for (let i = 1; i <= reach; i++) {
-      if (this.ai === 'archer' && i % 2) continue;                       // linia przerywana
-      const px = ox + ux * i * 4, py = oy + uy * i * 4, half = this.ai === 'archer' ? 0 : Math.max(0, Math.floor(w / 2 * (0.4 + 0.6 * i / n)));
-      ctx.fillRect(Math.round(px - half - 0.5), Math.round(py - 0.5), half * 2 + 1, 1);
-      if (this.ai !== 'archer' && i > 1 && i < reach) { ctx.globalAlpha *= 0.55; ctx.fillRect(Math.round(px - half - 0.5), Math.round(py + 0.5), half * 2 + 1, 1); ctx.globalAlpha = 0.25 + 0.5 * u; }
+    const px = -uy, py = ux;                                           // prostopadła
+    if (this.ai === 'archer') {                                        // linia strzału: przerywana, na końcu celownik
+      ctx.fillStyle = col;
+      for (let i = 6; i < len; i += 1) {
+        if (Math.floor(i / 3) % 2) continue;
+        ctx.globalAlpha = 0.3 + 0.6 * u; ctx.fillRect(Math.round(ox + ux * i), Math.round(oy + uy * i), 1, 1);
+      }
+      const tx = Math.round(this.aimX), ty = Math.round(this.aimY);
+      ctx.globalAlpha = 0.4 + 0.6 * u;
+      for (const [dx, dy] of [[-2, 0], [2, 0], [0, -2], [0, 2], [-1, 0], [1, 0], [0, -1], [0, 1]]) ctx.fillRect(tx + dx, ty + dy, 1, 1);
+      ctx.globalAlpha = 1; return;
+    }
+    const reach = Math.round(len * (0.5 + 0.5 * Math.min(1, u * 1.6))), wmax = this.ai === 'pack' ? 6 : 9, startW = 1.5;
+    for (let i = 3; i < reach; i++) {                                  // klin: wypełnienie + jaśniejsze krawędzie + szewrony
+      const k = i / len, half = startW + (wmax - startW) * k;
+      for (let j = -Math.round(half); j <= Math.round(half); j++) {
+        const edge = Math.abs(j) >= Math.round(half), chev = ((i + Math.round(Math.abs(j) * 1.5)) % 7) === 0;
+        ctx.globalAlpha = edge ? 0.55 + 0.4 * u : chev ? 0.35 + 0.4 * u : 0.14 + 0.3 * u;
+        ctx.fillStyle = col;
+        ctx.fillRect(Math.round(ox + ux * i + px * j), Math.round(oy + uy * i + py * j), 1, 1);
+      }
     }
     ctx.globalAlpha = 1;
   }
@@ -384,7 +398,7 @@ export class Enemy {
   // Pasek zdrowia nad głową (tylko po trafieniu): ciemna ramka, czerwień, biała smuga utraty
   drawBar(ctx) {
     if (!this.alive || !this.active || this.barT <= 0) return;
-    const w = 16, x = Math.round(this.x - w / 2), y = Math.round(this.y - this.gfx.h - 2 + (this.gfx.h > 30 ? 6 : 8));
+    const w = 16, x = Math.round(this.x - w / 2), y = Math.round(this.y - this.gfx.h - 2 + (this.gfx.h > 30 ? 3 : 8));
     ctx.globalAlpha = Math.min(1, this.barT / 0.6);
     ctx.fillStyle = '#1a0e14'; ctx.fillRect(x - 1, y - 1, w + 2, 4);
     ctx.fillStyle = '#4a1824'; ctx.fillRect(x, y, w, 2);

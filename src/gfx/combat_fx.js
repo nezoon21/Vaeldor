@@ -229,9 +229,13 @@ export class CombatFx {
     if (this.cueCharge >= 0) { const u = Math.min(1, this.cueCharge); ring(x, y, 24 - 12 * u, 0.3 + 0.5 * u, u > 0.7 ? '#ff6a30' : '#ffb050', 24); }
     for (const c of this.cueFx) {
       c.age += 1 / 60;
-      const t = c.age / 0.3;
+      const t = c.age / (c.kind === 'whirl' ? 0.3 : 0.3);
       if (c.kind === 'ping') { ring(c.x, c.y, 10 + t * 12, 0.9 * (1 - t), '#fff4b8', 24); ring(c.x, c.y, 8 + t * 8, 0.6 * (1 - t), '#ffc040', 18); }
       else if (c.kind === 'stumble') { ring(c.x, c.y, 8 + t * 5, 0.7 * (1 - t), '#9aa0b8', 12, 2); }
+      else if (c.kind === 'whirl') {                                  // Wir: dwa rozszerzające się pierścienie cięcia, jasny front
+        const r = 8 + t * 26;
+        for (const [k, a, col] of [[0, 1, '#ffffff'], [1, 0.95, '#ffffff'], [2, 0.8, '#bcd0ff'], [3.5, 0.55, '#6a8ad8']]) ring(c.x, c.y, r - k, a * (1 - t * t), col, 90); ring(c.x, c.y, r * 0.7, 0.5 * (1 - t), '#ffc860', 60);
+      }
       else if (c.kind === 'charge') { ring(c.x, c.y, 26 - t * 18, 0.8 * (1 - t), '#ffb050', 24); }
     }
     this.cueFx = this.cueFx.filter((c) => c.age < 0.3);

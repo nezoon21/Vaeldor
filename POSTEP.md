@@ -437,3 +437,7 @@ Do sprawdzenia przez Anthony'ego w grze: odczucie rytmu, balans A/B, pozycje now
 ## Serce, liczniki i skille (8.12.2026), zrzut: concept/hud/serce_sloty_skille.png
 - orb.js przerysowany: kanwa 68x68, środek na granicy pikseli (symetria lustrzana), łuki stałej grubości 5 px, odstęp 3 px od medalionu, poziome złote zakończenia na CY±19, wypełnienie poziomymi liniami od dołu; serce wyśrodkowane w medalionie. Panel gracza nie nachodzi na orba (margines +3 px), #vitals wyrównany do środka w pionie.
 - Szybkie sloty: ilość jako „×N” w rogu medalionu (tylko gdy >1), bez plakietek pod slotem. Skille (skillbar.js) w tym samym medalionie z czerwonym pierścieniem (slotMedal 'blood'), koszt kondycji tylko w podpowiedzi (title, klucz combat.cost), odnowienie = ciemniejący wycinek kołowy (conic-gradient, --cd) + liczba sekund. Wariant ?sloty=1 (wnęka) zostaje tylko dla szybkich slotów, można usunąć.
+
+### Walka 2, test w prawdziwej grze (8.12.2026, headless Chromium + Playwright, page.route)
+- Sprawdzone w grze: rytm (cios w oknie = perfect, klikanie = potknięcie, oba tryby), Q/R/G, tarczownik (blok, pęknięcie gardy, telegraf), stado wilków, łucznik (linia strzału, strzała w locie), 0 błędów w konsoli. Porównanie: walka2_przed_po.png.
+- Poprawki po zrzutach: telegraf ciosu to teraz klin z szewronami (wilk/bandyta) i przerywana linia z celownikiem (łucznik), Wir ma pierścień cięcia, szerszy bok tarczy, pasek HP wrogów wyżej.
