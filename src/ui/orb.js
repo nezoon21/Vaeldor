@@ -27,7 +27,7 @@ function build() {
   const put = (x, y, c, a = 255) => { const i = (y * W + x) * 4; base[i] = c[0]; base[i + 1] = c[1]; base[i + 2] = c[2]; base[i + 3] = a; };
   const arcs = [];     // { i, side, ty, rr }
   const inHeart = (x, y, s) => {
-    const u = (x - CX) / (HS * s), v = -(y - CY) / (HS * s);
+    const u = (x - CX + 1) / (HS * s), v = -(y - CY - 2) / (HS * s);   // optycznie na środku medalionu: 1 px w lewo, 2 px w dół
     const f = (u * u + v * v - 1) ** 3 - u * u * v * v * v;
     return f <= 0;
   };
@@ -92,7 +92,7 @@ export class Orb {
     }
     // serce
     const s = 1 + pulse;
-    const top = CY - 1.2 * HS * s, bot = CY + HS * s;
+    const top = CY + 2 - 1.2 * HS * s, bot = CY + 2 + HS * s;
     const fillY = bot - hp * (bot - top);
     const lagY = bot - this.lag * (bot - top);
     const inH = this.b.inHeart;
