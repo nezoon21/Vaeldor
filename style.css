@@ -78,10 +78,10 @@ html, body {
 
 #hud-hint {
   position: absolute;
-  bottom: 108px;
+  top: 14px;
   left: 50%;
   transform: translateX(-50%);
-  font-size: 15px;
+  font-size: 14px;
   white-space: nowrap;
   animation: hint-in 160ms steps(3) both;
 }

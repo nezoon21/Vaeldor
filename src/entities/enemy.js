@@ -33,6 +33,13 @@ export class Enemy {
   baseRect(x = this.x, y = this.y) { const b = this.gfx.base; return rect(x + b.x, y + b.y, b.w, b.h); }
   centerY() { return this.y - (this.gfx.h > 30 ? 20 : 9); }
 
+  // Linia wzroku: palisada, budynki i inne przeszkody zasłaniają gracza (próbkowanie co 10 px)
+  lineClear(pl, world) {
+    const dx = pl.x - this.x, dy = pl.y - this.y, n = Math.ceil(Math.hypot(dx, dy) / 10);
+    for (let i = 1; i < n; i++) if (world.collision.hit(this.baseRect(this.x + dx * i / n, this.y + dy * i / n), this)) return false;
+    return true;
+  }
+
   step(dx, dy, world) {
     const tx = this.x + dx, ty = this.y + dy;
     if (dx && !world.collision.hit(this.baseRect(tx, this.y), this)) this.x = tx;
@@ -67,7 +74,7 @@ export class Enemy {
       if (Math.hypot(this.kx, this.ky) < 6) this.kx = this.ky = 0;
     }
     const aggro = this.def.aggro * (env.darkness > 0.5 ? 1.25 : 1) * (pl.crouch ? 0.55 : 1);   // skradanie zmniejsza zasięg wykrycia
-    const canSee = !pl.dead && dist < aggro;
+    const canSee = !pl.dead && dist < aggro && this.lineClear(pl, env.world);
     this.t += dt;
     switch (this.state) {
       case 'idle': {

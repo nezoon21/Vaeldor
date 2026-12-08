@@ -394,3 +394,7 @@ Ostatnia aktualizacja: 8.12.2026 (nowy układ Hollowmere, palisada, mapa świata
 ## Latarnie przy bramach i wieżach (8.12.2026)
 - Po uwagach właściciela zostały tylko 2 latarnie (po jednej przy bramie północnej i południowej, x=446). Więcej dopiero jako warianty grafik po resecie limitu.
 - NIE zrobione: skrzydła bram (otwarte/zamknięte), strażnicy na murach — wymagają nowej grafiki.
+
+## Linia wzroku wrogów i podpowiedź [E] (8.12.2026)
+- enemy.js: lineClear() próbkuje odcinek wróg–gracz co 10 px po kolizji świata; palisada/budynki blokują wykrycie (canSee).
+- style.css: #hud-hint przeniesiony na górę ekranu (top 14px), żeby nie zasłaniał wejść do budynków. Nie sprawdzone w przeglądarce.
