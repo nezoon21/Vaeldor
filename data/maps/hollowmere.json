@@ -2660,6 +2660,70 @@
     260,
     730
    ]
+  },
+  {
+   "sprite": "lamp",
+   "at": [
+    446,
+    132
+   ],
+   "name": "obj.lamp"
+  },
+  {
+   "sprite": "lamp",
+   "at": [
+    578,
+    132
+   ],
+   "name": "obj.lamp"
+  },
+  {
+   "sprite": "lamp",
+   "at": [
+    446,
+    644
+   ],
+   "name": "obj.lamp"
+  },
+  {
+   "sprite": "lamp",
+   "at": [
+    578,
+    644
+   ],
+   "name": "obj.lamp"
+  },
+  {
+   "sprite": "lamp",
+   "at": [
+    92,
+    150
+   ],
+   "name": "obj.lamp"
+  },
+  {
+   "sprite": "lamp",
+   "at": [
+    892,
+    150
+   ],
+   "name": "obj.lamp"
+  },
+  {
+   "sprite": "lamp",
+   "at": [
+    92,
+    654
+   ],
+   "name": "obj.lamp"
+  },
+  {
+   "sprite": "lamp",
+   "at": [
+    892,
+    654
+   ],
+   "name": "obj.lamp"
   }
  ],
  "decor": [
