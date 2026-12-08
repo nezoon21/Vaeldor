@@ -279,15 +279,16 @@ export function slotMedal(cv, w, h) {
     if (d > c - 1) P(x, y, '#0a0706');
     else if (d > c - 3) P(x, y, (x + y < w) ? (d > c - 2 ? '#fff0a0' : '#e0b030') : (d > c - 2 ? '#d09a30' : '#8a5a10'));
     else if (d > c - 4) P(x, y, '#0a0706');
-    else P(x, y, (x + y < w - 1 && d > c - 6) ? '#160e08' : ((x * 7 + y * 13) % 11 === 0 ? '#34241a' : '#2a1c12'));
+    else P(x, y, (x + y < w - 1 && d > c - 5.5) ? '#d2bc82' : ((x * 7 + y * 13) % 9 === 0 ? '#e0cc96' : '#ecdcab'));   // pergamin jak w panelach
   }
 }
 // Pas: skórzana taśma z żelaznymi nitami i przeszyciem, na której wiszą medaliony
 export function slotBelt(cv, w, h) {
   const { P, R } = cvp(cv, w, h);
-  R(0, 0, w, h, '#0a0706');
-  R(1, 1, w - 2, h - 2, '#4a3020');
-  R(1, 1, w - 2, 1, '#7a5030'); R(1, h - 2, w - 2, 1, '#2a180e');
-  for (let x = 3; x < w - 3; x += 2) { P(x, 3, '#2a180e'); P(x, h - 4, '#2a180e'); }   // przeszycie
-  for (const x of [3, w - 4]) { R(x - 1, Math.floor(h / 2) - 1, 3, 3, '#8a909e'); P(x - 1, Math.floor(h / 2) - 1, '#d8dce4'); P(x + 1, Math.floor(h / 2) + 1, '#464b58'); }
+  R(0, 0, w, h, '#1a0e08');
+  R(1, 1, w - 2, h - 2, '#a8682c');                        // brąz jak listwa paneli
+  R(1, 1, w - 2, 1, '#e6b070'); R(1, 2, w - 2, 1, '#c08038');
+  R(1, h - 3, w - 2, 1, '#7a4c1c'); R(1, h - 2, w - 2, 1, '#5a3416');
+  for (let x = 3; x < w - 3; x += 2) { P(x, 4, '#7a4c1c'); P(x, h - 5, '#7a4c1c'); }   // przeszycie
+  for (const x of [3, w - 4]) { R(x - 1, Math.floor(h / 2) - 1, 3, 3, '#e6b070'); P(x - 1, Math.floor(h / 2) - 1, '#fff0a0'); P(x + 1, Math.floor(h / 2) + 1, '#7a4c10'); }
 }

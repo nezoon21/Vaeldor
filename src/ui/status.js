@@ -9,8 +9,8 @@ import { Orb } from './orb.js';
 import { attachFrame, medal, compass, RIM, slotNiche, slotMedal, slotBelt } from './hudart.js';
 
 export const SLOT_COUNT = 5;
-// Wygląd slotów (obie ciemne): ?sloty=1 kamienna wnęka z narożnikami, ?sloty=2 medaliony na skórzanym pasie; zostanie jedna po wyborze
-const SV = new URLSearchParams(location.search).get('sloty') === '2' ? 2 : 1;
+// Wygląd slotów (obie ciemne): ?sloty=2 (domyślne) medaliony z pergaminem na pasie, ?sloty=1 stara ciemna wnęka
+const SV = new URLSearchParams(location.search).get('sloty') === '1' ? 1 : 2;
 const SLOT_DARK = SV === 2;
 document.body.classList.add(`sv${SV}`);
 const DIR_VEC = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
