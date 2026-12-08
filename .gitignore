@@ -1,0 +1,12 @@
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
+node_modules/
+.vscode/
+.claude/
+# kopie robocze sprzed zmian (historię trzyma git)
+backup/
+# zrzuty i porównania w głównym folderze (nie assety gry)
+/*.png
+/*.jpg

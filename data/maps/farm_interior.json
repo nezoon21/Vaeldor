@@ -1,0 +1,229 @@
+{
+ "id": "farm_interior",
+ "w": 16,
+ "h": 12,
+ "floor": "farm",
+ "legend": {
+  "#": "wall",
+  ".": "floor"
+ },
+ "ground": [
+  "################",
+  "################",
+  "################",
+  "#..............#",
+  "#..............#",
+  "#..............#",
+  "#..............#",
+  "#..............#",
+  "#..............#",
+  "#..............#",
+  "#..............#",
+  "########..######"
+ ],
+ "indoor": {
+  "ambient": 0.62,
+  "lights": [
+   [
+    104,
+    86,
+    70,
+    0.45
+   ],
+   [
+    176,
+    148,
+    44,
+    0.3
+   ],
+   [
+    60,
+    70,
+    50,
+    0.3
+   ],
+   [
+    200,
+    60,
+    50,
+    0.3
+   ]
+  ]
+ },
+ "regions": [],
+ "defaultRegion": "region.farmhouse",
+ "spawn": [
+  144,
+  168
+ ],
+ "exits": [
+  {
+   "rect": [
+    128,
+    180,
+    32,
+    12
+   ],
+   "to": "hollowmere",
+   "at": [
+    484,
+    416
+   ],
+   "facing": "down"
+  }
+ ],
+ "objects": [
+  {
+   "sprite": "farm_wall",
+   "at": [
+    128,
+    48
+   ],
+   "name": "obj.farm_wall",
+   "text": "text.farm_wall"
+  },
+  {
+   "sprite": "pantry",
+   "at": [
+    36,
+    84
+   ],
+   "name": "obj.pantry",
+   "text": "text.pantry"
+  },
+  {
+   "sprite": "farm_stove",
+   "at": [
+    104,
+    100
+   ],
+   "name": "obj.farm_stove",
+   "text": "text.farm_stove"
+  },
+  {
+   "sprite": "churn",
+   "at": [
+    68,
+    98
+   ],
+   "name": "obj.churn",
+   "text": "text.churn"
+  },
+  {
+   "sprite": "farm_bench",
+   "at": [
+    176,
+    100
+   ],
+   "name": "obj.farm_bench",
+   "text": "text.farm_bench"
+  },
+  {
+   "sprite": "farm_bed",
+   "at": [
+    226,
+    98
+   ],
+   "name": "obj.farm_bed",
+   "text": "text.farm_bed"
+  },
+  {
+   "sprite": "farm_counter",
+   "at": [
+    80,
+    160
+   ],
+   "name": "obj.farm_counter",
+   "text": "text.farm_counter"
+  },
+  {
+   "sprite": "harvest_crate",
+   "at": [
+    34,
+    118
+   ],
+   "name": "obj.harvest_crate",
+   "text": "text.harvest_crate"
+  },
+  {
+   "sprite": "harvest_crate",
+   "at": [
+    194,
+    128
+   ],
+   "name": "obj.harvest_crate",
+   "text": "text.harvest_crate"
+  },
+  {
+   "sprite": "seed_sacks",
+   "at": [
+    212,
+    146
+   ],
+   "name": "obj.seed_sacks",
+   "text": "text.seed_sacks"
+  },
+  {
+   "sprite": "grain_bin",
+   "at": [
+    226,
+    126
+   ],
+   "name": "obj.grain_bin",
+   "text": "text.grain_bin"
+  },
+  {
+   "sprite": "table1",
+   "at": [
+    176,
+    148
+   ]
+  },
+  {
+   "sprite": "stool",
+   "at": [
+    158,
+    154
+   ]
+  },
+  {
+   "sprite": "stool",
+   "at": [
+    196,
+    158
+   ]
+  },
+  {
+   "sprite": "sack",
+   "at": [
+    236,
+    168
+   ]
+  },
+  {
+   "sprite": "dog_sleep",
+   "at": [
+    112,
+    128
+   ],
+   "name": "obj.dog_sleep",
+   "text": "text.dog_sleep"
+  }
+ ],
+ "decor": [
+  {
+   "sprite": "rug",
+   "at": [
+    104,
+    132
+   ]
+  },
+  {
+   "sprite": "door_mat",
+   "at": [
+    144,
+    172
+   ]
+  }
+ ]
+}

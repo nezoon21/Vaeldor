@@ -1,0 +1,142 @@
+// Postać gracza: poziom, PD, atrybuty, rasa, klasa, zawody, Księga Czynów. Stan w flags.char (zapisywany z grą).
+// Liczby z dokumentu świata: 7 atrybutów, 5 wolnych punktów za poziom, 7 zawodów, MVP do poziomu 10.
+// ZAŁOŻENIA (dokument nie podaje liczb): start 5 w każdym atrybucie i poziom 1, krzywa PD, wzory zdrowia/many/kondycji,
+// progi rangi rasy, Ludzie jako domyślna rasa (kreatora postaci jeszcze nie ma).
+
+import { addItem, removeItem, count, ensureInv } from './economy.js';
+
+export const SLOTS = ['head', 'chest', 'legs', 'boots', 'weapon', 'offhand', 'amulet', 'ring'];
+const START_GEAR = { chest: 'linen_shirt', legs: 'wool_trousers', boots: 'leather_boots' };
+let ITEMS = {};
+const WEAR_LOSS = 0.4;
+export const setItemDefs = (defs) => { ITEMS = defs; };
+const WEIGHT_BY_CAT = { food: 0.3, goods: 0.5, material: 1, weapon: 1.5, armor: 1.5, jewel: 0.1, quest: 0.1 };
+export const itemWeight = (id) => ITEMS[id]?.w ?? WEIGHT_BY_CAT[ITEMS[id]?.cat] ?? 0.5;
+
+export const ATTRS = ['str', 'dex', 'int', 'con', 'per', 'cha', 'luck'];
+export const PROFESSIONS = ['mining', 'smithing', 'alchemy', 'cooking', 'farming', 'trade', 'taming'];
+export const MAX_LEVEL = 10;             // MVP; docelowo 50 + Przełamania
+export const POINTS_PER_LEVEL = 5;
+export const BASE_ATTR = 5;
+export const RACES = {                    // MVP: Ludzie i Durgowie; skill rasowy z dokumentu świata
+  human: { skill: 'race.human.skill' },
+  durg: { skill: 'race.durg.skill' },
+};
+
+export const xpToNext = (level) => 80 * level + 20 * level * level;       // PD potrzebne na wyjście z poziomu
+export const raceXpToNext = (rank) => 200 * rank;
+export const profXpToNext = (lvl) => 30 + 20 * lvl;
+
+export function ensureChar(flags) {
+  const c = flags.char = flags.char || {};
+  c.level = Number.isInteger(c.level) && c.level > 0 ? c.level : 1;
+  c.xp = c.xp > 0 ? c.xp : 0;
+  c.race = RACES[c.race] ? c.race : 'human';
+  c.raceRank = c.raceRank > 0 ? c.raceRank : 1;
+  c.raceXp = c.raceXp > 0 ? c.raceXp : 0;
+  c.cls = c.cls || null;                  // 'warrior' | 'mage' | 'archer' | null (przed wyborem)
+  c.title = c.title || null;
+  c.free = Number.isInteger(c.free) ? c.free : POINTS_PER_LEVEL * c.level;   // nowa postać: 5 punktów na start
+  c.attrs = c.attrs || {};
+  for (const a of ATTRS) c.attrs[a] = Number.isInteger(c.attrs[a]) ? c.attrs[a] : BASE_ATTR;
+  c.prof = c.prof || {};
+  for (const p of PROFESSIONS) {
+    const s = c.prof[p] = c.prof[p] || {};
+    s.lvl = s.lvl > 0 ? s.lvl : 1;
+    s.xp = s.xp > 0 ? s.xp : 0;
+  }
+  if (!c.equip || typeof c.equip !== 'object') c.equip = { ...START_GEAR };
+  for (const sl of SLOTS) if (c.equip[sl] && !ITEMS[c.equip[sl]] && Object.keys(ITEMS).length) delete c.equip[sl];
+  c.feats = Array.isArray(c.feats) ? c.feats : [];   // Księga Czynów: [{id, day}]
+  return c;
+}
+
+// Sprzęt: suma ataku, obrony, premii do atrybutów i wagi założonych przedmiotów
+export function gear(c) {
+  const g = { atk: 0, def: 0, weight: 0, bonus: {} };
+  for (const sl of SLOTS) {
+    const id = c.equip && c.equip[sl];
+    const it = id && ITEMS[id];
+    if (!it) continue;
+    const k = 1 - WEAR_LOSS * ((c.wear && c.wear[id]) || 0) / 100;          // zużycie (kuźnia): do -40% ataku/obrony
+    g.atk += (it.atk || 0) * k; g.def += (it.def || 0) * k; g.weight += itemWeight(id);
+    if (sl === 'weapon' && c.sharp && c.sharp.id === id && c.sharp.hits > 0) g.atk += c.sharp.bonus || 2;   // naostrzone u kowala
+    for (const [a, v] of Object.entries(it.bonus || {})) g.bonus[a] = (g.bonus[a] || 0) + v;
+  }
+  return g;
+}
+export const effAttr = (c, a) => c.attrs[a] + (gear(c).bonus[a] || 0);
+
+// Ciężar plecaka + założonego sprzętu (kg)
+export function carried(flags) {
+  const c = ensureChar(flags), inv = ensureInv(flags);
+  let w = gear(c).weight;
+  for (const [id, n] of Object.entries(inv.items)) w += itemWeight(id) * n;
+  return Math.round(w * 10) / 10;
+}
+
+// Zakłada przedmiot z plecaka (zdejmowany ze slotu wraca do plecaka). Zwraca false, gdy się nie da.
+export function equipItem(flags, id) {
+  const c = ensureChar(flags), inv = ensureInv(flags), it = ITEMS[id];
+  if (!it || !it.slot || !count(inv, id)) return false;
+  if (c.equip[it.slot]) addItem(inv, c.equip[it.slot], 1);
+  removeItem(inv, id, 1);
+  c.equip[it.slot] = id;
+  return true;
+}
+export function unequipSlot(flags, slot) {
+  const c = ensureChar(flags), inv = ensureInv(flags);
+  if (!c.equip[slot]) return false;
+  addItem(inv, c.equip[slot], 1);
+  delete c.equip[slot];
+  return true;
+}
+
+// Wartości pochodne (wzory do zrównoważenia przy walce); atrybuty liczone razem z premią ze sprzętu
+export function derived(c) {
+  const g = gear(c), e = (a) => c.attrs[a] + (g.bonus[a] || 0);
+  return {
+    hp: 50 + e('con') * 10 + c.level * 5,
+    mana: 20 + e('int') * 6 + c.level * 2,
+    stamina: 80 + e('con') * 4 + e('dex') * 2,
+    carry: 20 + e('str') * 3,
+    crit: Math.min(50, 2 + e('per') * 0.8 + e('luck') * 0.3),
+    atk: Math.round((1 + g.atk + e('str') * 0.5) * 10) / 10,
+    def: g.def,
+  };
+}
+
+// Dodaje PD (Ludzie: Determinacja +10%). Zwraca liczbę zdobytych poziomów i rang rasy.
+export function gainXp(flags, amount) {
+  const c = ensureChar(flags);
+  const gain = Math.max(0, Math.round(amount * (c.race === 'human' ? 1.1 : 1)));
+  let levels = 0, ranks = 0;
+  c.xp += gain;
+  while (c.level < MAX_LEVEL && c.xp >= xpToNext(c.level)) {
+    c.xp -= xpToNext(c.level);
+    c.level++; c.free += POINTS_PER_LEVEL; levels++;
+  }
+  if (c.level >= MAX_LEVEL) c.xp = Math.min(c.xp, xpToNext(c.level) - 1);
+  c.raceXp += gain;
+  while (c.raceRank < 10 && c.raceXp >= raceXpToNext(c.raceRank)) { c.raceXp -= raceXpToNext(c.raceRank); c.raceRank++; ranks++; }
+  return { gain, levels, ranks, level: c.level };
+}
+
+// Doświadczenie zawodu (rośnie przez wykonywanie, nie zabiera punktów)
+export function gainProf(flags, id, amount) {
+  const c = ensureChar(flags);
+  const p = c.prof[id];
+  if (!p) return 0;
+  let ups = 0;
+  p.xp += amount;
+  while (p.lvl < 100 && p.xp >= profXpToNext(p.lvl)) { p.xp -= profXpToNext(p.lvl); p.lvl++; ups++; }
+  return ups;
+}
+
+// Wpis do Księgi Czynów (tylko raz na id)
+export function addFeat(flags, id, day = 1) {
+  const c = ensureChar(flags);
+  if (c.feats.some((f) => f.id === id)) return false;
+  c.feats.push({ id, day });
+  return true;
+}

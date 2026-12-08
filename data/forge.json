@@ -1,0 +1,49 @@
+{
+ "hours": [
+  6,
+  19
+ ],
+ "recipes": [
+  {
+   "id": "iron_sword",
+   "mats": {
+    "iron_ingot": 3
+   },
+   "fee": 32,
+   "days": 3
+  },
+  {
+   "id": "war_axe",
+   "mats": {
+    "iron_ingot": 3
+   },
+   "fee": 36,
+   "days": 3
+  },
+  {
+   "id": "iron_shield",
+   "mats": {
+    "iron_ingot": 4
+   },
+   "fee": 28,
+   "days": 4
+  },
+  {
+   "id": "chain_vest",
+   "mats": {
+    "iron_ingot": 5
+   },
+   "fee": 58,
+   "days": 5
+  }
+ ],
+ "repairRate": 0.35,
+ "sharpenPrice": 4,
+ "sharpenHits": 20,
+ "sharpenBonus": 2,
+ "wear": {
+  "hit": 0.8,
+  "hurt": 1.4,
+  "maxLoss": 0.4
+ }
+}

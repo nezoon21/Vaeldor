@@ -1,0 +1,22 @@
+{
+ "forester": {
+  "npc": "forester", "map": "forester_interior", "gate": "forester", "bed": "cabin_bed",
+  "open": [[6, 9], [15, 17]],
+  "closed": [{"from": 9, "to": 15, "msg": "home.forester.door_out"}, {"from": 17, "to": 22, "msg": "home.forester.door_tavern"}],
+  "night": {"from": 22, "to": 6, "msg": "home.forester.door_night"},
+  "msgs": {"plain": "home.forester.greet_plain", "dislike": "home.forester.greet_dislike", "night": "home.forester.greet_night", "empty": "home.forester.greet_empty", "sleeping": "home.forester.sleeping"},
+  "bind": {"cabin_hearth": "fire", "cabin_bed": "bed", "cat_sleep": "cat"},
+  "steam": [38, 60], "head": [196, 72], "light": [44, 92, 84],
+  "anims": {"cook": 0.3, "repair": 0.17, "count": 0.35}
+ },
+ "guard": {
+  "npc": "guard", "map": "guard_interior", "gate": "guard", "bed": "guard_bunk",
+  "open": [[6, 21]],
+  "closed": [],
+  "night": {"from": 21, "to": 6, "msg": "home.guard.door_night"},
+  "msgs": {"plain": "home.guard.greet_plain", "dislike": "home.guard.greet_dislike", "night": "home.guard.greet_night", "empty": "home.guard.greet_empty", "sleeping": "home.guard.sleeping"},
+  "bind": {"guard_stove": "fire", "guard_bunk": "bed"},
+  "steam": [186, 67], "head": [36, 128], "light": [190, 90, 70],
+  "anims": {"cook": 0.3, "repair": 0.17, "count": 0.35}
+ }
+}

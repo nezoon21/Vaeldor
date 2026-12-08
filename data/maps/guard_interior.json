@@ -1,0 +1,181 @@
+{
+ "id": "guard_interior",
+ "w": 14,
+ "h": 12,
+ "floor": "guard",
+ "legend": {
+  "#": "wall",
+  ".": "floor"
+ },
+ "ground": [
+  "##############",
+  "##############",
+  "##############",
+  "#............#",
+  "#............#",
+  "#............#",
+  "#............#",
+  "#............#",
+  "#............#",
+  "#............#",
+  "#............#",
+  "######..######"
+ ],
+ "indoor": {
+  "ambient": 0.6,
+  "lights": [
+   [
+    190,
+    88,
+    60,
+    0.45
+   ],
+   [
+    86,
+    80,
+    50,
+    0.4
+   ],
+   [
+    16,
+    60,
+    40,
+    0.2
+   ],
+   [
+    186,
+    60,
+    40,
+    0.2
+   ]
+  ]
+ },
+ "regions": [],
+ "defaultRegion": "region.guardhouse",
+ "spawn": [
+  112,
+  164
+ ],
+ "exits": [
+  {
+   "rect": [
+    96,
+    180,
+    32,
+    12
+   ],
+   "to": "hollowmere",
+   "at": [
+    660,
+    252
+   ],
+   "facing": "down"
+  }
+ ],
+ "objects": [
+  {
+   "sprite": "guard_wall",
+   "at": [
+    112,
+    48
+   ],
+   "name": "obj.guard_wall",
+   "text": "text.guard_wall"
+  },
+  {
+   "sprite": "armor_stand",
+   "at": [
+    32,
+    102
+   ],
+   "name": "obj.guard_armor",
+   "text": "text.guard_armor"
+  },
+  {
+   "sprite": "guard_desk",
+   "at": [
+    86,
+    106
+   ],
+   "name": "obj.guard_desk",
+   "text": "text.guard_desk"
+  },
+  {
+   "sprite": "weapon_rack",
+   "at": [
+    144,
+    98
+   ],
+   "name": "obj.guard_rack",
+   "text": "text.guard_rack"
+  },
+  {
+   "sprite": "guard_stove",
+   "at": [
+    190,
+    100
+   ],
+   "name": "obj.guard_stove",
+   "text": "text.guard_stove"
+  },
+  {
+   "sprite": "guard_bunk",
+   "at": [
+    40,
+    164
+   ],
+   "name": "obj.guard_bunk",
+   "text": "text.guard_bunk"
+  },
+  {
+   "sprite": "guard_cell",
+   "at": [
+    182,
+    170
+   ],
+   "name": "obj.guard_cell",
+   "text": "text.guard_cell"
+  },
+  {
+   "sprite": "dummy",
+   "at": [
+    84,
+    158
+   ],
+   "name": "obj.dummy",
+   "text": "text.dummy"
+  },
+  {
+   "sprite": "crate",
+   "at": [
+    140,
+    160
+   ],
+   "name": "obj.guard_crate",
+   "text": "text.guard_crate"
+  },
+  {
+   "sprite": "barrel",
+   "at": [
+    158,
+    164
+   ]
+  }
+ ],
+ "decor": [
+  {
+   "sprite": "rug",
+   "at": [
+    116,
+    142
+   ]
+  },
+  {
+   "sprite": "door_mat",
+   "at": [
+    112,
+    172
+   ]
+  }
+ ]
+}

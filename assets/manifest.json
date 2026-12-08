@@ -1,0 +1,8651 @@
+{
+ "tile": 16,
+ "sprites": {
+  "tavern": {
+   "frames": [
+    "sprites/tavern.png"
+   ],
+   "w": 192,
+   "h": 132,
+   "foot": [
+    104,
+    132
+   ],
+   "base": [
+    -80,
+    -78,
+    160,
+    78
+   ],
+   "night": "sprites/tavern_night.png",
+   "kind": "building",
+   "fade": [
+    0,
+    70
+   ],
+   "door": [
+    73,
+    95
+   ],
+   "lights": [
+    [
+     84.5,
+     47,
+     20.2,
+     0.75
+    ],
+    [
+     141.9,
+     61,
+     21.6,
+     0.75
+    ],
+    [
+     35.1,
+     89,
+     26.2,
+     0.75
+    ],
+    [
+     83.9,
+     89,
+     33.1,
+     0.98
+    ],
+    [
+     159.0,
+     89,
+     28.6,
+     0.75
+    ],
+    [
+     44.5,
+     122,
+     38.4,
+     0.98
+    ],
+    [
+     135.0,
+     122,
+     38.4,
+     0.98
+    ],
+    [
+     102.5,
+     118,
+     18.0,
+     0.75
+    ]
+   ],
+   "wallX": [
+    24,
+    184
+   ],
+   "smoke": [
+    165,
+    0
+   ],
+   "shadow": {
+    "type": "building",
+    "x0": -80,
+    "x1": 80
+   }
+  },
+  "house": {
+   "frames": [
+    "sprites/house.png"
+   ],
+   "w": 122,
+   "h": 88,
+   "foot": [
+    61,
+    88
+   ],
+   "base": [
+    -56,
+    -50,
+    112,
+    50
+   ],
+   "night": "sprites/house_night.png",
+   "kind": "building",
+   "fade": [
+    0,
+    54
+   ],
+   "door": [
+    54,
+    68
+   ],
+   "lights": [
+    [
+     25.9,
+     76,
+     31.4,
+     0.98
+    ],
+    [
+     96.0,
+     76,
+     31.2,
+     0.98
+    ]
+   ],
+   "wallX": [
+    5,
+    117
+   ],
+   "smoke": [
+    94,
+    0
+   ],
+   "shadow": {
+    "type": "building",
+    "x0": -56,
+    "x1": 56
+   }
+  },
+  "smithy": {
+   "frames": [
+    "sprites/smithy.png"
+   ],
+   "w": 138,
+   "h": 96,
+   "foot": [
+    69,
+    96
+   ],
+   "base": [
+    -64,
+    -50,
+    128,
+    50
+   ],
+   "night": "sprites/smithy_night.png",
+   "kind": "building",
+   "fade": [
+    0,
+    60
+   ],
+   "door": [
+    39,
+    53
+   ],
+   "lights": [
+    [
+     115.4,
+     79,
+     38.4,
+     0.98
+    ],
+    [
+     22.1,
+     80,
+     26.2,
+     0.75
+    ]
+   ],
+   "wallX": [
+    5,
+    133
+   ],
+   "smoke": [
+    114,
+    0
+   ],
+   "shadow": {
+    "type": "building",
+    "x0": -64,
+    "x1": 64
+   }
+  },
+  "shop": {
+   "frames": [
+    "sprites/shop.png"
+   ],
+   "w": 122,
+   "h": 90,
+   "foot": [
+    61,
+    90
+   ],
+   "base": [
+    -56,
+    -52,
+    112,
+    52
+   ],
+   "night": "sprites/shop_night.png",
+   "kind": "building",
+   "fade": [
+    0,
+    52
+   ],
+   "door": [
+    87,
+    101
+   ],
+   "lights": [
+    [
+     36.9,
+     77,
+     17.0,
+     0.75
+    ],
+    [
+     56.9,
+     76,
+     16.1,
+     0.75
+    ],
+    [
+     67.5,
+     77,
+     19.2,
+     0.75
+    ],
+    [
+     14.7,
+     77,
+     15.6,
+     0.75
+    ],
+    [
+     15.5,
+     81,
+     15.8,
+     0.75
+    ],
+    [
+     30.0,
+     82,
+     17.5,
+     0.75
+    ],
+    [
+     44.0,
+     81,
+     15.8,
+     0.75
+    ]
+   ],
+   "wallX": [
+    5,
+    117
+   ],
+   "smoke": [
+    22,
+    0
+   ],
+   "shadow": {
+    "type": "building",
+    "x0": -56,
+    "x1": 56
+   }
+  },
+  "farmhouse": {
+   "frames": [
+    "sprites/farmhouse.png"
+   ],
+   "w": 122,
+   "h": 86,
+   "foot": [
+    61,
+    86
+   ],
+   "base": [
+    -56,
+    -50,
+    112,
+    50
+   ],
+   "night": "sprites/farmhouse_night.png",
+   "kind": "building",
+   "fade": [
+    0,
+    54
+   ],
+   "door": [
+    46,
+    59
+   ],
+   "lights": [
+    [
+     23.6,
+     75,
+     26.9,
+     0.75
+    ],
+    [
+     74.5,
+     75,
+     27.8,
+     0.75
+    ]
+   ],
+   "wallX": [
+    5,
+    117
+   ],
+   "smoke": [
+    26,
+    0
+   ],
+   "shadow": {
+    "type": "building",
+    "x0": -56,
+    "x1": 56
+   }
+  },
+  "guardhouse": {
+   "frames": [
+    "sprites/guardhouse.png"
+   ],
+   "w": 106,
+   "h": 92,
+   "foot": [
+    53,
+    92
+   ],
+   "base": [
+    -48,
+    -52,
+    96,
+    52
+   ],
+   "night": "sprites/guardhouse_night.png",
+   "kind": "building",
+   "fade": [
+    0,
+    46
+   ],
+   "door": [
+    32,
+    46
+   ],
+   "lights": [
+    [
+     85.8,
+     73,
+     20.2,
+     0.75
+    ],
+    [
+     91.0,
+     73,
+     18.2,
+     0.75
+    ],
+    [
+     52.5,
+     71,
+     18.0,
+     0.75
+    ]
+   ],
+   "wallX": [
+    5,
+    101
+   ],
+   "smoke": [
+    84,
+    0
+   ],
+   "shadow": {
+    "type": "building",
+    "x0": -48,
+    "x1": 48
+   }
+  },
+  "oak0": {
+   "frames": [
+    "sprites/oak0.png"
+   ],
+   "w": 48,
+   "h": 56,
+   "foot": [
+    24,
+    56
+   ],
+   "base": [
+    -3,
+    -3,
+    6,
+    3
+   ],
+   "kind": "tree",
+   "fade": [
+    0,
+    42
+   ],
+   "shadow": {
+    "type": "ellipse",
+    "dx": 5,
+    "dy": -1,
+    "rx": 15.4,
+    "ry": 4.5
+   }
+  },
+  "oak1": {
+   "frames": [
+    "sprites/oak1.png"
+   ],
+   "w": 52,
+   "h": 54,
+   "foot": [
+    27,
+    54
+   ],
+   "base": [
+    -3,
+    -3,
+    6,
+    3
+   ],
+   "kind": "tree",
+   "fade": [
+    0,
+    40
+   ],
+   "shadow": {
+    "type": "ellipse",
+    "dx": 5,
+    "dy": -1,
+    "rx": 16.6,
+    "ry": 4.5
+   }
+  },
+  "oak2": {
+   "frames": [
+    "sprites/oak2.png"
+   ],
+   "w": 44,
+   "h": 62,
+   "foot": [
+    22,
+    62
+   ],
+   "base": [
+    -3,
+    -3,
+    6,
+    3
+   ],
+   "kind": "tree",
+   "fade": [
+    0,
+    48
+   ],
+   "shadow": {
+    "type": "ellipse",
+    "dx": 5,
+    "dy": -1,
+    "rx": 14.1,
+    "ry": 4.5
+   }
+  },
+  "oak3": {
+   "frames": [
+    "sprites/oak3.png"
+   ],
+   "w": 48,
+   "h": 56,
+   "foot": [
+    24,
+    56
+   ],
+   "base": [
+    -3,
+    -3,
+    6,
+    3
+   ],
+   "kind": "tree",
+   "fade": [
+    0,
+    42
+   ],
+   "shadow": {
+    "type": "ellipse",
+    "dx": 5,
+    "dy": -1,
+    "rx": 15.4,
+    "ry": 4.5
+   }
+  },
+  "pine0": {
+   "frames": [
+    "sprites/pine0.png"
+   ],
+   "w": 32,
+   "h": 64,
+   "foot": [
+    16,
+    64
+   ],
+   "base": [
+    -3,
+    -3,
+    6,
+    3
+   ],
+   "kind": "tree",
+   "fade": [
+    0,
+    52
+   ],
+   "shadow": {
+    "type": "ellipse",
+    "dx": 5,
+    "dy": -1,
+    "rx": 10.2,
+    "ry": 4.5
+   }
+  },
+  "pine1": {
+   "frames": [
+    "sprites/pine1.png"
+   ],
+   "w": 32,
+   "h": 64,
+   "foot": [
+    16,
+    64
+   ],
+   "base": [
+    -3,
+    -3,
+    6,
+    3
+   ],
+   "kind": "tree",
+   "fade": [
+    0,
+    52
+   ],
+   "shadow": {
+    "type": "ellipse",
+    "dx": 5,
+    "dy": -1,
+    "rx": 10.2,
+    "ry": 4.5
+   }
+  },
+  "pine2": {
+   "frames": [
+    "sprites/pine2.png"
+   ],
+   "w": 32,
+   "h": 64,
+   "foot": [
+    16,
+    64
+   ],
+   "base": [
+    -3,
+    -3,
+    6,
+    3
+   ],
+   "kind": "tree",
+   "fade": [
+    0,
+    52
+   ],
+   "shadow": {
+    "type": "ellipse",
+    "dx": 5,
+    "dy": -1,
+    "rx": 10.2,
+    "ry": 4.5
+   }
+  },
+  "birch0": {
+   "frames": [
+    "sprites/birch0.png"
+   ],
+   "w": 34,
+   "h": 56,
+   "foot": [
+    16,
+    56
+   ],
+   "base": [
+    -3,
+    -3,
+    5,
+    3
+   ],
+   "kind": "tree",
+   "fade": [
+    0,
+    40
+   ],
+   "shadow": {
+    "type": "ellipse",
+    "dx": 5,
+    "dy": -1,
+    "rx": 10.9,
+    "ry": 4.5
+   }
+  },
+  "birch1": {
+   "frames": [
+    "sprites/birch1.png"
+   ],
+   "w": 34,
+   "h": 56,
+   "foot": [
+    16,
+    56
+   ],
+   "base": [
+    -3,
+    -3,
+    5,
+    3
+   ],
+   "kind": "tree",
+   "fade": [
+    0,
+    40
+   ],
+   "shadow": {
+    "type": "ellipse",
+    "dx": 5,
+    "dy": -1,
+    "rx": 10.9,
+    "ry": 4.5
+   }
+  },
+  "birch2": {
+   "frames": [
+    "sprites/birch2.png"
+   ],
+   "w": 34,
+   "h": 56,
+   "foot": [
+    16,
+    56
+   ],
+   "base": [
+    -3,
+    -3,
+    5,
+    3
+   ],
+   "kind": "tree",
+   "fade": [
+    0,
+    40
+   ],
+   "shadow": {
+    "type": "ellipse",
+    "dx": 5,
+    "dy": -1,
+    "rx": 10.9,
+    "ry": 4.5
+   }
+  },
+  "birch3": {
+   "frames": [
+    "sprites/birch3.png"
+   ],
+   "w": 34,
+   "h": 56,
+   "foot": [
+    16,
+    56
+   ],
+   "base": [
+    -3,
+    -3,
+    5,
+    3
+   ],
+   "kind": "tree",
+   "fade": [
+    0,
+    40
+   ],
+   "shadow": {
+    "type": "ellipse",
+    "dx": 5,
+    "dy": -1,
+    "rx": 10.9,
+    "ry": 4.5
+   }
+  },
+  "dead_tree0": {
+   "frames": [
+    "sprites/dead_tree0.png"
+   ],
+   "w": 40,
+   "h": 50,
+   "foot": [
+    20,
+    50
+   ],
+   "base": [
+    -3,
+    -3,
+    6,
+    3
+   ],
+   "kind": "tree",
+   "fade": [
+    0,
+    40
+   ],
+   "shadow": {
+    "type": "ellipse",
+    "dx": 5,
+    "dy": -1,
+    "rx": 12.8,
+    "ry": 4.5
+   }
+  },
+  "bush0": {
+   "frames": [
+    "sprites/bush0.png"
+   ],
+   "w": 24,
+   "h": 17,
+   "foot": [
+    12,
+    17
+   ],
+   "base": [
+    -7,
+    -5,
+    14,
+    5
+   ],
+   "shadow": {
+    "type": "ellipse",
+    "dx": 3,
+    "dy": 0,
+    "rx": 9,
+    "ry": 3
+   }
+  },
+  "bush1": {
+   "frames": [
+    "sprites/bush1.png"
+   ],
+   "w": 24,
+   "h": 17,
+   "foot": [
+    12,
+    17
+   ],
+   "base": [
+    -7,
+    -5,
+    14,
+    5
+   ],
+   "shadow": {
+    "type": "ellipse",
+    "dx": 3,
+    "dy": 0,
+    "rx": 9,
+    "ry": 3
+   }
+  },
+  "bush2": {
+   "frames": [
+    "sprites/bush2.png"
+   ],
+   "w": 24,
+   "h": 17,
+   "foot": [
+    12,
+    17
+   ],
+   "base": [
+    -7,
+    -5,
+    14,
+    5
+   ],
+   "shadow": {
+    "type": "ellipse",
+    "dx": 3,
+    "dy": 0,
+    "rx": 9,
+    "ry": 3
+   }
+  },
+  "bush3": {
+   "frames": [
+    "sprites/bush3.png"
+   ],
+   "w": 24,
+   "h": 17,
+   "foot": [
+    12,
+    17
+   ],
+   "base": [
+    -7,
+    -5,
+    14,
+    5
+   ],
+   "shadow": {
+    "type": "ellipse",
+    "dx": 3,
+    "dy": 0,
+    "rx": 9,
+    "ry": 3
+   }
+  },
+  "rock_small0": {
+   "frames": [
+    "sprites/rock_small0.png"
+   ],
+   "w": 10,
+   "h": 8,
+   "foot": [
+    5,
+    8
+   ],
+   "base": [
+    -4,
+    -4,
+    8,
+    4
+   ],
+   "shadow": {
+    "type": "ellipse",
+    "dx": 3,
+    "dy": 0,
+    "rx": 4.5,
+    "ry": 2.5
+   }
+  },
+  "rock_small1": {
+   "frames": [
+    "sprites/rock_small1.png"
+   ],
+   "w": 10,
+   "h": 8,
+   "foot": [
+    6,
+    8
+   ],
+   "base": [
+    -4,
+    -4,
+    8,
+    4
+   ],
+   "shadow": {
+    "type": "ellipse",
+    "dx": 3,
+    "dy": 0,
+    "rx": 4.5,
+    "ry": 2.5
+   }
+  },
+  "rock_medium0": {
+   "frames": [
+    "sprites/rock_medium0.png"
+   ],
+   "w": 15,
+   "h": 11,
+   "foot": [
+    8,
+    11
+   ],
+   "base": [
+    -6,
+    -5,
+    12,
+    5
+   ],
+   "shadow": {
+    "type": "ellipse",
+    "dx": 3,
+    "dy": 0,
+    "rx": 6.8,
+    "ry": 2.5
+   }
+  },
+  "rock_medium1": {
+   "frames": [
+    "sprites/rock_medium1.png"
+   ],
+   "w": 15,
+   "h": 11,
+   "foot": [
+    7,
+    11
+   ],
+   "base": [
+    -6,
+    -5,
+    12,
+    5
+   ],
+   "shadow": {
+    "type": "ellipse",
+    "dx": 3,
+    "dy": 0,
+    "rx": 6.8,
+    "ry": 2.5
+   }
+  },
+  "rock_large0": {
+   "frames": [
+    "sprites/rock_large0.png"
+   ],
+   "w": 22,
+   "h": 16,
+   "foot": [
+    11,
+    16
+   ],
+   "base": [
+    -9,
+    -7,
+    18,
+    7
+   ],
+   "shadow": {
+    "type": "ellipse",
+    "dx": 3,
+    "dy": 0,
+    "rx": 9.9,
+    "ry": 2.5
+   }
+  },
+  "rock_large1": {
+   "frames": [
+    "sprites/rock_large1.png"
+   ],
+   "w": 22,
+   "h": 16,
+   "foot": [
+    12,
+    16
+   ],
+   "base": [
+    -9,
+    -7,
+    18,
+    7
+   ],
+   "shadow": {
+    "type": "ellipse",
+    "dx": 3,
+    "dy": 0,
+    "rx": 9.9,
+    "ry": 2.5
+   }
+  },
+  "boulder0": {
+   "frames": [
+    "sprites/boulder0.png"
+   ],
+   "w": 30,
+   "h": 22,
+   "foot": [
+    16,
+    22
+   ],
+   "base": [
+    -12,
+    -8,
+    24,
+    8
+   ],
+   "shadow": {
+    "type": "ellipse",
+    "dx": 4,
+    "dy": 0,
+    "rx": 14,
+    "ry": 4
+   }
+  },
+  "stump0": {
+   "frames": [
+    "sprites/stump0.png"
+   ],
+   "w": 22,
+   "h": 18,
+   "foot": [
+    11,
+    18
+   ],
+   "base": [
+    -7,
+    -5,
+    14,
+    5
+   ],
+   "shadow": {
+    "type": "ellipse",
+    "dx": 4,
+    "dy": 0,
+    "rx": 9,
+    "ry": 3
+   }
+  },
+  "log0": {
+   "frames": [
+    "sprites/log0.png"
+   ],
+   "w": 30,
+   "h": 14,
+   "foot": [
+    14,
+    13
+   ],
+   "base": [
+    -13,
+    -5,
+    26,
+    5
+   ],
+   "shadow": {
+    "type": "ellipse",
+    "dx": 4,
+    "dy": 0,
+    "rx": 13,
+    "ry": 3
+   }
+  },
+  "tallgrass0": {
+   "frames": [
+    "sprites/tallgrass0.png"
+   ],
+   "w": 16,
+   "h": 16,
+   "foot": [
+    8,
+    16
+   ],
+   "base": null,
+   "flat": true
+  },
+  "mushrooms0": {
+   "frames": [
+    "sprites/mushrooms0.png"
+   ],
+   "w": 16,
+   "h": 16,
+   "foot": [
+    8,
+    16
+   ],
+   "base": null,
+   "flat": true
+  },
+  "flowers_r0": {
+   "frames": [
+    "sprites/flowers_r0.png"
+   ],
+   "w": 16,
+   "h": 16,
+   "foot": [
+    8,
+    16
+   ],
+   "base": null,
+   "flat": true
+  },
+  "flowers_y0": {
+   "frames": [
+    "sprites/flowers_y0.png"
+   ],
+   "w": 16,
+   "h": 16,
+   "foot": [
+    8,
+    16
+   ],
+   "base": null,
+   "flat": true
+  },
+  "flowers_w0": {
+   "frames": [
+    "sprites/flowers_w0.png"
+   ],
+   "w": 16,
+   "h": 16,
+   "foot": [
+    8,
+    16
+   ],
+   "base": null,
+   "flat": true
+  },
+  "flowers_b0": {
+   "frames": [
+    "sprites/flowers_b0.png"
+   ],
+   "w": 16,
+   "h": 16,
+   "foot": [
+    8,
+    16
+   ],
+   "base": null,
+   "flat": true
+  },
+  "tallgrass1": {
+   "frames": [
+    "sprites/tallgrass1.png"
+   ],
+   "w": 16,
+   "h": 16,
+   "foot": [
+    8,
+    16
+   ],
+   "base": null,
+   "flat": true
+  },
+  "mushrooms1": {
+   "frames": [
+    "sprites/mushrooms1.png"
+   ],
+   "w": 16,
+   "h": 16,
+   "foot": [
+    8,
+    16
+   ],
+   "base": null,
+   "flat": true
+  },
+  "flowers_r1": {
+   "frames": [
+    "sprites/flowers_r1.png"
+   ],
+   "w": 16,
+   "h": 16,
+   "foot": [
+    8,
+    16
+   ],
+   "base": null,
+   "flat": true
+  },
+  "flowers_y1": {
+   "frames": [
+    "sprites/flowers_y1.png"
+   ],
+   "w": 16,
+   "h": 16,
+   "foot": [
+    8,
+    16
+   ],
+   "base": null,
+   "flat": true
+  },
+  "flowers_w1": {
+   "frames": [
+    "sprites/flowers_w1.png"
+   ],
+   "w": 16,
+   "h": 16,
+   "foot": [
+    8,
+    16
+   ],
+   "base": null,
+   "flat": true
+  },
+  "flowers_b1": {
+   "frames": [
+    "sprites/flowers_b1.png"
+   ],
+   "w": 16,
+   "h": 16,
+   "foot": [
+    8,
+    16
+   ],
+   "base": null,
+   "flat": true
+  },
+  "tallgrass2": {
+   "frames": [
+    "sprites/tallgrass2.png"
+   ],
+   "w": 16,
+   "h": 16,
+   "foot": [
+    10,
+    16
+   ],
+   "base": null,
+   "flat": true
+  },
+  "mushrooms2": {
+   "frames": [
+    "sprites/mushrooms2.png"
+   ],
+   "w": 16,
+   "h": 16,
+   "foot": [
+    9,
+    16
+   ],
+   "base": null,
+   "flat": true
+  },
+  "flowers_r2": {
+   "frames": [
+    "sprites/flowers_r2.png"
+   ],
+   "w": 16,
+   "h": 16,
+   "foot": [
+    8,
+    16
+   ],
+   "base": null,
+   "flat": true
+  },
+  "flowers_y2": {
+   "frames": [
+    "sprites/flowers_y2.png"
+   ],
+   "w": 16,
+   "h": 16,
+   "foot": [
+    8,
+    16
+   ],
+   "base": null,
+   "flat": true
+  },
+  "flowers_w2": {
+   "frames": [
+    "sprites/flowers_w2.png"
+   ],
+   "w": 16,
+   "h": 16,
+   "foot": [
+    8,
+    16
+   ],
+   "base": null,
+   "flat": true
+  },
+  "flowers_b2": {
+   "frames": [
+    "sprites/flowers_b2.png"
+   ],
+   "w": 16,
+   "h": 16,
+   "foot": [
+    8,
+    16
+   ],
+   "base": null,
+   "flat": true
+  },
+  "well": {
+   "frames": [
+    "sprites/well.png"
+   ],
+   "w": 34,
+   "h": 52,
+   "foot": [
+    17,
+    51
+   ],
+   "base": [
+    -13,
+    -10,
+    26,
+    10
+   ],
+   "shadow": {
+    "type": "ellipse",
+    "dx": 4,
+    "dy": 0,
+    "rx": 16,
+    "ry": 4
+   },
+   "allowOnPath": true,
+   "kind": "well"
+  },
+  "cart": {
+   "frames": [
+    "sprites/cart.png"
+   ],
+   "w": 46,
+   "h": 32,
+   "foot": [
+    23,
+    32
+   ],
+   "base": [
+    -19,
+    -7,
+    38,
+    7
+   ],
+   "shadow": {
+    "type": "ellipse",
+    "dx": 4,
+    "dy": 0,
+    "rx": 20,
+    "ry": 4
+   }
+  },
+  "barrel_stack": {
+   "frames": [
+    "sprites/barrel_stack.png"
+   ],
+   "w": 28,
+   "h": 26,
+   "foot": [
+    14,
+    26
+   ],
+   "base": [
+    -12,
+    -8,
+    24,
+    8
+   ],
+   "shadow": {
+    "type": "ellipse",
+    "dx": 4,
+    "dy": 0,
+    "rx": 12,
+    "ry": 3
+   }
+  },
+  "signpost": {
+   "frames": [
+    "sprites/signpost.png"
+   ],
+   "w": 24,
+   "h": 30,
+   "foot": [
+    12,
+    30
+   ],
+   "base": [
+    -2,
+    -3,
+    4,
+    3
+   ],
+   "shadow": {
+    "type": "ellipse",
+    "dx": 4,
+    "dy": 0,
+    "rx": 6,
+    "ry": 2
+   },
+   "kind": "sign"
+  },
+  "barrel": {
+   "frames": [
+    "sprites/barrel.png"
+   ],
+   "w": 14,
+   "h": 18,
+   "foot": [
+    7,
+    18
+   ],
+   "base": [
+    -6,
+    -5,
+    12,
+    5
+   ],
+   "shadow": {
+    "type": "ellipse",
+    "dx": 3,
+    "dy": 0,
+    "rx": 7,
+    "ry": 2.5
+   }
+  },
+  "crate": {
+   "frames": [
+    "sprites/crate.png"
+   ],
+   "w": 16,
+   "h": 17,
+   "foot": [
+    8,
+    17
+   ],
+   "base": [
+    -7,
+    -6,
+    14,
+    6
+   ],
+   "shadow": {
+    "type": "ellipse",
+    "dx": 3,
+    "dy": 0,
+    "rx": 8,
+    "ry": 2.5
+   }
+  },
+  "sack": {
+   "frames": [
+    "sprites/sack.png"
+   ],
+   "w": 13,
+   "h": 15,
+   "foot": [
+    6,
+    15
+   ],
+   "base": [
+    -6,
+    -4,
+    12,
+    4
+   ],
+   "shadow": {
+    "type": "ellipse",
+    "dx": 3,
+    "dy": 0,
+    "rx": 7,
+    "ry": 2
+   }
+  },
+  "fence_h": {
+   "frames": [
+    "sprites/fence_h.png"
+   ],
+   "w": 16,
+   "h": 16,
+   "foot": [
+    8,
+    16
+   ],
+   "base": [
+    -8,
+    -4,
+    16,
+    4
+   ],
+   "kind": "fence"
+  },
+  "fence_v": {
+   "frames": [
+    "sprites/fence_v.png"
+   ],
+   "w": 16,
+   "h": 16,
+   "foot": [
+    8,
+    16
+   ],
+   "base": [
+    -3,
+    -16,
+    6,
+    16
+   ],
+   "kind": "fence"
+  },
+  "fence_post": {
+   "frames": [
+    "sprites/fence_post.png"
+   ],
+   "w": 16,
+   "h": 16,
+   "foot": [
+    8,
+    16
+   ],
+   "base": [
+    -3,
+    -4,
+    6,
+    4
+   ],
+   "kind": "fence"
+  },
+  "lamp": {
+   "frames": [
+    "sprites/lamp_0.png",
+    "sprites/lamp_1.png",
+    "sprites/lamp_2.png"
+   ],
+   "w": 14,
+   "h": 42,
+   "foot": [
+    7,
+    42
+   ],
+   "base": [
+    -4,
+    -3,
+    8,
+    3
+   ],
+   "kind": "lamp",
+   "emissiveAlways": true,
+   "lights": [
+    [
+     7,
+     9,
+     60,
+     1.15
+    ]
+   ],
+   "shadow": {
+    "type": "ellipse",
+    "dx": 4,
+    "dy": 0,
+    "rx": 5,
+    "ry": 2
+   }
+  },
+  "tavern_wall": {
+   "frames": [
+    "sprites/tavern_wall.png"
+   ],
+   "w": 256,
+   "h": 48,
+   "foot": [
+    128,
+    48
+   ],
+   "base": [
+    -128,
+    -10,
+    256,
+    10
+   ],
+   "night": "sprites/tavern_wall_night.png",
+   "kind": "wall",
+   "emissiveAlways": true,
+   "lights": [
+    [
+     116.0,
+     25,
+     41.6,
+     0.91
+    ],
+    [
+     148.0,
+     25,
+     41.6,
+     0.91
+    ],
+    [
+     62.8,
+     17,
+     16.6,
+     0.7
+    ],
+    [
+     100.8,
+     17,
+     16.6,
+     0.7
+    ],
+    [
+     170.8,
+     17,
+     16.6,
+     0.7
+    ]
+   ]
+  },
+  "room_wall": {
+   "frames": [
+    "sprites/room_wall.png"
+   ],
+   "w": 128,
+   "h": 48,
+   "foot": [
+    64,
+    48
+   ],
+   "base": [
+    -64,
+    -10,
+    128,
+    10
+   ],
+   "night": "sprites/room_wall_night.png",
+   "kind": "wall",
+   "emissiveAlways": true,
+   "lights": [
+    [
+     64.0,
+     25,
+     41.6,
+     0.91
+    ],
+    [
+     100.8,
+     17,
+     16.6,
+     0.7
+    ]
+   ]
+  },
+  "fireplace": {
+   "frames": [
+    "sprites/fireplace_0.png",
+    "sprites/fireplace_1.png",
+    "sprites/fireplace_2.png"
+   ],
+   "w": 48,
+   "h": 56,
+   "foot": [
+    24,
+    56
+   ],
+   "base": [
+    -24,
+    -14,
+    48,
+    14
+   ],
+   "kind": "fireplace",
+   "emissiveAlways": true,
+   "lights": [
+    [
+     24,
+     46,
+     120,
+     1.5
+    ],
+    [
+     24,
+     50,
+     50,
+     0.6
+    ]
+   ]
+  },
+  "bar_counter": {
+   "frames": [
+    "sprites/bar_counter.png"
+   ],
+   "w": 96,
+   "h": 35,
+   "foot": [
+    48,
+    35
+   ],
+   "base": [
+    -48,
+    -14,
+    96,
+    14
+   ],
+   "shadow": {
+    "type": "ellipse",
+    "dx": 3,
+    "dy": 0,
+    "rx": 50,
+    "ry": 3
+   },
+   "kind": "bar"
+  },
+  "keg_rack": {
+   "frames": [
+    "sprites/keg_rack.png"
+   ],
+   "w": 48,
+   "h": 30,
+   "foot": [
+    24,
+    30
+   ],
+   "base": [
+    -23,
+    -8,
+    46,
+    8
+   ]
+  },
+  "table0": {
+   "frames": [
+    "sprites/table0.png"
+   ],
+   "w": 32,
+   "h": 24,
+   "foot": [
+    16,
+    24
+   ],
+   "base": [
+    -12,
+    -8,
+    24,
+    8
+   ],
+   "kind": "table",
+   "emissiveAlways": true,
+   "lights": [
+    [
+     12,
+     2,
+     36,
+     0.8
+    ]
+   ],
+   "shadow": {
+    "type": "ellipse",
+    "dx": 2,
+    "dy": -2,
+    "rx": 14,
+    "ry": 4
+   }
+  },
+  "table1": {
+   "frames": [
+    "sprites/table1.png"
+   ],
+   "w": 32,
+   "h": 24,
+   "foot": [
+    16,
+    24
+   ],
+   "base": [
+    -12,
+    -8,
+    24,
+    8
+   ],
+   "kind": "table",
+   "emissiveAlways": true,
+   "lights": [
+    [
+     13,
+     2,
+     36,
+     0.8
+    ]
+   ],
+   "shadow": {
+    "type": "ellipse",
+    "dx": 2,
+    "dy": -2,
+    "rx": 14,
+    "ry": 4
+   }
+  },
+  "bed": {
+   "frames": [
+    "sprites/bed.png"
+   ],
+   "w": 36,
+   "h": 40,
+   "foot": [
+    18,
+    40
+   ],
+   "base": [
+    -16,
+    -22,
+    32,
+    22
+   ],
+   "shadow": {
+    "type": "ellipse",
+    "dx": 2,
+    "dy": 0,
+    "rx": 17,
+    "ry": 3
+   },
+   "kind": "bed"
+  },
+  "chest": {
+   "frames": [
+    "sprites/chest.png"
+   ],
+   "w": 24,
+   "h": 18,
+   "foot": [
+    12,
+    18
+   ],
+   "base": [
+    -10,
+    -8,
+    20,
+    8
+   ],
+   "shadow": {
+    "type": "ellipse",
+    "dx": 1,
+    "dy": 0,
+    "rx": 11,
+    "ry": 2.5
+   },
+   "kind": "chest"
+  },
+  "stairs": {
+   "frames": [
+    "sprites/stairs.png"
+   ],
+   "w": 40,
+   "h": 56,
+   "foot": [
+    36,
+    54
+   ],
+   "base": [
+    -15,
+    -10,
+    30,
+    10
+   ],
+   "kind": "stairs"
+  },
+  "stool": {
+   "frames": [
+    "sprites/stool.png"
+   ],
+   "w": 12,
+   "h": 13,
+   "foot": [
+    6,
+    13
+   ],
+   "base": [
+    -4,
+    -4,
+    8,
+    4
+   ],
+   "shadow": {
+    "type": "ellipse",
+    "dx": 2,
+    "dy": 0,
+    "rx": 5,
+    "ry": 2
+   }
+  },
+  "bench": {
+   "frames": [
+    "sprites/bench.png"
+   ],
+   "w": 40,
+   "h": 14,
+   "foot": [
+    20,
+    14
+   ],
+   "base": [
+    -18,
+    -5,
+    36,
+    5
+   ],
+   "shadow": {
+    "type": "ellipse",
+    "dx": 2,
+    "dy": 0,
+    "rx": 19,
+    "ry": 2.5
+   }
+  },
+  "rug": {
+   "frames": [
+    "sprites/rug.png"
+   ],
+   "w": 64,
+   "h": 40,
+   "foot": [
+    32,
+    40
+   ],
+   "base": null,
+   "flat": true
+  },
+  "door_mat": {
+   "frames": [
+    "sprites/door_mat.png"
+   ],
+   "w": 32,
+   "h": 10,
+   "foot": [
+    16,
+    10
+   ],
+   "base": null,
+   "flat": true
+  },
+  "shop_wall": {
+   "frames": [
+    "sprites/shop_wall.png"
+   ],
+   "w": 256,
+   "h": 48,
+   "foot": [
+    128,
+    48
+   ],
+   "base": [
+    -128,
+    -10,
+    256,
+    10
+   ],
+   "night": "sprites/shop_wall_night.png",
+   "kind": "wall",
+   "emissiveAlways": true,
+   "lights": [
+    [
+     60.0,
+     25,
+     41.6,
+     0.91
+    ],
+    [
+     147.5,
+     25,
+     41.6,
+     0.91
+    ]
+   ]
+  },
+  "st_fruit": {
+   "frames": [
+    "sprites/st_fruit.png"
+   ],
+   "w": 60,
+   "h": 40,
+   "foot": [
+    24,
+    40
+   ],
+   "base": [
+    -26,
+    -10,
+    52,
+    10
+   ],
+   "shadow": {
+    "type": "ellipse",
+    "dx": 2,
+    "dy": 0,
+    "rx": 28,
+    "ry": 3
+   },
+   "kind": "stall",
+   "tag": [
+    51,
+    5,
+    7,
+    7
+   ]
+  },
+  "st_bread": {
+   "frames": [
+    "sprites/st_bread.png"
+   ],
+   "w": 46,
+   "h": 54,
+   "foot": [
+    23,
+    54
+   ],
+   "base": [
+    -19,
+    -10,
+    38,
+    10
+   ],
+   "kind": "stall"
+  },
+  "st_goods": {
+   "frames": [
+    "sprites/st_goods.png"
+   ],
+   "w": 54,
+   "h": 44,
+   "foot": [
+    28,
+    44
+   ],
+   "base": [
+    -23,
+    -10,
+    46,
+    10
+   ],
+   "kind": "stall"
+  },
+  "st_clothes": {
+   "frames": [
+    "sprites/st_clothes.png"
+   ],
+   "w": 58,
+   "h": 58,
+   "foot": [
+    29,
+    58
+   ],
+   "base": [
+    -26,
+    -10,
+    52,
+    10
+   ],
+   "kind": "stall"
+  },
+  "st_arms": {
+   "frames": [
+    "sprites/st_arms.png"
+   ],
+   "w": 48,
+   "h": 58,
+   "foot": [
+    24,
+    58
+   ],
+   "base": [
+    -20,
+    -10,
+    40,
+    10
+   ],
+   "kind": "stall"
+  },
+  "kredens": {
+   "frames": [
+    "sprites/kredens.png"
+   ],
+   "w": 22,
+   "h": 60,
+   "foot": [
+    11,
+    60
+   ],
+   "base": [
+    -10,
+    -48,
+    20,
+    48
+   ],
+   "kind": "cupboard"
+  },
+  "shop_counter": {
+   "frames": [
+    "sprites/shop_counter.png"
+   ],
+   "w": 112,
+   "h": 46,
+   "foot": [
+    56,
+    46
+   ],
+   "base": [
+    -56,
+    -14,
+    112,
+    14
+   ],
+   "kind": "counter",
+   "shadow": {
+    "type": "ellipse",
+    "dx": 3,
+    "dy": 0,
+    "rx": 58,
+    "ry": 3
+   }
+  },
+  "basket_stack": {
+   "frames": [
+    "sprites/basket_stack.png"
+   ],
+   "w": 28,
+   "h": 32,
+   "foot": [
+    14,
+    32
+   ],
+   "base": [
+    -12,
+    -6,
+    24,
+    6
+   ],
+   "kind": "baskets",
+   "shadow": {
+    "type": "ellipse",
+    "dx": 2,
+    "dy": 0,
+    "rx": 14,
+    "ry": 2.5
+   }
+  },
+  "basket_front": {
+   "frames": [
+    "sprites/basket_front.png"
+   ],
+   "w": 13,
+   "h": 8,
+   "foot": [
+    6,
+    8
+   ],
+   "base": null,
+   "flat": true
+  },
+  "basket_back": {
+   "frames": [
+    "sprites/basket_back.png"
+   ],
+   "w": 13,
+   "h": 12,
+   "foot": [
+    6,
+    12
+   ],
+   "base": null,
+   "flat": true
+  },
+  "door_bell": {
+   "frames": [
+    "sprites/door_bell_0.png",
+    "sprites/door_bell_1.png",
+    "sprites/door_bell_2.png"
+   ],
+   "w": 9,
+   "h": 10,
+   "foot": [
+    4,
+    10
+   ],
+   "base": null,
+   "flat": true
+  },
+  "forge_wall": {
+   "frames": [
+    "sprites/forge_wall.png"
+   ],
+   "w": 256,
+   "h": 48,
+   "foot": [
+    128,
+    48
+   ],
+   "base": [
+    -128,
+    -10,
+    256,
+    10
+   ],
+   "night": "sprites/forge_wall_night.png",
+   "kind": "wall",
+   "emissiveAlways": true,
+   "lights": [
+    [
+     44.0,
+     25,
+     41.6,
+     0.65
+    ]
+   ]
+  },
+  "hearth": {
+   "frames": [
+    "sprites/hearth_0.png",
+    "sprites/hearth_1.png",
+    "sprites/hearth_2.png",
+    "sprites/hearth_3.png",
+    "sprites/hearth_4.png",
+    "sprites/hearth_5.png"
+   ],
+   "w": 64,
+   "h": 80,
+   "foot": [
+    32,
+    80
+   ],
+   "base": [
+    -26,
+    -16,
+    52,
+    16
+   ],
+   "kind": "hearth",
+   "emissiveAlways": true,
+   "lights": [
+    [
+     32,
+     56,
+     130,
+     1.5
+    ],
+    [
+     32,
+     62,
+     60,
+     0.7
+    ]
+   ]
+  },
+  "anvil": {
+   "frames": [
+    "sprites/anvil_0.png",
+    "sprites/anvil_1.png"
+   ],
+   "w": 32,
+   "h": 30,
+   "foot": [
+    16,
+    30
+   ],
+   "base": [
+    -11,
+    -7,
+    22,
+    7
+   ],
+   "kind": "anvil",
+   "emissiveAlways": true,
+   "shadow": {
+    "type": "ellipse",
+    "dx": 2,
+    "dy": 0,
+    "rx": 14,
+    "ry": 3
+   }
+  },
+  "quench_tub": {
+   "frames": [
+    "sprites/quench_tub.png"
+   ],
+   "w": 28,
+   "h": 28,
+   "foot": [
+    14,
+    28
+   ],
+   "base": [
+    -12,
+    -6,
+    24,
+    6
+   ],
+   "kind": "tub",
+   "shadow": {
+    "type": "ellipse",
+    "dx": 2,
+    "dy": 0,
+    "rx": 14,
+    "ry": 3
+   }
+  },
+  "bellows": {
+   "frames": [
+    "sprites/bellows_0.png",
+    "sprites/bellows_1.png",
+    "sprites/bellows_2.png"
+   ],
+   "w": 36,
+   "h": 44,
+   "foot": [
+    18,
+    44
+   ],
+   "base": [
+    -16,
+    -7,
+    32,
+    7
+   ],
+   "kind": "bellows",
+   "shadow": {
+    "type": "ellipse",
+    "dx": 2,
+    "dy": 0,
+    "rx": 17,
+    "ry": 3
+   }
+  },
+  "grindstone": {
+   "frames": [
+    "sprites/grindstone_0.png",
+    "sprites/grindstone_1.png"
+   ],
+   "w": 32,
+   "h": 34,
+   "foot": [
+    16,
+    34
+   ],
+   "base": [
+    -12,
+    -6,
+    24,
+    6
+   ],
+   "kind": "grindstone",
+   "shadow": {
+    "type": "ellipse",
+    "dx": 2,
+    "dy": 0,
+    "rx": 14,
+    "ry": 3
+   }
+  },
+  "weapon_rack": {
+   "frames": [
+    "sprites/weapon_rack.png"
+   ],
+   "w": 44,
+   "h": 48,
+   "foot": [
+    22,
+    48
+   ],
+   "base": [
+    -20,
+    -6,
+    40,
+    6
+   ],
+   "kind": "rack",
+   "rack": "weapons"
+  },
+  "pole_rack": {
+   "frames": [
+    "sprites/pole_rack.png"
+   ],
+   "w": 44,
+   "h": 56,
+   "foot": [
+    22,
+    56
+   ],
+   "base": [
+    -20,
+    -6,
+    40,
+    6
+   ],
+   "kind": "rack",
+   "rack": "shields"
+  },
+  "armor_stand": {
+   "frames": [
+    "sprites/armor_stand.png"
+   ],
+   "w": 30,
+   "h": 56,
+   "foot": [
+    15,
+    56
+   ],
+   "base": [
+    -10,
+    -5,
+    20,
+    5
+   ],
+   "kind": "rack",
+   "rack": "armor"
+  },
+  "forge_counter": {
+   "frames": [
+    "sprites/forge_counter.png"
+   ],
+   "w": 96,
+   "h": 48,
+   "foot": [
+    48,
+    48
+   ],
+   "base": [
+    -48,
+    -14,
+    96,
+    14
+   ],
+   "kind": "counter",
+   "shadow": {
+    "type": "ellipse",
+    "dx": 3,
+    "dy": 0,
+    "rx": 50,
+    "ry": 3
+   }
+  },
+  "coal_bin": {
+   "frames": [
+    "sprites/coal_bin.png"
+   ],
+   "w": 30,
+   "h": 24,
+   "foot": [
+    15,
+    24
+   ],
+   "base": [
+    -14,
+    -6,
+    28,
+    6
+   ],
+   "kind": "bin",
+   "shadow": {
+    "type": "ellipse",
+    "dx": 2,
+    "dy": 0,
+    "rx": 15,
+    "ry": 3
+   }
+  },
+  "ingots": {
+   "frames": [
+    "sprites/ingots.png"
+   ],
+   "w": 26,
+   "h": 16,
+   "foot": [
+    13,
+    16
+   ],
+   "base": [
+    -12,
+    -4,
+    24,
+    4
+   ],
+   "kind": "ingots"
+  },
+  "soot_patch": {
+   "frames": [
+    "sprites/soot_patch.png"
+   ],
+   "w": 44,
+   "h": 18,
+   "foot": [
+    22,
+    18
+   ],
+   "base": null,
+   "flat": true
+  },
+  "farm_wall": {
+   "frames": [
+    "sprites/farm_wall.png"
+   ],
+   "w": 256,
+   "h": 48,
+   "foot": [
+    128,
+    48
+   ],
+   "base": [
+    -128,
+    -10,
+    256,
+    10
+   ],
+   "night": "sprites/farm_wall_night.png",
+   "kind": "wall",
+   "emissiveAlways": true,
+   "lights": [
+    [
+     38.0,
+     25,
+     41.6,
+     0.65
+    ],
+    [
+     216.2,
+     25,
+     41.6,
+     0.65
+    ]
+   ]
+  },
+  "farm_stove": {
+   "frames": [
+    "sprites/farm_stove_0.png",
+    "sprites/farm_stove_1.png",
+    "sprites/farm_stove_2.png",
+    "sprites/farm_stove_3.png"
+   ],
+   "w": 44,
+   "h": 66,
+   "foot": [
+    22,
+    66
+   ],
+   "base": [
+    -18,
+    -7,
+    36,
+    7
+   ],
+   "kind": "stove",
+   "emissiveAlways": true,
+   "lights": [
+    [
+     22,
+     58,
+     90,
+     1.2
+    ],
+    [
+     22,
+     62,
+     40,
+     0.6
+    ]
+   ],
+   "shadow": {
+    "type": "ellipse",
+    "dx": 2,
+    "dy": 0,
+    "rx": 21,
+    "ry": 3
+   }
+  },
+  "farm_bench": {
+   "frames": [
+    "sprites/farm_bench.png"
+   ],
+   "w": 52,
+   "h": 28,
+   "foot": [
+    26,
+    34
+   ],
+   "base": [
+    -24,
+    -7,
+    48,
+    7
+   ],
+   "kind": "bench",
+   "shadow": {
+    "type": "ellipse",
+    "dx": 2,
+    "dy": 0,
+    "rx": 25,
+    "ry": 3
+   }
+  },
+  "farm_counter": {
+   "frames": [
+    "sprites/farm_counter.png"
+   ],
+   "w": 96,
+   "h": 46,
+   "foot": [
+    48,
+    46
+   ],
+   "base": [
+    -46,
+    -9,
+    92,
+    9
+   ],
+   "kind": "counter",
+   "shadow": {
+    "type": "ellipse",
+    "dx": 3,
+    "dy": 0,
+    "rx": 48,
+    "ry": 3
+   }
+  },
+  "harvest_crate": {
+   "frames": [
+    "sprites/harvest_crate_0.png",
+    "sprites/harvest_crate_1.png",
+    "sprites/harvest_crate_2.png",
+    "sprites/harvest_crate_3.png"
+   ],
+   "w": 26,
+   "h": 35,
+   "foot": [
+    13,
+    35
+   ],
+   "base": [
+    -11,
+    -6,
+    22,
+    6
+   ],
+   "kind": "crate",
+   "shadow": {
+    "type": "ellipse",
+    "dx": 2,
+    "dy": 0,
+    "rx": 13,
+    "ry": 3
+   }
+  },
+  "pantry": {
+   "frames": [
+    "sprites/pantry.png"
+   ],
+   "w": 36,
+   "h": 62,
+   "foot": [
+    18,
+    62
+   ],
+   "base": [
+    -16,
+    -6,
+    32,
+    6
+   ],
+   "kind": "cupboard",
+   "shadow": {
+    "type": "ellipse",
+    "dx": 2,
+    "dy": 0,
+    "rx": 17,
+    "ry": 3
+   }
+  },
+  "farm_bed": {
+   "frames": [
+    "sprites/farm_bed_0.png",
+    "sprites/farm_bed_1.png",
+    "sprites/farm_bed_2.png"
+   ],
+   "w": 36,
+   "h": 40,
+   "foot": [
+    18,
+    40
+   ],
+   "base": [
+    -16,
+    -22,
+    32,
+    22
+   ],
+   "kind": "farmbed",
+   "shadow": {
+    "type": "ellipse",
+    "dx": 2,
+    "dy": 0,
+    "rx": 17,
+    "ry": 3
+   }
+  },
+  "dog_sleep": {
+   "frames": [
+    "sprites/dog_sleep_0.png",
+    "sprites/dog_sleep_1.png"
+   ],
+   "w": 30,
+   "h": 15,
+   "foot": [
+    15,
+    15
+   ],
+   "base": [
+    -12,
+    -5,
+    24,
+    5
+   ],
+   "kind": "dog"
+  },
+  "grain_bin": {
+   "frames": [
+    "sprites/grain_bin.png"
+   ],
+   "w": 36,
+   "h": 30,
+   "foot": [
+    18,
+    30
+   ],
+   "base": [
+    -16,
+    -7,
+    32,
+    7
+   ],
+   "kind": "bin",
+   "shadow": {
+    "type": "ellipse",
+    "dx": 2,
+    "dy": 0,
+    "rx": 18,
+    "ry": 3
+   }
+  },
+  "seed_sacks": {
+   "frames": [
+    "sprites/seed_sacks.png"
+   ],
+   "w": 44,
+   "h": 22,
+   "foot": [
+    22,
+    22
+   ],
+   "base": [
+    -20,
+    -5,
+    40,
+    5
+   ],
+   "kind": "seeds"
+  },
+  "churn": {
+   "frames": [
+    "sprites/churn.png"
+   ],
+   "w": 30,
+   "h": 36,
+   "foot": [
+    15,
+    36
+   ],
+   "base": [
+    -12,
+    -6,
+    24,
+    6
+   ],
+   "kind": "churn",
+   "shadow": {
+    "type": "ellipse",
+    "dx": 2,
+    "dy": 0,
+    "rx": 14,
+    "ry": 3
+   }
+  },
+  "cabin_wall": {
+   "frames": [
+    "sprites/cabin_wall.png"
+   ],
+   "w": 224,
+   "h": 48,
+   "foot": [
+    112,
+    48
+   ],
+   "base": [
+    -112,
+    -10,
+    224,
+    10
+   ],
+   "night": "sprites/cabin_wall_night.png",
+   "kind": "wall",
+   "emissiveAlways": true,
+   "lights": [
+    [
+     91.8,
+     25,
+     41.6,
+     0.65
+    ],
+    [
+     194.0,
+     25,
+     41.6,
+     0.65
+    ]
+   ]
+  },
+  "cabin_hearth": {
+   "frames": [
+    "sprites/cabin_hearth_0.png",
+    "sprites/cabin_hearth_1.png",
+    "sprites/cabin_hearth_2.png",
+    "sprites/cabin_hearth_3.png"
+   ],
+   "w": 52,
+   "h": 56,
+   "foot": [
+    26,
+    56
+   ],
+   "base": [
+    -24,
+    -8,
+    48,
+    8
+   ],
+   "kind": "stove",
+   "emissiveAlways": true,
+   "lights": [
+    [
+     26,
+     48,
+     90,
+     1.2
+    ],
+    [
+     26,
+     52,
+     40,
+     0.6
+    ]
+   ],
+   "shadow": {
+    "type": "ellipse",
+    "dx": 2,
+    "dy": 0,
+    "rx": 25,
+    "ry": 3
+   }
+  },
+  "cabin_bench": {
+   "frames": [
+    "sprites/cabin_bench.png"
+   ],
+   "w": 60,
+   "h": 30,
+   "foot": [
+    30,
+    30
+   ],
+   "base": [
+    -28,
+    -7,
+    56,
+    7
+   ],
+   "kind": "bench",
+   "shadow": {
+    "type": "ellipse",
+    "dx": 2,
+    "dy": 0,
+    "rx": 29,
+    "ry": 3
+   }
+  },
+  "pelt_frame": {
+   "frames": [
+    "sprites/pelt_frame.png"
+   ],
+   "w": 38,
+   "h": 52,
+   "foot": [
+    19,
+    52
+   ],
+   "base": [
+    -14,
+    -4,
+    28,
+    4
+   ],
+   "kind": "frame"
+  },
+  "bow_rack": {
+   "frames": [
+    "sprites/bow_rack.png"
+   ],
+   "w": 34,
+   "h": 52,
+   "foot": [
+    17,
+    52
+   ],
+   "base": [
+    -14,
+    -4,
+    28,
+    4
+   ],
+   "kind": "rack"
+  },
+  "cabin_bed": {
+   "frames": [
+    "sprites/cabin_bed_0.png",
+    "sprites/cabin_bed_1.png",
+    "sprites/cabin_bed_2.png"
+   ],
+   "w": 38,
+   "h": 40,
+   "foot": [
+    19,
+    40
+   ],
+   "base": [
+    -17,
+    -22,
+    34,
+    22
+   ],
+   "kind": "farmbed",
+   "shadow": {
+    "type": "ellipse",
+    "dx": 2,
+    "dy": 0,
+    "rx": 18,
+    "ry": 3
+   }
+  },
+  "cat_sleep": {
+   "frames": [
+    "sprites/cat_sleep_0.png",
+    "sprites/cat_sleep_1.png"
+   ],
+   "w": 22,
+   "h": 13,
+   "foot": [
+    10,
+    11
+   ],
+   "base": [
+    -8,
+    -3,
+    16,
+    3
+   ],
+   "kind": "cat"
+  },
+  "trap_pile": {
+   "frames": [
+    "sprites/trap_pile.png"
+   ],
+   "w": 32,
+   "h": 18,
+   "foot": [
+    16,
+    18
+   ],
+   "base": [
+    -14,
+    -3,
+    28,
+    3
+   ],
+   "kind": "traps"
+  },
+  "firewood": {
+   "frames": [
+    "sprites/firewood.png"
+   ],
+   "w": 44,
+   "h": 36,
+   "foot": [
+    20,
+    34
+   ],
+   "base": [
+    -18,
+    -5,
+    36,
+    5
+   ],
+   "kind": "firewood",
+   "shadow": {
+    "type": "ellipse",
+    "dx": 2,
+    "dy": 0,
+    "rx": 20,
+    "ry": 3
+   }
+  },
+  "guard_wall": {
+   "frames": [
+    "sprites/guard_wall.png"
+   ],
+   "w": 224,
+   "h": 48,
+   "foot": [
+    112,
+    48
+   ],
+   "base": [
+    -112,
+    -10,
+    224,
+    10
+   ],
+   "night": "sprites/guard_wall_night.png",
+   "kind": "wall",
+   "emissiveAlways": true,
+   "lights": [
+    [
+     20.5,
+     25,
+     27.0,
+     0.5
+    ],
+    [
+     28.0,
+     25,
+     27.0,
+     0.5
+    ],
+    [
+     190.5,
+     25,
+     27.0,
+     0.5
+    ],
+    [
+     198.0,
+     25,
+     27.0,
+     0.5
+    ]
+   ]
+  },
+  "guard_desk": {
+   "frames": [
+    "sprites/guard_desk.png"
+   ],
+   "w": 72,
+   "h": 50,
+   "foot": [
+    36,
+    50
+   ],
+   "base": [
+    -34,
+    -9,
+    68,
+    9
+   ],
+   "kind": "counter",
+   "emissiveAlways": true,
+   "lights": [
+    [
+     10,
+     8,
+     36,
+     0.5
+    ]
+   ],
+   "shadow": {
+    "type": "ellipse",
+    "dx": 3,
+    "dy": 0,
+    "rx": 36,
+    "ry": 3
+   }
+  },
+  "guard_stove": {
+   "frames": [
+    "sprites/guard_stove_0.png",
+    "sprites/guard_stove_1.png",
+    "sprites/guard_stove_2.png",
+    "sprites/guard_stove_3.png"
+   ],
+   "w": 32,
+   "h": 52,
+   "foot": [
+    16,
+    52
+   ],
+   "base": [
+    -14,
+    -7,
+    28,
+    7
+   ],
+   "kind": "stove",
+   "emissiveAlways": true,
+   "lights": [
+    [
+     16,
+     46,
+     70,
+     1.0
+    ]
+   ],
+   "shadow": {
+    "type": "ellipse",
+    "dx": 2,
+    "dy": 0,
+    "rx": 15,
+    "ry": 3
+   }
+  },
+  "guard_cell": {
+   "frames": [
+    "sprites/guard_cell.png"
+   ],
+   "w": 52,
+   "h": 64,
+   "foot": [
+    26,
+    64
+   ],
+   "base": [
+    -24,
+    -8,
+    48,
+    8
+   ],
+   "kind": "cell",
+   "shadow": {
+    "type": "ellipse",
+    "dx": 2,
+    "dy": 0,
+    "rx": 26,
+    "ry": 3
+   }
+  },
+  "guard_bunk": {
+   "frames": [
+    "sprites/guard_bunk_0.png",
+    "sprites/guard_bunk_1.png",
+    "sprites/guard_bunk_2.png"
+   ],
+   "w": 44,
+   "h": 50,
+   "foot": [
+    22,
+    50
+   ],
+   "base": [
+    -20,
+    -22,
+    40,
+    22
+   ],
+   "kind": "farmbed",
+   "shadow": {
+    "type": "ellipse",
+    "dx": 2,
+    "dy": 0,
+    "rx": 21,
+    "ry": 3
+   }
+  },
+  "dummy": {
+   "frames": [
+    "sprites/dummy.png"
+   ],
+   "w": 24,
+   "h": 46,
+   "foot": [
+    12,
+    46
+   ],
+   "base": [
+    -6,
+    -4,
+    12,
+    4
+   ],
+   "kind": "dummy"
+  }
+ },
+ "tiles": {
+  "image": "tiles.png",
+  "grass": [
+   [
+    0,
+    0
+   ],
+   [
+    16,
+    0
+   ],
+   [
+    32,
+    0
+   ],
+   [
+    48,
+    0
+   ],
+   [
+    64,
+    0
+   ],
+   [
+    80,
+    0
+   ],
+   [
+    96,
+    0
+   ],
+   [
+    112,
+    0
+   ]
+  ],
+  "path": [
+   [
+    [
+     0,
+     16
+    ],
+    [
+     16,
+     16
+    ],
+    [
+     32,
+     16
+    ],
+    [
+     48,
+     16
+    ],
+    [
+     64,
+     16
+    ],
+    [
+     80,
+     16
+    ],
+    [
+     96,
+     16
+    ],
+    [
+     112,
+     16
+    ],
+    [
+     128,
+     16
+    ],
+    [
+     144,
+     16
+    ],
+    [
+     160,
+     16
+    ],
+    [
+     176,
+     16
+    ],
+    [
+     192,
+     16
+    ],
+    [
+     208,
+     16
+    ],
+    [
+     224,
+     16
+    ],
+    [
+     240,
+     16
+    ]
+   ],
+   [
+    [
+     0,
+     32
+    ],
+    [
+     16,
+     32
+    ],
+    [
+     32,
+     32
+    ],
+    [
+     48,
+     32
+    ],
+    [
+     64,
+     32
+    ],
+    [
+     80,
+     32
+    ],
+    [
+     96,
+     32
+    ],
+    [
+     112,
+     32
+    ],
+    [
+     128,
+     32
+    ],
+    [
+     144,
+     32
+    ],
+    [
+     160,
+     32
+    ],
+    [
+     176,
+     32
+    ],
+    [
+     192,
+     32
+    ],
+    [
+     208,
+     32
+    ],
+    [
+     224,
+     32
+    ],
+    [
+     240,
+     32
+    ]
+   ],
+   [
+    [
+     0,
+     48
+    ],
+    [
+     16,
+     48
+    ],
+    [
+     32,
+     48
+    ],
+    [
+     48,
+     48
+    ],
+    [
+     64,
+     48
+    ],
+    [
+     80,
+     48
+    ],
+    [
+     96,
+     48
+    ],
+    [
+     112,
+     48
+    ],
+    [
+     128,
+     48
+    ],
+    [
+     144,
+     48
+    ],
+    [
+     160,
+     48
+    ],
+    [
+     176,
+     48
+    ],
+    [
+     192,
+     48
+    ],
+    [
+     208,
+     48
+    ],
+    [
+     224,
+     48
+    ],
+    [
+     240,
+     48
+    ]
+   ],
+   [
+    [
+     0,
+     64
+    ],
+    [
+     16,
+     64
+    ],
+    [
+     32,
+     64
+    ],
+    [
+     48,
+     64
+    ],
+    [
+     64,
+     64
+    ],
+    [
+     80,
+     64
+    ],
+    [
+     96,
+     64
+    ],
+    [
+     112,
+     64
+    ],
+    [
+     128,
+     64
+    ],
+    [
+     144,
+     64
+    ],
+    [
+     160,
+     64
+    ],
+    [
+     176,
+     64
+    ],
+    [
+     192,
+     64
+    ],
+    [
+     208,
+     64
+    ],
+    [
+     224,
+     64
+    ],
+    [
+     240,
+     64
+    ]
+   ]
+  ],
+  "floor": [
+   [
+    0,
+    80
+   ],
+   [
+    16,
+    80
+   ],
+   [
+    32,
+    80
+   ],
+   [
+    48,
+    80
+   ]
+  ],
+  "wall": [
+   [
+    64,
+    80
+   ]
+  ],
+  "forge": [
+   [
+    0,
+    96
+   ],
+   [
+    16,
+    96
+   ],
+   [
+    32,
+    96
+   ],
+   [
+    48,
+    96
+   ]
+  ],
+  "farm": [
+   [
+    0,
+    112
+   ],
+   [
+    16,
+    112
+   ],
+   [
+    32,
+    112
+   ],
+   [
+    48,
+    112
+   ]
+  ],
+  "cabin": [
+   [
+    0,
+    128
+   ],
+   [
+    16,
+    128
+   ],
+   [
+    32,
+    128
+   ],
+   [
+    48,
+    128
+   ]
+  ],
+  "guard": [
+   [
+    0,
+    144
+   ],
+   [
+    16,
+    144
+   ],
+   [
+    32,
+    144
+   ],
+   [
+    48,
+    144
+   ]
+  ]
+ },
+ "hero": {
+  "image": "hero.png",
+  "w": 24,
+  "h": 40,
+  "foot": [
+   12,
+   40
+  ],
+  "base": [
+   -5,
+   -5,
+   10,
+   5
+  ],
+  "anims": {
+   "down": {
+    "idle": [
+     [
+      0,
+      0
+     ],
+     [
+      24,
+      0
+     ]
+    ],
+    "walk": [
+     [
+      48,
+      0
+     ],
+     [
+      72,
+      0
+     ],
+     [
+      96,
+      0
+     ],
+     [
+      120,
+      0
+     ]
+    ],
+    "run": [
+     [
+      144,
+      0
+     ],
+     [
+      168,
+      0
+     ],
+     [
+      192,
+      0
+     ],
+     [
+      216,
+      0
+     ]
+    ]
+   },
+   "up": {
+    "idle": [
+     [
+      0,
+      40
+     ],
+     [
+      24,
+      40
+     ]
+    ],
+    "walk": [
+     [
+      48,
+      40
+     ],
+     [
+      72,
+      40
+     ],
+     [
+      96,
+      40
+     ],
+     [
+      120,
+      40
+     ]
+    ],
+    "run": [
+     [
+      144,
+      40
+     ],
+     [
+      168,
+      40
+     ],
+     [
+      192,
+      40
+     ],
+     [
+      216,
+      40
+     ]
+    ]
+   },
+   "right": {
+    "idle": [
+     [
+      0,
+      80
+     ],
+     [
+      24,
+      80
+     ]
+    ],
+    "walk": [
+     [
+      48,
+      80
+     ],
+     [
+      72,
+      80
+     ],
+     [
+      96,
+      80
+     ],
+     [
+      120,
+      80
+     ]
+    ],
+    "run": [
+     [
+      144,
+      80
+     ],
+     [
+      168,
+      80
+     ],
+     [
+      192,
+      80
+     ],
+     [
+      216,
+      80
+     ]
+    ]
+   },
+   "left": {
+    "idle": [
+     [
+      0,
+      120
+     ],
+     [
+      24,
+      120
+     ]
+    ],
+    "walk": [
+     [
+      48,
+      120
+     ],
+     [
+      72,
+      120
+     ],
+     [
+      96,
+      120
+     ],
+     [
+      120,
+      120
+     ]
+    ],
+    "run": [
+     [
+      144,
+      120
+     ],
+     [
+      168,
+      120
+     ],
+     [
+      192,
+      120
+     ],
+     [
+      216,
+      120
+     ]
+    ]
+   }
+  },
+  "hands": {
+   "down": {
+    "idle": [
+     [
+      18.3,
+      26
+     ],
+     [
+      18.3,
+      27
+     ]
+    ],
+    "walk": [
+     [
+      18.3,
+      27
+     ],
+     [
+      18.3,
+      25
+     ],
+     [
+      18.3,
+      27
+     ],
+     [
+      18.3,
+      27
+     ]
+    ],
+    "run": [
+     [
+      18.3,
+      27
+     ],
+     [
+      18.3,
+      24
+     ],
+     [
+      18.3,
+      27
+     ],
+     [
+      18.3,
+      28
+     ]
+    ]
+   },
+   "up": {
+    "idle": [
+     [
+      18.3,
+      26
+     ],
+     [
+      18.3,
+      27
+     ]
+    ],
+    "walk": [
+     [
+      18.3,
+      27
+     ],
+     [
+      18.3,
+      27
+     ],
+     [
+      18.3,
+      27
+     ],
+     [
+      18.3,
+      25
+     ]
+    ],
+    "run": [
+     [
+      18.3,
+      27
+     ],
+     [
+      18.3,
+      28
+     ],
+     [
+      18.3,
+      27
+     ],
+     [
+      18.3,
+      24
+     ]
+    ]
+   },
+   "right": {
+    "idle": [
+     [
+      11.5,
+      26.7
+     ],
+     [
+      11.5,
+      27.7
+     ]
+    ],
+    "walk": [
+     [
+      15.91,
+      25.57
+     ],
+     [
+      11.5,
+      27.7
+     ],
+     [
+      7.09,
+      25.57
+     ],
+     [
+      11.5,
+      27.7
+     ]
+    ],
+    "run": [
+     [
+      18.77,
+      25.23
+     ],
+     [
+      12.5,
+      26.7
+     ],
+     [
+      6.23,
+      25.23
+     ],
+     [
+      12.5,
+      26.7
+     ]
+    ]
+   },
+   "left": {
+    "idle": [
+     [
+      12.5,
+      26.7
+     ],
+     [
+      12.5,
+      27.7
+     ]
+    ],
+    "walk": [
+     [
+      8.09,
+      25.57
+     ],
+     [
+      12.5,
+      27.7
+     ],
+     [
+      16.91,
+      25.57
+     ],
+     [
+      12.5,
+      27.7
+     ]
+    ],
+    "run": [
+     [
+      5.23,
+      25.23
+     ],
+     [
+      11.5,
+      26.7
+     ],
+     [
+      17.77,
+      25.23
+     ],
+     [
+      11.5,
+      26.7
+     ]
+    ]
+   }
+  }
+ },
+ "hero_attack": {
+  "image": "hero_attack.png",
+  "w": 24,
+  "h": 40,
+  "ps": [
+   0.06,
+   0.16,
+   0.24,
+   0.32,
+   0.42,
+   0.52,
+   0.66,
+   0.85
+  ],
+  "rows": {
+   "right": {
+    "y": 0,
+    "cols": {
+     "1": {
+      "x": 0,
+      "n": 8,
+      "hands": [
+       [
+        10.64,
+        10.62
+       ],
+       [
+        8.69,
+        11.66
+       ],
+       [
+        5.94,
+        11.76
+       ],
+       [
+        21.55,
+        20.39
+       ],
+       [
+        18.71,
+        24.79
+       ],
+       [
+        18.62,
+        25.13
+       ],
+       [
+        17.62,
+        25.13
+       ],
+       [
+        13.62,
+        25.13
+       ]
+      ]
+     },
+     "-1": {
+      "x": 192,
+      "n": 8,
+      "hands": [
+       [
+        12.06,
+        25.24
+       ],
+       [
+        10.12,
+        26.36
+       ],
+       [
+        7.36,
+        26.38
+       ],
+       [
+        21.16,
+        16.37
+       ],
+       [
+        17.35,
+        10.81
+       ],
+       [
+        17.21,
+        10.65
+       ],
+       [
+        16.21,
+        10.65
+       ],
+       [
+        12.21,
+        10.65
+       ]
+      ]
+     },
+     "guard": {
+      "x": 384,
+      "n": 1,
+      "hands": [
+       [
+        14.74,
+        14.45
+       ]
+      ]
+     }
+    }
+   },
+   "down": {
+    "y": 40,
+    "cols": {
+     "1": {
+      "x": 0,
+      "n": 8,
+      "hands": [
+       [
+        21.5,
+        18.13
+       ],
+       [
+        21.5,
+        18.27
+       ],
+       [
+        21.5,
+        17.59
+       ],
+       [
+        15.86,
+        26.25
+       ],
+       [
+        9.85,
+        20.89
+       ],
+       [
+        9.48,
+        19.91
+       ],
+       [
+        9.48,
+        19.91
+       ],
+       [
+        9.48,
+        19.91
+       ]
+      ]
+     },
+     "-1": {
+      "x": 192,
+      "n": 8,
+      "hands": [
+       [
+        9.35,
+        19.41
+       ],
+       [
+        9.22,
+        19.56
+       ],
+       [
+        9.2,
+        18.87
+       ],
+       [
+        20.32,
+        25.9
+       ],
+       [
+        21.5,
+        19.66
+       ],
+       [
+        21.5,
+        18.64
+       ],
+       [
+        21.5,
+        18.64
+       ],
+       [
+        21.5,
+        18.64
+       ]
+      ]
+     },
+     "guard": {
+      "x": 384,
+      "n": 1,
+      "hands": [
+       [
+        21.5,
+        22.59
+       ]
+      ]
+     }
+    }
+   },
+   "up": {
+    "y": 80,
+    "cols": {
+     "1": {
+      "x": 0,
+      "n": 8,
+      "hands": [
+       [
+        9.2,
+        17.87
+       ],
+       [
+        9.24,
+        19.73
+       ],
+       [
+        9.35,
+        20.41
+       ],
+       [
+        18.94,
+        11.75
+       ],
+       [
+        21.5,
+        15.11
+       ],
+       [
+        21.5,
+        16.09
+       ],
+       [
+        21.5,
+        16.09
+       ],
+       [
+        21.5,
+        16.09
+       ]
+      ]
+     },
+     "-1": {
+      "x": 192,
+      "n": 8,
+      "hands": [
+       [
+        21.5,
+        16.59
+       ],
+       [
+        21.5,
+        18.44
+       ],
+       [
+        21.5,
+        19.13
+       ],
+       [
+        14.48,
+        12.1
+       ],
+       [
+        9.41,
+        16.34
+       ],
+       [
+        9.23,
+        17.36
+       ],
+       [
+        9.23,
+        17.36
+       ],
+       [
+        9.23,
+        17.36
+       ]
+      ]
+     },
+     "guard": {
+      "x": 384,
+      "n": 1,
+      "hands": [
+       [
+        12.65,
+        15.41
+       ]
+      ]
+     }
+    }
+   }
+  }
+ },
+ "hero_sit": {
+  "image": "hero_sit.png",
+  "w": 24,
+  "h": 40,
+  "anims": {
+   "right": {
+    "sit": [
+     [
+      0,
+      0
+     ],
+     [
+      24,
+      0
+     ]
+    ],
+    "hold": [
+     [
+      48,
+      0
+     ],
+     [
+      72,
+      0
+     ]
+    ],
+    "drink": [
+     [
+      96,
+      0
+     ],
+     [
+      120,
+      0
+     ],
+     [
+      144,
+      0
+     ],
+     [
+      168,
+      0
+     ],
+     [
+      192,
+      0
+     ],
+     [
+      216,
+      0
+     ],
+     [
+      240,
+      0
+     ],
+     [
+      264,
+      0
+     ]
+    ]
+   },
+   "left": {
+    "sit": [
+     [
+      288,
+      0
+     ],
+     [
+      312,
+      0
+     ]
+    ],
+    "hold": [
+     [
+      336,
+      0
+     ],
+     [
+      360,
+      0
+     ]
+    ],
+    "drink": [
+     [
+      384,
+      0
+     ],
+     [
+      408,
+      0
+     ],
+     [
+      432,
+      0
+     ],
+     [
+      456,
+      0
+     ],
+     [
+      480,
+      0
+     ],
+     [
+      504,
+      0
+     ],
+     [
+      528,
+      0
+     ],
+     [
+      552,
+      0
+     ]
+    ]
+   },
+   "down": {
+    "sit": [
+     [
+      576,
+      0
+     ],
+     [
+      600,
+      0
+     ]
+    ],
+    "hold": [
+     [
+      624,
+      0
+     ],
+     [
+      648,
+      0
+     ]
+    ],
+    "drink": [
+     [
+      672,
+      0
+     ],
+     [
+      696,
+      0
+     ],
+     [
+      720,
+      0
+     ],
+     [
+      744,
+      0
+     ],
+     [
+      768,
+      0
+     ],
+     [
+      792,
+      0
+     ],
+     [
+      816,
+      0
+     ],
+     [
+      840,
+      0
+     ]
+    ]
+   },
+   "up": {
+    "sit": [
+     [
+      864,
+      0
+     ],
+     [
+      888,
+      0
+     ]
+    ]
+   }
+  }
+ },
+ "hero_extra": {
+  "image": "hero_extra.png",
+  "w": 24,
+  "h": 40,
+  "anims": {
+   "right": {
+    "crouch": [
+     [
+      0,
+      0
+     ],
+     [
+      24,
+      0
+     ]
+    ],
+    "crouch_walk": [
+     [
+      192,
+      0
+     ],
+     [
+      216,
+      0
+     ],
+     [
+      240,
+      0
+     ],
+     [
+      264,
+      0
+     ]
+    ],
+    "jump": [
+     [
+      576,
+      0
+     ],
+     [
+      600,
+      0
+     ],
+     [
+      624,
+      0
+     ],
+     [
+      648,
+      0
+     ],
+     [
+      672,
+      0
+     ],
+     [
+      696,
+      0
+     ]
+    ],
+    "wave": [
+     [
+      1152,
+      0
+     ],
+     [
+      1176,
+      0
+     ],
+     [
+      1200,
+      0
+     ],
+     [
+      1224,
+      0
+     ]
+    ],
+    "bow": [
+     [
+      1440,
+      0
+     ],
+     [
+      1464,
+      0
+     ],
+     [
+      1488,
+      0
+     ],
+     [
+      1512,
+      0
+     ],
+     [
+      1536,
+      0
+     ],
+     [
+      1560,
+      0
+     ]
+    ],
+    "shrug": [
+     [
+      1896,
+      0
+     ],
+     [
+      1920,
+      0
+     ],
+     [
+      1944,
+      0
+     ]
+    ],
+    "dance": [
+     [
+      2112,
+      0
+     ],
+     [
+      2136,
+      0
+     ],
+     [
+      2160,
+      0
+     ],
+     [
+      2184,
+      0
+     ]
+    ],
+    "drink": [
+     [
+      2400,
+      0
+     ],
+     [
+      2424,
+      0
+     ],
+     [
+      2448,
+      0
+     ],
+     [
+      2472,
+      0
+     ],
+     [
+      2496,
+      0
+     ],
+     [
+      2520,
+      0
+     ]
+    ],
+    "warm": [
+     [
+      2832,
+      0
+     ],
+     [
+      2856,
+      0
+     ]
+    ],
+    "shake": [
+     [
+      3024,
+      0
+     ],
+     [
+      3048,
+      0
+     ]
+    ],
+    "stretch": [
+     [
+      3216,
+      0
+     ],
+     [
+      3240,
+      0
+     ],
+     [
+      3264,
+      0
+     ],
+     [
+      3288,
+      0
+     ]
+    ],
+    "yawn": [
+     [
+      3504,
+      0
+     ],
+     [
+      3528,
+      0
+     ],
+     [
+      3552,
+      0
+     ],
+     [
+      3576,
+      0
+     ]
+    ],
+    "cloak": [
+     [
+      3792,
+      0
+     ],
+     [
+      3816,
+      0
+     ],
+     [
+      3840,
+      0
+     ],
+     [
+      3864,
+      0
+     ]
+    ],
+    "scratch": [
+     [
+      4080,
+      0
+     ],
+     [
+      4104,
+      0
+     ],
+     [
+      4128,
+      0
+     ],
+     [
+      4152,
+      0
+     ]
+    ],
+    "kick": [
+     [
+      4368,
+      0
+     ],
+     [
+      4392,
+      0
+     ],
+     [
+      4416,
+      0
+     ],
+     [
+      4440,
+      0
+     ],
+     [
+      4464,
+      0
+     ]
+    ],
+    "pouch": [
+     [
+      4728,
+      0
+     ],
+     [
+      4752,
+      0
+     ],
+     [
+      4776,
+      0
+     ],
+     [
+      4800,
+      0
+     ]
+    ],
+    "lean": [
+     [
+      5016,
+      0
+     ],
+     [
+      5040,
+      0
+     ]
+    ]
+   },
+   "left": {
+    "crouch": [
+     [
+      48,
+      0
+     ],
+     [
+      72,
+      0
+     ]
+    ],
+    "crouch_walk": [
+     [
+      288,
+      0
+     ],
+     [
+      312,
+      0
+     ],
+     [
+      336,
+      0
+     ],
+     [
+      360,
+      0
+     ]
+    ],
+    "jump": [
+     [
+      720,
+      0
+     ],
+     [
+      744,
+      0
+     ],
+     [
+      768,
+      0
+     ],
+     [
+      792,
+      0
+     ],
+     [
+      816,
+      0
+     ],
+     [
+      840,
+      0
+     ]
+    ],
+    "wave": [
+     [
+      1248,
+      0
+     ],
+     [
+      1272,
+      0
+     ],
+     [
+      1296,
+      0
+     ],
+     [
+      1320,
+      0
+     ]
+    ],
+    "bow": [
+     [
+      1584,
+      0
+     ],
+     [
+      1608,
+      0
+     ],
+     [
+      1632,
+      0
+     ],
+     [
+      1656,
+      0
+     ],
+     [
+      1680,
+      0
+     ],
+     [
+      1704,
+      0
+     ]
+    ],
+    "shrug": [
+     [
+      1968,
+      0
+     ],
+     [
+      1992,
+      0
+     ],
+     [
+      2016,
+      0
+     ]
+    ],
+    "dance": [
+     [
+      2208,
+      0
+     ],
+     [
+      2232,
+      0
+     ],
+     [
+      2256,
+      0
+     ],
+     [
+      2280,
+      0
+     ]
+    ],
+    "drink": [
+     [
+      2544,
+      0
+     ],
+     [
+      2568,
+      0
+     ],
+     [
+      2592,
+      0
+     ],
+     [
+      2616,
+      0
+     ],
+     [
+      2640,
+      0
+     ],
+     [
+      2664,
+      0
+     ]
+    ],
+    "warm": [
+     [
+      2880,
+      0
+     ],
+     [
+      2904,
+      0
+     ]
+    ],
+    "shake": [
+     [
+      3072,
+      0
+     ],
+     [
+      3096,
+      0
+     ]
+    ],
+    "stretch": [
+     [
+      3312,
+      0
+     ],
+     [
+      3336,
+      0
+     ],
+     [
+      3360,
+      0
+     ],
+     [
+      3384,
+      0
+     ]
+    ],
+    "yawn": [
+     [
+      3600,
+      0
+     ],
+     [
+      3624,
+      0
+     ],
+     [
+      3648,
+      0
+     ],
+     [
+      3672,
+      0
+     ]
+    ],
+    "cloak": [
+     [
+      3888,
+      0
+     ],
+     [
+      3912,
+      0
+     ],
+     [
+      3936,
+      0
+     ],
+     [
+      3960,
+      0
+     ]
+    ],
+    "scratch": [
+     [
+      4176,
+      0
+     ],
+     [
+      4200,
+      0
+     ],
+     [
+      4224,
+      0
+     ],
+     [
+      4248,
+      0
+     ]
+    ],
+    "kick": [
+     [
+      4488,
+      0
+     ],
+     [
+      4512,
+      0
+     ],
+     [
+      4536,
+      0
+     ],
+     [
+      4560,
+      0
+     ],
+     [
+      4584,
+      0
+     ]
+    ],
+    "pouch": [
+     [
+      4824,
+      0
+     ],
+     [
+      4848,
+      0
+     ],
+     [
+      4872,
+      0
+     ],
+     [
+      4896,
+      0
+     ]
+    ],
+    "lean": [
+     [
+      5064,
+      0
+     ],
+     [
+      5088,
+      0
+     ]
+    ]
+   },
+   "down": {
+    "crouch": [
+     [
+      96,
+      0
+     ],
+     [
+      120,
+      0
+     ]
+    ],
+    "crouch_walk": [
+     [
+      384,
+      0
+     ],
+     [
+      408,
+      0
+     ],
+     [
+      432,
+      0
+     ],
+     [
+      456,
+      0
+     ]
+    ],
+    "jump": [
+     [
+      864,
+      0
+     ],
+     [
+      888,
+      0
+     ],
+     [
+      912,
+      0
+     ],
+     [
+      936,
+      0
+     ],
+     [
+      960,
+      0
+     ],
+     [
+      984,
+      0
+     ]
+    ],
+    "wave": [
+     [
+      1344,
+      0
+     ],
+     [
+      1368,
+      0
+     ],
+     [
+      1392,
+      0
+     ],
+     [
+      1416,
+      0
+     ]
+    ],
+    "bow": [
+     [
+      1728,
+      0
+     ],
+     [
+      1752,
+      0
+     ],
+     [
+      1776,
+      0
+     ],
+     [
+      1800,
+      0
+     ],
+     [
+      1824,
+      0
+     ],
+     [
+      1848,
+      0
+     ],
+     [
+      1872,
+      0
+     ]
+    ],
+    "shrug": [
+     [
+      2040,
+      0
+     ],
+     [
+      2064,
+      0
+     ],
+     [
+      2088,
+      0
+     ]
+    ],
+    "dance": [
+     [
+      2304,
+      0
+     ],
+     [
+      2328,
+      0
+     ],
+     [
+      2352,
+      0
+     ],
+     [
+      2376,
+      0
+     ]
+    ],
+    "drink": [
+     [
+      2688,
+      0
+     ],
+     [
+      2712,
+      0
+     ],
+     [
+      2736,
+      0
+     ],
+     [
+      2760,
+      0
+     ],
+     [
+      2784,
+      0
+     ],
+     [
+      2808,
+      0
+     ]
+    ],
+    "warm": [
+     [
+      2928,
+      0
+     ],
+     [
+      2952,
+      0
+     ]
+    ],
+    "shake": [
+     [
+      3120,
+      0
+     ],
+     [
+      3144,
+      0
+     ]
+    ],
+    "stretch": [
+     [
+      3408,
+      0
+     ],
+     [
+      3432,
+      0
+     ],
+     [
+      3456,
+      0
+     ],
+     [
+      3480,
+      0
+     ]
+    ],
+    "yawn": [
+     [
+      3696,
+      0
+     ],
+     [
+      3720,
+      0
+     ],
+     [
+      3744,
+      0
+     ],
+     [
+      3768,
+      0
+     ]
+    ],
+    "cloak": [
+     [
+      3984,
+      0
+     ],
+     [
+      4008,
+      0
+     ],
+     [
+      4032,
+      0
+     ],
+     [
+      4056,
+      0
+     ]
+    ],
+    "scratch": [
+     [
+      4272,
+      0
+     ],
+     [
+      4296,
+      0
+     ],
+     [
+      4320,
+      0
+     ],
+     [
+      4344,
+      0
+     ]
+    ],
+    "kick": [
+     [
+      4608,
+      0
+     ],
+     [
+      4632,
+      0
+     ],
+     [
+      4656,
+      0
+     ],
+     [
+      4680,
+      0
+     ],
+     [
+      4704,
+      0
+     ]
+    ],
+    "pouch": [
+     [
+      4920,
+      0
+     ],
+     [
+      4944,
+      0
+     ],
+     [
+      4968,
+      0
+     ],
+     [
+      4992,
+      0
+     ]
+    ],
+    "lean": [
+     [
+      5112,
+      0
+     ],
+     [
+      5136,
+      0
+     ]
+    ]
+   },
+   "up": {
+    "crouch": [
+     [
+      144,
+      0
+     ],
+     [
+      168,
+      0
+     ]
+    ],
+    "crouch_walk": [
+     [
+      480,
+      0
+     ],
+     [
+      504,
+      0
+     ],
+     [
+      528,
+      0
+     ],
+     [
+      552,
+      0
+     ]
+    ],
+    "jump": [
+     [
+      1008,
+      0
+     ],
+     [
+      1032,
+      0
+     ],
+     [
+      1056,
+      0
+     ],
+     [
+      1080,
+      0
+     ],
+     [
+      1104,
+      0
+     ],
+     [
+      1128,
+      0
+     ]
+    ],
+    "warm": [
+     [
+      2976,
+      0
+     ],
+     [
+      3000,
+      0
+     ]
+    ],
+    "shake": [
+     [
+      3168,
+      0
+     ],
+     [
+      3192,
+      0
+     ]
+    ]
+   }
+  },
+  "frame_time": {
+   "crouch": 0.5,
+   "crouch_walk": 0.2,
+   "jump": 0.1,
+   "wave": 0.16,
+   "bow": 0.22,
+   "shrug": 0.26,
+   "dance": 0.2,
+   "drink": 0.3,
+   "warm": 0.45,
+   "shake": 0.07,
+   "stretch": 0.4,
+   "yawn": 0.4,
+   "cloak": 0.35,
+   "scratch": 0.2,
+   "kick": 0.25,
+   "pouch": 0.4,
+   "lean": 0.9
+  }
+ },
+ "hero_sleep": {
+  "image": "hero_sleep.png",
+  "w": 36,
+  "h": 40,
+  "n": 2
+ },
+ "npcs": {
+  "innkeeper": {
+   "image": "npc_innkeeper.png",
+   "w": 24,
+   "h": 40,
+   "foot": [
+    12,
+    40
+   ],
+   "base": [
+    -6,
+    -5,
+    12,
+    5
+   ],
+   "anims": {
+    "down": {
+     "idle": [
+      [
+       0,
+       0
+      ],
+      [
+       24,
+       0
+      ]
+     ],
+     "wipe": [
+      [
+       144,
+       0
+      ],
+      [
+       168,
+       0
+      ],
+      [
+       192,
+       0
+      ],
+      [
+       216,
+       0
+      ]
+     ]
+    },
+    "up": {
+     "idle": [
+      [
+       48,
+       0
+      ],
+      [
+       72,
+       0
+      ]
+     ]
+    },
+    "right": {
+     "idle": [
+      [
+       96,
+       0
+      ],
+      [
+       120,
+       0
+      ]
+     ]
+    },
+    "left": {
+     "idle": [
+      [
+       240,
+       0
+      ],
+      [
+       264,
+       0
+      ]
+     ]
+    }
+   }
+  },
+  "forester": {
+   "image": "npc_forester.png",
+   "w": 24,
+   "h": 40,
+   "foot": [
+    12,
+    40
+   ],
+   "base": [
+    -6,
+    -5,
+    12,
+    5
+   ],
+   "anims": {
+    "down": {
+     "idle": [
+      [
+       0,
+       0
+      ],
+      [
+       24,
+       0
+      ]
+     ],
+     "wipe": [
+      [
+       144,
+       0
+      ],
+      [
+       168,
+       0
+      ],
+      [
+       192,
+       0
+      ],
+      [
+       216,
+       0
+      ]
+     ],
+     "walk": [
+      [
+       288,
+       0
+      ],
+      [
+       312,
+       0
+      ],
+      [
+       336,
+       0
+      ],
+      [
+       360,
+       0
+      ]
+     ],
+     "cook": [
+      [
+       672,
+       0
+      ],
+      [
+       696,
+       0
+      ],
+      [
+       720,
+       0
+      ],
+      [
+       744,
+       0
+      ]
+     ],
+     "repair": [
+      [
+       768,
+       0
+      ],
+      [
+       792,
+       0
+      ],
+      [
+       816,
+       0
+      ],
+      [
+       840,
+       0
+      ]
+     ],
+     "count": [
+      [
+       864,
+       0
+      ],
+      [
+       888,
+       0
+      ],
+      [
+       912,
+       0
+      ],
+      [
+       936,
+       0
+      ]
+     ]
+    },
+    "up": {
+     "idle": [
+      [
+       48,
+       0
+      ],
+      [
+       72,
+       0
+      ]
+     ],
+     "walk": [
+      [
+       384,
+       0
+      ],
+      [
+       408,
+       0
+      ],
+      [
+       432,
+       0
+      ],
+      [
+       456,
+       0
+      ]
+     ]
+    },
+    "right": {
+     "idle": [
+      [
+       96,
+       0
+      ],
+      [
+       120,
+       0
+      ]
+     ],
+     "walk": [
+      [
+       480,
+       0
+      ],
+      [
+       504,
+       0
+      ],
+      [
+       528,
+       0
+      ],
+      [
+       552,
+       0
+      ]
+     ]
+    },
+    "left": {
+     "idle": [
+      [
+       240,
+       0
+      ],
+      [
+       264,
+       0
+      ]
+     ],
+     "walk": [
+      [
+       576,
+       0
+      ],
+      [
+       600,
+       0
+      ],
+      [
+       624,
+       0
+      ],
+      [
+       648,
+       0
+      ]
+     ]
+    }
+   },
+   "hands": {
+    "down": {
+     "cook": [
+      [
+       15.6,
+       20.8
+      ],
+      [
+       17.2,
+       20.0
+      ],
+      [
+       15.6,
+       19.4
+      ],
+      [
+       14.0,
+       20.2
+      ]
+     ],
+     "repair": [
+      [
+       20.6,
+       3.0
+      ],
+      [
+       17.8,
+       19.6
+      ],
+      [
+       17.9,
+       29.2
+      ],
+      [
+       20.4,
+       10.4
+      ]
+     ],
+     "count": [
+      [
+       13.4,
+       26.2
+      ],
+      [
+       14.9,
+       26.2
+      ],
+      [
+       16.4,
+       26.2
+      ],
+      [
+       14.9,
+       26.2
+      ]
+     ]
+    }
+   }
+  },
+  "smith": {
+   "image": "npc_smith.png",
+   "w": 24,
+   "h": 40,
+   "foot": [
+    12,
+    40
+   ],
+   "base": [
+    -6,
+    -5,
+    12,
+    5
+   ],
+   "anims": {
+    "down": {
+     "idle": [
+      [
+       0,
+       0
+      ],
+      [
+       24,
+       0
+      ]
+     ],
+     "wipe": [
+      [
+       144,
+       0
+      ],
+      [
+       168,
+       0
+      ],
+      [
+       192,
+       0
+      ],
+      [
+       216,
+       0
+      ]
+     ],
+     "walk": [
+      [
+       288,
+       0
+      ],
+      [
+       312,
+       0
+      ],
+      [
+       336,
+       0
+      ],
+      [
+       360,
+       0
+      ]
+     ],
+     "hammer": [
+      [
+       672,
+       0
+      ],
+      [
+       696,
+       0
+      ],
+      [
+       720,
+       0
+      ],
+      [
+       744,
+       0
+      ]
+     ],
+     "bellows": [
+      [
+       768,
+       0
+      ],
+      [
+       792,
+       0
+      ],
+      [
+       816,
+       0
+      ],
+      [
+       840,
+       0
+      ]
+     ],
+     "quench": [
+      [
+       864,
+       0
+      ],
+      [
+       888,
+       0
+      ],
+      [
+       912,
+       0
+      ],
+      [
+       936,
+       0
+      ]
+     ],
+     "grind": [
+      [
+       960,
+       0
+      ],
+      [
+       984,
+       0
+      ],
+      [
+       1008,
+       0
+      ]
+     ],
+     "inspect": [
+      [
+       1032,
+       0
+      ],
+      [
+       1056,
+       0
+      ],
+      [
+       1080,
+       0
+      ]
+     ]
+    },
+    "up": {
+     "idle": [
+      [
+       48,
+       0
+      ],
+      [
+       72,
+       0
+      ]
+     ],
+     "walk": [
+      [
+       384,
+       0
+      ],
+      [
+       408,
+       0
+      ],
+      [
+       432,
+       0
+      ],
+      [
+       456,
+       0
+      ]
+     ]
+    },
+    "right": {
+     "idle": [
+      [
+       96,
+       0
+      ],
+      [
+       120,
+       0
+      ]
+     ],
+     "walk": [
+      [
+       480,
+       0
+      ],
+      [
+       504,
+       0
+      ],
+      [
+       528,
+       0
+      ],
+      [
+       552,
+       0
+      ]
+     ]
+    },
+    "left": {
+     "idle": [
+      [
+       240,
+       0
+      ],
+      [
+       264,
+       0
+      ]
+     ],
+     "walk": [
+      [
+       576,
+       0
+      ],
+      [
+       600,
+       0
+      ],
+      [
+       624,
+       0
+      ],
+      [
+       648,
+       0
+      ]
+     ]
+    }
+   },
+   "hands": {
+    "down": {
+     "hammer": [
+      [
+       20.6,
+       3.0
+      ],
+      [
+       17.6,
+       25.2
+      ],
+      [
+       17.9,
+       31.0
+      ],
+      [
+       20.4,
+       11.8
+      ]
+     ],
+     "bellows": [
+      [
+       12.2,
+       22.0
+      ],
+      [
+       12.2,
+       26.0
+      ],
+      [
+       12.2,
+       31.0
+      ],
+      [
+       12.2,
+       26.0
+      ]
+     ],
+     "quench": [
+      [
+       12.0,
+       29.2
+      ],
+      [
+       12.0,
+       34.0
+      ],
+      [
+       12.0,
+       38.0
+      ],
+      [
+       12.0,
+       30.0
+      ]
+     ],
+     "grind": [
+      [
+       14.6,
+       27.4
+      ],
+      [
+       14.6,
+       26.5
+      ],
+      [
+       14.6,
+       28.0
+      ]
+     ],
+     "inspect": [
+      [
+       22.6,
+       2.0
+      ],
+      [
+       22.6,
+       1.2
+      ],
+      [
+       22.6,
+       2.0
+      ]
+     ]
+    }
+   }
+  },
+  "shopkeeper": {
+   "image": "npc_shopkeeper.png",
+   "w": 24,
+   "h": 40,
+   "foot": [
+    12,
+    40
+   ],
+   "base": [
+    -6,
+    -5,
+    12,
+    5
+   ],
+   "anims": {
+    "down": {
+     "idle": [
+      [
+       0,
+       0
+      ],
+      [
+       24,
+       0
+      ]
+     ],
+     "wipe": [
+      [
+       144,
+       0
+      ],
+      [
+       168,
+       0
+      ],
+      [
+       192,
+       0
+      ],
+      [
+       216,
+       0
+      ]
+     ],
+     "walk": [
+      [
+       288,
+       0
+      ],
+      [
+       312,
+       0
+      ],
+      [
+       336,
+       0
+      ],
+      [
+       360,
+       0
+      ]
+     ],
+     "sweep": [
+      [
+       672,
+       0
+      ],
+      [
+       696,
+       0
+      ],
+      [
+       720,
+       0
+      ],
+      [
+       744,
+       0
+      ]
+     ],
+     "weigh": [
+      [
+       864,
+       0
+      ],
+      [
+       888,
+       0
+      ],
+      [
+       912,
+       0
+      ]
+     ],
+     "angry": [
+      [
+       936,
+       0
+      ],
+      [
+       960,
+       0
+      ]
+     ]
+    },
+    "up": {
+     "idle": [
+      [
+       48,
+       0
+      ],
+      [
+       72,
+       0
+      ]
+     ],
+     "walk": [
+      [
+       384,
+       0
+      ],
+      [
+       408,
+       0
+      ],
+      [
+       432,
+       0
+      ],
+      [
+       456,
+       0
+      ]
+     ],
+     "tidy": [
+      [
+       768,
+       0
+      ],
+      [
+       792,
+       0
+      ],
+      [
+       816,
+       0
+      ],
+      [
+       840,
+       0
+      ]
+     ]
+    },
+    "right": {
+     "idle": [
+      [
+       96,
+       0
+      ],
+      [
+       120,
+       0
+      ]
+     ],
+     "walk": [
+      [
+       480,
+       0
+      ],
+      [
+       504,
+       0
+      ],
+      [
+       528,
+       0
+      ],
+      [
+       552,
+       0
+      ]
+     ]
+    },
+    "left": {
+     "idle": [
+      [
+       240,
+       0
+      ],
+      [
+       264,
+       0
+      ]
+     ],
+     "walk": [
+      [
+       576,
+       0
+      ],
+      [
+       600,
+       0
+      ],
+      [
+       624,
+       0
+      ],
+      [
+       648,
+       0
+      ]
+     ]
+    }
+   },
+   "hands": {
+    "down": {
+     "sweep": [
+      [
+       17.8,
+       25.4
+      ],
+      [
+       15.8,
+       25.4
+      ],
+      [
+       12.8,
+       25.4
+      ],
+      [
+       15.8,
+       25.4
+      ]
+     ],
+     "weigh": [
+      [
+       15.8,
+       24.2
+      ],
+      [
+       15.8,
+       21.0
+      ],
+      [
+       15.8,
+       23.2
+      ]
+     ],
+     "angry": [
+      [
+       19.8,
+       12.6
+      ],
+      [
+       19.8,
+       11.2
+      ]
+     ]
+    },
+    "up": {
+     "tidy": [
+      [
+       17.2,
+       12.8
+      ],
+      [
+       17.2,
+       11.2
+      ],
+      [
+       17.2,
+       12.2
+      ],
+      [
+       17.2,
+       10.6
+      ]
+     ]
+    }
+   }
+  },
+  "farmer": {
+   "image": "npc_farmer.png",
+   "w": 24,
+   "h": 40,
+   "foot": [
+    12,
+    40
+   ],
+   "base": [
+    -6,
+    -5,
+    12,
+    5
+   ],
+   "anims": {
+    "down": {
+     "idle": [
+      [
+       0,
+       0
+      ],
+      [
+       24,
+       0
+      ]
+     ],
+     "wipe": [
+      [
+       144,
+       0
+      ],
+      [
+       168,
+       0
+      ],
+      [
+       192,
+       0
+      ],
+      [
+       216,
+       0
+      ]
+     ],
+     "walk": [
+      [
+       288,
+       0
+      ],
+      [
+       312,
+       0
+      ],
+      [
+       336,
+       0
+      ],
+      [
+       360,
+       0
+      ]
+     ],
+     "cook": [
+      [
+       672,
+       0
+      ],
+      [
+       696,
+       0
+      ],
+      [
+       720,
+       0
+      ],
+      [
+       744,
+       0
+      ]
+     ],
+     "repair": [
+      [
+       768,
+       0
+      ],
+      [
+       792,
+       0
+      ],
+      [
+       816,
+       0
+      ],
+      [
+       840,
+       0
+      ]
+     ],
+     "count": [
+      [
+       864,
+       0
+      ],
+      [
+       888,
+       0
+      ],
+      [
+       912,
+       0
+      ],
+      [
+       936,
+       0
+      ]
+     ]
+    },
+    "up": {
+     "idle": [
+      [
+       48,
+       0
+      ],
+      [
+       72,
+       0
+      ]
+     ],
+     "walk": [
+      [
+       384,
+       0
+      ],
+      [
+       408,
+       0
+      ],
+      [
+       432,
+       0
+      ],
+      [
+       456,
+       0
+      ]
+     ]
+    },
+    "right": {
+     "idle": [
+      [
+       96,
+       0
+      ],
+      [
+       120,
+       0
+      ]
+     ],
+     "walk": [
+      [
+       480,
+       0
+      ],
+      [
+       504,
+       0
+      ],
+      [
+       528,
+       0
+      ],
+      [
+       552,
+       0
+      ]
+     ]
+    },
+    "left": {
+     "idle": [
+      [
+       240,
+       0
+      ],
+      [
+       264,
+       0
+      ]
+     ],
+     "walk": [
+      [
+       576,
+       0
+      ],
+      [
+       600,
+       0
+      ],
+      [
+       624,
+       0
+      ],
+      [
+       648,
+       0
+      ]
+     ]
+    }
+   },
+   "hands": {
+    "down": {
+     "cook": [
+      [
+       15.6,
+       20.8
+      ],
+      [
+       17.2,
+       20.0
+      ],
+      [
+       15.6,
+       19.4
+      ],
+      [
+       14.0,
+       20.2
+      ]
+     ],
+     "repair": [
+      [
+       20.6,
+       3.0
+      ],
+      [
+       17.8,
+       19.6
+      ],
+      [
+       17.9,
+       29.2
+      ],
+      [
+       20.4,
+       10.4
+      ]
+     ],
+     "count": [
+      [
+       13.4,
+       26.2
+      ],
+      [
+       14.9,
+       26.2
+      ],
+      [
+       16.4,
+       26.2
+      ],
+      [
+       14.9,
+       26.2
+      ]
+     ]
+    }
+   }
+  },
+  "guard": {
+   "image": "npc_guard.png",
+   "w": 24,
+   "h": 40,
+   "foot": [
+    12,
+    40
+   ],
+   "base": [
+    -6,
+    -5,
+    12,
+    5
+   ],
+   "anims": {
+    "down": {
+     "idle": [
+      [
+       0,
+       0
+      ],
+      [
+       24,
+       0
+      ]
+     ],
+     "wipe": [
+      [
+       144,
+       0
+      ],
+      [
+       168,
+       0
+      ],
+      [
+       192,
+       0
+      ],
+      [
+       216,
+       0
+      ]
+     ],
+     "walk": [
+      [
+       288,
+       0
+      ],
+      [
+       312,
+       0
+      ],
+      [
+       336,
+       0
+      ],
+      [
+       360,
+       0
+      ]
+     ],
+     "cook": [
+      [
+       672,
+       0
+      ],
+      [
+       696,
+       0
+      ],
+      [
+       720,
+       0
+      ],
+      [
+       744,
+       0
+      ]
+     ],
+     "repair": [
+      [
+       768,
+       0
+      ],
+      [
+       792,
+       0
+      ],
+      [
+       816,
+       0
+      ],
+      [
+       840,
+       0
+      ]
+     ],
+     "count": [
+      [
+       864,
+       0
+      ],
+      [
+       888,
+       0
+      ],
+      [
+       912,
+       0
+      ],
+      [
+       936,
+       0
+      ]
+     ]
+    },
+    "up": {
+     "idle": [
+      [
+       48,
+       0
+      ],
+      [
+       72,
+       0
+      ]
+     ],
+     "walk": [
+      [
+       384,
+       0
+      ],
+      [
+       408,
+       0
+      ],
+      [
+       432,
+       0
+      ],
+      [
+       456,
+       0
+      ]
+     ]
+    },
+    "right": {
+     "idle": [
+      [
+       96,
+       0
+      ],
+      [
+       120,
+       0
+      ]
+     ],
+     "walk": [
+      [
+       480,
+       0
+      ],
+      [
+       504,
+       0
+      ],
+      [
+       528,
+       0
+      ],
+      [
+       552,
+       0
+      ]
+     ]
+    },
+    "left": {
+     "idle": [
+      [
+       240,
+       0
+      ],
+      [
+       264,
+       0
+      ]
+     ],
+     "walk": [
+      [
+       576,
+       0
+      ],
+      [
+       600,
+       0
+      ],
+      [
+       624,
+       0
+      ],
+      [
+       648,
+       0
+      ]
+     ]
+    }
+   },
+   "hands": {
+    "down": {
+     "cook": [
+      [
+       15.6,
+       20.8
+      ],
+      [
+       17.2,
+       20.0
+      ],
+      [
+       15.6,
+       19.4
+      ],
+      [
+       14.0,
+       20.2
+      ]
+     ],
+     "repair": [
+      [
+       20.6,
+       3.0
+      ],
+      [
+       17.8,
+       19.6
+      ],
+      [
+       17.9,
+       29.2
+      ],
+      [
+       20.4,
+       10.4
+      ]
+     ],
+     "count": [
+      [
+       13.4,
+       26.2
+      ],
+      [
+       14.9,
+       26.2
+      ],
+      [
+       16.4,
+       26.2
+      ],
+      [
+       14.9,
+       26.2
+      ]
+     ]
+    }
+   }
+  },
+  "drunk1": {
+   "image": "npc_drunk1.png",
+   "w": 24,
+   "h": 40,
+   "foot": [
+    12,
+    40
+   ],
+   "base": [
+    -6,
+    -5,
+    12,
+    5
+   ],
+   "anims": {
+    "down": {
+     "idle": [
+      [
+       0,
+       0
+      ],
+      [
+       24,
+       0
+      ]
+     ],
+     "wipe": [
+      [
+       144,
+       0
+      ],
+      [
+       168,
+       0
+      ],
+      [
+       192,
+       0
+      ],
+      [
+       216,
+       0
+      ]
+     ],
+     "walk": [
+      [
+       288,
+       0
+      ],
+      [
+       312,
+       0
+      ],
+      [
+       336,
+       0
+      ],
+      [
+       360,
+       0
+      ]
+     ],
+     "sit": [
+      [
+       1248,
+       0
+      ],
+      [
+       1272,
+       0
+      ]
+     ],
+     "hold": [
+      [
+       1296,
+       0
+      ],
+      [
+       1320,
+       0
+      ]
+     ],
+     "drink": [
+      [
+       1344,
+       0
+      ],
+      [
+       1368,
+       0
+      ],
+      [
+       1392,
+       0
+      ],
+      [
+       1416,
+       0
+      ],
+      [
+       1440,
+       0
+      ],
+      [
+       1464,
+       0
+      ],
+      [
+       1488,
+       0
+      ],
+      [
+       1512,
+       0
+      ]
+     ]
+    },
+    "up": {
+     "idle": [
+      [
+       48,
+       0
+      ],
+      [
+       72,
+       0
+      ]
+     ],
+     "walk": [
+      [
+       384,
+       0
+      ],
+      [
+       408,
+       0
+      ],
+      [
+       432,
+       0
+      ],
+      [
+       456,
+       0
+      ]
+     ],
+     "sit": [
+      [
+       1536,
+       0
+      ],
+      [
+       1560,
+       0
+      ]
+     ]
+    },
+    "right": {
+     "idle": [
+      [
+       96,
+       0
+      ],
+      [
+       120,
+       0
+      ]
+     ],
+     "walk": [
+      [
+       480,
+       0
+      ],
+      [
+       504,
+       0
+      ],
+      [
+       528,
+       0
+      ],
+      [
+       552,
+       0
+      ]
+     ],
+     "sit": [
+      [
+       672,
+       0
+      ],
+      [
+       696,
+       0
+      ]
+     ],
+     "hold": [
+      [
+       720,
+       0
+      ],
+      [
+       744,
+       0
+      ]
+     ],
+     "drink": [
+      [
+       768,
+       0
+      ],
+      [
+       792,
+       0
+      ],
+      [
+       816,
+       0
+      ],
+      [
+       840,
+       0
+      ],
+      [
+       864,
+       0
+      ],
+      [
+       888,
+       0
+      ],
+      [
+       912,
+       0
+      ],
+      [
+       936,
+       0
+      ]
+     ]
+    },
+    "left": {
+     "idle": [
+      [
+       240,
+       0
+      ],
+      [
+       264,
+       0
+      ]
+     ],
+     "walk": [
+      [
+       576,
+       0
+      ],
+      [
+       600,
+       0
+      ],
+      [
+       624,
+       0
+      ],
+      [
+       648,
+       0
+      ]
+     ],
+     "sit": [
+      [
+       960,
+       0
+      ],
+      [
+       984,
+       0
+      ]
+     ],
+     "hold": [
+      [
+       1008,
+       0
+      ],
+      [
+       1032,
+       0
+      ]
+     ],
+     "drink": [
+      [
+       1056,
+       0
+      ],
+      [
+       1080,
+       0
+      ],
+      [
+       1104,
+       0
+      ],
+      [
+       1128,
+       0
+      ],
+      [
+       1152,
+       0
+      ],
+      [
+       1176,
+       0
+      ],
+      [
+       1200,
+       0
+      ],
+      [
+       1224,
+       0
+      ]
+     ]
+    }
+   }
+  },
+  "drunk2": {
+   "image": "npc_drunk2.png",
+   "w": 24,
+   "h": 40,
+   "foot": [
+    12,
+    40
+   ],
+   "base": [
+    -6,
+    -5,
+    12,
+    5
+   ],
+   "anims": {
+    "down": {
+     "idle": [
+      [
+       0,
+       0
+      ],
+      [
+       24,
+       0
+      ]
+     ],
+     "wipe": [
+      [
+       144,
+       0
+      ],
+      [
+       168,
+       0
+      ],
+      [
+       192,
+       0
+      ],
+      [
+       216,
+       0
+      ]
+     ],
+     "walk": [
+      [
+       288,
+       0
+      ],
+      [
+       312,
+       0
+      ],
+      [
+       336,
+       0
+      ],
+      [
+       360,
+       0
+      ]
+     ],
+     "sit": [
+      [
+       1248,
+       0
+      ],
+      [
+       1272,
+       0
+      ]
+     ],
+     "hold": [
+      [
+       1296,
+       0
+      ],
+      [
+       1320,
+       0
+      ]
+     ],
+     "drink": [
+      [
+       1344,
+       0
+      ],
+      [
+       1368,
+       0
+      ],
+      [
+       1392,
+       0
+      ],
+      [
+       1416,
+       0
+      ],
+      [
+       1440,
+       0
+      ],
+      [
+       1464,
+       0
+      ],
+      [
+       1488,
+       0
+      ],
+      [
+       1512,
+       0
+      ]
+     ]
+    },
+    "up": {
+     "idle": [
+      [
+       48,
+       0
+      ],
+      [
+       72,
+       0
+      ]
+     ],
+     "walk": [
+      [
+       384,
+       0
+      ],
+      [
+       408,
+       0
+      ],
+      [
+       432,
+       0
+      ],
+      [
+       456,
+       0
+      ]
+     ],
+     "sit": [
+      [
+       1536,
+       0
+      ],
+      [
+       1560,
+       0
+      ]
+     ]
+    },
+    "right": {
+     "idle": [
+      [
+       96,
+       0
+      ],
+      [
+       120,
+       0
+      ]
+     ],
+     "walk": [
+      [
+       480,
+       0
+      ],
+      [
+       504,
+       0
+      ],
+      [
+       528,
+       0
+      ],
+      [
+       552,
+       0
+      ]
+     ],
+     "sit": [
+      [
+       672,
+       0
+      ],
+      [
+       696,
+       0
+      ]
+     ],
+     "hold": [
+      [
+       720,
+       0
+      ],
+      [
+       744,
+       0
+      ]
+     ],
+     "drink": [
+      [
+       768,
+       0
+      ],
+      [
+       792,
+       0
+      ],
+      [
+       816,
+       0
+      ],
+      [
+       840,
+       0
+      ],
+      [
+       864,
+       0
+      ],
+      [
+       888,
+       0
+      ],
+      [
+       912,
+       0
+      ],
+      [
+       936,
+       0
+      ]
+     ]
+    },
+    "left": {
+     "idle": [
+      [
+       240,
+       0
+      ],
+      [
+       264,
+       0
+      ]
+     ],
+     "walk": [
+      [
+       576,
+       0
+      ],
+      [
+       600,
+       0
+      ],
+      [
+       624,
+       0
+      ],
+      [
+       648,
+       0
+      ]
+     ],
+     "sit": [
+      [
+       960,
+       0
+      ],
+      [
+       984,
+       0
+      ]
+     ],
+     "hold": [
+      [
+       1008,
+       0
+      ],
+      [
+       1032,
+       0
+      ]
+     ],
+     "drink": [
+      [
+       1056,
+       0
+      ],
+      [
+       1080,
+       0
+      ],
+      [
+       1104,
+       0
+      ],
+      [
+       1128,
+       0
+      ],
+      [
+       1152,
+       0
+      ],
+      [
+       1176,
+       0
+      ],
+      [
+       1200,
+       0
+      ],
+      [
+       1224,
+       0
+      ]
+     ]
+    }
+   }
+  },
+  "beggar": {
+   "image": "npc_beggar.png",
+   "w": 24,
+   "h": 40,
+   "foot": [
+    12,
+    40
+   ],
+   "base": [
+    -6,
+    -5,
+    12,
+    5
+   ],
+   "anims": {
+    "down": {
+     "idle": [
+      [
+       0,
+       0
+      ],
+      [
+       24,
+       0
+      ]
+     ],
+     "wipe": [
+      [
+       144,
+       0
+      ],
+      [
+       168,
+       0
+      ],
+      [
+       192,
+       0
+      ],
+      [
+       216,
+       0
+      ]
+     ],
+     "walk": [
+      [
+       288,
+       0
+      ],
+      [
+       312,
+       0
+      ],
+      [
+       336,
+       0
+      ],
+      [
+       360,
+       0
+      ]
+     ],
+     "sit": [
+      [
+       672,
+       0
+      ],
+      [
+       696,
+       0
+      ]
+     ]
+    },
+    "up": {
+     "idle": [
+      [
+       48,
+       0
+      ],
+      [
+       72,
+       0
+      ]
+     ],
+     "walk": [
+      [
+       384,
+       0
+      ],
+      [
+       408,
+       0
+      ],
+      [
+       432,
+       0
+      ],
+      [
+       456,
+       0
+      ]
+     ]
+    },
+    "right": {
+     "idle": [
+      [
+       96,
+       0
+      ],
+      [
+       120,
+       0
+      ]
+     ],
+     "walk": [
+      [
+       480,
+       0
+      ],
+      [
+       504,
+       0
+      ],
+      [
+       528,
+       0
+      ],
+      [
+       552,
+       0
+      ]
+     ]
+    },
+    "left": {
+     "idle": [
+      [
+       240,
+       0
+      ],
+      [
+       264,
+       0
+      ]
+     ],
+     "walk": [
+      [
+       576,
+       0
+      ],
+      [
+       600,
+       0
+      ],
+      [
+       624,
+       0
+      ],
+      [
+       648,
+       0
+      ]
+     ]
+    }
+   }
+  },
+  "traveler": {
+   "image": "npc_traveler.png",
+   "w": 24,
+   "h": 40,
+   "foot": [
+    12,
+    40
+   ],
+   "base": [
+    -6,
+    -5,
+    12,
+    5
+   ],
+   "anims": {
+    "down": {
+     "idle": [
+      [
+       0,
+       0
+      ],
+      [
+       24,
+       0
+      ]
+     ],
+     "wipe": [
+      [
+       144,
+       0
+      ],
+      [
+       168,
+       0
+      ],
+      [
+       192,
+       0
+      ],
+      [
+       216,
+       0
+      ]
+     ],
+     "walk": [
+      [
+       288,
+       0
+      ],
+      [
+       312,
+       0
+      ],
+      [
+       336,
+       0
+      ],
+      [
+       360,
+       0
+      ]
+     ]
+    },
+    "up": {
+     "idle": [
+      [
+       48,
+       0
+      ],
+      [
+       72,
+       0
+      ]
+     ],
+     "walk": [
+      [
+       384,
+       0
+      ],
+      [
+       408,
+       0
+      ],
+      [
+       432,
+       0
+      ],
+      [
+       456,
+       0
+      ]
+     ]
+    },
+    "right": {
+     "idle": [
+      [
+       96,
+       0
+      ],
+      [
+       120,
+       0
+      ]
+     ],
+     "walk": [
+      [
+       480,
+       0
+      ],
+      [
+       504,
+       0
+      ],
+      [
+       528,
+       0
+      ],
+      [
+       552,
+       0
+      ]
+     ]
+    },
+    "left": {
+     "idle": [
+      [
+       240,
+       0
+      ],
+      [
+       264,
+       0
+      ]
+     ],
+     "walk": [
+      [
+       576,
+       0
+      ],
+      [
+       600,
+       0
+      ],
+      [
+       624,
+       0
+      ],
+      [
+       648,
+       0
+      ]
+     ]
+    }
+   }
+  },
+  "nightkeeper": {
+   "image": "npc_nightkeeper.png",
+   "w": 24,
+   "h": 40,
+   "foot": [
+    12,
+    40
+   ],
+   "base": [
+    -6,
+    -5,
+    12,
+    5
+   ],
+   "anims": {
+    "down": {
+     "idle": [
+      [
+       0,
+       0
+      ],
+      [
+       24,
+       0
+      ]
+     ],
+     "wipe": [
+      [
+       144,
+       0
+      ],
+      [
+       168,
+       0
+      ],
+      [
+       192,
+       0
+      ],
+      [
+       216,
+       0
+      ]
+     ],
+     "walk": [
+      [
+       288,
+       0
+      ],
+      [
+       312,
+       0
+      ],
+      [
+       336,
+       0
+      ],
+      [
+       360,
+       0
+      ]
+     ]
+    },
+    "up": {
+     "idle": [
+      [
+       48,
+       0
+      ],
+      [
+       72,
+       0
+      ]
+     ],
+     "walk": [
+      [
+       384,
+       0
+      ],
+      [
+       408,
+       0
+      ],
+      [
+       432,
+       0
+      ],
+      [
+       456,
+       0
+      ]
+     ]
+    },
+    "right": {
+     "idle": [
+      [
+       96,
+       0
+      ],
+      [
+       120,
+       0
+      ]
+     ],
+     "walk": [
+      [
+       480,
+       0
+      ],
+      [
+       504,
+       0
+      ],
+      [
+       528,
+       0
+      ],
+      [
+       552,
+       0
+      ]
+     ]
+    },
+    "left": {
+     "idle": [
+      [
+       240,
+       0
+      ],
+      [
+       264,
+       0
+      ]
+     ],
+     "walk": [
+      [
+       576,
+       0
+      ],
+      [
+       600,
+       0
+      ],
+      [
+       624,
+       0
+      ],
+      [
+       648,
+       0
+      ]
+     ]
+    }
+   }
+  },
+  "wanderess": {
+   "image": "npc_wanderess.png",
+   "w": 24,
+   "h": 40,
+   "foot": [
+    12,
+    40
+   ],
+   "base": [
+    -6,
+    -5,
+    12,
+    5
+   ],
+   "anims": {
+    "down": {
+     "idle": [
+      [
+       0,
+       0
+      ],
+      [
+       24,
+       0
+      ]
+     ],
+     "wipe": [
+      [
+       144,
+       0
+      ],
+      [
+       168,
+       0
+      ],
+      [
+       192,
+       0
+      ],
+      [
+       216,
+       0
+      ]
+     ],
+     "walk": [
+      [
+       288,
+       0
+      ],
+      [
+       312,
+       0
+      ],
+      [
+       336,
+       0
+      ],
+      [
+       360,
+       0
+      ]
+     ]
+    },
+    "up": {
+     "idle": [
+      [
+       48,
+       0
+      ],
+      [
+       72,
+       0
+      ]
+     ],
+     "walk": [
+      [
+       384,
+       0
+      ],
+      [
+       408,
+       0
+      ],
+      [
+       432,
+       0
+      ],
+      [
+       456,
+       0
+      ]
+     ]
+    },
+    "right": {
+     "idle": [
+      [
+       96,
+       0
+      ],
+      [
+       120,
+       0
+      ]
+     ],
+     "walk": [
+      [
+       480,
+       0
+      ],
+      [
+       504,
+       0
+      ],
+      [
+       528,
+       0
+      ],
+      [
+       552,
+       0
+      ]
+     ]
+    },
+    "left": {
+     "idle": [
+      [
+       240,
+       0
+      ],
+      [
+       264,
+       0
+      ]
+     ],
+     "walk": [
+      [
+       576,
+       0
+      ],
+      [
+       600,
+       0
+      ],
+      [
+       624,
+       0
+      ],
+      [
+       648,
+       0
+      ]
+     ]
+    }
+   }
+  },
+  "wolf": {
+   "image": "npc_wolf.png",
+   "w": 46,
+   "h": 28,
+   "foot": [
+    20,
+    28
+   ],
+   "base": [
+    -9,
+    -6,
+    18,
+    6
+   ],
+   "anims": {
+    "down": {
+     "idle": [
+      [
+       0,
+       0
+      ],
+      [
+       46,
+       0
+      ]
+     ],
+     "walk": [
+      [
+       92,
+       0
+      ],
+      [
+       138,
+       0
+      ],
+      [
+       184,
+       0
+      ],
+      [
+       230,
+       0
+      ]
+     ],
+     "attack": [
+      [
+       276,
+       0
+      ],
+      [
+       322,
+       0
+      ]
+     ]
+    },
+    "up": {
+     "idle": [
+      [
+       368,
+       0
+      ],
+      [
+       414,
+       0
+      ]
+     ],
+     "walk": [
+      [
+       460,
+       0
+      ],
+      [
+       506,
+       0
+      ],
+      [
+       552,
+       0
+      ],
+      [
+       598,
+       0
+      ]
+     ],
+     "attack": [
+      [
+       644,
+       0
+      ],
+      [
+       690,
+       0
+      ]
+     ]
+    },
+    "right": {
+     "idle": [
+      [
+       736,
+       0
+      ],
+      [
+       782,
+       0
+      ]
+     ],
+     "walk": [
+      [
+       828,
+       0
+      ],
+      [
+       874,
+       0
+      ],
+      [
+       920,
+       0
+      ],
+      [
+       966,
+       0
+      ]
+     ],
+     "attack": [
+      [
+       1012,
+       0
+      ],
+      [
+       1058,
+       0
+      ]
+     ]
+    },
+    "left": {
+     "idle": [
+      [
+       1104,
+       0
+      ],
+      [
+       1150,
+       0
+      ]
+     ],
+     "walk": [
+      [
+       1196,
+       0
+      ],
+      [
+       1242,
+       0
+      ],
+      [
+       1288,
+       0
+      ],
+      [
+       1334,
+       0
+      ]
+     ],
+     "attack": [
+      [
+       1380,
+       0
+      ],
+      [
+       1426,
+       0
+      ]
+     ]
+    }
+   },
+   "shadow": [
+    10,
+    3
+   ]
+  },
+  "bandit": {
+   "image": "npc_bandit.png",
+   "w": 24,
+   "h": 40,
+   "foot": [
+    12,
+    40
+   ],
+   "base": [
+    -5,
+    -5,
+    10,
+    5
+   ],
+   "anims": {
+    "down": {
+     "idle": [
+      [
+       0,
+       0
+      ],
+      [
+       24,
+       0
+      ]
+     ],
+     "walk": [
+      [
+       48,
+       0
+      ],
+      [
+       72,
+       0
+      ],
+      [
+       96,
+       0
+      ],
+      [
+       120,
+       0
+      ]
+     ],
+     "run": [
+      [
+       144,
+       0
+      ],
+      [
+       168,
+       0
+      ],
+      [
+       192,
+       0
+      ],
+      [
+       216,
+       0
+      ]
+     ]
+    },
+    "up": {
+     "idle": [
+      [
+       240,
+       0
+      ],
+      [
+       264,
+       0
+      ]
+     ],
+     "walk": [
+      [
+       288,
+       0
+      ],
+      [
+       312,
+       0
+      ],
+      [
+       336,
+       0
+      ],
+      [
+       360,
+       0
+      ]
+     ],
+     "run": [
+      [
+       384,
+       0
+      ],
+      [
+       408,
+       0
+      ],
+      [
+       432,
+       0
+      ],
+      [
+       456,
+       0
+      ]
+     ]
+    },
+    "right": {
+     "idle": [
+      [
+       480,
+       0
+      ],
+      [
+       504,
+       0
+      ]
+     ],
+     "walk": [
+      [
+       528,
+       0
+      ],
+      [
+       552,
+       0
+      ],
+      [
+       576,
+       0
+      ],
+      [
+       600,
+       0
+      ]
+     ],
+     "run": [
+      [
+       624,
+       0
+      ],
+      [
+       648,
+       0
+      ],
+      [
+       672,
+       0
+      ],
+      [
+       696,
+       0
+      ]
+     ]
+    },
+    "left": {
+     "idle": [
+      [
+       720,
+       0
+      ],
+      [
+       744,
+       0
+      ]
+     ],
+     "walk": [
+      [
+       768,
+       0
+      ],
+      [
+       792,
+       0
+      ],
+      [
+       816,
+       0
+      ],
+      [
+       840,
+       0
+      ]
+     ],
+     "run": [
+      [
+       864,
+       0
+      ],
+      [
+       888,
+       0
+      ],
+      [
+       912,
+       0
+      ],
+      [
+       936,
+       0
+      ]
+     ]
+    }
+   },
+   "shadow": [
+    6.5,
+    2.5
+   ]
+  }
+ }
+}

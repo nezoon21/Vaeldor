@@ -1,0 +1,383 @@
+// Gracz: bohater 24x40 (tools/art/hero.py). Ruch WASD, sprint z powidokami i kurzem,
+// kolizja tylko hitboxem stóp z podstawami obiektów, animacje w 4 kierunkach (stanie, chód, sprint).
+import { rect } from '../engine/objects.js';
+import { compose, tumble, WEAPONS, MARGIN, HIT_P } from '../gfx/combat_fx.js';
+
+export const SIT_DRINK_FRAME = 0.32;   // czas jednej klatki picia (8 klatek, sitting.py)
+
+const WALK_SPEED = 64;   // piksele świata na sekundę
+const RUN_SPEED = 112;
+const FRAME_TIME = { idle: 0.6, walk: 0.15, run: 0.1 };
+
+const DIRS = { down: [0, 1], up: [0, -1], left: [-1, 0], right: [1, 0] };
+
+// Dodatkowe animacje (tools/art/hero_extra.py): czas trwania, pętla, czas klatki (ft); warm trwa, dopóki gracz stoi przy ogniu
+const ACTS = {
+  wave: { dur: 2.0, loop: true, ft: 0.16 }, bow: { dur: 1.5 }, shrug: { dur: 1.2 }, dance: { dur: 6.4, loop: true, ft: 0.2 },
+  drink: { dur: 2.2 }, shake: { dur: 1.1, loop: true, ft: 0.07 }, warm: { dur: Infinity, loop: true, ft: 0.45 },
+  // losowe animacje bezczynności (envUpdate): look = rozglądanie się obrotem postaci, rub = zacieranie rąk (klatki warm)
+  stretch: { dur: 2.2 }, yawn: { dur: 2.0 }, cloak: { dur: 1.8 }, scratch: { dur: 1.8, loop: true, ft: 0.2 }, kick: { dur: 1.5 },
+  pouch: { dur: 2.0 }, lean: { dur: 5.5, loop: true, ft: 0.9 }, look: { dur: 3.6 }, rub: { dur: 2.6, loop: true, ft: 0.12, frames: 'warm' },
+};
+const IDLE_POOL = [   // [nazwa, waga bazowa, warunek(env)]
+  ['stretch', 3, () => true], ['yawn', 1, () => true], ['look', 3, () => true], ['cloak', 2, () => true], ['scratch', 2, () => true],
+  ['kick', 2, (e) => e.outdoor], ['pouch', 2, () => true], ['shrug', 1, () => true], ['lean', 2, (e) => e.weapon], ['drink', 1, (e) => e.outdoor],
+  ['rub', 0, (e) => e.cold], ['shake', 0, (e) => e.rain],
+];
+const LOW = new Set(['fence', 'bench', 'crate', 'bin', 'tub', 'baskets', 'seeds']);   // niskie przeszkody: da się przeskoczyć
+const JUMP_PH = [0.12, 0.22, 0.42, 0.58, 0.8];   // granice klatek skoku: przysiad, odbicie, wznoszenie, szczyt, opadanie, lądowanie
+const JUMP_H = 12, JUMP_DIST = 30, JUMP_DUR = 0.54;
+let DROP = null;
+
+export class Player {
+  constructor(x, y, hero) {
+    this.hero = hero;    // klatki, punkt stóp i hitbox z assets/manifest.json
+    this.x = x;          // punkt stóp (float, logika); rysowanie zaokrągla do pełnych pikseli
+    this.y = y;
+    this.facing = 'down';
+    this.anim = 'idle';
+    this.animTime = 0;
+    this.ghosts = [];    // powidoki sprintu: {x, y, dir, anim, frame, age}
+    this.dust = [];      // kurz spod butów: {x, y, vx, vy, age, life}
+    this.ghostTimer = 0;
+    this.carry = null;   // koszyk w dłoni: { img, ax, ay } (ustawia shopfloor.js)
+    this.tired = false;  // brak kondycji: sprint zablokowany (ustawia main.js)
+    this.running = false; this.moving = false;
+    this.dustTimer = 0;
+    // walka: zamach {kind, t, dur, sign, hit}, niewrażliwość po ranie, błysk rany, odrzut, brak przytomności
+    this.atk = null; this.nextSign = 1; this.invuln = 0; this.flash = 0; this.kx = 0; this.ky = 0; this.dead = false;
+    this.seat = null; this.drinkT = -1;   // siedzenie (seat z mapy) i picie z kufla (czas animacji)
+    this.crouch = false; this.act = null; this.jump = null; this.sleep = null; this.cool = 0;   // kucanie, emotka/akcja, skok, sen w łóżku
+    this.wetT = 0; this.idleT = 0; this.drops = [];                                          // mokry po deszczu, bezczynność, krople
+    this.hitReady = false; this.buffer = 0; this.roll = null; this.atkGhost = 0; this.guardT = -1; this.guardKind = 'fist';
+  }
+
+  attacking() { return !!this.atk; }
+  // Zamach: nie można zacząć nowego w trakcie (bufor 0,15 s pozwala płynnie łączyć ciosy)
+  startAttack(kind, big = false) {
+    if (this.jump || this.sleep) return false;
+    this.crouch = false; this.act = null;
+    if (this.atk && this.atk.t / this.atk.dur < 0.7) { this.buffer = 0.18; return false; }
+    this.atk = { kind, t: 0, dur: WEAPONS[kind].dur * (big ? 1.3 : 1), sign: this.nextSign, hit: false, big };
+    this.atkGhost = 0;
+    this.nextSign = -this.nextSign;
+    return true;
+  }
+  // Unik (przewrót): krótki, szybki ślizg z niewrażliwością i powidokami
+  startRoll(dx, dy) {
+    const d = Math.hypot(dx, dy) || 1;
+    if (this.jump || this.sleep) return;
+    this.crouch = false; this.act = null;
+    this.roll = { t: 0, dur: 0.34, dx: dx / d, dy: dy / d };
+    this.atk = null; this.invuln = Math.max(this.invuln, 0.38);
+    this.facing = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down');
+  }
+  consumeHit() { const h = this.hitReady; this.hitReady = false; return h; }
+  hurt(fromX, fromY, power = 80) {
+    const dx = this.x - fromX, dy = this.y - fromY, d = Math.hypot(dx, dy) || 1;
+    this.kx = dx / d * power; this.ky = dy / d * power * 0.7;
+    this.invuln = 0.75; this.flash = 0.14; this.act = null;
+  }
+
+  // Emotka lub akcja (klucze ACTS). mid = wywołanie w połowie (np. łyk z bukłaka). Zwraca false, gdy teraz nie można.
+  startAct(name, mid = null) {
+    const D = ACTS[name], X = this.hero.extra;
+    if (!D || !X || this.act || this.jump || this.seat || this.dead || this.roll || this.atk || this.sleep) return false;
+    this.crouch = false;
+    if (this.facing === 'up' && !(X.up && X.up[name])) this.facing = 'down';
+    this.act = { name, t: 0, dur: D.dur, loop: !!D.loop, ft: D.ft, fr: D.frames || name, mid, midDone: false, orig: this.facing };
+    this.animTime = 0;
+    return true;
+  }
+  // Skok w kierunku ruchu (albo patrzenia); niskie przeszkody (płot, ława, skrzynia) są przeskakiwane
+  startJump(dx, dy) {
+    if (!this.hero.extra || this.jump || this.cool > 0 || this.seat || this.dead || this.roll || this.atk || this.sleep) return false;
+    this.crouch = false; this.act = null;
+    const d = Math.hypot(dx, dy);
+    let ux, uy;
+    if (d) { ux = dx / d; uy = dy / d; this.facing = Math.abs(ux) > Math.abs(uy) ? (ux < 0 ? 'left' : 'right') : (uy < 0 ? 'up' : 'down'); }
+    else [ux, uy] = DIRS[this.facing];
+    this.jump = { t: 0, dur: JUMP_DUR, ux, uy, z: 0 };
+    this.animTime = 0;
+    return true;
+  }
+  jumpMove(dx, dy, world) {
+    const nx = this.x + dx, ny = this.y + dy, h = world.collision.hit(this.baseRect(nx, ny));
+    if (!h || (typeof h === 'object' && LOW.has(h.kind))) { this.x = nx; this.y = ny; }
+  }
+  updateJump(dt, world) {
+    const j = this.jump;
+    j.t += dt; this.animTime += dt;
+    this.invuln = Math.max(0, this.invuln - dt); this.flash = Math.max(0, this.flash - dt);
+    const p = j.t / j.dur, air = p >= 0.12 && p < 0.8;
+    if (air) { const sp = JUMP_DIST / (0.68 * j.dur) * dt; this.jumpMove(j.ux * sp, 0, world); this.jumpMove(0, j.uy * sp, world); }
+    j.z = air ? JUMP_H * Math.sin(Math.PI * (p - 0.12) / 0.68) : 0;
+    if (p >= 1) this.land(world);
+  }
+  // Lądowanie na wolnym miejscu: najpierw dalej do przodu (do 14 px), potem z powrotem; kurz spod butów
+  land(world) {
+    const j = this.jump, free = (x, y) => !world.collision.hit(this.baseRect(x, y));
+    if (!free(this.x, this.y)) {
+      let done = false;
+      for (let s = 1; !done && s <= 14; s++) if (free(this.x + j.ux * s, this.y + j.uy * s)) { this.x += j.ux * s; this.y += j.uy * s; done = true; }
+      for (let s = 1; !done && s <= 34; s++) if (free(this.x - j.ux * s, this.y - j.uy * s)) { this.x -= j.ux * s; this.y -= j.uy * s; done = true; }
+    }
+    for (let i = 0; i < 6; i++) this.dust.push({ x: this.x + (Math.random() * 10 - 5), y: this.y - 1, vx: Math.random() * 14 - 7, vy: -4 - Math.random() * 5, age: 0, life: 0.4 });
+    this.jump = null; this.cool = 0.2; this.animTime = 0;
+  }
+  // Otoczenie: deszcz moczy (po przestaniu opada otrząśnięcie), przy ogniu bohater grzeje dłonie. env: { rain, fire }
+  envUpdate(dt, env) {
+    if (env.rain) this.wetT = Math.min(60, this.wetT + dt); else this.wetT = Math.max(0, this.wetT - dt * 0.12);
+    const idle = !this.moving && !this.act && !this.jump && !this.seat && !this.sleep && !this.atk && !this.roll && !this.dead && !this.crouch;
+    this.idleT = idle ? this.idleT + dt : 0;
+    if (!idle) this.nextIdle = 5 + Math.random() * 9;
+    if (this.nextIdle === undefined) this.nextIdle = 6 + Math.random() * 8;
+    // losowa bezczynność: po kilku-kilkunastu sekundach bez ruchu, zależna od kontekstu, bez powtórki dwóch ostatnich
+    if (idle && !env.fire && this.idleT > this.nextIdle && !this.act) {
+      const hist = this.idleHist || (this.idleHist = []);
+      const pool = IDLE_POOL.filter(([n, , ok]) => ok(env) && !hist.includes(n))
+        .map(([n, w]) => [n, n === 'yawn' && env.night ? 5 : n === 'rub' ? 6 : n === 'shake' ? 4 : w]).filter(([, w]) => w > 0);
+      let r = Math.random() * pool.reduce((a, [, w]) => a + w, 0), pick = pool[0][0];
+      for (const [n, w] of pool) { if ((r -= w) < 0) { pick = n; break; } }
+      if (this.startAct(pick)) {
+        hist.push(pick); if (hist.length > 2) hist.shift();
+        if (pick === 'kick') this.kickT = 0.4;
+      }
+      this.idleT = 0; this.nextIdle = 5 + Math.random() * 9;
+    }
+    if (idle && !env.rain && this.wetT > 7 && this.idleT > 0.5) { this.startAct('shake'); this.wetT = 0; }
+    else if (idle && env.fire && this.idleT > 1.4) this.startAct('warm');
+    if (this.act && this.act.name === 'warm' && !env.fire) this.act = null;
+  }
+
+  update(dt, input, world) {
+    if (this.seat) {            // siedzi: tylko animacja; wstawanie i picie obsługuje main.js
+      this.moving = false; this.running = false; this.anim = 'idle';
+      this.animTime += dt;
+      this.invuln = Math.max(0, this.invuln - dt); this.flash = Math.max(0, this.flash - dt);
+      if (this.drinkT >= 0) this.drinkT += dt;
+      return;
+    }
+    this.cool = Math.max(0, this.cool - dt);
+    if (this.sleep) {           // śpi w łóżku: rysuje go nakładka na łóżku (sortables)
+      this.moving = false; this.running = false; this.anim = 'idle'; this.animTime += dt;
+      return;
+    }
+    if (this.jump) { this.moving = false; this.running = false; this.updateJump(dt, world); return; }
+    let mx = 0, my = 0;
+    if (input.isDown('KeyA', 'ArrowLeft')) mx -= 1;
+    if (input.isDown('KeyD', 'ArrowRight')) mx += 1;
+    if (input.isDown('KeyW', 'ArrowUp')) my -= 1;
+    if (input.isDown('KeyS', 'ArrowDown')) my += 1;
+
+    if (this.dead || this.roll) { mx = 0; my = 0; this.act = null; this.crouch = false; }
+    const moving = mx !== 0 || my !== 0;
+    if (this.crouch && moving && input.isDown('ShiftLeft', 'ShiftRight')) this.crouch = false;   // Shift w biegu = wstań i biegnij
+    if (this.act && (moving || this.atk)) this.act = null;                                       // ruch lub cios przerywa emotkę
+    const running = moving && !this.tired && !this.crouch && input.isDown('ShiftLeft', 'ShiftRight');
+    this.running = running; this.moving = moving;   // dla kondycji w interfejsie
+    const anim = this.roll ? 'run' : !moving ? 'idle' : running ? 'run' : 'walk';
+    if (anim !== this.anim) { this.anim = anim; this.animTime = 0; }
+
+    if (moving) {
+      const len = Math.hypot(mx, my);
+      const speed = (running ? RUN_SPEED : WALK_SPEED) * (this.crouch ? 0.5 : 1) * (this.speedMul ?? 1) * dt * (this.atk ? 0.3 : this.guardT >= 0 ? 0.4 : 1);
+      this.tryMove((mx / len) * speed, 0, world);
+      this.tryMove(0, (my / len) * speed, world);
+      if (this.atk) { /* kierunek zamachu jest zablokowany */ } else if (mx !== 0 && (my === 0 || Math.abs(mx) >= Math.abs(my))) this.facing = mx < 0 ? 'left' : 'right';
+      else this.facing = my < 0 ? 'up' : 'down';
+    }
+    this.animTime += dt;
+    if (this.act) {
+      const a = this.act;
+      a.t += dt;
+      if (a.mid && !a.midDone && a.t >= a.dur * 0.45) { a.midDone = true; a.mid(); }
+      if (a.name === 'look') this.facing = ['down', 'left', 'left', 'right', 'right', 'down'][Math.min(5, Math.floor(a.t / a.dur * 6))];
+      if (a.name === 'kick' && !a.kicked && a.t >= 0.5) {
+        a.kicked = true; const f = DIRS[this.facing];
+        this.drops.push({ x: this.x + f[0] * 8, y: this.y - 2 + f[1] * 6, vx: f[0] * 55 + (Math.random() * 10 - 5), vy: -45 + f[1] * 30, age: 0, life: 0.6, pebble: true });
+      }
+      if (a.name === 'shake' && Math.random() < 0.7) this.drops.push({ x: this.x + (Math.random() * 20 - 10), y: this.y - 20 - Math.random() * 12, vx: (Math.random() < 0.5 ? -1 : 1) * (14 + Math.random() * 22), vy: -14 - Math.random() * 14, age: 0, life: 0.55 });
+      if (a.t >= a.dur) { if (a.mid && !a.midDone) a.mid(); if (a.name === 'look') this.facing = a.orig; this.act = null; }
+    }
+    for (const d of this.drops) { d.age += dt; d.x += d.vx * dt; d.y += d.vy * dt; d.vy += 90 * dt; }
+    this.drops = this.drops.filter((d) => d.age < d.life);
+    this.invuln = Math.max(0, this.invuln - dt);
+    this.flash = Math.max(0, this.flash - dt);
+    this.buffer = Math.max(0, this.buffer - dt);
+    if (this.kx || this.ky) {
+      this.tryMove(this.kx * dt, 0, world); this.tryMove(0, this.ky * dt, world);
+      const f = Math.pow(0.001, dt); this.kx *= f; this.ky *= f;
+      if (Math.hypot(this.kx, this.ky) < 5) this.kx = this.ky = 0;
+    }
+    if (this.roll) {
+      const r = this.roll;
+      r.t += dt;
+      const sp = 150 * (1 - 0.55 * (r.t / r.dur)) * dt;
+      this.tryMove(r.dx * sp, 0, world); this.tryMove(0, r.dy * sp, world);
+      this.invuln = Math.max(this.invuln, 0.05);
+      this.ghostTimer = Math.min(this.ghostTimer, 0);
+      if (r.t >= r.dur) this.roll = null;
+    }
+    if (this.atk) {
+      const a = this.atk;
+      a.t += dt;
+      const p = a.t / a.dur;
+      if (p >= 0.24 && p < 0.52) {
+        const [fx, fy] = DIRS[this.facing], sp = a.big ? 58 : 40;
+        this.tryMove(fx * sp * dt, 0, world); this.tryMove(0, fy * sp * dt, world);
+        this.atkGhost -= dt;
+        if (this.atkGhost <= 0) { this.atkGhost = 0.035; this.ghosts.push({ x: Math.round(this.x), y: Math.round(this.y), dir: this.facing, anim: 'run', frame: 0, age: 0 }); }
+      }
+      if (!a.hit && p >= HIT_P) { a.hit = true; this.hitReady = true; }
+      if (p >= 1) this.atk = null;
+    }
+
+    // Sprint: 3 powidoki w chłodnym odcieniu i kurz spod butów
+    this.ghostTimer -= dt;
+    if ((running || this.roll) && this.ghostTimer <= 0) {
+      this.ghostTimer = 0.06;
+      this.ghosts.push({ x: Math.round(this.x), y: Math.round(this.y), dir: this.facing, anim: 'run', frame: this.frameIndex(), age: 0 });
+    }
+    this.dustTimer -= dt;
+    if (running && this.dustTimer <= 0) {
+      this.dustTimer = 0.09;
+      const [fx, fy] = DIRS[this.facing];
+      this.dust.push({ x: this.x - fx * 5 + (Math.random() * 6 - 3), y: this.y - 1, vx: -fx * 8 + (Math.random() * 8 - 4), vy: -fy * 4 - 6, age: 0, life: 0.45 });
+    }
+    for (const g of this.ghosts) g.age += dt;
+    this.ghosts = this.ghosts.filter((g) => g.age < 0.2);
+    for (const d of this.dust) { d.age += dt; d.x += d.vx * dt; d.y += d.vy * dt; d.vy += 18 * dt; }
+    this.dust = this.dust.filter((d) => d.age < d.life);
+  }
+
+  tryMove(dx, dy, world) {
+    const nx = this.x + dx, ny = this.y + dy;
+    if (!world.collision.hit(this.baseRect(nx, ny))) {
+      this.x = nx;
+      this.y = ny;
+    }
+  }
+
+  baseRect(x = this.x, y = this.y) {
+    const b = this.hero.base;
+    return rect(x + b.x, y + b.y, b.w, b.h);
+  }
+
+  facingPoint() {
+    const [dx, dy] = DIRS[this.facing];
+    return { x: this.x + dx * 10, y: this.y - 3 + dy * 10 };
+  }
+
+  frameIndex() {
+    const n = this.hero.anims[this.facing][this.anim].length;
+    return Math.floor(this.animTime / FRAME_TIME[this.anim]) % n;
+  }
+
+  drawPos(x = this.x, y = this.y) {
+    return { x: Math.round(x) - this.hero.foot.x, y: Math.round(y) - this.hero.foot.y };
+  }
+
+  // Ciało postaci w świecie: do sprawdzania, czy zasłania ją dach lub korona
+  bodyRect() {
+    const p = this.drawPos();
+    return rect(p.x + 5, p.y + 2, 14, 36);
+  }
+
+  // Elementy do sortowania po stopach: powidoki (pod postacią) i sama postać
+  sortables() {
+    const out = [];
+    this.ghosts.forEach((g, i) => {
+      const p = this.drawPos(g.x, g.y);
+      out.push({
+        footY: g.y - 0.5, footX: g.x, id: -10 - i, x: p.x, y: p.y,
+        img: this.hero.ghost[g.dir][g.anim][g.frame], alpha: 0.38 * (1 - g.age / 0.2),
+      });
+    });
+    const p = this.drawPos();
+    const carried = (anim = this.anim, dy = 0) => {      // koszyk w dłoni (this.carry = canvas z shopfloor.js), punkt dłoni z manifestu
+      if (!this.carry || !this.hero.hands || this.seat) return;
+      const hs = this.hero.hands[this.facing] && this.hero.hands[this.facing][anim];
+      if (!hs) return;
+      const i = this.frameIndex() % hs.length, h = hs[i];
+      const sway = anim === 'idle' ? 0 : [0, 1, 0, -1][i % 4] * 0.6;
+      out.push({ footY: Math.round(this.y), footX: Math.round(this.x) + 0.1, id: 0.1, x: Math.round(p.x + h[0] - this.carry.ax + sway), y: Math.round(p.y + h[1] - this.carry.ay + dy), img: this.carry.img });
+    };
+    if (this.sleep && this.hero.sleep) {          // śpi: głowa na poduszce, kołdra unosi się oddechem (nakładka na sprite łóżka)
+      const bd = this.sleep.bed, bp = bd.drawPos();
+      out.push({ footY: bd.y + 0.5, footX: bd.x, id: 0.2, x: bp.x, y: bp.y, img: this.hero.sleep[Math.floor(this.animTime / 1.1) % this.hero.sleep.length] });
+      return out;
+    }
+    const X = this.hero.extra;
+    if (X && !this.dead && !this.roll && !this.atk && !this.seat && (this.jump || this.act || this.crouch)) {
+      let list, idx, lift = 0;
+      if (this.jump) {
+        const pj = this.jump.t / this.jump.dur;
+        list = X[this.facing].jump; idx = JUMP_PH.filter((v) => pj >= v).length; lift = Math.round(this.jump.z);
+      } else if (this.act) {
+        const a = this.act, byDir = X[this.facing] || X.down;
+        list = a.name === 'look' ? this.hero.anims[this.facing].idle : byDir[a.fr] || X.down[a.fr];
+        idx = a.loop ? Math.floor(a.t / a.ft) % list.length : Math.min(list.length - 1, Math.floor(a.t / a.dur * list.length));
+      } else {
+        list = X[this.facing][this.moving ? 'crouch_walk' : 'crouch'];
+        idx = this.moving ? Math.floor(this.animTime / 0.2) % list.length : Math.floor(this.animTime / 0.5) % list.length;
+      }
+      if (this.act && this.act.name === 'look') idx = Math.floor(this.animTime / 0.6) % list.length;
+      const blink2 = this.invuln > 0 && Math.floor(this.invuln / 0.06) % 2 === 0;
+      out.push({ footY: Math.round(this.y), footX: Math.round(this.x), id: 0, x: p.x, y: p.y - lift, img: list[idx], alpha: blink2 ? 0.55 : 1 });
+      if (this.crouch && !this.act && !this.jump) carried('idle', 5);
+      this.drops.forEach((d, i) => { DROP = DROP || [['#bcd8f0', 1], ['#8a7a68', 2]].map(([col, n]) => { const c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'); g.fillStyle = col; g.fillRect(0, 0, n, n); return c; }); out.push({ footY: this.y + 24, footX: this.x, id: 20 + i, x: Math.round(d.x), y: Math.round(d.y), img: DROP[d.pebble ? 1 : 0], alpha: 0.9 * (1 - d.age / d.life) }); });
+      return out;
+    }
+    if (this.seat && this.hero.sit) {
+      const S = this.hero.sit[this.seat.facing] || this.hero.sit.down;
+      const list = this.drinkT >= 0 && S.drink ? S.drink : S.sit;
+      const i = this.drinkT >= 0 && S.drink ? Math.min(Math.floor(this.drinkT / SIT_DRINK_FRAME), list.length - 1) : Math.floor(this.animTime / 1.1) % list.length;
+      out.push({ footY: Math.round(this.y), footX: Math.round(this.x), id: 0, x: p.x, y: p.y, img: list[i] });
+      return out;
+    }
+    let frame = this.hero.anims[this.facing][this.anim][this.frameIndex()], hand = null;
+    const AT = this.hero.attack;
+    if (AT && this.atk && !this.dead) {                       // ręcznie rysowana klatka zamachu (faza p -> najbliższa wcześniejsza)
+      const list = AT[this.facing][String(this.atk.sign)], pp = this.atk.t / this.atk.dur;
+      let i = 0; AT.ps.forEach((v, k) => { if (pp >= v) i = k; });
+      frame = list[i].img; hand = list[i].hand;
+    } else if (AT && this.guardT >= 0 && !this.atk && !this.dead) {
+      const g = AT[this.facing].guard[0]; frame = g.img; hand = g.hand;
+    }
+    if (this.roll && !this.dead) {                            // przewrót: pełny obrót, kierunek zgodny z ruchem
+      const r = this.roll, dirSign = r.dx < 0 || (r.dx === 0 && r.dy < 0) ? -1 : 1;
+      const img = tumble(frame, this.hero.foot, dirSign * Math.PI * 2 * Math.min(1, r.t / r.dur));
+      out.push({ footY: Math.round(this.y), footX: Math.round(this.x), id: 0, x: p.x - MARGIN, y: p.y - MARGIN, img, alpha: 0.92 });
+      return out;
+    }
+    const blink = this.invuln > 0 && !this.roll && !this.dead && Math.floor(this.invuln / 0.06) % 2 === 0;
+    const guard = this.guardT >= 0 && !this.atk && !this.dead;
+    if (this.atk || this.flash > 0 || this.dead || guard) {
+      const a = this.atk;
+      const p2 = a ? a.t / a.dur : 0;
+      const lunge = a && p2 >= 0.24 && p2 < 0.6 ? DIRS[this.facing].map((v) => v * (a.big ? 4 : 3)) : null;
+      const img = compose(frame, { foot: this.hero.foot, facing: this.facing, atk: a ? { kind: a.kind, p: p2, sign: a.sign, big: a.big } : guard ? { kind: this.guardKind, p: 0.1, sign: 1 } : null, pose: guard && !hand ? { lean: -1.5, shift: -1, drop: 0.6 } : null, hand, lunge: hand ? null : lunge, tint: this.flash > 0 ? (this.dead ? '#a02030' : '#ffffff') : null });
+      out.push({ footY: Math.round(this.y), footX: Math.round(this.x), id: 0, x: p.x - MARGIN, y: p.y - MARGIN, img, alpha: this.dead ? 0.55 : blink ? 0.55 : 1 });
+    } else {
+      out.push({ footY: Math.round(this.y), footX: Math.round(this.x), id: 0, x: p.x, y: p.y, img: frame, alpha: blink ? 0.55 : this.roll ? 0.8 : 1 });
+    }
+    if (!this.atk && !this.roll && !this.dead) carried();
+    return out;
+  }
+
+  // Cień i kurz rysowane na ziemi, przed obiektami
+  drawUnderlay(ctx) {
+    const sh = this.hero.shadowImg;
+    ctx.globalAlpha = this.sleep ? 0 : 0.4 * (this.jump ? Math.max(0.35, 1 - this.jump.z / 18) : 1);
+    ctx.drawImage(sh.canvas, Math.round(this.x + 1 - sh.ox), Math.round(this.y - 1 - sh.oy));
+    for (const d of this.dust) {
+      const t = d.age / d.life;
+      ctx.globalAlpha = 0.55 * (1 - t);
+      ctx.fillStyle = t < 0.4 ? '#a17a55' : '#866045';
+      const s = t < 0.5 ? 2 : 1;
+      ctx.fillRect(Math.round(d.x), Math.round(d.y), s, s);
+    }
+    ctx.globalAlpha = 1;
+  }
+}

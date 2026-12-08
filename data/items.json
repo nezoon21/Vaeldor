@@ -1,0 +1,436 @@
+{
+ "_info": "Przedmioty: value = bazowa cena w srebrnikach (sr). cat: food, goods, material, weapon, quest. Opisy i nazwy w i18n (item.<id>, item.<id>.d). use: {hp,mana,sta} = efekt użycia z szybkiego slotu (klawisze 1-5).",
+ "bread": {
+  "cat": "food",
+  "value": 3,
+  "use": {
+   "hp": 12,
+   "sta": 15
+  },
+  "stock": 9
+ },
+ "cheese": {
+  "cat": "food",
+  "value": 6,
+  "use": {
+   "hp": 10,
+   "sta": 10
+  }
+ },
+ "apple": {
+  "cat": "food",
+  "value": 1,
+  "use": {
+   "hp": 5,
+   "sta": 8
+  },
+  "season": {
+   "spring": "stored",
+   "summer": "stored",
+   "autumn": "fresh",
+   "winter": "stored"
+  }
+ },
+ "preserves": {
+  "cat": "food",
+  "value": 7,
+  "use": {
+   "hp": 18,
+   "sta": 10
+  }
+ },
+ "cloth": {
+  "cat": "goods",
+  "value": 9,
+  "stock": 5
+ },
+ "rope": {
+  "cat": "goods",
+  "value": 5
+ },
+ "torch": {
+  "cat": "goods",
+  "value": 3
+ },
+ "herb": {
+  "cat": "material",
+  "value": 4
+ },
+ "wolf_hide": {
+  "cat": "material",
+  "value": 12
+ },
+ "copper_ore": {
+  "cat": "material",
+  "value": 6
+ },
+ "iron_ore": {
+  "cat": "material",
+  "value": 10
+ },
+ "hunting_knife": {
+  "cat": "weapon",
+  "value": 22,
+  "slot": "weapon",
+  "atk": 3,
+  "w": 0.8
+ },
+ "medallion": {
+  "cat": "quest",
+  "value": 0,
+  "noSell": true,
+  "slot": "amulet",
+  "bonus": {
+   "luck": 1
+  },
+  "w": 0.2
+ },
+ "short_sword": {
+  "cat": "weapon",
+  "value": 58,
+  "slot": "weapon",
+  "atk": 6,
+  "w": 2.4,
+  "stock": 2
+ },
+ "oak_club": {
+  "cat": "weapon",
+  "value": 20,
+  "slot": "weapon",
+  "atk": 4,
+  "w": 3
+ },
+ "wooden_shield": {
+  "cat": "armor",
+  "value": 26,
+  "slot": "offhand",
+  "def": 3,
+  "w": 2.6,
+  "stock": 2
+ },
+ "leather_cap": {
+  "cat": "armor",
+  "value": 14,
+  "slot": "head",
+  "def": 1,
+  "w": 0.5
+ },
+ "iron_cap": {
+  "cat": "armor",
+  "value": 46,
+  "slot": "head",
+  "def": 2,
+  "w": 1.4,
+  "bonus": {
+   "con": 1
+  }
+ },
+ "linen_shirt": {
+  "cat": "armor",
+  "value": 8,
+  "slot": "chest",
+  "def": 1,
+  "w": 0.6
+ },
+ "leather_jerkin": {
+  "cat": "armor",
+  "value": 38,
+  "slot": "chest",
+  "def": 3,
+  "w": 3.2
+ },
+ "wool_trousers": {
+  "cat": "armor",
+  "value": 10,
+  "slot": "legs",
+  "def": 1,
+  "w": 0.8
+ },
+ "leather_boots": {
+  "cat": "armor",
+  "value": 16,
+  "slot": "boots",
+  "def": 1,
+  "w": 1
+ },
+ "traveler_boots": {
+  "cat": "armor",
+  "value": 44,
+  "slot": "boots",
+  "def": 2,
+  "w": 1.2,
+  "bonus": {
+   "dex": 1
+  }
+ },
+ "copper_ring": {
+  "cat": "jewel",
+  "value": 30,
+  "slot": "ring",
+  "w": 0.1,
+  "bonus": {
+   "cha": 1
+  },
+  "stock": 2
+ },
+ "ale": {
+  "cat": "food",
+  "value": 4,
+  "use": {
+   "hp": 4,
+   "sta": 12
+  }
+ },
+ "pear": {
+  "cat": "food",
+  "value": 2,
+  "use": {
+   "hp": 6,
+   "sta": 9
+  },
+  "season": {
+   "spring": "out",
+   "summer": "stored",
+   "autumn": "fresh",
+   "winter": "stored"
+  }
+ },
+ "plum": {
+  "cat": "food",
+  "value": 2,
+  "use": {
+   "hp": 5,
+   "sta": 10
+  },
+  "season": {
+   "spring": "out",
+   "summer": "fresh",
+   "autumn": "stored",
+   "winter": "out"
+  }
+ },
+ "iron_ingot": {
+  "cat": "material",
+  "value": 14,
+  "w": 1.2,
+  "stock": 12
+ },
+ "iron_dagger": {
+  "cat": "weapon",
+  "value": 44,
+  "slot": "weapon",
+  "atk": 5,
+  "w": 0.9,
+  "swing": "knife"
+ },
+ "iron_sword": {
+  "cat": "weapon",
+  "value": 118,
+  "slot": "weapon",
+  "atk": 8,
+  "w": 2.2
+ },
+ "war_axe": {
+  "cat": "weapon",
+  "value": 132,
+  "slot": "weapon",
+  "atk": 9,
+  "w": 3.4
+ },
+ "chain_vest": {
+  "cat": "armor",
+  "value": 145,
+  "slot": "chest",
+  "def": 5,
+  "w": 6.5
+ },
+ "iron_shield": {
+  "cat": "armor",
+  "value": 92,
+  "slot": "offhand",
+  "def": 4,
+  "w": 3.6
+ },
+ "potato": {
+  "cat": "food",
+  "value": 4,
+  "use": {
+   "hp": 4,
+   "sta": 7
+  },
+  "season": {
+   "spring": "stored",
+   "summer": "fresh",
+   "autumn": "fresh",
+   "winter": "stored"
+  },
+  "stock": 10
+ },
+ "carrot": {
+  "cat": "food",
+  "value": 4,
+  "use": {
+   "hp": 6,
+   "sta": 8
+  },
+  "season": {
+   "spring": "out",
+   "summer": "fresh",
+   "autumn": "fresh",
+   "winter": "stored"
+  },
+  "stock": 8
+ },
+ "cabbage": {
+  "cat": "food",
+  "value": 6,
+  "use": {
+   "hp": 7,
+   "sta": 7
+  },
+  "season": {
+   "spring": "out",
+   "summer": "ok",
+   "autumn": "fresh",
+   "winter": "stored"
+  },
+  "stock": 6
+ },
+ "onion": {
+  "cat": "food",
+  "value": 4,
+  "use": {
+   "hp": 3,
+   "sta": 4
+  },
+  "season": {
+   "spring": "stored",
+   "summer": "fresh",
+   "autumn": "fresh",
+   "winter": "stored"
+  },
+  "stock": 8
+ },
+ "pumpkin": {
+  "cat": "food",
+  "value": 10,
+  "use": {
+   "hp": 12,
+   "sta": 10
+  },
+  "season": {
+   "spring": "out",
+   "summer": "out",
+   "autumn": "fresh",
+   "winter": "stored"
+  },
+  "stock": 4
+ },
+ "turnip": {
+  "cat": "food",
+  "value": 4,
+  "use": {
+   "hp": 4,
+   "sta": 6
+  },
+  "season": {
+   "spring": "stored",
+   "summer": "out",
+   "autumn": "fresh",
+   "winter": "fresh"
+  },
+  "stock": 8
+ },
+ "egg": {
+  "cat": "food",
+  "value": 3,
+  "use": {
+   "hp": 5,
+   "sta": 6
+  },
+  "season": {
+   "spring": "fresh",
+   "summer": "ok",
+   "autumn": "ok",
+   "winter": "ok"
+  },
+  "stock": 10
+ },
+ "wheat": {
+  "cat": "material",
+  "value": 4,
+  "season": {
+   "spring": "stored",
+   "summer": "stored",
+   "autumn": "fresh",
+   "winter": "stored"
+  },
+  "stock": 10
+ },
+ "seed_potato": {
+  "cat": "seed",
+  "value": 6,
+  "season": {
+   "spring": "ok",
+   "summer": "out",
+   "autumn": "out",
+   "winter": "out"
+  },
+  "stock": 6
+ },
+ "seed_carrot": {
+  "cat": "seed",
+  "value": 5,
+  "season": {
+   "spring": "ok",
+   "summer": "ok",
+   "autumn": "out",
+   "winter": "out"
+  },
+  "stock": 6
+ },
+ "seed_cabbage": {
+  "cat": "seed",
+  "value": 5,
+  "season": {
+   "spring": "ok",
+   "summer": "ok",
+   "autumn": "out",
+   "winter": "out"
+  },
+  "stock": 6
+ },
+ "seed_wheat": {
+  "cat": "seed",
+  "value": 4,
+  "season": {
+   "spring": "ok",
+   "summer": "out",
+   "autumn": "ok",
+   "winter": "out"
+  },
+  "stock": 8
+ },
+ "seed_pumpkin": {
+  "cat": "seed",
+  "value": 8,
+  "season": {
+   "spring": "ok",
+   "summer": "out",
+   "autumn": "out",
+   "winter": "out"
+  },
+  "stock": 4
+ },
+ "seed_turnip": {
+  "cat": "seed",
+  "value": 4,
+  "season": {
+   "spring": "out",
+   "summer": "ok",
+   "autumn": "ok",
+   "winter": "out"
+  },
+  "stock": 6
+ }
+}

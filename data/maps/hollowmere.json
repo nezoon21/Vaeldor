@@ -1,0 +1,1376 @@
+{
+ "id": "hollowmere",
+ "w": 46,
+ "h": 34,
+ "legend": {
+  ".": "grass",
+  "p": "path"
+ },
+ "ground": [
+  "..........................pp..................",
+  "..........................pp..................",
+  "..........................pp..................",
+  "..........................pp..................",
+  "..........................pp..................",
+  "..........................pp..................",
+  "..........................pp..................",
+  "..........................pp..................",
+  "..........................pp..................",
+  "..........................pp..................",
+  "..........................pp..................",
+  "..........................pp..................",
+  "..........................pp..................",
+  "......p..........pp.......pp....p.............",
+  "......p..........pp.......pp....p.............",
+  "pppppppppppppppppppppppppppppppppppppppppppppp",
+  "pppppppppppppppppppppppppppppppppppppppppppppp",
+  ".....................pp.......................",
+  ".....................pp.......................",
+  ".....................pp.......................",
+  ".....................pp.......................",
+  ".....................pp.......................",
+  ".....................pp.......................",
+  ".....................pp.......................",
+  ".....................pp.......................",
+  "...........p.........pp......pp...............",
+  "...........p.........pp......pp....ppppp......",
+  "....pppppppppppppppppppppppppppppppp..........",
+  "....pppppppppppppppppppppppppppppppp..........",
+  ".....................pp.......................",
+  ".....................pp.......................",
+  ".....................pp.......................",
+  ".....................pp.......................",
+  ".....................pp......................."
+ ],
+ "regions": [
+  {
+   "name": "region.forest_edge",
+   "rect": [
+    0,
+    0,
+    46,
+    6
+   ]
+  },
+  {
+   "name": "region.mine_road",
+   "rect": [
+    0,
+    29,
+    46,
+    5
+   ]
+  }
+ ],
+ "defaultRegion": "region.hollowmere",
+ "spawn": [
+  288,
+  228
+ ],
+ "objects": [
+  {
+   "sprite": "house",
+   "at": [
+    104,
+    208
+   ],
+   "name": "obj.forester_house",
+   "text": "text.house",
+   "enter": {
+    "to": "forester_interior",
+    "at": [
+     112,
+     164
+    ],
+    "facing": "up"
+   },
+   "gate": "forester"
+  },
+  {
+   "sprite": "tavern",
+   "at": [
+    304,
+    208
+   ],
+   "name": "obj.tavern",
+   "enter": {
+    "to": "tavern_interior",
+    "at": [
+     144,
+     176
+    ],
+    "facing": "up"
+   }
+  },
+  {
+   "sprite": "smithy",
+   "at": [
+    544,
+    208
+   ],
+   "name": "obj.smithy",
+   "text": "text.smithy",
+   "enter": {
+    "to": "forge_interior",
+    "at": [
+     144,
+     196
+    ],
+    "facing": "up"
+   },
+   "gate": "forge"
+  },
+  {
+   "sprite": "shop",
+   "at": [
+    152,
+    400
+   ],
+   "name": "obj.shop",
+   "text": "text.shop",
+   "enter": {
+    "to": "shop_interior",
+    "at": [
+     144,
+     184
+    ],
+    "facing": "up"
+   },
+   "gate": "shop"
+  },
+  {
+   "sprite": "farmhouse",
+   "at": [
+    488,
+    400
+   ],
+   "name": "obj.farmhouse",
+   "text": "text.farmhouse",
+   "enter": {
+    "to": "farm_interior",
+    "at": [
+     144,
+     166
+    ],
+    "facing": "up"
+   },
+   "gate": "farm"
+  },
+  {
+   "sprite": "guardhouse",
+   "at": [
+    674,
+    232
+   ],
+   "name": "obj.guardhouse",
+   "text": "text.guardhouse",
+   "enter": {
+    "to": "guard_interior",
+    "at": [
+     112,
+     164
+    ],
+    "facing": "up"
+   },
+   "gate": "guard"
+  },
+  {
+   "sprite": "lamp",
+   "at": [
+    136,
+    237
+   ],
+   "name": "obj.lamp"
+  },
+  {
+   "sprite": "lamp",
+   "at": [
+    248,
+    237
+   ],
+   "name": "obj.lamp"
+  },
+  {
+   "sprite": "lamp",
+   "at": [
+    328,
+    237
+   ],
+   "name": "obj.lamp"
+  },
+  {
+   "sprite": "lamp",
+   "at": [
+    392,
+    237
+   ],
+   "name": "obj.lamp"
+  },
+  {
+   "sprite": "lamp",
+   "at": [
+    552,
+    237
+   ],
+   "name": "obj.lamp"
+  },
+  {
+   "sprite": "lamp",
+   "at": [
+    376,
+    426
+   ],
+   "name": "obj.lamp"
+  },
+  {
+   "sprite": "lamp",
+   "at": [
+    248,
+    426
+   ],
+   "name": "obj.lamp"
+  },
+  {
+   "sprite": "well",
+   "at": [
+    402,
+    324
+   ],
+   "name": "obj.well",
+   "text": "text.well"
+  },
+  {
+   "sprite": "signpost",
+   "at": [
+    406,
+    206
+   ],
+   "name": "obj.sign",
+   "text": "text.sign_forest"
+  },
+  {
+   "sprite": "signpost",
+   "at": [
+    26,
+    236
+   ],
+   "name": "obj.sign",
+   "text": "text.sign_west"
+  },
+  {
+   "sprite": "signpost",
+   "at": [
+    722,
+    292
+   ],
+   "name": "obj.sign",
+   "text": "text.sign_east"
+  },
+  {
+   "sprite": "signpost",
+   "at": [
+    378,
+    508
+   ],
+   "name": "obj.sign",
+   "text": "text.sign_mine"
+  },
+  {
+   "sprite": "barrel_stack",
+   "at": [
+    198,
+    206
+   ]
+  },
+  {
+   "sprite": "crate",
+   "at": [
+    400,
+    156
+   ]
+  },
+  {
+   "sprite": "barrel",
+   "at": [
+    392,
+    180
+   ]
+  },
+  {
+   "sprite": "barrel",
+   "at": [
+    616,
+    202
+   ]
+  },
+  {
+   "sprite": "sack",
+   "at": [
+    618,
+    220
+   ]
+  },
+  {
+   "sprite": "fence_h",
+   "at": [
+    568,
+    316
+   ],
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_h",
+   "at": [
+    568,
+    412
+   ],
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_h",
+   "at": [
+    584,
+    316
+   ],
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_h",
+   "at": [
+    584,
+    412
+   ],
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_h",
+   "at": [
+    600,
+    316
+   ],
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_h",
+   "at": [
+    600,
+    412
+   ],
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_h",
+   "at": [
+    616,
+    316
+   ],
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_h",
+   "at": [
+    632,
+    316
+   ],
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_h",
+   "at": [
+    648,
+    316
+   ],
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_h",
+   "at": [
+    648,
+    412
+   ],
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_h",
+   "at": [
+    664,
+    316
+   ],
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_h",
+   "at": [
+    664,
+    412
+   ],
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_h",
+   "at": [
+    680,
+    316
+   ],
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_h",
+   "at": [
+    680,
+    412
+   ],
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_v",
+   "at": [
+    568,
+    336
+   ],
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_v",
+   "at": [
+    680,
+    336
+   ],
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_v",
+   "at": [
+    568,
+    352
+   ],
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_v",
+   "at": [
+    680,
+    352
+   ],
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_v",
+   "at": [
+    568,
+    368
+   ],
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_v",
+   "at": [
+    680,
+    368
+   ],
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_v",
+   "at": [
+    568,
+    384
+   ],
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_v",
+   "at": [
+    680,
+    384
+   ],
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_v",
+   "at": [
+    568,
+    400
+   ],
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_v",
+   "at": [
+    680,
+    400
+   ],
+   "kind": "fence"
+  },
+  {
+   "sprite": "cart",
+   "at": [
+    628,
+    358
+   ],
+   "name": "obj.cart",
+   "text": "text.cart"
+  },
+  {
+   "sprite": "barrel",
+   "at": [
+    586,
+    344
+   ]
+  },
+  {
+   "sprite": "crate",
+   "at": [
+    658,
+    334
+   ]
+  },
+  {
+   "sprite": "sack",
+   "at": [
+    588,
+    378
+   ]
+  },
+  {
+   "sprite": "crate",
+   "at": [
+    70,
+    398
+   ]
+  },
+  {
+   "sprite": "sack",
+   "at": [
+    84,
+    402
+   ]
+  },
+  {
+   "sprite": "oak1",
+   "at": [
+    10,
+    26
+   ],
+   "kind": "tree"
+  },
+  {
+   "sprite": "oak2",
+   "at": [
+    68,
+    30
+   ],
+   "kind": "tree"
+  },
+  {
+   "sprite": "oak3",
+   "at": [
+    133,
+    27
+   ],
+   "kind": "tree"
+  },
+  {
+   "sprite": "pine2",
+   "at": [
+    197,
+    27
+   ],
+   "kind": "tree"
+  },
+  {
+   "sprite": "oak0",
+   "at": [
+    266,
+    26
+   ],
+   "kind": "tree"
+  },
+  {
+   "sprite": "pine2",
+   "at": [
+    326,
+    28
+   ],
+   "kind": "tree"
+  },
+  {
+   "sprite": "pine0",
+   "at": [
+    392,
+    30
+   ],
+   "kind": "tree"
+  },
+  {
+   "sprite": "pine1",
+   "at": [
+    487,
+    28
+   ],
+   "kind": "tree"
+  },
+  {
+   "sprite": "pine0",
+   "at": [
+    548,
+    30
+   ],
+   "kind": "tree"
+  },
+  {
+   "sprite": "oak3",
+   "at": [
+    617,
+    29
+   ],
+   "kind": "tree"
+  },
+  {
+   "sprite": "oak2",
+   "at": [
+    679,
+    27
+   ],
+   "kind": "tree"
+  },
+  {
+   "sprite": "pine0",
+   "at": [
+    24,
+    62
+   ],
+   "kind": "tree"
+  },
+  {
+   "sprite": "oak3",
+   "at": [
+    88,
+    62
+   ],
+   "kind": "tree"
+  },
+  {
+   "sprite": "birch3",
+   "at": [
+    150,
+    60
+   ],
+   "kind": "tree"
+  },
+  {
+   "sprite": "oak0",
+   "at": [
+    213,
+    62
+   ],
+   "kind": "tree"
+  },
+  {
+   "sprite": "oak2",
+   "at": [
+    281,
+    60
+   ],
+   "kind": "tree"
+  },
+  {
+   "sprite": "oak3",
+   "at": [
+    341,
+    58
+   ],
+   "kind": "tree"
+  },
+  {
+   "sprite": "pine1",
+   "at": [
+    472,
+    62
+   ],
+   "kind": "tree"
+  },
+  {
+   "sprite": "oak2",
+   "at": [
+    538,
+    60
+   ],
+   "kind": "tree"
+  },
+  {
+   "sprite": "oak1",
+   "at": [
+    597,
+    61
+   ],
+   "kind": "tree"
+  },
+  {
+   "sprite": "oak1",
+   "at": [
+    663,
+    61
+   ],
+   "kind": "tree"
+  },
+  {
+   "sprite": "oak0",
+   "at": [
+    726,
+    61
+   ],
+   "kind": "tree"
+  },
+  {
+   "sprite": "oak2",
+   "at": [
+    6,
+    93
+   ],
+   "kind": "tree"
+  },
+  {
+   "sprite": "oak3",
+   "at": [
+    73,
+    93
+   ],
+   "kind": "tree"
+  },
+  {
+   "sprite": "birch0",
+   "at": [
+    134,
+    91
+   ],
+   "kind": "tree"
+  },
+  {
+   "sprite": "pine2",
+   "at": [
+    198,
+    92
+   ],
+   "kind": "tree"
+  },
+  {
+   "sprite": "pine0",
+   "at": [
+    265,
+    94
+   ],
+   "kind": "tree"
+  },
+  {
+   "sprite": "pine2",
+   "at": [
+    492,
+    93
+   ],
+   "kind": "tree"
+  },
+  {
+   "sprite": "oak3",
+   "at": [
+    554,
+    90
+   ],
+   "kind": "tree"
+  },
+  {
+   "sprite": "oak0",
+   "at": [
+    649,
+    94
+   ],
+   "kind": "tree"
+  },
+  {
+   "sprite": "oak1",
+   "at": [
+    716,
+    90
+   ],
+   "kind": "tree"
+  },
+  {
+   "sprite": "oak0",
+   "at": [
+    23,
+    126
+   ],
+   "kind": "tree"
+  },
+  {
+   "sprite": "pine1",
+   "at": [
+    712,
+    124
+   ],
+   "kind": "tree"
+  },
+  {
+   "sprite": "oak0",
+   "at": [
+    11,
+    157
+   ],
+   "kind": "tree"
+  },
+  {
+   "sprite": "birch3",
+   "at": [
+    709,
+    156
+   ],
+   "kind": "tree"
+  },
+  {
+   "sprite": "pine1",
+   "at": [
+    6,
+    190
+   ],
+   "kind": "tree"
+  },
+  {
+   "sprite": "oak1",
+   "at": [
+    732,
+    186
+   ],
+   "kind": "tree"
+  },
+  {
+   "sprite": "pine2",
+   "at": [
+    7,
+    315
+   ],
+   "kind": "tree"
+  },
+  {
+   "sprite": "pine0",
+   "at": [
+    731,
+    316
+   ],
+   "kind": "tree"
+  },
+  {
+   "sprite": "oak1",
+   "at": [
+    729,
+    349
+   ],
+   "kind": "tree"
+  },
+  {
+   "sprite": "oak2",
+   "at": [
+    709,
+    379
+   ],
+   "kind": "tree"
+  },
+  {
+   "sprite": "oak2",
+   "at": [
+    7,
+    413
+   ],
+   "kind": "tree"
+  },
+  {
+   "sprite": "pine1",
+   "at": [
+    9,
+    442
+   ],
+   "kind": "tree"
+  },
+  {
+   "sprite": "oak3",
+   "at": [
+    711,
+    445
+   ],
+   "kind": "tree"
+  },
+  {
+   "sprite": "pine1",
+   "at": [
+    9,
+    474
+   ],
+   "kind": "tree"
+  },
+  {
+   "sprite": "oak3",
+   "at": [
+    725,
+    475
+   ],
+   "kind": "tree"
+  },
+  {
+   "sprite": "oak1",
+   "at": [
+    4,
+    507
+   ],
+   "kind": "tree"
+  },
+  {
+   "sprite": "pine1",
+   "at": [
+    710,
+    510
+   ],
+   "kind": "tree"
+  },
+  {
+   "sprite": "oak2",
+   "at": [
+    22,
+    542
+   ],
+   "kind": "tree"
+  },
+  {
+   "sprite": "birch2",
+   "at": [
+    708,
+    538
+   ],
+   "kind": "tree"
+  },
+  {
+   "sprite": "oak1",
+   "at": [
+    120,
+    542
+   ],
+   "kind": "tree"
+  },
+  {
+   "sprite": "pine2",
+   "at": [
+    182,
+    538
+   ],
+   "kind": "tree"
+  },
+  {
+   "sprite": "pine1",
+   "at": [
+    252,
+    541
+   ],
+   "kind": "tree"
+  },
+  {
+   "sprite": "oak1",
+   "at": [
+    454,
+    541
+   ],
+   "kind": "tree"
+  },
+  {
+   "sprite": "pine1",
+   "at": [
+    540,
+    542
+   ],
+   "kind": "tree"
+  },
+  {
+   "sprite": "birch1",
+   "at": [
+    612,
+    538
+   ],
+   "kind": "tree"
+  },
+  {
+   "sprite": "birch0",
+   "at": [
+    316,
+    411
+   ],
+   "kind": "tree"
+  },
+  {
+   "sprite": "oak3",
+   "at": [
+    459,
+    316
+   ],
+   "kind": "tree"
+  },
+  {
+   "sprite": "birch1",
+   "at": [
+    153,
+    491
+   ],
+   "kind": "tree"
+  },
+  {
+   "sprite": "birch2",
+   "at": [
+    295,
+    330
+   ],
+   "kind": "tree"
+  },
+  {
+   "sprite": "dead_tree0",
+   "at": [
+    216,
+    500
+   ],
+   "kind": "tree"
+  },
+  {
+   "sprite": "rock_small1",
+   "at": [
+    392,
+    93
+   ]
+  },
+  {
+   "sprite": "rock_small1",
+   "at": [
+    40,
+    285
+   ]
+  },
+  {
+   "sprite": "rock_small0",
+   "at": [
+    552,
+    397
+   ]
+  },
+  {
+   "sprite": "bush1",
+   "at": [
+    536,
+    125
+   ]
+  },
+  {
+   "sprite": "bush2",
+   "at": [
+    296,
+    109
+   ]
+  },
+  {
+   "sprite": "bush2",
+   "at": [
+    296,
+    477
+   ]
+  },
+  {
+   "sprite": "bush2",
+   "at": [
+    280,
+    285
+   ]
+  },
+  {
+   "sprite": "bush1",
+   "at": [
+    200,
+    301
+   ]
+  },
+  {
+   "sprite": "boulder0",
+   "at": [
+    688,
+    476
+   ]
+  },
+  {
+   "sprite": "log0",
+   "at": [
+    44,
+    362
+   ]
+  }
+ ],
+ "decor": [
+  {
+   "sprite": "mushrooms1",
+   "at": [
+    644,
+    107
+   ]
+  },
+  {
+   "sprite": "tallgrass1",
+   "at": [
+    123,
+    302
+   ]
+  },
+  {
+   "sprite": "tallgrass0",
+   "at": [
+    283,
+    379
+   ]
+  },
+  {
+   "sprite": "flowers_r2",
+   "at": [
+    183,
+    171
+   ]
+  },
+  {
+   "sprite": "flowers_w2",
+   "at": [
+    293,
+    300
+   ]
+  },
+  {
+   "sprite": "tallgrass0",
+   "at": [
+    19,
+    203
+   ]
+  },
+  {
+   "sprite": "tallgrass1",
+   "at": [
+    516,
+    318
+   ]
+  },
+  {
+   "sprite": "flowers_y2",
+   "at": [
+    551,
+    491
+   ]
+  },
+  {
+   "sprite": "flowers_b2",
+   "at": [
+    205,
+    490
+   ]
+  },
+  {
+   "sprite": "tallgrass0",
+   "at": [
+    52,
+    492
+   ]
+  },
+  {
+   "sprite": "flowers_b1",
+   "at": [
+    59,
+    108
+   ]
+  },
+  {
+   "sprite": "flowers_b1",
+   "at": [
+    611,
+    191
+   ]
+  },
+  {
+   "sprite": "flowers_r1",
+   "at": [
+    179,
+    156
+   ]
+  },
+  {
+   "sprite": "flowers_y0",
+   "at": [
+    10,
+    236
+   ]
+  },
+  {
+   "sprite": "flowers_w0",
+   "at": [
+    196,
+    188
+   ]
+  },
+  {
+   "sprite": "flowers_y2",
+   "at": [
+    83,
+    142
+   ]
+  },
+  {
+   "sprite": "flowers_r2",
+   "at": [
+    22,
+    217
+   ]
+  },
+  {
+   "sprite": "flowers_r2",
+   "at": [
+    508,
+    138
+   ]
+  },
+  {
+   "sprite": "mushrooms2",
+   "at": [
+    43,
+    494
+   ]
+  },
+  {
+   "sprite": "flowers_w2",
+   "at": [
+    524,
+    136
+   ]
+  },
+  {
+   "sprite": "flowers_b2",
+   "at": [
+    726,
+    409
+   ]
+  },
+  {
+   "sprite": "flowers_y1",
+   "at": [
+    379,
+    120
+   ]
+  },
+  {
+   "sprite": "flowers_b2",
+   "at": [
+    548,
+    111
+   ]
+  },
+  {
+   "sprite": "tallgrass1",
+   "at": [
+    262,
+    475
+   ]
+  },
+  {
+   "sprite": "flowers_y1",
+   "at": [
+    660,
+    303
+   ]
+  },
+  {
+   "sprite": "tallgrass1",
+   "at": [
+    71,
+    380
+   ]
+  },
+  {
+   "sprite": "flowers_r2",
+   "at": [
+    699,
+    316
+   ]
+  },
+  {
+   "sprite": "flowers_y0",
+   "at": [
+    311,
+    111
+   ]
+  },
+  {
+   "sprite": "flowers_w1",
+   "at": [
+    71,
+    494
+   ]
+  },
+  {
+   "sprite": "tallgrass0",
+   "at": [
+    220,
+    537
+   ]
+  },
+  {
+   "sprite": "flowers_b2",
+   "at": [
+    615,
+    489
+   ]
+  },
+  {
+   "sprite": "flowers_y1",
+   "at": [
+    227,
+    314
+   ]
+  },
+  {
+   "sprite": "flowers_y1",
+   "at": [
+    693,
+    302
+   ]
+  },
+  {
+   "sprite": "mushrooms1",
+   "at": [
+    323,
+    125
+   ]
+  },
+  {
+   "sprite": "tallgrass2",
+   "at": [
+    403,
+    124
+   ]
+  },
+  {
+   "sprite": "flowers_w0",
+   "at": [
+    392,
+    510
+   ]
+  },
+  {
+   "sprite": "tallgrass1",
+   "at": [
+    276,
+    504
+   ]
+  },
+  {
+   "sprite": "flowers_r0",
+   "at": [
+    440,
+    334
+   ]
+  }
+ ]
+}

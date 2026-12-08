@@ -1,0 +1,233 @@
+{
+ "id": "shop_interior",
+ "w": 18,
+ "h": 13,
+ "legend": {
+  "#": "wall",
+  ".": "floor"
+ },
+ "indoor": {
+  "ambient": 0.58,
+  "lights": [
+   [
+    76,
+    70,
+    44,
+    0.7
+   ],
+   [
+    164,
+    70,
+    44,
+    0.7
+   ],
+   [
+    216,
+    96,
+    70,
+    0.55
+   ],
+   [
+    50,
+    110,
+    60,
+    0.4
+   ],
+   [
+    104,
+    110,
+    60,
+    0.4
+   ],
+   [
+    144,
+    150,
+    80,
+    0.4
+   ],
+   [
+    250,
+    150,
+    50,
+    0.35
+   ]
+  ]
+ },
+ "ground": [
+  "##################",
+  "##################",
+  "##################",
+  "#................#",
+  "#................#",
+  "#................#",
+  "#................#",
+  "#................#",
+  "#................#",
+  "#................#",
+  "#................#",
+  "#................#",
+  "########..########"
+ ],
+ "regions": [],
+ "defaultRegion": "region.shop",
+ "spawn": [
+  144,
+  184
+ ],
+ "exits": [
+  {
+   "rect": [
+    128,
+    196,
+    32,
+    12
+   ],
+   "to": "hollowmere",
+   "at": [
+    185,
+    414
+   ],
+   "facing": "down",
+   "bell": true
+  }
+ ],
+ "board": [
+  100,
+  9,
+  44,
+  20
+ ],
+ "objects": [
+  {
+   "sprite": "shop_wall",
+   "at": [
+    144,
+    48
+   ],
+   "name": "obj.shop_wall",
+   "text": "text.shop_wall"
+  },
+  {
+   "sprite": "kredens",
+   "at": [
+    150,
+    100
+   ],
+   "name": "obj.kredens",
+   "text": "text.kredens"
+  },
+  {
+   "sprite": "shop_counter",
+   "at": [
+    216,
+    100
+   ],
+   "name": "obj.counter",
+   "text": "text.counter"
+  },
+  {
+   "sprite": "st_fruit",
+   "at": [
+    40,
+    86
+   ],
+   "name": "obj.st_fruit",
+   "text": "text.st_fruit",
+   "station": "fruit"
+  },
+  {
+   "sprite": "st_bread",
+   "at": [
+    104,
+    86
+   ],
+   "name": "obj.st_bread",
+   "text": "text.st_bread",
+   "station": "larder"
+  },
+  {
+   "sprite": "st_goods",
+   "at": [
+    38,
+    154
+   ],
+   "name": "obj.st_goods",
+   "text": "text.st_goods",
+   "station": "goods"
+  },
+  {
+   "sprite": "st_clothes",
+   "at": [
+    88,
+    176
+   ],
+   "name": "obj.st_clothes",
+   "text": "text.st_clothes",
+   "station": "clothes"
+  },
+  {
+   "sprite": "st_arms",
+   "at": [
+    246,
+    176
+   ],
+   "name": "obj.st_arms",
+   "text": "text.st_arms",
+   "station": "arms"
+  },
+  {
+   "sprite": "basket_stack",
+   "at": [
+    184,
+    192
+   ],
+   "name": "obj.baskets",
+   "text": "text.baskets",
+   "baskets": true
+  },
+  {
+   "sprite": "crate",
+   "at": [
+    22,
+    190
+   ]
+  },
+  {
+   "sprite": "sack",
+   "at": [
+    40,
+    192
+   ]
+  },
+  {
+   "sprite": "barrel",
+   "at": [
+    266,
+    128
+   ]
+  },
+  {
+   "sprite": "barrel",
+   "at": [
+    266,
+    190
+   ]
+  }
+ ],
+ "decor": [
+  {
+   "sprite": "rug",
+   "at": [
+    170,
+    146
+   ]
+  },
+  {
+   "sprite": "door_mat",
+   "at": [
+    144,
+    207
+   ]
+  }
+ ]
+}

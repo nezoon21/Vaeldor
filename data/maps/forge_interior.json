@@ -1,0 +1,256 @@
+{
+ "id": "forge_interior",
+ "w": 18,
+ "h": 14,
+ "floor": "forge",
+ "legend": {
+  "#": "wall",
+  ".": "floor"
+ },
+ "indoor": {
+  "ambient": 0.62,
+  "lights": [
+   [
+    200,
+    118,
+    70,
+    0.5
+   ],
+   [
+    96,
+    168,
+    60,
+    0.35
+   ],
+   [
+    60,
+    44,
+    40,
+    0.4
+   ],
+   [
+    136,
+    122,
+    44,
+    0.3
+   ],
+   [
+    60,
+    100,
+    50,
+    0.3
+   ],
+   [
+    120,
+    100,
+    50,
+    0.3
+   ],
+   [
+    272,
+    150,
+    50,
+    0.3
+   ]
+  ]
+ },
+ "ground": [
+  "##################",
+  "##################",
+  "##################",
+  "#................#",
+  "#................#",
+  "#................#",
+  "#................#",
+  "#................#",
+  "#................#",
+  "#................#",
+  "#................#",
+  "#................#",
+  "#................#",
+  "########..########"
+ ],
+ "regions": [],
+ "defaultRegion": "region.forge",
+ "spawn": [
+  144,
+  196
+ ],
+ "exits": [
+  {
+   "rect": [
+    128,
+    212,
+    32,
+    12
+   ],
+   "to": "hollowmere",
+   "at": [
+    521,
+    224
+   ],
+   "facing": "down"
+  }
+ ],
+ "objects": [
+  {
+   "sprite": "forge_wall",
+   "at": [
+    144,
+    48
+   ],
+   "name": "obj.forge_wall",
+   "text": "text.forge_wall"
+  },
+  {
+   "sprite": "weapon_rack",
+   "at": [
+    40,
+    94
+   ],
+   "name": "obj.weapon_rack",
+   "text": "text.weapon_rack"
+  },
+  {
+   "sprite": "armor_stand",
+   "at": [
+    82,
+    96
+   ],
+   "name": "obj.armor_stand",
+   "text": "text.armor_stand"
+  },
+  {
+   "sprite": "pole_rack",
+   "at": [
+    122,
+    96
+   ],
+   "name": "obj.pole_rack",
+   "text": "text.pole_rack"
+  },
+  {
+   "sprite": "bellows",
+   "at": [
+    182,
+    100
+   ],
+   "name": "obj.bellows",
+   "text": "text.bellows"
+  },
+  {
+   "sprite": "hearth",
+   "at": [
+    232,
+    96
+   ],
+   "name": "obj.hearth",
+   "text": "text.hearth"
+  },
+  {
+   "sprite": "anvil",
+   "at": [
+    200,
+    134
+   ],
+   "name": "obj.anvil",
+   "text": "text.anvil"
+  },
+  {
+   "sprite": "quench_tub",
+   "at": [
+    136,
+    132
+   ],
+   "name": "obj.quench_tub",
+   "text": "text.quench_tub"
+  },
+  {
+   "sprite": "grindstone",
+   "at": [
+    40,
+    142
+   ],
+   "name": "obj.grindstone",
+   "text": "text.grindstone"
+  },
+  {
+   "sprite": "forge_counter",
+   "at": [
+    96,
+    182
+   ],
+   "name": "obj.forge_counter",
+   "text": "text.forge_counter"
+  },
+  {
+   "sprite": "coal_bin",
+   "at": [
+    262,
+    160
+   ],
+   "name": "obj.coal_bin",
+   "text": "text.coal_bin"
+  },
+  {
+   "sprite": "ingots",
+   "at": [
+    262,
+    190
+   ],
+   "name": "obj.ingots",
+   "text": "text.ingots"
+  },
+  {
+   "sprite": "crate",
+   "at": [
+    22,
+    190
+   ]
+  },
+  {
+   "sprite": "sack",
+   "at": [
+    38,
+    196
+   ]
+  },
+  {
+   "sprite": "barrel",
+   "at": [
+    22,
+    160
+   ]
+  },
+  {
+   "sprite": "log0",
+   "at": [
+    214,
+    184
+   ]
+  },
+  {
+   "sprite": "barrel",
+   "at": [
+    270,
+    128
+   ]
+  }
+ ],
+ "decor": [
+  {
+   "sprite": "soot_patch",
+   "at": [
+    200,
+    142
+   ]
+  },
+  {
+   "sprite": "door_mat",
+   "at": [
+    144,
+    207
+   ]
+  }
+ ]
+}

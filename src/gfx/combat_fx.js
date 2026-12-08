@@ -1,0 +1,362 @@
+// Efekty walki: smear (biały łuk) i broń w ręce, iskry, krew na ziemi, błysk trafienia, cyfry obrażeń,
+// drgnięcie ekranu, czerwony błysk przy ranie. Wszystko rysowane pikselowo (1 px = 1 px świata).
+// Broń i smuga rysują się na płótnie sprite'a (compose), więc sortują się razem z postacią.
+
+const FACE = { right: 0, down: 90, left: 180, up: 270 };
+export const HIT_P = 0.3;               // w którym momencie zamachu (0..1) pada cios
+export const MARGIN = 30;               // zapas płótna wokół sprite'a na broń i smugę
+
+// Kształty broni: arc = zakres kąta względem kierunku patrzenia (stopnie), dur = czas zamachu (s),
+// reach = zasięg ciosu (px), len = długość klingi, smear = promień wewnętrzny/zewnętrzny łuku
+export const WEAPONS = {
+  fist:    { dur: 0.26, reach: 15, len: 0,  arc: [-45, 45], smear: [9, 15],  head: '#ffffff', tail: '#c8d4f0', stamina: 4 },
+  knife:   { dur: 0.22, reach: 18, len: 8,  arc: [-55, 55], smear: [10, 17], head: '#ffffff', tail: '#cfe0ff', stamina: 5, blade: ['#2c2a36', '#7a8094', '#c4cada', '#f0f4fc'], grip: ['#241a1c', '#573830'] },
+  sword:   { dur: 0.30, reach: 23, len: 15, arc: [-85, 75], smear: [11, 24], head: '#ffffff', tail: '#bcd0ff', stamina: 7, blade: ['#2c2a38', '#7e8296', '#c8ccd8', '#f4f6fc'], grip: ['#241a1c', '#573830'] },
+  club:    { dur: 0.36, reach: 21, len: 12, arc: [-80, 60], smear: [11, 21], head: '#fff2d6', tail: '#e0b88a', stamina: 8, blade: ['#2a1a1c', '#5c3a2c', '#8a5a3c', '#b07c50'], grip: ['#241618', '#43282a'], thick: true },
+  cleaver: { dur: 0.46, reach: 19, len: 11, arc: [-80, 65], smear: [9, 20],  head: '#ffd8d0', tail: '#c07070', stamina: 0, blade: ['#3a3234', '#8a7a78', '#c4b0a4', '#ece0d0'], grip: ['#1e1416', '#3c2420'] },
+};
+
+const rnd = (a, b) => a + Math.random() * (b - a);
+const canvasOf = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+const lerpHex = (a, b, t) => {
+  const pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16);
+  const ch = (s) => Math.round(((pa >> s) & 255) * (1 - t) + ((pb >> s) & 255) * t);
+  return `rgb(${ch(16)},${ch(8)},${ch(0)})`;
+};
+
+// Kopia sprite'a w jednolitym kolorze (biały błysk trafienia, czerwony błysk rany, bursztyn zapowiedzi ataku)
+const silCache = new WeakMap();
+export function silhouette(img, color) {
+  let m = silCache.get(img);
+  if (!m) { m = new Map(); silCache.set(img, m); }
+  if (!m.has(color)) {
+    const c = canvasOf(img.width, img.height), x = c.getContext('2d');
+    x.drawImage(img, 0, 0);
+    x.globalCompositeOperation = 'source-atop';
+    x.fillStyle = color;
+    x.fillRect(0, 0, c.width, c.height);
+    m.set(color, c);
+  }
+  return m.get(color);
+}
+
+// Kąt broni w czasie zamachu p (0..1): lekki zamach w tył, szybkie cięcie (ease-out), utrzymanie.
+export function angleAt(kind, p, sign, big = false) {
+  const w = WEAPONS[kind], k = big ? 1.4 : 1;
+  const a0 = (sign > 0 ? w.arc[0] : w.arc[1]) * k, a1 = (sign > 0 ? w.arc[1] : w.arc[0]) * k;
+  const back = a0 - Math.sign(a1 - a0) * 16;
+  if (p < 0.24) { const u = p / 0.24; return a0 + (back - a0) * u; }
+  if (p < 0.52) { const u = (p - 0.24) / 0.28, e = 1 - Math.pow(1 - u, 3); return back + (a1 - back) * e; }
+  return a1;
+}
+
+// Piksele łuku smugi: [{x, y, t}] od ogona (t=0) do czoła (t=1), sylwetka półksiężyca
+function smearPixels(kind, facing, p, sign, cx, cy, big) {
+  const w = WEAPONS[kind];
+  const pHead = Math.min(p, 0.52), pTail = Math.max(0.2, pHead - (big ? 0.26 : 0.18));
+  const th1 = angleAt(kind, pHead, sign, big), th0 = angleAt(kind, pTail, sign, big);
+  if (Math.abs(th1 - th0) < 3) return [];
+  const r0 = w.smear[0] - (big ? 4 : 0), r1 = w.smear[1] + (big ? 4 : 0), base = FACE[facing];
+  const seen = new Map();
+  const steps = Math.ceil(Math.abs(th1 - th0) / 1.4);
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps, th = (base + th0 + (th1 - th0) * t) * Math.PI / 180;
+    const inner = r0 + (r1 - r0) * (1 - Math.pow(t, 0.7)) * 0.85;     // ogon cienki przy zewnętrznej krawędzi
+    for (let r = inner; r <= r1; r += 0.5) {
+      const x = Math.round(cx + Math.cos(th) * r), y = Math.round(cy + Math.sin(th) * r * 0.85);
+      const k = x * 1000 + y;
+      if (!seen.has(k) || seen.get(k).t < t) seen.set(k, { x, y, t });
+    }
+  }
+  return [...seen.values()];
+}
+
+function drawSmear(ctx, kind, facing, p, sign, cx, cy, big) {
+  if (p < 0.27 || p > 0.74) return;
+  const fade = p < 0.52 ? 1 : p < 0.6 ? 0.66 : 0.33;
+  const w = WEAPONS[kind], head = big ? '#fff4b8' : w.head, tail = big ? '#ff9a3c' : w.tail;
+  const pix = smearPixels(kind, facing, p, sign, cx, cy, big);
+  ctx.globalAlpha = fade * 0.28;                                          // poświata: dymek wokół łuku
+  ctx.fillStyle = big ? '#ffb050' : w.tail;
+  for (const px of pix) if (px.t > 0.25) { ctx.fillRect(px.x - 1, px.y, 1, 1); ctx.fillRect(px.x + 1, px.y, 1, 1); ctx.fillRect(px.x, px.y - 1, 1, 1); ctx.fillRect(px.x, px.y + 1, 1, 1); }
+  ctx.globalAlpha = fade;
+  for (const px of pix) {
+    ctx.fillStyle = px.t > 0.78 ? head : lerpHex(tail, head, Math.max(0, (px.t - 0.2) / 0.6));
+    ctx.fillRect(px.x, px.y, 1, 1);
+  }
+  ctx.globalAlpha = 1;
+}
+
+// Broń w dłoni: klinga wzdłuż kąta zamachu, jaśniejszy brzeg od strony światła (lewa-góra), jelec i głowica
+function drawWeapon(ctx, kind, facing, p, sign, cx, cy, big) {
+  const w = WEAPONS[kind];
+  if (!w.len) return;
+  const th = (FACE[facing] + angleAt(kind, p, sign, big)) * Math.PI / 180;
+  const dx = Math.cos(th), dy = Math.sin(th) * 0.9, nx = -dy, ny = dx;     // normalna do klingi
+  const lightSide = (nx + ny) < 0 ? 1 : -1;                                   // po której stronie jest światło
+  const put = (x, y, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), 1, 1); };
+  for (let r = 0; r <= 4; r += 0.5) put(cx + dx * r, cy + dy * r, w.grip[r > 2 ? 1 : 0]);               // rękojeść
+  const guard = w.thick ? 0 : 1.6;
+  if (guard) for (const s of [-1, 1]) put(cx + dx * 4.5 + nx * guard * s, cy + dy * 4.5 + ny * guard * s, '#d89a30');   // złoty jelec
+  for (let r = 4.5; r <= 4.5 + w.len; r += 0.5) {
+    const f = (r - 4.5) / w.len, x = cx + dx * r, y = cy + dy * r;
+    const wid = w.thick ? 1.2 + f * 1.4 : 0.6;
+    put(x, y, w.blade[2]);
+    put(x + nx * wid * lightSide * 0.9, y + ny * wid * lightSide * 0.9, w.blade[3]);
+    put(x - nx * wid * lightSide * 0.9, y - ny * wid * lightSide * 0.9, w.blade[1]);
+    if (w.thick && f > 0.4) put(x - nx * (wid + 1) * lightSide, y - ny * (wid + 1) * lightSide, w.blade[0]);
+  }
+  put(cx + dx * (5.5 + w.len), cy + dy * (5.5 + w.len), w.blade[3]);                                        // czubek
+}
+
+// Poza ciała w zamachu (antycypacja -> cios -> wybrzmienie): pochylenie tułowia (lean, większe przy głowie), wypad (shift)
+// i przysiad (drop). p to postęp zamachu 0..1, big = finisher.
+export function swingPose(p, big) {
+  const k = big ? 1.2 : 1;
+  if (p < 0.24) { const u = p / 0.24; return { lean: -5 * u, shift: -2 * u, drop: 1.4 * u }; }
+  if (p < 0.52) { const u = (p - 0.24) / 0.28, e = 1 - Math.pow(1 - u, 3); return { lean: -5 + 11.5 * k * e, shift: -2 + 7 * k * e, drop: 1.4 * (1 - e) }; }
+  const u = Math.min(1, (p - 0.52) / 0.3);
+  return { lean: 6.5 * k * (1 - u * u), shift: 5 * k * (1 - u), drop: 0 };
+}
+
+// Ciało ze ścięciem wierszy: im wyżej, tym mocniejsze przesunięcie (ciężar broni czuć w tułowiu)
+function posedBody(img, facing, sign, pose) {
+  const w = img.width, h = img.height, t = canvasOf(w + 20, h), tx = t.getContext('2d');
+  tx.imageSmoothingEnabled = false;
+  const side = facing === 'right' ? 1 : facing === 'left' ? -1 : 0, dir = side || sign * 0.7;
+  for (let y = 0; y < h; y++) {
+    const wt = Math.pow(1 - y / h, 1.3);
+    tx.drawImage(img, 0, y, w, 1, 10 + Math.round(pose.lean * dir * wt + (side ? pose.shift * dir : 0)), y, w, 1);
+  }
+  return t;
+}
+
+// Skleja klatkę sprite'a z bronią i smugą na większym płótnie.
+// opts: {foot:{x,y}, facing, atk:{kind,p,sign,big}|null, pose:{lean,shift,drop}|null, lunge:[dx,dy], tint, tintMix}
+export function compose(img, opts) {
+  const w = img.width + MARGIN * 2, h = img.height + MARGIN * 2;
+  const c = canvasOf(w, h), ctx = c.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+  const a = opts.atk, behind = a && opts.facing === 'up';
+  const pose = opts.pose || (a && !opts.hand ? swingPose(a.p, a.big) : null);
+  const side = opts.facing === 'right' ? 1 : opts.facing === 'left' ? -1 : 0;
+  const lx = Math.round(opts.lunge && !pose ? opts.lunge[0] : 0), ly = Math.round(opts.lunge && !pose ? opts.lunge[1] : 0);
+  let body = img, bx = MARGIN + lx, by = MARGIN + ly, dw = img.width, dh = img.height;
+  if (pose) {
+    body = posedBody(img, opts.facing, a ? a.sign : 1, pose);
+    bx = MARGIN - 10 + lx;
+    if (!side) {                                                              // przodem/tyłem: wypad i przysiad jako rozciągnięcie w pionie
+      const sy = 1 + (opts.facing === 'down' ? pose.shift : -pose.shift) * 0.008 - pose.drop * 0.03;
+      dh = Math.round(img.height * sy); dw = body.width;
+      by = MARGIN + img.height - dh + (opts.facing === 'down' ? 1 : -1) * Math.round(pose.shift * 0.5);
+    } else { dw = body.width; by = MARGIN + Math.round(pose.drop * 0.5); }
+  } else dw = img.width;
+  const fx = MARGIN + opts.foot.x + lx + (pose ? Math.round(side * pose.shift) : 0), fy = MARGIN + opts.foot.y + ly;
+  let hx = fx + side * 3 + Math.round(pose ? side * pose.lean * 0.5 : 0), hy = fy - 21 + (pose ? Math.round(pose.drop) : 0);
+  if (opts.hand) { hx = MARGIN + lx + Math.round(opts.hand.x); hy = MARGIN + ly + Math.round(opts.hand.y); }   // broń wychodzi z narysowanej dłoni
+  if (a && behind) { drawSmear(ctx, a.kind, opts.facing, a.p, a.sign, hx, hy, a.big); drawWeapon(ctx, a.kind, opts.facing, a.p, a.sign, hx, hy, a.big); }
+  const solid = opts.tint && !(opts.tintMix && opts.tintMix < 1);
+  const src = solid ? silhouette(body, opts.tint) : body;
+  ctx.drawImage(src, 0, 0, src.width, src.height, bx, by, dw, dh);
+  if (opts.tint && !solid) { ctx.globalAlpha = opts.tintMix; const sl = silhouette(body, opts.tint); ctx.drawImage(sl, 0, 0, sl.width, sl.height, bx, by, dw, dh); ctx.globalAlpha = 1; }
+  if (a && !behind) { drawWeapon(ctx, a.kind, opts.facing, a.p, a.sign, hx, hy, a.big); drawSmear(ctx, a.kind, opts.facing, a.p, a.sign, hx, hy, a.big); }
+  return c;
+}
+
+// Upadek martwego wroga: obrót wokół stóp (kąt w radianach), na płótnie z zapasem
+export function topple(img, foot, ang, tint) {
+  const c = canvasOf(img.width + MARGIN * 2 + 20, img.height + MARGIN * 2), ctx = c.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+  ctx.translate(Math.round(c.width / 2), MARGIN + foot.y);
+  ctx.rotate(ang);
+  ctx.drawImage(tint ? silhouette(img, tint) : img, -foot.x, -foot.y);
+  return c;
+}
+
+// Przewrót w uniku: sprite obraca się wokół środka tułowia (kierunek zgodny z ruchem), lekko ściśnięty
+export function tumble(img, foot, ang) {
+  const c = canvasOf(img.width + MARGIN * 2, img.height + MARGIN * 2), ctx = c.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+  ctx.translate(MARGIN + foot.x, MARGIN + foot.y - 15);
+  ctx.rotate(ang);
+  ctx.scale(0.88, 0.88);
+  ctx.drawImage(img, -foot.x, -foot.y + 15);
+  return c;
+}
+
+// ---- mała czcionka cyfr 3x5 na obrażenia i PD
+const GLYPH = {
+  '0': '111101101101111', '1': '010110010010111', '2': '111001111100111', '3': '111001111001111', '4': '101101111001001',
+  '5': '111100111001111', '6': '111100111101111', '7': '111001001001001', '8': '111101111101111', '9': '111101111001111',
+  '+': '000010111010000', '-': '000000111000000', '!': '010010010000010',
+};
+function drawText(ctx, text, x, y, color, scale = 1) {
+  const w = text.length * 4 * scale;
+  let cx = Math.round(x - w / 2), cy = Math.round(y);
+  const dots = [];
+  for (const ch of text) {
+    const g = GLYPH[ch];
+    if (g) for (let i = 0; i < 15; i++) if (g[i] === '1') dots.push([cx + (i % 3) * scale, cy + Math.floor(i / 3) * scale]);
+    cx += 4 * scale;
+  }
+  ctx.fillStyle = '#1a0e14';                                                      // ciemny obrys
+  for (const [dx, dy] of dots) for (const [ox, oy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [1, 1]]) ctx.fillRect(dx + ox, dy + oy, scale, scale);
+  ctx.fillStyle = color;
+  for (const [dx, dy] of dots) ctx.fillRect(dx, dy, scale, scale);
+}
+
+// ---- cząsteczki i efekty świata
+export class CombatFx {
+  constructor() {
+    this.sparks = []; this.stains = []; this.numbers = []; this.stars = []; this.rings = [];
+    this.shakeMag = 0; this.hurt = 0; this.lowPulse = 0; this.white = 0; this.slashes = []; this.waves = [];
+  }
+
+  // Trafienie: gwiazda uderzenia, iskry w stronę przeciwną do ciosu, kilka kropli krwi
+  hit(x, y, dx, dy, { crit = false, blood = true } = {}) {
+    this.stars.push({ x, y, age: 0, big: crit });
+    const n = crit ? 14 : 7, base = Math.atan2(dy, dx);
+    for (let i = 0; i < n; i++) {
+      const a = base + rnd(-0.9, 0.9), sp = rnd(40, crit ? 120 : 90);
+      this.sparks.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 14, g: 150, age: 0, life: rnd(0.26, crit ? 0.6 : 0.45), kind: 'spark', big: Math.random() < 0.45 });
+    }
+    if (blood) for (let i = 0; i < (crit ? 6 : 3); i++) {
+      const a = base + rnd(-0.6, 0.6), sp = rnd(30, 80);
+      this.sparks.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 24, g: 260, age: 0, life: 0.6, kind: 'blood', ground: y + rnd(-1, 10) });
+    }
+  }
+
+  // Rozcięcie: biała kreska w poprzek wroga (kierunek ciosu), błysk ekranu przy mocnych trafieniach, fala uderzeniowa
+  slash(x, y, dx, dy, big) { this.slashes.push({ x, y, dx: -dy, dy: dx, age: 0, big }); }
+  flashWhite(a = 0.35) { this.white = Math.max(this.white, a); }
+  wave(x, y, big) { this.waves.push({ x, y, age: 0, big }); }
+  pool(x, y) { for (let i = 0; i < 14; i++) this.stains.push({ x: Math.round(x + rnd(-6, 6)), y: Math.round(y + rnd(-2, 3)), age: -2, s: Math.random() < 0.4 ? 2 : 1 }); }
+  splat(x, y, dx, dy, n = 8) { for (let i = 0; i < n; i++) { const d = rnd(3, 20); this.stains.push({ x: Math.round(x + dx * d + rnd(-2, 2)), y: Math.round(y + dy * d * 0.5 + rnd(-2, 2) + 6), age: -1, s: Math.random() < 0.3 ? 2 : 1 }); } }
+
+  burst(x, y, color = 'dust', n = 10) {
+    for (let i = 0; i < n; i++) {
+      const a = rnd(0, Math.PI * 2), sp = rnd(10, 50);
+      this.sparks.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * 0.6 - 10, g: 60, age: 0, life: rnd(0.3, 0.6), kind: color });
+    }
+    this.rings.push({ x, y, age: 0 });
+  }
+
+  number(x, y, text, color = '#ffffff', big = false) { this.numbers.push({ x, y, text, color, big, age: 0, dx: rnd(-4, 4) }); }
+  shake(m) { this.shakeMag = Math.max(this.shakeMag, m); }
+  flashHurt() { this.hurt = 1; }
+  shakeOffset() { return this.shakeMag > 0.2 ? [Math.round(rnd(-1, 1) * this.shakeMag), Math.round(rnd(-1, 1) * this.shakeMag)] : [0, 0]; }
+
+  // Chwilowe światła od trafień (dla renderera: oświetlają otoczenie w półmroku i nocą)
+  lights() {
+    return this.stars.map((st) => ({ x: st.x, y: st.y, r: st.big ? 74 : 50, strength: (st.big ? 1.5 : 1.05) * (1 - st.age / 0.14) }));
+  }
+
+  update(dt) {
+    for (const s of this.sparks) {
+      s.age += dt; s.vy += s.g * dt; s.x += s.vx * dt; s.y += s.vy * dt;
+      if (s.kind === 'blood' && s.y >= s.ground && !s.landed) { s.landed = true; this.stains.push({ x: Math.round(s.x), y: Math.round(s.ground), age: 0, s: Math.random() < 0.3 ? 2 : 1 }); s.age = s.life; }
+    }
+    this.sparks = this.sparks.filter((s) => s.age < s.life);
+    for (const n of this.numbers) n.age += dt;
+    this.numbers = this.numbers.filter((n) => n.age < 0.9);
+    for (const s of this.stars) s.age += dt;
+    this.stars = this.stars.filter((s) => s.age < 0.14);
+    for (const sl of this.slashes) sl.age += dt;
+    this.slashes = this.slashes.filter((q) => q.age < 0.16);
+    for (const wv of this.waves) wv.age += dt;
+    this.waves = this.waves.filter((q) => q.age < 0.28);
+    this.white = Math.max(0, this.white - dt * 3);
+    for (const r of this.rings) r.age += dt;
+    this.rings = this.rings.filter((r) => r.age < 0.3);
+    for (const s of this.stains) s.age += dt;
+    this.stains = this.stains.filter((s) => s.age < 14);
+    if (this.stains.length > 60) this.stains.splice(0, this.stains.length - 60);
+    this.shakeMag *= Math.pow(0.002, dt);
+    this.hurt = Math.max(0, this.hurt - dt * 2.4);
+    this.lowPulse += dt;
+  }
+
+  // Plamy krwi leżą na ziemi (pod postaciami)
+  drawGround(ctx) {
+    for (const s of this.stains) {
+      ctx.globalAlpha = 0.7 * Math.min(1, (14 - Math.max(0, s.age)) / 5);
+      ctx.fillStyle = s.age < 1 ? '#7a1a24' : '#4a1018';
+      ctx.fillRect(s.x, s.y, s.s + 1, s.s);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  // Iskry, gwiazdy uderzenia, kółka kurzu i cyfry (nad postaciami)
+  drawWorld(ctx) {
+    for (const r of this.rings) {
+      const t = r.age / 0.3, rad = 3 + t * 9;
+      ctx.globalAlpha = 0.6 * (1 - t);
+      ctx.fillStyle = '#c8b090';
+      for (let a = 0; a < 16; a++) { const th = a * Math.PI / 8; ctx.fillRect(Math.round(r.x + Math.cos(th) * rad), Math.round(r.y + Math.sin(th) * rad * 0.5), 1, 1); }
+    }
+    ctx.globalAlpha = 1;
+    for (const s of this.sparks) {
+      const t = s.age / s.life;
+      if (s.kind === 'spark') {
+        ctx.fillStyle = t < 0.25 ? '#ffffff' : t < 0.55 ? '#ffe28a' : '#e8892a';
+        ctx.globalAlpha = t > 0.8 ? 0.6 : 1;
+        ctx.fillRect(Math.round(s.x), Math.round(s.y), s.big ? 2 : 1, s.big ? 2 : 1);
+      } else if (s.kind === 'blood') {
+        ctx.globalAlpha = 1; ctx.fillStyle = '#8a1c28'; ctx.fillRect(Math.round(s.x), Math.round(s.y), 1, 1);
+      } else {
+        ctx.globalAlpha = 0.7 * (1 - t); ctx.fillStyle = t < 0.5 ? '#b09878' : '#8a7458'; ctx.fillRect(Math.round(s.x), Math.round(s.y), t < 0.5 ? 2 : 1, t < 0.5 ? 2 : 1);
+      }
+    }
+    ctx.globalAlpha = 1;
+    for (const wv of this.waves) {                                              // pierścień fali uderzeniowej
+      const t = wv.age / 0.28, rad = 4 + t * (wv.big ? 30 : 20);
+      ctx.globalAlpha = 0.8 * (1 - t); ctx.fillStyle = wv.big ? '#ffe08a' : '#ffffff';
+      for (let a = 0; a < 40; a++) { const th = a * Math.PI / 20; ctx.fillRect(Math.round(wv.x + Math.cos(th) * rad), Math.round(wv.y + Math.sin(th) * rad * 0.6), 1, 1); }
+    }
+    ctx.globalAlpha = 1;
+    for (const sl of this.slashes) {                                            // rozcięcie w poprzek trafienia
+      const L = (sl.big ? 13 : 9) * Math.min(1, sl.age / 0.04 + 0.3), fade = 1 - sl.age / 0.16;
+      ctx.globalAlpha = Math.max(0.3, fade);
+      for (let i = -L; i <= L; i += 0.5) {
+        const w = Math.abs(i) / L, x = Math.round(sl.x + sl.dx * i), y = Math.round(sl.y + sl.dy * i * 0.8);
+        ctx.fillStyle = w < 0.5 ? '#ffffff' : '#ffe8a8'; ctx.fillRect(x, y, 1, 1);
+        if (w < 0.3) { ctx.fillRect(x + 1, y, 1, 1); }
+      }
+    }
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'lighter';                                    // ciepła poświata trafienia
+    for (const st of this.stars) {
+      const R = st.big ? 18 : 12, g = ctx.createRadialGradient(st.x, st.y, 1, st.x, st.y, R);
+      g.addColorStop(0, `rgba(255,220,140,${0.55 * (1 - st.age / 0.14)})`); g.addColorStop(1, 'rgba(255,160,60,0)');
+      ctx.fillStyle = g; ctx.fillRect(st.x - R, st.y - R, R * 2, R * 2);
+    }
+    ctx.globalCompositeOperation = 'source-over';
+    for (const st of this.stars) {                                              // 4-promienna gwiazda uderzenia
+      const L = (st.big ? 7 : 5) * (1 - st.age / 0.14 * 0.5), x = Math.round(st.x), y = Math.round(st.y);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(x - 1, y - 1, 3, 3);
+      for (let i = 2; i <= L; i++) { ctx.fillRect(x + i, y, 1, 1); ctx.fillRect(x - i, y, 1, 1); ctx.fillRect(x, y + i, 1, 1); ctx.fillRect(x, y - i, 1, 1); }
+      ctx.fillStyle = '#ffe28a';
+      for (const [ox, oy] of [[2, 2], [-2, 2], [2, -2], [-2, -2]]) ctx.fillRect(x + ox, y + oy, 1, 1);
+    }
+    for (const n of this.numbers) {
+      const t = n.age / 0.9, rise = Math.min(1, t * 2.2);
+      ctx.globalAlpha = t > 0.7 ? 1 - (t - 0.7) / 0.3 : 1;
+      drawText(ctx, n.text, n.x + n.dx * rise, n.y - 4 - rise * (n.big ? 16 : 12), n.color, n.big ? (n.age < 0.09 ? 4 : n.age < 0.18 ? 3 : 2) : (n.age < 0.07 ? 2 : 1));
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  // Czerwony błysk po ranie i pulsujące ciemne brzegi przy niskim zdrowiu (rysowane na gotowym obrazie)
+  drawPost(ctx, w, h, hpFrac) {
+    const low = hpFrac < 0.3 ? (0.5 + 0.5 * Math.sin(this.lowPulse * 5)) * (0.3 - hpFrac) / 0.3 : 0;
+    if (this.white > 0.01) { ctx.fillStyle = `rgba(255,248,230,${this.white})`; ctx.fillRect(0, 0, w, h); }
+    const a = Math.max(this.hurt * 0.55, low * 0.5);
+    if (a <= 0.01) return;
+    const g = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.28, w / 2, h / 2, Math.hypot(w, h) * 0.55);
+    g.addColorStop(0, 'rgba(120,10,24,0)');
+    g.addColorStop(1, `rgba(140,14,28,${a})`);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+  }
+}

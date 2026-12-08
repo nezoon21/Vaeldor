@@ -1,0 +1,1842 @@
+{
+ "_info": "NPC: rutyna (godziny od-do, mapa, pozycja stóp, animacja, strefa rozmowy), tematy rozmów i relacja startowa. Teksty w data/i18n.",
+ "innkeeper": {
+  "order": 1,
+  "name": "npc.innkeeper.name",
+  "title": "npc.innkeeper.title",
+  "sprite": "innkeeper",
+  "startRelation": 5,
+  "dailyTalkGain": 1,
+  "routine": [
+   {
+    "from": 6,
+    "to": 19,
+    "map": "tavern_interior",
+    "at": [
+     104,
+     66
+    ],
+    "facing": "down",
+    "anim": "wipe",
+    "talk": [
+     72,
+     56,
+     64,
+     44
+    ]
+   }
+  ],
+  "greetFirst": [
+   "npc.innkeeper.first1",
+   "npc.innkeeper.first2"
+  ],
+  "greet": {
+   "default": "npc.innkeeper.greet",
+   "rel.dislike": "npc.innkeeper.greet_dislike",
+   "rel.enemy": "npc.innkeeper.greet_dislike",
+   "rel.acquaintance": "npc.innkeeper.greet_friendly",
+   "rel.friend": "npc.innkeeper.greet_friend",
+   "rel.confidant": "npc.innkeeper.greet_friend"
+  },
+  "farewell": {
+   "default": "npc.innkeeper.bye",
+   "rel.acquaintance": "npc.innkeeper.bye_friendly",
+   "rel.friend": "npc.innkeeper.bye_friendly",
+   "rel.confidant": "npc.innkeeper.bye_friendly"
+  },
+  "topics": [
+   {
+    "id": "who",
+    "label": "npc.innkeeper.t.who",
+    "text": [
+     "npc.innkeeper.who1",
+     "npc.innkeeper.who2"
+    ],
+    "again": "npc.innkeeper.who_again",
+    "gain": 3
+   },
+   {
+    "id": "how",
+    "label": "npc.innkeeper.t.how",
+    "text": [
+     "npc.innkeeper.how1",
+     "npc.innkeeper.how2",
+     "npc.innkeeper.how3"
+    ],
+    "again": "npc.innkeeper.how_again",
+    "gain": 2,
+    "sets": "heard_medallion"
+   },
+   {
+    "id": "medallion",
+    "label": "npc.innkeeper.t.medallion",
+    "requires": "heard_medallion",
+    "text": [
+     "npc.innkeeper.medal1",
+     "npc.innkeeper.medal2"
+    ],
+    "again": "npc.innkeeper.medal_again",
+    "gain": 2
+   },
+   {
+    "id": "town",
+    "label": "npc.innkeeper.t.town",
+    "text": [
+     "npc.innkeeper.town1",
+     "npc.innkeeper.town2"
+    ],
+    "gain": 1
+   },
+   {
+    "id": "reva",
+    "label": "npc.innkeeper.t.reva",
+    "text": [
+     "npc.innkeeper.reva1",
+     "npc.innkeeper.reva2"
+    ],
+    "again": "npc.innkeeper.reva_again",
+    "gain": 2
+   },
+   {
+    "id": "ale",
+    "label": "npc.innkeeper.t.ale",
+    "repeat": "daily",
+    "text": [
+     "npc.innkeeper.ale1"
+    ],
+    "again": "npc.innkeeper.ale_again",
+    "gain": 1,
+    "action": "ale"
+   },
+   {
+    "id": "room",
+    "label": "npc.innkeeper.t.room",
+    "action": "room",
+    "text": [
+     "npc.innkeeper.room_ok1"
+    ]
+   },
+   {
+    "id": "gossip",
+    "label": "npc.innkeeper.t.gossip",
+    "minLevel": "rel.acquaintance",
+    "text": [
+     "npc.innkeeper.gossip1",
+     "npc.innkeeper.gossip2"
+    ],
+    "again": "npc.innkeeper.gossip_again",
+    "gain": 2
+   },
+   {
+    "id": "crowns",
+    "label": "npc.innkeeper.t.crowns",
+    "minLevel": "rel.acquaintance",
+    "text": [
+     "npc.innkeeper.crowns1",
+     "npc.innkeeper.crowns2",
+     "npc.innkeeper.crowns3"
+    ],
+    "gain": 2
+   }
+  ],
+  "room": {
+   "price": 15
+  },
+  "ale": {
+   "free": true,
+   "price": 4
+  }
+ },
+ "smith": {
+  "order": 2,
+  "name": "npc.smith.name",
+  "title": "npc.smith.title",
+  "sprite": "smith",
+  "startRelation": 5,
+  "dailyTalkGain": 1,
+  "routine": [
+   {
+    "from": 6,
+    "to": 19,
+    "map": "forge_interior",
+    "talk": [
+     48,
+     164,
+     96,
+     26
+    ],
+    "cycle": {
+     "speed": 34,
+     "stops": [
+      {
+       "at": [
+        96,
+        166
+       ],
+       "facing": "down",
+       "dur": [
+        14,
+        24
+       ],
+       "anims": [
+        "idle",
+        "wipe",
+        "idle",
+        "inspect",
+        "idle"
+       ]
+      },
+      {
+       "at": [
+        200,
+        121
+       ],
+       "facing": "down",
+       "dur": [
+        9,
+        15
+       ],
+       "anim": "hammer",
+       "via": [
+        [
+         132,
+         150
+        ],
+        [
+         160,
+         138
+        ],
+        [
+         160,
+         124
+        ]
+       ]
+      },
+      {
+       "at": [
+        176,
+        95
+       ],
+       "facing": "down",
+       "dur": [
+        5,
+        8
+       ],
+       "anim": "bellows",
+       "via": [
+        [
+         132,
+         150
+        ],
+        [
+         150,
+         130
+        ],
+        [
+         150,
+         104
+        ],
+        [
+         168,
+         98
+        ]
+       ]
+      },
+      {
+       "at": [
+        136,
+        119
+       ],
+       "facing": "down",
+       "dur": [
+        5,
+        8
+       ],
+       "anim": "quench",
+       "via": [
+        [
+         116,
+         150
+        ],
+        [
+         116,
+         128
+        ],
+        [
+         120,
+         119
+        ]
+       ]
+      },
+      {
+       "at": [
+        40,
+        129
+       ],
+       "facing": "down",
+       "dur": [
+        7,
+        11
+       ],
+       "anim": "grind",
+       "via": [
+        [
+         60,
+         150
+        ],
+        [
+         44,
+         138
+        ]
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "from": 19,
+    "to": 22,
+    "map": "tavern_interior",
+    "at": [
+     204,
+     150
+    ],
+    "facing": "down"
+   }
+  ],
+  "greetFirst": [
+   "npc.smith.first1"
+  ],
+  "greet": {
+   "default": "npc.smith.greet",
+   "rel.dislike": "npc.smith.greet_dislike",
+   "rel.enemy": "npc.smith.greet_dislike",
+   "rel.acquaintance": "npc.smith.greet_friendly",
+   "rel.friend": "npc.smith.greet_friend",
+   "rel.confidant": "npc.smith.greet_friend"
+  },
+  "farewell": {
+   "default": "npc.smith.bye",
+   "rel.acquaintance": "npc.smith.bye_friendly",
+   "rel.friend": "npc.smith.bye_friendly",
+   "rel.confidant": "npc.smith.bye_friendly"
+  },
+  "topics": [
+   {
+    "id": "trade",
+    "label": "npc.smith.t.trade",
+    "action": "shop"
+   },
+   {
+    "id": "repair",
+    "label": "npc.smith.t.repair",
+    "action": "forge_repair"
+   },
+   {
+    "id": "sharpen",
+    "label": "npc.smith.t.sharpen",
+    "action": "forge_sharpen"
+   },
+   {
+    "id": "order",
+    "label": "npc.smith.t.order",
+    "action": "forge_order"
+   },
+   {
+    "id": "collect",
+    "label": "npc.smith.t.collect",
+    "action": "forge_collect",
+    "showIf": "hasOrders"
+   },
+   {
+    "id": "who",
+    "label": "npc.smith.t.who",
+    "text": [
+     "npc.smith.who1",
+     "npc.smith.who2"
+    ],
+    "gain": 3
+   },
+   {
+    "id": "forge",
+    "label": "npc.smith.t.forge",
+    "text": [
+     "npc.smith.forge1",
+     "npc.smith.forge2"
+    ],
+    "gain": 2,
+    "again": "npc.smith.forge_again"
+   },
+   {
+    "id": "bellows",
+    "label": "npc.smith.t.bellows",
+    "text": [
+     "npc.smith.bellows1",
+     "npc.smith.bellows2"
+    ],
+    "gain": 2,
+    "again": "npc.smith.bellows_again",
+    "minLevel": "rel.acquaintance"
+   },
+   {
+    "id": "steel",
+    "label": "npc.smith.t.steel",
+    "text": [
+     "npc.smith.steel1",
+     "npc.smith.steel2"
+    ],
+    "gain": 2,
+    "again": "npc.smith.steel_again"
+   },
+   {
+    "id": "medallion",
+    "label": "npc.smith.t.medallion",
+    "text": [
+     "npc.smith.medallion1",
+     "npc.smith.medallion2"
+    ],
+    "gain": 3,
+    "again": "npc.smith.medallion_again",
+    "requires": "heard_medallion",
+    "sets": "smith_alloy"
+   },
+   {
+    "id": "town",
+    "label": "npc.smith.t.town",
+    "text": [
+     "npc.smith.town1"
+    ],
+    "gain": 1
+   },
+   {
+    "id": "ore",
+    "label": "npc.smith.t.ore",
+    "text": [
+     "npc.smith.ore1"
+    ],
+    "gain": 2,
+    "minLevel": "rel.acquaintance"
+   },
+   {
+    "id": "legend",
+    "label": "npc.smith.t.legend",
+    "text": [
+     "npc.smith.legend1",
+     "npc.smith.legend2"
+    ],
+    "gain": 3,
+    "minLevel": "rel.friend"
+   }
+  ],
+  "absent": {
+   "object": "obj.smithy",
+   "text": "npc.smith.absent"
+  },
+  "shop": {
+   "hours": [
+    6,
+    19
+   ],
+   "closed": "npc.smith.closed",
+   "refuse": "npc.smith.refuse",
+   "stock": [
+    "iron_ingot",
+    "hunting_knife",
+    "iron_dagger",
+    "oak_club",
+    "short_sword",
+    "wooden_shield",
+    "iron_cap",
+    "leather_jerkin",
+    "torch"
+   ],
+   "buys": [
+    "weapon",
+    "armor",
+    "material",
+    "jewel"
+   ]
+  }
+ },
+ "shopkeeper": {
+  "order": 3,
+  "name": "npc.shopkeeper.name",
+  "title": "npc.shopkeeper.title",
+  "sprite": "shopkeeper",
+  "startRelation": 5,
+  "dailyTalkGain": 1,
+  "routine": [
+   {
+    "from": 8,
+    "to": 19,
+    "map": "shop_interior",
+    "talk": [
+     176,
+     90,
+     76,
+     20
+    ],
+    "cycle": {
+     "speed": 34,
+     "stops": [
+      {
+       "at": [
+        214,
+        88
+       ],
+       "facing": "down",
+       "anims": [
+        "idle",
+        "weigh",
+        "idle",
+        "idle"
+       ],
+       "dur": [
+        14,
+        24
+       ]
+      },
+      {
+       "at": [
+        118,
+        128
+       ],
+       "facing": "down",
+       "anim": "sweep",
+       "dur": [
+        10,
+        16
+       ],
+       "via": [
+        [
+         166,
+         88
+        ],
+        [
+         132,
+         88
+        ],
+        [
+         126,
+         112
+        ]
+       ]
+      },
+      {
+       "at": [
+        46,
+        97
+       ],
+       "facing": "up",
+       "anim": "tidy",
+       "dur": [
+        9,
+        14
+       ],
+       "via": [
+        [
+         166,
+         88
+        ],
+        [
+         132,
+         88
+        ],
+        [
+         120,
+         97
+        ],
+        [
+         60,
+         97
+        ]
+       ]
+      },
+      {
+       "at": [
+        104,
+        97
+       ],
+       "facing": "up",
+       "anim": "tidy",
+       "dur": [
+        9,
+        14
+       ],
+       "via": [
+        [
+         166,
+         88
+        ],
+        [
+         132,
+         88
+        ],
+        [
+         116,
+         97
+        ]
+       ]
+      },
+      {
+       "at": [
+        150,
+        172
+       ],
+       "facing": "down",
+       "anim": "sweep",
+       "dur": [
+        8,
+        12
+       ],
+       "via": [
+        [
+         166,
+         88
+        ],
+        [
+         132,
+         88
+        ],
+        [
+         132,
+         130
+        ],
+        [
+         150,
+         166
+        ]
+       ]
+      },
+      {
+       "at": [
+        42,
+        166
+       ],
+       "facing": "up",
+       "anim": "tidy",
+       "dur": [
+        9,
+        14
+       ],
+       "via": [
+        [
+         166,
+         88
+        ],
+        [
+         132,
+         88
+        ],
+        [
+         110,
+         120
+        ],
+        [
+         60,
+         150
+        ],
+        [
+         50,
+         164
+        ]
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "from": 19,
+    "to": 21,
+    "map": "tavern_interior",
+    "at": [
+     226,
+     152
+    ],
+    "facing": "down"
+   }
+  ],
+  "greetFirst": [
+   "npc.shopkeeper.first1"
+  ],
+  "greet": {
+   "default": "npc.shopkeeper.greet",
+   "rel.dislike": "npc.shopkeeper.greet_dislike",
+   "rel.enemy": "npc.shopkeeper.greet_dislike",
+   "rel.acquaintance": "npc.shopkeeper.greet_friendly",
+   "rel.friend": "npc.shopkeeper.greet_friend",
+   "rel.confidant": "npc.shopkeeper.greet_friend"
+  },
+  "farewell": {
+   "default": "npc.shopkeeper.bye",
+   "rel.acquaintance": "npc.shopkeeper.bye_friendly",
+   "rel.friend": "npc.shopkeeper.bye_friendly",
+   "rel.confidant": "npc.shopkeeper.bye_friendly"
+  },
+  "topics": [
+   {
+    "id": "pay",
+    "label": "npc.shopkeeper.t.pay",
+    "action": "checkout",
+    "showIf": "basket"
+   },
+   {
+    "id": "trade",
+    "label": "npc.shopkeeper.t.trade",
+    "action": "shop",
+    "text": [
+     "npc.shopkeeper.trade1"
+    ]
+   },
+   {
+    "id": "who",
+    "label": "npc.shopkeeper.t.who",
+    "text": [
+     "npc.shopkeeper.who1"
+    ],
+    "gain": 3
+   },
+   {
+    "id": "wares",
+    "label": "npc.shopkeeper.t.wares",
+    "text": [
+     "npc.shopkeeper.wares1",
+     "npc.shopkeeper.wares2"
+    ],
+    "gain": 2,
+    "again": "npc.shopkeeper.wares_again"
+   },
+   {
+    "id": "sell",
+    "label": "npc.shopkeeper.t.sell",
+    "text": [
+     "npc.shopkeeper.sell1"
+    ],
+    "gain": 1
+   },
+   {
+    "id": "town",
+    "label": "npc.shopkeeper.t.town",
+    "text": [
+     "npc.shopkeeper.town1"
+    ],
+    "gain": 1
+   },
+   {
+    "id": "gossip",
+    "label": "npc.shopkeeper.t.gossip",
+    "text": [
+     "npc.shopkeeper.gossip1",
+     "npc.shopkeeper.gossip2"
+    ],
+    "gain": 2,
+    "again": "npc.shopkeeper.gossip_again",
+    "minLevel": "rel.acquaintance"
+   },
+   {
+    "id": "husband",
+    "label": "npc.shopkeeper.t.husband",
+    "text": [
+     "npc.shopkeeper.husband1",
+     "npc.shopkeeper.husband2"
+    ],
+    "gain": 3,
+    "minLevel": "rel.friend"
+   },
+   {
+    "id": "apology_pay",
+    "label": "npc.shopkeeper.t.apology_pay",
+    "action": "apology_pay",
+    "showIf": "owed"
+   },
+   {
+    "id": "apology_return",
+    "label": "npc.shopkeeper.t.apology_return",
+    "action": "apology_return",
+    "showIf": "owed"
+   },
+   {
+    "id": "shopinfo",
+    "label": "npc.shopkeeper.t.shopinfo",
+    "text": [
+     "npc.shopkeeper.shopinfo1",
+     "npc.shopkeeper.shopinfo2"
+    ],
+    "gain": 1,
+    "again": "npc.shopkeeper.shopinfo_again"
+   }
+  ],
+  "absent": {
+   "object": "obj.shop",
+   "text": "npc.shopkeeper.absent"
+  },
+  "shop": {
+   "hours": [
+    8,
+    19
+   ],
+   "closed": "npc.shopkeeper.closed",
+   "stock": [
+    "apple",
+    "pear",
+    "plum",
+    "bread",
+    "cheese",
+    "preserves",
+    "cloth",
+    "rope",
+    "torch",
+    "linen_shirt",
+    "wool_trousers",
+    "leather_cap",
+    "leather_boots",
+    "leather_jerkin",
+    "hunting_knife",
+    "wooden_shield",
+    "short_sword",
+    "copper_ring"
+   ],
+   "buys": [
+    "food",
+    "goods",
+    "material",
+    "weapon",
+    "armor",
+    "jewel"
+   ],
+   "sellOnly": true,
+   "stations": {
+    "fruit": [
+     "apple",
+     "pear",
+     "plum"
+    ],
+    "larder": [
+     "bread",
+     "cheese",
+     "preserves"
+    ],
+    "goods": [
+     "cloth",
+     "rope",
+     "torch"
+    ],
+    "clothes": [
+     "linen_shirt",
+     "wool_trousers",
+     "leather_cap",
+     "leather_boots",
+     "leather_jerkin"
+    ],
+    "arms": [
+     "hunting_knife",
+     "wooden_shield",
+     "short_sword",
+     "copper_ring"
+    ]
+   }
+  }
+ },
+ "farmer": {
+  "order": 4,
+  "name": "npc.farmer.name",
+  "title": "npc.farmer.title",
+  "sprite": "farmer",
+  "startRelation": 5,
+  "dailyTalkGain": 1,
+  "routine": [
+   {
+    "from": 5,
+    "to": 18,
+    "map": "farm_interior",
+    "talk": [
+     36,
+     160,
+     92,
+     24
+    ],
+    "cycle": {
+     "speed": 34,
+     "stops": [
+      {
+       "at": [
+        80,
+        146
+       ],
+       "facing": "down",
+       "dur": [
+        16,
+        26
+       ],
+       "anims": [
+        "idle",
+        "count",
+        "idle",
+        "count",
+        "idle"
+       ]
+      },
+      {
+       "at": [
+        104,
+        86
+       ],
+       "facing": "down",
+       "dur": [
+        12,
+        20
+       ],
+       "anim": "cook",
+       "via": [
+        [
+         142,
+         148
+        ],
+        [
+         142,
+         116
+        ],
+        [
+         128,
+         90
+        ]
+       ]
+      },
+      {
+       "at": [
+        176,
+        82
+       ],
+       "facing": "down",
+       "dur": [
+        10,
+        16
+       ],
+       "anim": "repair",
+       "via": [
+        [
+         142,
+         148
+        ],
+        [
+         142,
+         118
+        ],
+        [
+         142,
+         90
+        ]
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "from": 18,
+    "to": 21,
+    "map": "tavern_interior",
+    "at": [
+     262,
+     142
+    ],
+    "facing": "down"
+   },
+   {
+    "from": 21,
+    "to": 5,
+    "map": "farm_interior",
+    "at": [
+     226,
+     100
+    ],
+    "facing": "down",
+    "hidden": true
+   }
+  ],
+  "greetFirst": [
+   "npc.farmer.first1"
+  ],
+  "greet": {
+   "default": "npc.farmer.greet",
+   "rel.dislike": "npc.farmer.greet_dislike",
+   "rel.enemy": "npc.farmer.greet_dislike",
+   "rel.acquaintance": "npc.farmer.greet_friendly",
+   "rel.friend": "npc.farmer.greet_friend",
+   "rel.confidant": "npc.farmer.greet_friend"
+  },
+  "farewell": {
+   "default": "npc.farmer.bye",
+   "rel.acquaintance": "npc.farmer.bye_friendly",
+   "rel.friend": "npc.farmer.bye_friendly",
+   "rel.confidant": "npc.farmer.bye_friendly"
+  },
+  "topics": [
+   {
+    "id": "buy",
+    "label": "npc.farmer.t.buy",
+    "action": "farm_buy"
+   },
+   {
+    "id": "seeds",
+    "label": "npc.farmer.t.seeds",
+    "action": "farm_seeds"
+   },
+   {
+    "id": "sell",
+    "label": "npc.farmer.t.sell",
+    "action": "farm_sell"
+   },
+   {
+    "id": "orders",
+    "label": "npc.farmer.t.orders",
+    "action": "farm_orders"
+   },
+   {
+    "id": "who",
+    "label": "npc.farmer.t.who",
+    "text": [
+     "npc.farmer.who1"
+    ],
+    "gain": 3
+   },
+   {
+    "id": "potatoes",
+    "label": "npc.farmer.t.potatoes",
+    "text": [
+     "npc.farmer.potatoes1",
+     "npc.farmer.potatoes2"
+    ],
+    "gain": 2,
+    "again": "npc.farmer.potatoes_again"
+   },
+   {
+    "id": "town",
+    "label": "npc.farmer.t.town",
+    "text": [
+     "npc.farmer.town1"
+    ],
+    "gain": 1
+   },
+   {
+    "id": "gossip",
+    "label": "npc.farmer.t.gossip",
+    "text": [
+     "npc.farmer.gossip1"
+    ],
+    "gain": 2,
+    "again": "npc.farmer.gossip_again",
+    "minLevel": "rel.acquaintance"
+   },
+   {
+    "id": "sons",
+    "label": "npc.farmer.t.sons",
+    "text": [
+     "npc.farmer.sons1",
+     "npc.farmer.sons2"
+    ],
+    "gain": 3,
+    "minLevel": "rel.friend"
+   },
+   {
+    "id": "season",
+    "label": "npc.farmer.t.season",
+    "action": "farm_season"
+   },
+   {
+    "id": "cook",
+    "label": "npc.farmer.t.cook",
+    "action": "farm_cook"
+   },
+   {
+    "id": "house",
+    "label": "npc.farmer.t.house",
+    "text": [
+     "npc.farmer.house1"
+    ],
+    "gain": 1,
+    "again": "npc.farmer.house_again"
+   },
+   {
+    "id": "dog",
+    "label": "npc.farmer.t.dog",
+    "text": [
+     "npc.farmer.dog1",
+     "npc.farmer.dog2"
+    ],
+    "gain": 2,
+    "again": "npc.farmer.dog_again",
+    "minLevel": "rel.acquaintance"
+   }
+  ],
+  "absent": {
+   "object": "obj.farmhouse",
+   "text": "npc.farmer.absent"
+  }
+ },
+ "forester": {
+  "order": 5,
+  "name": "npc.forester.name",
+  "title": "npc.forester.title",
+  "sprite": "forester",
+  "startRelation": 10,
+  "dailyTalkGain": 1,
+  "routine": [
+   {
+    "from": 6,
+    "to": 9,
+    "map": "forester_interior",
+    "talk": [
+     80,
+     102,
+     64,
+     26
+    ],
+    "cycle": {
+     "speed": 34,
+     "stops": [
+      {
+       "at": [
+        110,
+        86
+       ],
+       "facing": "down",
+       "dur": [
+        16,
+        26
+       ],
+       "anims": [
+        "idle",
+        "count",
+        "idle",
+        "repair",
+        "idle"
+       ]
+      },
+      {
+       "at": [
+        40,
+        86
+       ],
+       "facing": "down",
+       "dur": [
+        12,
+        20
+       ],
+       "anim": "cook",
+       "via": [
+        [
+         76,
+         88
+        ]
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "from": 9,
+    "to": 15,
+    "map": "hollowmere",
+    "at": [
+     432,
+     152
+    ],
+    "facing": "down",
+    "talk": [
+     410,
+     132,
+     44,
+     34
+    ]
+   },
+   {
+    "from": 15,
+    "to": 17,
+    "map": "forester_interior",
+    "talk": [
+     80,
+     102,
+     64,
+     26
+    ],
+    "cycle": {
+     "speed": 34,
+     "stops": [
+      {
+       "at": [
+        110,
+        86
+       ],
+       "facing": "down",
+       "dur": [
+        16,
+        26
+       ],
+       "anims": [
+        "idle",
+        "count",
+        "idle",
+        "repair",
+        "idle"
+       ]
+      },
+      {
+       "at": [
+        40,
+        86
+       ],
+       "facing": "down",
+       "dur": [
+        12,
+        20
+       ],
+       "anim": "cook",
+       "via": [
+        [
+         76,
+         88
+        ]
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "from": 17,
+    "to": 22,
+    "map": "tavern_interior",
+    "at": [
+     96,
+     158
+    ],
+    "facing": "down"
+   },
+   {
+    "from": 22,
+    "to": 6,
+    "map": "forester_interior",
+    "at": [
+     192,
+     100
+    ],
+    "facing": "down",
+    "hidden": true
+   }
+  ],
+  "greetFirst": [
+   "npc.forester.first1"
+  ],
+  "greet": {
+   "default": "npc.forester.greet",
+   "rel.dislike": "npc.forester.greet_dislike",
+   "rel.enemy": "npc.forester.greet_dislike",
+   "rel.acquaintance": "npc.forester.greet_friendly",
+   "rel.friend": "npc.forester.greet_friend",
+   "rel.confidant": "npc.forester.greet_friend"
+  },
+  "farewell": {
+   "default": "npc.forester.bye",
+   "rel.acquaintance": "npc.forester.bye_friendly",
+   "rel.friend": "npc.forester.bye_friendly",
+   "rel.confidant": "npc.forester.bye_friendly"
+  },
+  "topics": [
+   {
+    "id": "who",
+    "label": "npc.forester.t.who",
+    "text": [
+     "npc.forester.who1"
+    ],
+    "gain": 3
+   },
+   {
+    "id": "found",
+    "label": "npc.forester.t.found",
+    "text": [
+     "npc.forester.found1",
+     "npc.forester.found2"
+    ],
+    "gain": 3,
+    "again": "npc.forester.found_again",
+    "sets": "heard_stone"
+   },
+   {
+    "id": "medallion",
+    "label": "npc.forester.t.medallion",
+    "text": [
+     "npc.forester.medallion1"
+    ],
+    "gain": 2,
+    "requires": "heard_medallion"
+   },
+   {
+    "id": "wood",
+    "label": "npc.forester.t.wood",
+    "text": [
+     "npc.forester.wood1",
+     "npc.forester.wood2"
+    ],
+    "gain": 2,
+    "again": "npc.forester.wood_again"
+   },
+   {
+    "id": "hunt",
+    "label": "npc.forester.t.hunt",
+    "text": [
+     "npc.forester.hunt1",
+     "npc.forester.hunt2"
+    ],
+    "gain": 2,
+    "minLevel": "rel.acquaintance"
+   },
+   {
+    "id": "voices",
+    "label": "npc.forester.t.voices",
+    "text": [
+     "npc.forester.voices1",
+     "npc.forester.voices2"
+    ],
+    "gain": 3,
+    "minLevel": "rel.friend"
+   },
+   {
+    "id": "cabin",
+    "label": "npc.forester.t.cabin",
+    "text": [
+     "npc.forester.cabin1",
+     "npc.forester.cabin2"
+    ],
+    "gain": 2,
+    "again": "npc.forester.cabin_again"
+   },
+   {
+    "id": "map",
+    "label": "npc.forester.t.map",
+    "text": [
+     "npc.forester.map1",
+     "npc.forester.map2"
+    ],
+    "gain": 3,
+    "minLevel": "rel.acquaintance",
+    "sets": "heard_whisper_marks"
+   }
+  ]
+ },
+ "guard": {
+  "order": 6,
+  "name": "npc.guard.name",
+  "title": "npc.guard.title",
+  "sprite": "guard",
+  "startRelation": 0,
+  "dailyTalkGain": 1,
+  "routine": [
+   {
+    "from": 6,
+    "to": 12,
+    "map": "hollowmere",
+    "at": [
+     704,
+     258
+    ],
+    "facing": "left",
+    "talk": [
+     680,
+     240,
+     48,
+     36
+    ]
+   },
+   {
+    "from": 12,
+    "to": 14,
+    "map": "guard_interior",
+    "talk": [
+     48,
+     108,
+     76,
+     26
+    ],
+    "cycle": {
+     "speed": 34,
+     "stops": [
+      {
+       "at": [
+        86,
+        92
+       ],
+       "facing": "down",
+       "dur": [
+        18,
+        28
+       ],
+       "anims": [
+        "idle",
+        "count",
+        "idle",
+        "count",
+        "idle"
+       ]
+      },
+      {
+       "at": [
+        192,
+        86
+       ],
+       "facing": "down",
+       "dur": [
+        10,
+        16
+       ],
+       "anim": "cook",
+       "via": [
+        [
+         130,
+         90
+        ]
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "from": 14,
+    "to": 21,
+    "map": "hollowmere",
+    "at": [
+     704,
+     258
+    ],
+    "facing": "left",
+    "talk": [
+     680,
+     240,
+     48,
+     36
+    ]
+   },
+   {
+    "from": 21,
+    "to": 6,
+    "map": "guard_interior",
+    "at": [
+     40,
+     152
+    ],
+    "facing": "down",
+    "hidden": true
+   }
+  ],
+  "greetFirst": [
+   "npc.guard.first1"
+  ],
+  "greet": {
+   "default": "npc.guard.greet",
+   "rel.dislike": "npc.guard.greet_dislike",
+   "rel.enemy": "npc.guard.greet_dislike",
+   "rel.acquaintance": "npc.guard.greet_friendly",
+   "rel.friend": "npc.guard.greet_friend",
+   "rel.confidant": "npc.guard.greet_friend"
+  },
+  "farewell": {
+   "default": "npc.guard.bye",
+   "rel.acquaintance": "npc.guard.bye_friendly",
+   "rel.friend": "npc.guard.bye_friendly",
+   "rel.confidant": "npc.guard.bye_friendly"
+  },
+  "topics": [
+   {
+    "id": "who",
+    "label": "npc.guard.t.who",
+    "text": [
+     "npc.guard.who1"
+    ],
+    "gain": 3
+   },
+   {
+    "id": "duty",
+    "label": "npc.guard.t.duty",
+    "text": [
+     "npc.guard.duty1"
+    ],
+    "gain": 2,
+    "again": "npc.guard.duty_again"
+   },
+   {
+    "id": "town",
+    "label": "npc.guard.t.town",
+    "text": [
+     "npc.guard.town1"
+    ],
+    "gain": 1
+   },
+   {
+    "id": "nations",
+    "label": "npc.guard.t.nations",
+    "text": [
+     "npc.guard.nations1"
+    ],
+    "gain": 1,
+    "minLevel": "rel.acquaintance"
+   },
+   {
+    "id": "night",
+    "label": "npc.guard.t.night",
+    "text": [
+     "npc.guard.night1",
+     "npc.guard.night2"
+    ],
+    "gain": 2,
+    "again": "npc.guard.night_again",
+    "minLevel": "rel.acquaintance"
+   },
+   {
+    "id": "past",
+    "label": "npc.guard.t.past",
+    "text": [
+     "npc.guard.past1",
+     "npc.guard.past2"
+    ],
+    "gain": 3,
+    "minLevel": "rel.friend"
+   },
+   {
+    "id": "cell",
+    "label": "npc.guard.t.cell",
+    "text": [
+     "npc.guard.cell1",
+     "npc.guard.cell2"
+    ],
+    "gain": 2,
+    "again": "npc.guard.cell_again"
+   },
+   {
+    "id": "posters",
+    "label": "npc.guard.t.posters",
+    "text": [
+     "npc.guard.posters1",
+     "npc.guard.posters2"
+    ],
+    "gain": 2,
+    "minLevel": "rel.acquaintance"
+   }
+  ]
+ },
+ "drunk1": {
+  "order": 10,
+  "name": "npc.drunk1.name",
+  "title": "npc.drunk1.title",
+  "sprite": "drunk1",
+  "startRelation": 0,
+  "bg": true,
+  "routine": [
+   {
+    "from": 17,
+    "to": 2,
+    "map": "tavern_interior",
+    "at": [
+     76,
+     142
+    ],
+    "facing": "right",
+    "anim": "sit",
+    "drinks": true,
+    "seat": "s_w1"
+   }
+  ],
+  "bark": [
+   "npc.drunk1.bark1",
+   "npc.drunk1.bark2",
+   "npc.drunk1.bark3",
+   "npc.drunk1.bark4"
+  ]
+ },
+ "drunk2": {
+  "order": 11,
+  "name": "npc.drunk2.name",
+  "title": "npc.drunk2.title",
+  "sprite": "drunk2",
+  "startRelation": 0,
+  "bg": true,
+  "routine": [
+   {
+    "from": 19,
+    "to": 3,
+    "map": "tavern_interior",
+    "at": [
+     225,
+     128
+    ],
+    "facing": "left",
+    "anim": "sit",
+    "drinks": true,
+    "seat": "s_e2",
+    "hold": 8
+   }
+  ],
+  "bark": [
+   "npc.drunk2.bark1",
+   "npc.drunk2.bark2",
+   "npc.drunk2.bark3",
+   "npc.drunk2.bark4"
+  ]
+ },
+ "beggar": {
+  "order": 12,
+  "name": "npc.beggar.name",
+  "title": "npc.beggar.title",
+  "sprite": "beggar",
+  "startRelation": 0,
+  "bg": true,
+  "routine": [
+   {
+    "from": 7,
+    "to": 21,
+    "map": "hollowmere",
+    "at": [
+     352,
+     226
+    ],
+    "facing": "down",
+    "anim": "sit"
+   }
+  ],
+  "bark": [
+   "npc.beggar.bark1",
+   "npc.beggar.bark2",
+   "npc.beggar.bark3",
+   "npc.beggar.bark4"
+  ]
+ },
+ "traveler": {
+  "order": 13,
+  "name": "npc.traveler.name",
+  "title": "npc.traveler.title",
+  "sprite": "traveler",
+  "startRelation": 0,
+  "bg": true,
+  "routine": [
+   {
+    "from": 7,
+    "to": 20,
+    "map": "hollowmere",
+    "walk": {
+     "pts": [
+      [
+       40,
+       252
+      ],
+      [
+       330,
+       252
+      ],
+      [
+       600,
+       252
+      ]
+     ],
+     "speed": 20,
+     "pause": 5
+    }
+   }
+  ],
+  "bark": [
+   "npc.traveler.bark1",
+   "npc.traveler.bark2",
+   "npc.traveler.bark3",
+   "npc.traveler.bark4"
+  ]
+ },
+ "wanderess": {
+  "order": 14,
+  "name": "npc.wanderess.name",
+  "title": "npc.wanderess.title",
+  "sprite": "wanderess",
+  "startRelation": 0,
+  "bg": true,
+  "routine": [
+   {
+    "from": 8,
+    "to": 19,
+    "map": "hollowmere",
+    "walk": {
+     "pts": [
+      [
+       600,
+       266
+      ],
+      [
+       300,
+       266
+      ],
+      [
+       60,
+       266
+      ]
+     ],
+     "speed": 16,
+     "pause": 6
+    }
+   }
+  ],
+  "bark": [
+   "npc.wanderess.bark1",
+   "npc.wanderess.bark2",
+   "npc.wanderess.bark3",
+   "npc.wanderess.bark4"
+  ]
+ },
+ "nightkeeper": {
+  "order": 12,
+  "name": "npc.nightkeeper.name",
+  "title": "npc.nightkeeper.title",
+  "sprite": "nightkeeper",
+  "startRelation": 0,
+  "dailyTalkGain": 1,
+  "routine": [
+   {
+    "from": 19,
+    "to": 2,
+    "map": "tavern_interior",
+    "at": [
+     104,
+     66
+    ],
+    "facing": "down",
+    "anim": "wipe",
+    "talk": [
+     72,
+     56,
+     64,
+     44
+    ]
+   },
+   {
+    "from": 2,
+    "to": 6,
+    "map": "tavern_interior",
+    "at": [
+     104,
+     66
+    ],
+    "facing": "down",
+    "anim": "idle",
+    "talk": [
+     72,
+     56,
+     64,
+     44
+    ]
+   }
+  ],
+  "greetFirst": [
+   "npc.nightkeeper.first1",
+   "npc.nightkeeper.first2"
+  ],
+  "greet": {
+   "default": "npc.nightkeeper.greet",
+   "rel.dislike": "npc.nightkeeper.greet_dislike",
+   "rel.enemy": "npc.nightkeeper.greet_dislike",
+   "rel.acquaintance": "npc.nightkeeper.greet_friendly",
+   "rel.friend": "npc.nightkeeper.greet_friend",
+   "rel.confidant": "npc.nightkeeper.greet_friend"
+  },
+  "farewell": {
+   "default": "npc.nightkeeper.bye",
+   "rel.acquaintance": "npc.nightkeeper.bye_friendly",
+   "rel.friend": "npc.nightkeeper.bye_friendly",
+   "rel.confidant": "npc.nightkeeper.bye_friendly"
+  },
+  "topics": [
+   {
+    "id": "who",
+    "label": "npc.nightkeeper.t.who",
+    "text": [
+     "npc.nightkeeper.who1",
+     "npc.nightkeeper.who2"
+    ],
+    "again": "npc.nightkeeper.who_again",
+    "gain": 3
+   },
+   {
+    "id": "odo",
+    "label": "npc.nightkeeper.t.odo",
+    "text": [
+     "npc.nightkeeper.odo1",
+     "npc.nightkeeper.odo2"
+    ],
+    "again": "npc.nightkeeper.odo_again",
+    "gain": 2
+   },
+   {
+    "id": "night",
+    "label": "npc.nightkeeper.t.night",
+    "text": [
+     "npc.nightkeeper.night1",
+     "npc.nightkeeper.night2"
+    ],
+    "again": "npc.nightkeeper.night_again",
+    "gain": 2
+   },
+   {
+    "id": "ale",
+    "label": "npc.nightkeeper.t.ale",
+    "repeat": "daily",
+    "text": [
+     "npc.nightkeeper.ale1"
+    ],
+    "again": "npc.nightkeeper.ale_again",
+    "gain": 1,
+    "action": "ale"
+   },
+   {
+    "id": "room",
+    "label": "npc.nightkeeper.t.room",
+    "action": "room",
+    "text": [
+     "npc.nightkeeper.room_ok1"
+    ]
+   },
+   {
+    "id": "gossip",
+    "label": "npc.nightkeeper.t.gossip",
+    "minLevel": "rel.acquaintance",
+    "text": [
+     "npc.nightkeeper.gossip1",
+     "npc.nightkeeper.gossip2"
+    ],
+    "again": "npc.nightkeeper.gossip_again",
+    "gain": 2
+   },
+   {
+    "id": "song",
+    "label": "npc.nightkeeper.t.song",
+    "minLevel": "rel.acquaintance",
+    "text": [
+     "npc.nightkeeper.song1",
+     "npc.nightkeeper.song2",
+     "npc.nightkeeper.song3"
+    ],
+    "gain": 2
+   },
+   {
+    "id": "light",
+    "label": "npc.nightkeeper.t.light",
+    "minLevel": "rel.friend",
+    "text": [
+     "npc.nightkeeper.light1",
+     "npc.nightkeeper.light2"
+    ],
+    "again": "npc.nightkeeper.light_again",
+    "gain": 3,
+    "sets": "heard_night_light"
+   }
+  ],
+  "room": {
+   "price": 18
+  },
+  "ale": {
+   "free": false,
+   "price": 5
+  }
+ }
+}

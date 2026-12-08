@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vaeldor</title>
+  <link rel="stylesheet" href="fonts/fonts.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <div id="hud">
+    <div id="hud-top" class="frame-sm">
+      <canvas id="hud-compass" width="18" height="18"></canvas>
+      <div id="hud-where">
+        <div id="hud-location">Hollowmere</div>
+        <div id="hud-clock"><span id="hud-phase"></span><span id="hud-time"></span><span id="hud-date"></span></div>
+        <div id="hud-sub"></div>
+      </div>
+    </div>
+    <div id="status">
+      <div id="vitals">
+        <canvas id="orb" width="72" height="68"></canvas>
+        <div id="vplaque" class="frame-sm">
+          <div id="st-head"><span id="st-name"></span><span id="st-lvl"></span></div>
+          <div id="st-xpbg"><div id="st-xp"></div></div>
+          <div id="vnums">
+            <span class="vn hp" id="vn-hp"><i></i><b id="txt-hp"></b></span>
+            <span class="vn sta" id="vn-sta"><i></i><b id="txt-sta"></b></span>
+            <span class="vn mana" id="vn-mana"><i></i><b id="txt-mana"></b></span>
+          </div>
+        </div>
+      </div>
+      <div id="hotbar"></div>
+      <div id="purse" class="frame-sm"><div id="hud-gold"></div></div>
+    </div>
+    <div id="hud-hint" class="frame-sm hidden"></div>
+    <div id="hud-message" class="frame-sm hidden"></div>
+    <div id="dialogue" class="frame hidden">
+      <div id="dlg-pframe"><canvas id="dlg-portrait" width="24" height="22"></canvas></div>
+      <div id="dlg-body">
+        <div id="dlg-seal" class="seal-x" title="Esc"></div>
+        <div id="dlg-head"><span id="dlg-name"></span><span id="dlg-title"></span></div>
+        <div id="dlg-rule"></div>
+        <div id="dlg-relrow"><div id="dlg-relbg"><div id="dlg-relbar"></div><div id="dlg-relzero"></div></div><span id="dlg-rel"></span><span id="dlg-notes"></span></div>
+        <div id="dlg-text"></div>
+        <ul id="dlg-menu" class="choices hidden"></ul>
+        <div id="dlg-more"></div>
+      </div>
+    </div>
+    <div id="shop" class="frame-md hidden">
+      <div id="shop-seal" class="seal-x" title="Esc"></div>
+      <div id="shop-title"></div>
+      <div id="shop-sub"></div>
+      <div class="rule"></div>
+      <div id="shop-tabs"></div>
+      <div id="shop-purse"><span id="shop-mod"></span><span id="shop-gold"></span></div>
+      <ul id="shop-list" class="choices"></ul>
+      <div id="shop-empty"></div>
+      <div id="shop-desc"></div>
+      <div id="shop-msg"></div>
+      <div id="shop-help"></div>
+    </div>
+    <div id="sheet" class="frame-md hidden">
+      <div id="sheet-seal" class="seal-x" title="Esc"></div>
+      <div id="sheet-head"><span id="sheet-sys"></span><span id="sheet-runes">ᚠ ᚢ ᚦ ᚨ ᚱ ᚲ ᚷ</span></div>
+      <div id="sheet-title"></div>
+      <div id="sheet-tabs"></div>
+      <div id="sheet-body"></div>
+      <div id="sheet-help"></div>
+    </div>
+    <div id="cal" class="frame-md hidden">
+      <div id="cal-seal" class="seal-x" title="Esc"></div>
+      <div id="cal-head"><span id="cal-sys"></span><span id="cal-runes">ᚠ ᚢ ᚦ ᚨ ᚱ ᚲ ᚷ</span></div>
+      <div id="cal-title"></div>
+      <div class="cal-rule"></div>
+      <div id="cal-body"></div>
+      <div id="cal-help"></div>
+    </div>
+    <div id="sys-stack"></div>
+    <div id="pause-shade" class="hidden"></div>
+    <div id="pause" class="frame-md hidden">
+      <div id="pause-seal" class="seal-x" title="Esc"></div>
+      <div id="pause-title"></div>
+      <div class="rule"></div>
+      <ul id="pause-list" class="choices"></ul>
+      <div id="pause-controls" class="hidden"></div>
+      <div id="pause-back" class="hidden"></div>
+    </div>
+    <div id="title" class="hidden">
+      <div id="title-embers"></div>
+      <div id="title-logo">Vaeldor</div>
+      <div id="title-sub"></div>
+      <div id="title-menu" class="frame-md"><ul id="title-list" class="choices"></ul></div>
+      <div id="title-foot"></div>
+    </div>
+    <div id="hud-debug" class="hidden"></div>
+    <div id="hud-help"></div>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

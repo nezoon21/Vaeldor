@@ -1,0 +1,215 @@
+{
+ "id": "forester_interior",
+ "w": 14,
+ "h": 12,
+ "floor": "cabin",
+ "legend": {
+  "#": "wall",
+  ".": "floor"
+ },
+ "ground": [
+  "##############",
+  "##############",
+  "##############",
+  "#............#",
+  "#............#",
+  "#............#",
+  "#............#",
+  "#............#",
+  "#............#",
+  "#............#",
+  "#............#",
+  "######..######"
+ ],
+ "indoor": {
+  "ambient": 0.66,
+  "lights": [
+   [
+    44,
+    88,
+    70,
+    0.5
+   ],
+   [
+    110,
+    70,
+    44,
+    0.28
+   ],
+   [
+    190,
+    70,
+    44,
+    0.28
+   ],
+   [
+    110,
+    150,
+    40,
+    0.15
+   ]
+  ]
+ },
+ "regions": [],
+ "defaultRegion": "region.forester_home",
+ "spawn": [
+  112,
+  164
+ ],
+ "exits": [
+  {
+   "rect": [
+    96,
+    180,
+    32,
+    12
+   ],
+   "to": "hollowmere",
+   "at": [
+    104,
+    226
+   ],
+   "facing": "down"
+  }
+ ],
+ "objects": [
+  {
+   "sprite": "cabin_wall",
+   "at": [
+    112,
+    48
+   ],
+   "name": "obj.cabin_wall",
+   "text": "text.cabin_wall"
+  },
+  {
+   "sprite": "cabin_hearth",
+   "at": [
+    44,
+    100
+   ],
+   "name": "obj.cabin_hearth",
+   "text": "text.cabin_hearth"
+  },
+  {
+   "sprite": "cabin_bench",
+   "at": [
+    110,
+    100
+   ],
+   "name": "obj.cabin_bench",
+   "text": "text.cabin_bench"
+  },
+  {
+   "sprite": "bow_rack",
+   "at": [
+    156,
+    98
+   ],
+   "name": "obj.bow_rack",
+   "text": "text.bow_rack"
+  },
+  {
+   "sprite": "cabin_bed",
+   "at": [
+    192,
+    104
+   ],
+   "name": "obj.cabin_bed",
+   "text": "text.cabin_bed"
+  },
+  {
+   "sprite": "pelt_frame",
+   "at": [
+    34,
+    152
+   ],
+   "name": "obj.pelt_frame",
+   "text": "text.pelt_frame"
+  },
+  {
+   "sprite": "firewood",
+   "at": [
+    66,
+    134
+   ],
+   "name": "obj.firewood",
+   "text": "text.firewood"
+  },
+  {
+   "sprite": "trap_pile",
+   "at": [
+    30,
+    172
+   ],
+   "name": "obj.trap_pile",
+   "text": "text.trap_pile"
+  },
+  {
+   "sprite": "table1",
+   "at": [
+    158,
+    144
+   ],
+   "name": "obj.cabin_table",
+   "text": "text.cabin_table"
+  },
+  {
+   "sprite": "stool",
+   "at": [
+    138,
+    150
+   ]
+  },
+  {
+   "sprite": "stool",
+   "at": [
+    178,
+    152
+   ]
+  },
+  {
+   "sprite": "cat_sleep",
+   "at": [
+    140,
+    164
+   ],
+   "name": "obj.cat_sleep",
+   "text": "text.cat_sleep"
+  },
+  {
+   "sprite": "barrel",
+   "at": [
+    74,
+    162
+   ],
+   "name": "obj.cabin_barrel",
+   "text": "text.cabin_barrel"
+  },
+  {
+   "sprite": "chest",
+   "at": [
+    202,
+    166
+   ],
+   "name": "obj.cabin_chest",
+   "text": "text.cabin_chest"
+  }
+ ],
+ "decor": [
+  {
+   "sprite": "rug",
+   "at": [
+    158,
+    148
+   ]
+  },
+  {
+   "sprite": "door_mat",
+   "at": [
+    112,
+    172
+   ]
+  }
+ ]
+}
