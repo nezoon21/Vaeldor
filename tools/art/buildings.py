@@ -32,6 +32,8 @@ for _r in _RAMPS:
     for _i, _c in enumerate(_r):
         C2R.setdefault(tuple(_c), (_r, _i))
 
+EXTRA = {'house': 16, 'smithy': 16, 'shop': 16, 'farmhouse': 16, 'tavern': 18, 'guardhouse': 10}   # o ile wyzszy parter (px)
+DOOR_H = {'house': 38, 'smithy': 38, 'shop': 38, 'farmhouse': 37, 'guardhouse': 38}
 BASE_X = {}   # x poczatku sciany (wyrownanie do siatki) w kazdym sprite
 
 
@@ -585,7 +587,7 @@ def house(lit=False):
     ov = 5
     BW = 7 * T
     W = BW + 2 * ov
-    top, roof_h, wall_h = 14, 40, 34
+    top, roof_h, wall_h = 14, 40, 34 + EXTRA['house']
     H = top + roof_h + wall_h
     img = canvas(W, H)
     BASE_X['house'] = ov
@@ -600,9 +602,10 @@ def house(lit=False):
         img[wy0 + 4 + i, x0 + 4 + i] = W_[3]; img[wy0 + 4 + i, x0 + 5 + i] = W_[2]
         img[wy0 + 4 + i, x1 - 4 - i] = W_[3]; img[wy0 + 4 + i, x1 - 5 - i] = W_[2]
     shade(img, x0, wy0 + 3, x1, wy0 + 6, 1, fade='down')
-    window(img, x0 + 15, wy0 + 9, 12, 11, lit, seed=1)
-    window(img, x1 - 26, wy0 + 9, 12, 11, lit, seed=2)
-    door(img, x0 + 49, H - 28, 14, 22, frame='stone')
+    wy_win = wy0 + 9 + EXTRA['house'] * 2 // 3
+    window(img, x0 + 15, wy_win, 12, 11, lit, seed=1)
+    window(img, x1 - 26, wy_win, 12, 11, lit, seed=2)
+    door(img, x0 + 47, H - 6 - DOOR_H['house'], 18, DOOR_H['house'], frame='stone')
     # dach
     rm = lambda x, y: True
     shingles(img, rm, top, wy0 - 4, 0, W - 1, seed=3, rmp=RF_OLD)
@@ -625,7 +628,7 @@ def tavern(lit=False):
     top = 30                       # miejsce na szczyt i komin
     roof_h = 40
     up_h = 28
-    gf_h = 34
+    gf_h = 34 + EXTRA['tavern']
     R0, R1 = top, top + roof_h     # dach: R0..R1 (R1 = dolna krawedz okapu)
     U0, U1 = R1, R1 + up_h
     H = U1 + gf_h
@@ -775,15 +778,16 @@ def tavern(lit=False):
     shade(img, dx0 + dw, dy0, dx0 + dw + 2, R1 - 5, 1)
 
     # --- parter: drzwi, okna, latarnia
-    door(img, gc - 11, U1 + 6, 22, 26, double=True)
-    window(img, x0 + 12, U1 + 10, 16, 12, lit, warm_day=True, shutters=False, box=False, panes=(3, 2))
-    window(img, x1 - 56, U1 + 10, 16, 12, lit, warm_day=True, shutters=False, box=False, panes=(3, 2))
+    door(img, gc - 13, H - 2 - 44, 26, 44, double=True)
+    wd = 12
+    window(img, x0 + 12, U1 + 10 + wd, 16, 12, lit, warm_day=True, shutters=False, box=False, panes=(3, 2))
+    window(img, x1 - 56, U1 + 10 + wd, 16, 12, lit, warm_day=True, shutters=False, box=False, panes=(3, 2))
     # kamienne nadproza okien
     for wx in (x0 + 12, x1 - 56):
         for x in range(wx - 2, wx + 18):
-            img[U1 + 8, x] = S[5] if x < wx + 10 else S[4]
-            img[U1 + 9, x] = S[2]
-    lantern(img, gc + 18, U1 + 11, lit)
+            img[U1 + 8 + wd, x] = S[5] if x < wx + 10 else S[4]
+            img[U1 + 9 + wd, x] = S[2]
+    lantern(img, gc + 22, U1 + 11 + wd, lit)
 
     # --- komin (prawy szczyt, masywny)
     chimney(img, x1 - 24, 0, 14, R0 + 10, 9)
@@ -858,7 +862,7 @@ def smithy(lit=False):
     BASE_X['smithy'] = ov
     top = 22
     roof_h = 38
-    wall_h = 36
+    wall_h = 36 + EXTRA['smithy']
     R0, R1 = top, top + roof_h
     H = R1 + wall_h
     img = canvas(W, H)
@@ -867,11 +871,12 @@ def smithy(lit=False):
     # budynek kamienny
     stone_wall(img, x0, R1, split, H - 1, 31)
     shade(img, x0, R1, split, R1 + 4, 1, fade='down')
-    door(img, x0 + 34, H - 26, 14, 21, frame='wood')
-    for y in range(H - 29, H - 26):
-        for x in range(x0 + 30, x0 + 52):
-            img[y, x] = W_[4] if y == H - 29 else W_[1] if y == H - 27 else W_[3]
-    window(img, x0 + 12, R1 + 8, 10, 10, lit, shutters=True, box=False, seed=7)
+    dh = DOOR_H['smithy']
+    door(img, x0 + 32, H - 6 - dh, 18, dh, frame='wood')
+    for y in range(H - 9 - dh, H - 6 - dh):
+        for x in range(x0 + 27, x0 + 55):
+            img[y, x] = W_[4] if y == H - 9 - dh else W_[1] if y == H - 7 - dh else W_[3]
+    window(img, x0 + 10, R1 + 8 + EXTRA['smithy'] * 2 // 3, 10, 10, lit, shutters=True, box=False, seed=7)
     # wiata: tylna sciana w glebokim cieniu
     for y in range(R1, H - 1):
         for x in range(split + 1, x1 + 1):
@@ -879,7 +884,7 @@ def smithy(lit=False):
             img[y, x] = dither_pick(S, .2 + .15 * t, x, y, 0, 2) if (x + y // 4) % 7 else S[0]
     stone_wall(img, split + 1, H - 3, x1, H - 1, 5, row_h=3)
     # stojak z narzedziami na tylnej scianie
-    rk_y = R1 + 8
+    rk_y = R1 + 8 + EXTRA['smithy'] // 2
     for x in range(split + 4, split + 26):
         img[rk_y, x] = W_[4]; img[rk_y + 1, x] = W_[1]
     for k, kind in enumerate(('ham', 'tong', 'ham2', 'saw')):
@@ -1022,7 +1027,7 @@ def shop(lit=False):
     BW = 7 * T
     W = BW + 2 * ov
     BASE_X['shop'] = ov
-    top, roof_h, wall_h = 14, 38, 38
+    top, roof_h, wall_h = 14, 38, 38 + EXTRA['shop']
     R0, R1 = top, top + roof_h
     H = R1 + wall_h
     img = canvas(W, H)
@@ -1034,9 +1039,9 @@ def shop(lit=False):
     beam(img, x0, R1, x1, R1 + 2)
     shade(img, x0, R1 + 3, x1, R1 + 6, 1, fade='down')
     # drzwi z prawej
-    door(img, x0 + 82, H - 27, 14, 21, frame='wood')
+    door(img, x0 + 80, H - 6 - DOOR_H['shop'], 18, DOOR_H['shop'], frame='wood')
     # wystawa: duze okno wielodzielne
-    wx0, wy0_, ww, wh = x0 + 8, R1 + 12, 58, 17
+    wx0, wy0_, ww, wh = x0 + 8, R1 + 12 + EXTRA['shop'] // 2, 58, 17 + EXTRA['shop'] // 3
     for y in range(wy0_, wy0_ + wh):
         for x in range(wx0, wx0 + ww):
             lx, ly = x - wx0, y - wy0_
@@ -1194,7 +1199,7 @@ def farmhouse(lit=False):
     BW = 7 * T
     W = BW + 2 * ov
     BASE_X['farmhouse'] = ov
-    top, roof_h, wall_h = 12, 42, 32
+    top, roof_h, wall_h = 12, 42, 32 + EXTRA['farmhouse']
     R0, R1 = top, top + roof_h
     H = R1 + wall_h
     img = canvas(W, H)
@@ -1207,9 +1212,10 @@ def farmhouse(lit=False):
         beam(img, p, R1, p + 3, H - 6)
     shade(img, x0, R1, hx1, R1 + 7, 1, fade='down')
     shade(img, x0, R1, hx1, R1 + 2, 1)
-    window(img, x0 + 13, R1 + 9, 11, 10, lit, seed=9)
-    window(img, hx1 - 24, R1 + 9, 11, 10, lit, seed=10, box=False)
-    door(img, x0 + 41, H - 25, 13, 20, frame='wood')
+    wy_ = R1 + 9 + EXTRA['farmhouse'] * 2 // 3
+    window(img, x0 + 13, wy_, 11, 10, lit, seed=9)
+    window(img, hx1 - 24, wy_, 11, 10, lit, seed=10, box=False)
+    door(img, x0 + 39, H - 5 - DOOR_H['farmhouse'], 17, DOOR_H['farmhouse'], frame='wood')
     # stos drewna pod okapem (z prawej): okragle czola polan ze slojami
     B_ = E['bark']
     wx0 = hx1 + 3

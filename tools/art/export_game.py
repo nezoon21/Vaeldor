@@ -81,12 +81,12 @@ def lights_of(img, r=24, s=.75):
 # top = gorna krawedz dachu (bez komina), roof = dolna krawedz okapu, door = drzwi (x0, x1) w obrazku.
 # Liczby przepisane z buildings.py (house/tavern/smithy/shop/farmhouse).
 BUILD = {
-    'tavern':    dict(fn=B.tavern, tiles=10, top=30, roof=70, door=(73, 95)),
-    'house':     dict(fn=B.house, tiles=7, top=14, roof=54, door=(54, 68)),
-    'smithy':    dict(fn=B.smithy, tiles=8, top=22, roof=60, door=(39, 53)),
-    'shop':      dict(fn=B.shop, tiles=7, top=14, roof=52, door=(87, 101)),
-    'farmhouse': dict(fn=B.farmhouse, tiles=7, top=12, roof=54, door=(46, 59)),
-    'guardhouse': dict(fn=GH.guardhouse, tiles=6, top=16, roof=46, door=(32, 46)),
+    'tavern':    dict(fn=B.tavern, tiles=10, top=30, roof=70, door=(71, 97)),
+    'house':     dict(fn=B.house, tiles=7, top=14, roof=54, door=(52, 70)),
+    'smithy':    dict(fn=B.smithy, tiles=8, top=22, roof=60, door=(37, 55)),
+    'shop':      dict(fn=B.shop, tiles=7, top=14, roof=52, door=(85, 103)),
+    'farmhouse': dict(fn=B.farmhouse, tiles=7, top=12, roof=54, door=(44, 61)),
+    'guardhouse': dict(fn=GH.guardhouse, tiles=6, top=16, roof=46, door=(30, 48)),
 }
 def chimney_top(img):
     """Najwyzszy szeroki (>= 6 px) pas nieprzezroczysty = czapa komina. Zwraca [x srodka, y]."""
@@ -111,14 +111,25 @@ for name, b in BUILD.items():
     H = day.shape[0]
     # ZALOZENIE: glebokosc podstawy = wysokosc sprite'a - gora dachu - 24 px. Postac stojaca za domem
     # chowa sie wtedy pod dachem (ktory przezroczystnieje), a glowa wystaje nad kalenice jak w 3/4.
-    depth = H - b['top'] - 24
+    depth = H - b['top'] - 24 - B.EXTRA[name]
     add(name, day, (bx + BW / 2, H), [-BW // 2, -depth, BW, depth], night=lit, kind='building',
         fade=[0, b['roof']], door=list(b['door']), lights=lights_of(lit), wallX=[bx, bx + BW], smoke=chimney_top(day),
         shadow={'type': 'building', 'x0': -BW // 2, 'x1': BW // 2})
 
 # ---------------------------------------------------------------- natura
 
+TREE_K = 1.3   # drzewa wyzsze o 30% (proporcje wzgledem bohatera 40 px), skalowanie najblizszym sasiadem
+
+
+def scale_nn(img, k):
+    im = Image.fromarray(np.ascontiguousarray(img))
+    return np.array(im.resize((round(im.width * k), round(im.height * k)), Image.NEAREST))
+
+
 def tree(name, img, base=(6, 3), fade_keep=14):
+    img = scale_nn(img, TREE_K)
+    base = (round(base[0] * 1.3), base[1])
+    fade_keep = round(fade_keep * 1.3)
     cx, w, h = bottom_info(img)
     add(name, img, (cx, h), [-base[0] // 2, -base[1], base[0], base[1]], kind='tree',
         fade=[0, int(h - fade_keep)],

@@ -1,6 +1,6 @@
 # Vaeldor: stan prac (zapis do wznowienia)
 
-Ostatnia aktualizacja: 8.12.2026 (chata leśnika i strażnica)
+Ostatnia aktualizacja: 8.12.2026 (nowy układ Hollowmere, palisada, mapa świata)
 
 ## Zrobione
 - Etap „Hollowmere”: grafika z tools/art w grze, bohater 24x40 (tools/art/hero.py), mapa
@@ -328,7 +328,7 @@ Ostatnia aktualizacja: 8.12.2026 (chata leśnika i strażnica)
 
 ## Animacje bohatera jako dodatki (8.12.2026), kopie sprzed: backup/przed_animacje_hero/ (assets, main.js, player.js, assets.js), backup/hero_przed_extra.py; porównanie: animacje_bohatera_przed_po.png
 - Grafika: tools/art/hero_extra.py (te same bryły co hero.py; hero.py dostał parametry lifts, sheath, arm_pos_l) -> assets/hero_extra.png (+ hero_sleep.png, nakładka 36x40 na łóżko). Eksport w export_game.py (manifest hero_extra, hero_sleep), wczytanie w assets.js (hero.extra[dir][nazwa], hero.sleep).
-- Klawisze: Z kucanie (przełącznik, połowa prędkości, bez sprintu, zasięg wykrycia wrogów x0,55), X skok (8 kondycji; przeskakuje niskie obiekty kind: fence, bench, crate, bin, tub, baskets, seeds, ląduje na wolnym miejscu), H machanie, B ukłon, G wzruszenie ramion, Y taniec (tylko tawerna), pije z bukłaka stojąc po użyciu piwa z paska (łyk w połowie animacji). Ruch lub cios przerywa akcję.
+- Klawisze: Z kucanie (przełącznik, połowa prędkości, bez sprintu, zasięg wykrycia wrogów x0,55), X skok (8 kondycji; przeskakuje niskie obiekty kind: fence, bench, crate, bin, tub, baskets, seeds, ląduje na wolnym miejscu), V koło emotek (przytrzymaj V, wybór myszką albo WASD, puść V albo kliknij; src/ui/emotewheel.js: machanie, ukłon, wzruszenie, taniec (tylko tawerna), łyk z bukłaka, przeciąganie, ziewanie, rozglądanie; H/B/G/Y zwolnione), pije z bukłaka stojąc po użyciu piwa z paska (łyk w połowie animacji). Ruch lub cios przerywa akcję.
 - Sen: E przy łóżku kładzie bohatera (nakładka z oddechem, „z”), po 1,7 s ściemnienie jak dotąd.
 - Ogień: stojąc twarzą do kominka/paleniska/pieca (tawerna, kuźnia, dom) gdy zimno (zima, śnieg, mokry, noc) grzeje dłonie.
 - Losowa bezczynność (player.envUpdate, IDLE_POOL): po 5-14 s bez ruchu losuje: przeciąganie, ziewanie (częściej nocą), rozglądanie (obrót postaci), poprawianie peleryny, drapanie po głowie, kopnięcie kamyka (tylko na dworze, kamyk leci), sprawdzenie sakiewki, wzruszenie, łyk z bukłaka, oparcie o miecz (gdy ma broń), zacieranie rąk (zimno), otrząsanie (w deszczu / po deszczu). Bez powtórek dwóch ostatnich.
@@ -345,3 +345,43 @@ Ostatnia aktualizacja: 8.12.2026 (chata leśnika i strażnica)
 - Poprawka przy okazji: assets.js nie przekazywał do gry kafli `farm` (tylko floor/wall/forge), więc dom Pella miał podłogę tawerny. Teraz `...m.tiles`, podłoga farm działa (wizualnie inna niż na zrzutach z poprzedniego etapu).
 - Szczegóły i pomysły: decisions.md. Nie ruszałam mini gry kucia.
 - Do zrobienia: zwykłe domy mieszkańców (brak NPC i budynków poza tymi); nocny napad z prologu mógłby użyć celi i dzwonu; wilcze skóry i listy gończe do powiązania z zadaniami strażniczki.
+
+- Dźwięk i muzyka (8.12.2026), kopie sprzed: backup/przed_dzwiekiem/. Wszystko generowane w Web Audio, bez plików
+  i licencji (CREDITS.md). NIE odsłuchane w przeglądarce (automat zablokował serwer w tej sesji); sprawdzone: składnia
+  modułów i przebieg w node z atrapą AudioContext (5 zmian nastroju, ~1500 klatek, bez wyjątków). Do odsłuchania i ocenienia
+  przez Anthony'ego (poziomy łatwo zmienić: stałe w ambience.js/music.js, suwaki w menu).
+  - src/ui/sfx.js: szyny głośności master/music/sfx/amb + kompresor, vol zapisane w localStorage (vaeldor.vol);
+    audioCtx(), bus(), getVol/setVol. Kontekst startuje po pierwszym klawiszu/kliknięciu (wymóg przeglądarek).
+  - src/audio/ambience.js: wiatr (z pogody), deszcz (na zewnątrz i stłumiony w środku), ptaki dniem, świerszcze w ciepłą noc,
+    sowa, odległy młot (Hollowmere), tawerna (gwar z sylabami, kominek, stukanie kufli, śmiech, skrzypienie), kuźnia (palenisko,
+    miech), domy (cichy ogień, skrzypienie), pokój nad tawerną.
+  - src/audio/music.js: motyw Hollowmere w D dorycki: dzień (lutnia + flet), noc (wolno, pogłos, pad), tawerna (skrzypce, swing).
+    Motywy budowane z losowych fraz względem akordu, po 8 taktach oddech. Zmiana nastroju: wyciszenie 2,4 s i start nowego.
+    W domach muzyka stłumiona i cichsza (filtr dolnoprzepustowy), w pauzie ściszona, w deszczu lekko cichsza.
+  - src/main.js: audioTick(dt) na początku update (działa też w pauzie i na tytule); window.vaeldor.amb / .music do podglądu.
+  - menu pauzy → „Dźwięk”: suwaki Głośność ogólna / Muzyka / Efekty / Otoczenie (A/D lub ←/→, klik +1) i włącz/wyłącz.
+
+## Proporcje: wyższe budynki i drzewa (8.12.2026), wariant B wybrany przez Anthony'ego, porównanie: proporcje_przed_po.png, concept/proporcje_warianty.png
+- Problem: bohater 40 px, drzwi domów 20–22 px (karczma 26). Bohater i NPC bez zmian.
+- tools/art/buildings.py: słowniki EXTRA (o ile wyższy parter) i DOOR_H (drzwi 37–38 px, karczma 44x26, strażnica 38). Okna, nadproża, latarnie przesunięte w dół. guardhouse.py używa tych samych słowników.
+- export_game.py: głębokość podstawy kolizji pomniejszona o EXTRA (obrys na mapie bez zmian, budynki rosną tylko w górę, hollowmere.json nietknięty), zakresy drzwi przesunięte, drzewa ×1,3 (TREE_K, skalowanie najbliższym sąsiadem).
+- Kopie sprzed: backup/assets_przed_proporcjami/, backup/*_przed_proporcjami.py. Test: headless Chromium, walidator bez ostrzeżeń na hollowmere.
+- Do oceny w grze: nocne wersje budynków i wnętrza przy drzwiach (światła liczone z obrazka), czy NPC w drzwiach nie nachodzą na ościeża.
+  - Po odsłuchu Anthony'ego (8.12.2026): wiatr ciszej (ok. połowa), muzyka głośniej (domyślnie 0.9, poziomy motywów x1,6).
+    Nowy suwak „Wiatr i pogoda” (vol.wind, 5 = domyślnie, 10 = x2, dotyczy wiatru i deszczu). Ustawienia dźwięku dostępne
+    też z ekranu tytułowego (pozycja „Dźwięk”); wspólny kod w src/ui/audiorows.js. Zapis w localStorage (vaeldor.vol).
+    Nadal nie odsłuchane po zmianach.
+
+## Karta postaci: ikony atrybutów (8.12.2026), porównanie: karta_atrybuty_przed_po.png, kopie sprzed: backup/*_przed_atrybutami.*
+- src/ui/icons.js: 7 ikon 10x10 (attr_str pięść, attr_dex strzała, attr_int księga, attr_con tarcza z sercem, attr_per oko, attr_cha korona, attr_luck koniczyna), nowe litery palety s/S (skóra). sheet.js: zamiast skrótu ikona (title = skrót), pełna nazwa zostaje, centrowanie w wierszu w style.css.
+- Atak i Obrona zaokrąglone do 1 miejsca (fmt1 w sheet.js). Zakładki nie są ucięte w oknie 1280x720; zrzut Anthony'ego był przycięty u góry.
+
+- Nowy układ Hollowmere, palisada, mapa świata (8.12.2026), porównanie: hollowmere_uklad_przed_po.png, szczegóły w decisions.md:
+  - mapa 62x48, 6 budynków w dwóch rzędach, plac ze studnią, palisada z 4 bramami i wieżyczkami (palisade.py, export_palisade.py), las wokół; walidator 0/0, wejścia i wyjścia wszystkich wnętrz sprawdzone w przeglądarce.
+  - skrypt tools/relayout_hollowmere.py odtwarza układ z backup/przed_ukladem/ (zmiany pozycji budynków robić w BUILD, potem uruchomić ponownie).
+  - mapa świata: klawisz M (src/ui/worldmap.js, flags.map w zapisie, wpis w Sterowaniu). Nie ma jeszcze zdarzeń odkrywających kontynenty (API discover gotowe).
+  - NIE zrobione: brama zachodnia/wschodnia bez belki (tylko słupy), zamykanie bram nocą, pozycje NPC wewnątrz wsi poza opisanymi w skrypcie sprawdzone tylko wyrywkowo.
+
+## Ikony atrybutów v2 (8.12.2026), porównanie: karta_ikony_v2.png (v1: karta_atrybuty_przed_po.png)
+- Medaliony 18x18 (złota obwódka ze światłem z lewej-góry, ciemny dysk) z symbolami 12x12: pięść, strzała, księga, tarcza z sercem, oko, korona, koniczyna. Wyświetlane w skali 2 (36 px). Dane w src/ui/icons.js (attr_*), icon() obsługuje teraz dowolny rozmiar (z liczby wierszy). Nowe litery palety m/M/q (medalion), a, h, j, e, z. Generator w scratchpadzie nie jest w repo; mapy znaków są w icons.js.
+- Kopia v1: backup/icons_przed_atrybutami.js (to wersja sprzed v1, nie v1).

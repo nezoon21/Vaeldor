@@ -1,23 +1,146 @@
 {
-  "_info": "Przeciwnicy. hp/atk/def: ataki gracza liczą się jako atak - obrona wroga, ataki wroga jako atak - obrona gracza (min. 1). speed w px/s, aggro/leash w px, windup = zapowiedź ciosu (s), cooldown = przerwa po ciosie (s), respawn = sekundy do odrodzenia (gdy gracz jest daleko). loot: [id, szansa, min, max] ('gold' = srebrniki). ZAŁOŻENIA: liczby do zrównoważenia po testach graczy.",
-  "wolf": {
-    "name": "enemy.wolf", "sprite": "wolf", "hp": 26, "atk": 9, "def": 0, "xp": 18,
-    "speed": 54, "aggro": 84, "leash": 190, "range": 16, "hitRange": 21, "windup": 0.5, "cooldown": 1.1, "dash": 150, "knock": 7, "respawn": 150,
-    "loot": [["wolf_hide", 0.6, 1, 1], ["gold", 0.35, 1, 2]]
-  },
-  "bandit": {
-    "name": "enemy.bandit", "sprite": "bandit", "hp": 44, "atk": 12, "def": 2, "xp": 34,
-    "speed": 46, "aggro": 96, "leash": 200, "range": 19, "hitRange": 23, "windup": 0.6, "cooldown": 1.3, "dash": 60, "knock": 5, "respawn": 210, "weapon": "cleaver",
-    "loot": [["gold", 1, 3, 9], ["bread", 0.3, 1, 1], ["rope", 0.2, 1, 1], ["hunting_knife", 0.08, 1, 1]]
-  },
-  "spawns": [
-    { "type": "wolf", "map": "hollowmere", "at": [70, 44] },
-    { "type": "wolf", "map": "hollowmere", "at": [230, 84] },
-    { "type": "wolf", "map": "hollowmere", "at": [430, 60] },
-    { "type": "wolf", "map": "hollowmere", "at": [640, 76] },
-    { "type": "wolf", "map": "hollowmere", "at": [120, 500] },
-    { "type": "wolf", "map": "hollowmere", "at": [430, 504] },
-    { "type": "bandit", "map": "hollowmere", "at": [560, 470] },
-    { "type": "bandit", "map": "hollowmere", "at": [640, 506] }
+ "_info": "Przeciwnicy. hp/atk/def: ataki gracza liczą się jako atak - obrona wroga, ataki wroga jako atak - obrona gracza (min. 1). speed w px/s, aggro/leash w px, windup = zapowiedź ciosu (s), cooldown = przerwa po ciosie (s), respawn = sekundy do odrodzenia (gdy gracz jest daleko). loot: [id, szansa, min, max] ('gold' = srebrniki). ZAŁOŻENIA: liczby do zrównoważenia po testach graczy.",
+ "wolf": {
+  "name": "enemy.wolf",
+  "sprite": "wolf",
+  "hp": 26,
+  "atk": 9,
+  "def": 0,
+  "xp": 18,
+  "speed": 54,
+  "aggro": 84,
+  "leash": 190,
+  "range": 16,
+  "hitRange": 21,
+  "windup": 0.5,
+  "cooldown": 1.1,
+  "dash": 150,
+  "knock": 7,
+  "respawn": 150,
+  "loot": [
+   [
+    "wolf_hide",
+    0.6,
+    1,
+    1
+   ],
+   [
+    "gold",
+    0.35,
+    1,
+    2
+   ]
   ]
+ },
+ "bandit": {
+  "name": "enemy.bandit",
+  "sprite": "bandit",
+  "hp": 44,
+  "atk": 12,
+  "def": 2,
+  "xp": 34,
+  "speed": 46,
+  "aggro": 96,
+  "leash": 200,
+  "range": 19,
+  "hitRange": 23,
+  "windup": 0.6,
+  "cooldown": 1.3,
+  "dash": 60,
+  "knock": 5,
+  "respawn": 210,
+  "weapon": "cleaver",
+  "loot": [
+   [
+    "gold",
+    1,
+    3,
+    9
+   ],
+   [
+    "bread",
+    0.3,
+    1,
+    1
+   ],
+   [
+    "rope",
+    0.2,
+    1,
+    1
+   ],
+   [
+    "hunting_knife",
+    0.08,
+    1,
+    1
+   ]
+  ]
+ },
+ "spawns": [
+  {
+   "type": "wolf",
+   "map": "hollowmere",
+   "at": [
+    80,
+    62
+   ]
+  },
+  {
+   "type": "wolf",
+   "map": "hollowmere",
+   "at": [
+    300,
+    80
+   ]
+  },
+  {
+   "type": "wolf",
+   "map": "hollowmere",
+   "at": [
+    700,
+    62
+   ]
+  },
+  {
+   "type": "wolf",
+   "map": "hollowmere",
+   "at": [
+    880,
+    84
+   ]
+  },
+  {
+   "type": "wolf",
+   "map": "hollowmere",
+   "at": [
+    140,
+    722
+   ]
+  },
+  {
+   "type": "wolf",
+   "map": "hollowmere",
+   "at": [
+    600,
+    732
+   ]
+  },
+  {
+   "type": "bandit",
+   "map": "hollowmere",
+   "at": [
+    720,
+    716
+   ]
+  },
+  {
+   "type": "bandit",
+   "map": "hollowmere",
+   "at": [
+    860,
+    702
+   ]
+  }
+ ]
 }

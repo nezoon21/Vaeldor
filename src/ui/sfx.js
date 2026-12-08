@@ -2,18 +2,48 @@
 // Włączanie/wyłączanie w menu pauzy, zapamiętane w localStorage.
 
 const KEY = 'vaeldor.sound';
+const VKEY = 'vaeldor.vol';
 let ctx = null;
 let enabled = localStorage.getItem(KEY) !== 'off';
+// Głośności 0..1: ogólna, muzyka, efekty, otoczenie (zapamiętane w localStorage)
+const vols = { master: 0.8, music: 0.9, sfx: 0.9, amb: 0.8, wind: 0.5 };   // wind = wiatr i pogoda (mnożnik w ambience.js)
+try { Object.assign(vols, JSON.parse(localStorage.getItem(VKEY) || '{}')); } catch { /* domyślne */ }
+const buses = {};
+
+function applyVols() {
+  if (!ctx) return;
+  const t = ctx.currentTime;
+  buses.master.gain.setTargetAtTime(enabled ? vols.master : 0, t, 0.05);
+  for (const k of ['music', 'sfx', 'amb']) buses[k].gain.setTargetAtTime(vols[k], t, 0.05);
+}
 
 function ac() {
   if (!ctx) {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
     ctx = new AC();
+    buses.master = ctx.createGain();
+    const comp = ctx.createDynamicsCompressor();      // łagodzi szczyty, gdy gra kilka warstw naraz
+    comp.threshold.value = -14; comp.ratio.value = 3;
+    buses.master.connect(comp).connect(ctx.destination);
+    buses.tap = buses.master;
+    for (const k of ['music', 'sfx', 'amb']) { buses[k] = ctx.createGain(); buses[k].connect(buses.master); }
+    applyVols();
   }
   if (ctx.state === 'suspended') ctx.resume();
   return ctx;
 }
+
+export function audioCtx() { return ac(); }
+export function bus(name) { ac(); return buses[name]; }
+export function getVol(k) { return vols[k]; }
+export function setVol(k, v) {
+  vols[k] = Math.max(0, Math.min(1, Math.round(v * 10) / 10));
+  localStorage.setItem(VKEY, JSON.stringify(vols));
+  applyVols();
+}
+// Przeglądarki startują dźwięk dopiero po geście gracza
+for (const ev of ['keydown', 'pointerdown']) window.addEventListener(ev, () => { ac(); }, { passive: true });
 
 function env(g, t0, a, d, peak) {
   g.gain.setValueAtTime(0.0001, t0);
@@ -29,7 +59,7 @@ function tone(freq, dur, type = 'square', peak = 0.05, when = 0, slide = 0) {
   o.frequency.setValueAtTime(freq, t0);
   if (slide) o.frequency.exponentialRampToValueAtTime(freq * slide, t0 + dur);
   env(g, t0, 0.005, dur, peak);
-  o.connect(g).connect(c.destination);
+  o.connect(g).connect(buses.sfx);
   o.start(t0); o.stop(t0 + dur + 0.05);
 }
 
@@ -42,7 +72,7 @@ function noise(dur, freq, q, peak = 0.08, when = 0) {
   const src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
   src.buffer = buf; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q;
   env(g, t0, 0.01, dur, peak);
-  src.connect(f).connect(g).connect(c.destination);
+  src.connect(f).connect(g).connect(buses.sfx);
   src.start(t0);
 }
 
@@ -66,6 +96,7 @@ export function soundOn() { return enabled; }
 export function toggleSound() {
   enabled = !enabled;
   localStorage.setItem(KEY, enabled ? 'on' : 'off');
+  applyVols();
   if (enabled) play('select');
   return enabled;
 }

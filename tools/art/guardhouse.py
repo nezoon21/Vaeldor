@@ -94,7 +94,7 @@ def guardhouse(lit=False):
     ov = 5
     BW = 6 * T
     W = BW + 2 * ov
-    top, roof_h, wall_h = 16, 34, 42
+    top, roof_h, wall_h = 16, 34, 42 + B.EXTRA['guardhouse']
     H = top + roof_h + wall_h
     img = canvas(W, H)
     B.BASE_X['guardhouse'] = ov
@@ -108,21 +108,24 @@ def guardhouse(lit=False):
                 px(img, x, y, S[4] if (x == p) else S[3] if (y // 4 + x) % 2 else S[2])
     beam(img, x0, wy0, x1, wy0 + 2)                                  # oczep pod dachem
     # drzwi (lewo od środka) + belka nadproża, żelazne okucia z łbami nitów
-    dx = x0 + 27
-    door(img, dx, H - 27, 14, 22, frame='stone')
-    rect(img, dx - 3, H - 30, dx + 17, H - 29, W_[4]); rect(img, dx - 3, H - 28, dx + 17, H - 28, W_[1])
+    dx = x0 + 25
+    dh = B.DOOR_H['guardhouse']
+    dy = H - 5 - dh
+    door(img, dx, dy, 18, dh, frame='stone')
+    rect(img, dx - 3, dy - 3, dx + 21, dy - 2, W_[4]); rect(img, dx - 3, dy - 1, dx + 21, dy - 1, W_[1])
     for k in range(4):
-        px(img, dx + 2 + k * 3, H - 14, STEEL[3])
+        px(img, dx + 3 + k * 4, H - 14, STEEL[3])
     rect(img, dx - 4, H - 6, dx + 18, H - 5, S[5])                   # próg z ciosu
     # stojak z włóczniami (z lewej), sztandar (między drzwiami a oknem), krata w oknie (prawo)
-    _spear_rack(img, x0 + 7, H - 6)
+    _spear_rack(img, x0 + 3, H - 6)
     _banner(img, x0 + 51, wy0 + 6)
     wx = x0 + 77
-    window(img, wx, wy0 + 10, 12, 11, lit, shutters=False, box=False, panes=(2, 2), seed=4)
+    wyw = wy0 + B.EXTRA['guardhouse'] * 2 // 3
+    window(img, wx, wyw + 10, 12, 11, lit, shutters=False, box=False, panes=(2, 2), seed=4)
     for k in range(4):                                               # pionowe pręty kraty
-        rect(img, wx + 1 + k * 3, wy0 + 10, wx + 1 + k * 3, wy0 + 20, STEEL[3]); px(img, wx + 1 + k * 3, wy0 + 10, STEEL[5])
-    rect(img, wx - 2, wy0 + 9, wx + 13, wy0 + 9, S[5]); rect(img, wx - 2, wy0 + 21, wx + 13, wy0 + 22, S[5])   # ościeżnica z kamienia
-    rect(img, wx - 2, wy0 + 10, wx - 2, wy0 + 20, S[4]); rect(img, wx + 13, wy0 + 10, wx + 13, wy0 + 20, S[2])
+        rect(img, wx + 1 + k * 3, wyw + 10, wx + 1 + k * 3, wyw + 20, STEEL[3]); px(img, wx + 1 + k * 3, wyw + 10, STEEL[5])
+    rect(img, wx - 2, wyw + 9, wx + 13, wyw + 9, S[5]); rect(img, wx - 2, wyw + 21, wx + 13, wyw + 22, S[5])   # ościeżnica z kamienia
+    rect(img, wx - 2, wyw + 10, wx - 2, wyw + 20, S[4]); rect(img, wx + 13, wyw + 10, wx + 13, wyw + 20, S[2])
     _poster(img, x0 + 65, H - 30)                                    # list gończy obok drzwi (nad ławką)
     lantern(img, dx + 20, wy0 + 12, lit)                             # latarnia na wsporniku przy drzwiach
     _bell(img, dx + 13, wy0 - 1)                                     # dzwon pod okapem nad drzwiami

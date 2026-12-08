@@ -10,6 +10,9 @@ const PAL = {
   u: '#a85a2a', U: '#d88a4a', // miedź
   n: '#6a4a3a', N: '#a08a78', // skóra wilka, lina
   k: '#3a2a20',
+  s: '#b8683c', S: '#e09868', // skóra (pięść)
+  m: '#2a1c1a', M: '#46322c', q: '#1c1210', // medalion
+  a: '#8a5a18', h: '#a8d070', j: '#b8dcff', e: '#f8c898', z: '#8a8a98', // złoto cień, jasna zieleń, błysk, skóra, stal cień
   P: '#8a5aa8', p: '#5a3478', // śliwka
   q: '#c8541a', Q: '#ee8030', // dynia, marchew
   E: '#f4ead0', F: '#d8c8a0', // jajko, kremowy
@@ -81,6 +84,17 @@ Object.assign(ICONS, {
   seed_wheat: seedIcon('y', 'Y'), seed_carrot: seedIcon('q', 'Q'), seed_cabbage: seedIcon('g', 'G'),
   seed_potato: seedIcon('w', 'W'), seed_pumpkin: seedIcon('F', 'E'), seed_turnip: seedIcon('p', 'P'),
 });
+
+// Atrybuty (karta postaci): medaliony 18x18 (złota obwódka) z pięścią, strzałą, księgą, tarczą z sercem, okiem, koroną, koniczyną
+Object.assign(ICONS, {
+  attr_str: ['......oooooo......', '....ooYYYYYyoo....', '...oYYqqqqqqyyo...', '..oYYooooooooyyo..', '.oYYoeSseSseSoyyo.', '.oYoeSSseSSseSoyo.', 'oYqoSSsssSSsSsoqao', 'oYqoSSsssSSsSsoqao', 'oYqoSSSSSSSSSsoqao', 'oYqoeeSSSSSSSsoqao', 'oYqmoeSSSSSSsomqao', 'oyqmmorRRRRRromqao', '.oyqmorRrRrRroqao.', '.oyyqooooooooqaao.', '..oyyqmmmmmmqaao..', '...oyyqqqqqqaao...', '....ooaaaaaaoo....', '......oooooo......'],
+  attr_dex: ['......oooooo......', '....ooYYYYYyoo....', '...oYYqqqqqqyyo...', '..oYYqMMmMmooCco..', '.oYYqMMMMmooCjCyo.', '.oYqMMMMMooCcccyo.', 'oYqMMMMMMocccooqao', 'oYqMMMMMooWwoomqao', 'oYqmMMMooWwoommqao', 'oYqMmMooYwoommmqao', 'oYqooooWwoommmmqao', 'oyqorRWwoommmmmqao', '.oyrRYroommmmmqao.', '.oyRWRrommmmmqaao.', '..oRrroommmmqaao..', '...oyyqqqqqqaao...', '....ooaaaaaaoo....', '......oooooo......'],
+  attr_int: ['......oooooo......', '....ooYYYYYyoo....', '...oYYqqqqqqyyo...', '..oYYooomMoooyyo..', '.oYYoEEEooEEEoyyo.', '.oYoEcccoocccEoyo.', 'oYqoEEEEooEEEEoqao', 'oYqoEcccoocccEoqao', 'oYqoEEEEooEEEEoqao', 'oYqoEcccoocccEoqao', 'oYqoFFFFooFFFFoqao', 'oyqowwwwRRwwwwoqao', '.oyowWWyRRyWWwoao.', '.oyyooooooooooaao.', '..oyyqmmmmmmqaao..', '...oyyqqqqqqaao...', '....ooaaaaaaoo....', '......oooooo......'],
+  attr_con: ['......oooooo......', '....ooYYYYYyoo....', '...oYYqqqqqqyyo...', '..oYooooooooooyo..', '.oYoYYYYYYYYYaoyo.', '.oYoCCCCCCCCCzoyo.', 'oYqoCCRRCCRRCzoqao', 'oYqoCRRRRRRRRzoqao', 'oYqoCCRRRRRRCzoqao', 'oYqMoCCRRRRCzomqao', 'oYqmoCCCRRCCzomqao', 'oyqmmoCCCCCzommqao', '.oyqmmoCCCzommqao.', '.oyyqmmoCzommqaao.', '..oyyqmmoommqaao..', '...oyyqqqqqqaao...', '....ooaaaaaaoo....', '......oooooo......'],
+  attr_per: ['......oooooo......', '....ooYYYYYyoo....', '...oYYqqqqqqyyo...', '..oYYqMMmMmmqyyo..', '.oYYqMMMMmMmmqyyo.', '.oYqMMoooooommqyo.', 'oYqMooFFFFFFoomqao', 'oYqoEEEllllEEEoqao', 'oYqoEElLLLLlEEoqao', 'oYqoEElLjooLlEoqao', 'oYqoEElLLooLlEoqao', 'oyqmooEEllEEoomqao', '.oyqmmoooooommqao.', '.oyyqmmmmmmmmqaao.', '..oyyqmmmmmmqaao..', '...oyyqqqqqqaao...', '....ooaaaaaaoo....', '......oooooo......'],
+  attr_cha: ['......oooooo......', '....ooYYYYYyoo....', '...oYYqqqqqqyyo...', '..oYYqMMmMmmqyyo..', '.oYYqMMMMmMmmqyyo.', '.oYqoMMMoommmoqyo.', 'oYqoYoMoYYomoYoqao', 'oYqoYYoYYYYoYYoqao', 'oYqoYYYYYYYYYyoqao', 'oYqoYRYYYLYYRyoqao', 'oYqoyyyyyyyyyaoqao', 'oyqoaaaaaaaaaaoqao', '.oyqooooooooooqao.', '.oyyqmmmmmmmmqaao.', '..oyyqmmmmmmqaao..', '...oyyqqqqqqaao...', '....ooaaaaaaoo....', '......oooooo......'],
+  attr_luck: ['......oooooo......', '....ooYYYYYyoo....', '...oYYqqqqqqyyo...', '..oYYqoomMmooyyo..', '.oYYqoGGomoGGoyyo.', '.oYqohhGGohhGgoyo.', 'oYqoGhhGGGhhGgkqao', 'oYqoGGGGgGGGGgkqao', 'oYqmoggggogggkoqao', 'oYqMohhGGohhGgoqao', 'oYqmohhGGGhhGGoqao', 'oyqoGhhGGghhGgkqao', '.oyqoGGGggGGGgoao.', '.oyyogggkogggkoao.', '..oyyooooogoooao..', '...oyyqqqqqqaao...', '....ooaaaaaaoo....', '......oooooo......'],
+});
 const cache = {};
 
 Object.assign(ICONS, { iron_ingot: ICONS.iron_ore, iron_dagger: ICONS.hunting_knife, iron_sword: ICONS.short_sword, war_axe: ICONS.oak_club, chain_vest: ICONS.leather_jerkin || ICONS.cloth, iron_shield: ICONS.wooden_shield || ICONS.cloth });
@@ -90,7 +104,7 @@ export function icon(id, scale = 3) {
   if (cache[key]) return copyCanvas(cache[key]);
   const rows = ICONS[id] || ICONS.bread;
   const c = document.createElement('canvas');
-  c.width = c.height = 10 * scale;
+  c.width = (rows[0].length) * scale; c.height = rows.length * scale;
   c.className = 'ico';
   const g = c.getContext('2d');
   // wyśrodkowanie w pionie: ikony mają puste wiersze u góry lub u dołu, przez co „siedziały” za wysoko/nisko względem tekstu

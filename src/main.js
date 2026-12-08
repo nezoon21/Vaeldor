@@ -18,11 +18,15 @@ import { ensureInv } from './world/economy.js';
 import { Notify } from './ui/notify.js';
 import { PauseMenu } from './ui/pause.js';
 import { toggleSound, play } from './ui/sfx.js';
+import { Ambience } from './audio/ambience.js';
+import { Music } from './audio/music.js';
 import { Sheet } from './ui/sheet.js';
 import { CalendarWin } from './ui/calendar.js';
+import { WorldMap, ensureMap } from './ui/worldmap.js';
 import { setItemDefs, ensureChar, derived, carried, gainXp, gainProf, addFeat } from './world/character.js';
 import { ensureVit, tickVitals, restoreAll, applyUse, maxima } from './world/vitals.js';
 import { Status } from './ui/status.js';
+import { EmoteWheel } from './ui/emotewheel.js';
 import { Weather, TYPES as WX_TYPES } from './world/weather.js';
 import { WeatherFx } from './gfx/weather_fx.js';
 import { AmbientFx } from './gfx/ambient_fx.js';
@@ -108,11 +112,13 @@ async function start() {
   const shop = new Shop(items);
   const sheet = new Sheet();
   const calwin = new CalendarWin();
+  const wmap = new WorldMap();
   let sinceSave = 0;
   let flags = {};             // miejsce na stan fabuły, zadań itp. (zapisywane razem z grą)
   ensureInv(flags);           // ekwipunek: flags.inv (srebrniki + przedmioty)
   ensureChar(flags);          // postać: flags.char (poziom, PD, atrybuty, rasa, zawody, Księga Czynów)
   ensureVit(flags);           // zdrowie, mana, kondycja: flags.vit
+  ensureMap(flags);           // mapa świata: flags.map (odkryte kontynenty, mgła)
 
   let elapsed = 0;
   let fps = 60;
@@ -182,7 +188,7 @@ async function start() {
   floor = new ShopFloor({
     assets, items, shop, npcs, time, player, say, sys, feat, giveProf, giveXp,
     flags: () => flags, worldId: () => worldId,
-    leave: () => travel({ to: 'hollowmere', at: [185, 414], facing: 'down', fromShop: true }),
+    leave: () => travel({ to: 'hollowmere', at: [436, 562], facing: 'down', fromShop: true }),
   });
   forge = new ForgeFloor({
     assets, items, shop, cfg: forgeCfg, npcs, time, player, say, sys, feat, giveProf, giveXp,
@@ -298,7 +304,8 @@ async function start() {
     }
   }
 
-  // ---- dodatkowe animacje bohatera (tools/art/hero_extra.py): Z kucanie, X skok, H machanie, B ukłon, G wzruszenie, Y taniec (tawerna)
+  // ---- dodatkowe animacje bohatera (tools/art/hero_extra.py): Z kucanie, X skok, V koło emotek (przytrzymaj)
+  const emoteWheel = new EmoteWheel(player.hero, (id) => playEmote(id));
   const FIRE_KINDS = new Set(['fireplace', 'hearth', 'stove']);
   function heroExtraKeys() {
     if (input.wasPressed('KeyZ')) { player.crouch = !player.crouch; if (player.crouch) player.act = null; play('tick'); }
@@ -307,11 +314,11 @@ async function start() {
       const dx = (input.isDown('KeyD', 'ArrowRight') ? 1 : 0) - (input.isDown('KeyA', 'ArrowLeft') ? 1 : 0), dy = (input.isDown('KeyS', 'ArrowDown') ? 1 : 0) - (input.isDown('KeyW', 'ArrowUp') ? 1 : 0);
       if (v.sta >= 8 && player.startJump(dx, dy)) { v.sta -= 8; play('tick'); }
     }
-    for (const [key, act] of [['KeyH', 'wave'], ['KeyB', 'bow'], ['KeyG', 'shrug'], ['KeyY', 'dance']]) {
-      if (!input.wasPressed(key)) continue;
-      if (act === 'dance' && !worldId.startsWith('tavern')) { say('emote.nodance', 3); continue; }
-      player.startAct(act);
-    }
+    if (input.wasPressed('KeyV') && !player.act && !player.jump && !player.atk && !player.roll) { player.moving = false; player.running = false; emoteWheel.show(); }
+  }
+  function playEmote(act) {
+    if (act === 'dance' && !worldId.startsWith('tavern')) { say('emote.nodance', 3); return; }
+    player.startAct(act);
   }
   function heroEnv(dt) {
     const dark = time.darkness(), winter = dateOf(time.day).season === 'winter';
@@ -480,6 +487,7 @@ async function start() {
     ensureInv(flags);
     ensureChar(flags);
     ensureVit(flags);
+    ensureMap(flags);
     fade = 0; fadeDir = 0; pending = null;
     sinceSave = 0;
     return true;
@@ -545,7 +553,7 @@ async function start() {
       if (msgKey) hud.showMessage(t(msgKey[0], msgKey[1]), 3);
       dialogue.refresh();
       shop.refresh();
-      sheet.refresh(); calwin.refresh();
+      sheet.refresh(); calwin.refresh(); wmap.refresh();
       pause.refresh();
       title.refresh();
       status.refresh();
@@ -560,10 +568,25 @@ async function start() {
   window.addEventListener('pagehide', saveOnLeave);
   document.addEventListener('visibilitychange', () => { if (document.hidden) saveOnLeave(); });
 
+  // Dźwięk: otoczenie i muzyka zależą od mapy, pogody i pory dnia (src/audio/)
+  const amb = new Ambience(), music = new Music();
+  let nightMusic = false;
+  function audioTick(dt) {
+    const dark = time.darkness();
+    if (dark > 0.6) nightMusic = true; else if (dark < 0.4) nightMusic = false;   // histereza, żeby motyw nie skakał
+    const id = world.id, house = world.indoor && id !== 'tavern_interior';
+    amb.update(dt, { mapId: id, indoor: !!world.indoor, weather, dark, season: dateOf(time.day).season });
+    const mode = id === 'tavern_interior' || id === 'tavern_room' ? 'tavern' : nightMusic ? 'night' : 'day';
+    const muffle = id === 'tavern_room' ? 0.85 : house ? 0.7 : 0;
+    const gain = (house ? 0.6 : id === 'tavern_room' ? 0.6 : 1) * (pause.open ? 0.55 : 1) * (1 - 0.3 * weather.rain);
+    music.update(dt, { mode, gain, muffle });
+  }
+
   function update(dt) {
+    audioTick(dt);
     if (slowT > 0) { slowT -= dt; dt *= 0.35; }
     comboT = Math.max(0, comboT - dt); riposteT = Math.max(0, riposteT - dt);
-    status.setVisible(!(pause.open || sheet.open || calwin.open || shop.open || dialogue.open || title.open));
+    status.setVisible(!(pause.open || sheet.open || calwin.open || wmap.open || shop.open || dialogue.open || title.open));
     status.update(flags, dt, player.facing, time);
     // Ekran tytułowy: świat stoi
     if (title.open) {
@@ -592,6 +615,14 @@ async function start() {
       input.endFrame();
       return;
     }
+    if (wmap.open) {
+      hud.setHint('');
+      hud.hideMessage();
+      wmap.update(input);
+      hud.update(dt);
+      input.endFrame();
+      return;
+    }
     if (calwin.open) {
       hud.setHint('');
       hud.hideMessage();
@@ -613,6 +644,7 @@ async function start() {
       input.endFrame();
       return;
     }
+    if (input.wasPressed('KeyM') && !dialogue.open && !fadeDir) { wmap.show(flags, world, player); input.endFrame(); return; }
     if (input.wasPressed('KeyO') && !dialogue.open && !fadeDir) { calwin.show(time.day, weather.type, time.minutes); input.endFrame(); return; }
     if (input.wasPressed('KeyI') && !dialogue.open && !fadeDir) { sheet.show(flags, sheetHooks, 'equip'); input.endFrame(); return; }
     if (input.wasPressed('Escape') && !dialogue.open && !fadeDir) {
@@ -635,6 +667,7 @@ async function start() {
     if (input.wasPressed('KeyP')) { const i = WX_TYPES.indexOf(weather.forced || weather.type); weather.force(WX_TYPES[(i + 1) % WX_TYPES.length]); sys('wx.forced', 'info', { name: t(`wx.${WX_TYPES[(i + 1) % WX_TYPES.length]}`) }); }
     tickVitals(flags, dt, { running: player.running, moving: player.moving });
     player.tired = ensureVit(flags).tired;
+    wmap.track(flags, world, player);
     if (!dialogue.open && !fadeDir) for (let i = 0; i < 5; i++) if (input.wasPressed(`Digit${i + 1}`)) useSlot(i);
 
     if (input.wasPressed('KeyN')) {
@@ -655,6 +688,9 @@ async function start() {
       if (fade === 0 && fadeDir < 0) fadeDir = 0;
     } else if (dialogue.update(input, dt)) {
       player.anim = 'idle';
+    } else if (emoteWheel.open) {
+      player.moving = false; player.running = false;
+      emoteWheel.update(input);
     } else if (player.sleep) {
       const sl = player.sleep;
       sl.t += dt; player.update(dt, input, world);
@@ -822,7 +858,7 @@ async function start() {
   requestAnimationFrame(frame);
 
   // Do podglądu w konsoli przeglądarki
-  window.vaeldor = { farm, forge, weather, wfx, afx, gfx, get world() { return world; }, player, camera, renderer, time, assets, save: () => save(true), state: currentState, npcs, enemies, fx, dialogue, shop, sheet, calwin, status, title, notify, pause, giveXp, giveProf, feat, get flags() { return flags; } };
+  window.vaeldor = { amb, music, farm, forge, weather, wfx, afx, gfx, get world() { return world; }, player, camera, renderer, time, assets, save: () => save(true), state: currentState, npcs, enemies, fx, dialogue, shop, sheet, calwin, wmap, status, title, notify, pause, giveXp, giveProf, feat, get flags() { return flags; } };
 }
 
 start().catch((e) => {

@@ -1,0 +1,233 @@
+// Odgłosy otoczenia syntezowane w WebAudio (bez plików, bez licencji do podawania).
+// Warstwy ciągłe (wiatr, deszcz, szmer tawerny, ogień, świerszcze) i zdarzenia losowe (ptaki, trzask drewna, kufle, miech, sowa).
+// Wszystko idzie na szynę „amb” z sfx.js, więc słucha suwaka „Otoczenie” w menu.
+import { audioCtx, bus, getVol } from '../ui/sfx.js';
+
+const rnd = (a, b) => a + Math.random() * (b - a);
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+
+let noiseBufs = null;
+function buffers(c) {
+  if (noiseBufs) return noiseBufs;
+  const len = c.sampleRate * 4;
+  const mk = (fn) => { const b = c.createBuffer(1, len, c.sampleRate); const d = b.getChannelData(0); fn(d); return b; };
+  noiseBufs = {
+    white: mk((d) => { for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }),
+    brown: mk((d) => { let l = 0; for (let i = 0; i < d.length; i++) { l = (l + 0.02 * (Math.random() * 2 - 1)) / 1.02; d[i] = l * 3.5; } }),
+  };
+  return noiseBufs;
+}
+
+// Ciągła pętla szumu: źródło -> filtry -> gain. set() wygładza głośność, żeby nie trzaskało.
+class Layer {
+  constructor(c, kind, filters, out) {
+    this.c = c;
+    this.src = c.createBufferSource();
+    this.src.buffer = buffers(c)[kind]; this.src.loop = true;
+    this.src.start(0, Math.random() * 3);
+    this.nodes = filters.map((f) => { const n = c.createBiquadFilter(); n.type = f[0]; n.frequency.value = f[1]; n.Q.value = f[2] ?? 0.7; return n; });
+    this.gain = c.createGain(); this.gain.gain.value = 0;
+    let node = this.src;
+    for (const n of this.nodes) node = node.connect(n);
+    node.connect(this.gain).connect(out);
+  }
+  set(level, freq, tau = 0.6) {
+    const t = this.c.currentTime;
+    this.gain.gain.setTargetAtTime(level, t, tau);
+    if (freq !== undefined) this.nodes[0].frequency.setTargetAtTime(freq, t, tau);
+  }
+}
+
+export class Ambience {
+  constructor() {
+    this.ready = false;
+    this.ev = {};          // liczniki zdarzeń losowych
+    this.lvl = {};         // ostatnio ustawione poziomy (do testów)
+    this.out = null;
+  }
+
+  init() {
+    const c = audioCtx();
+    if (!c) return false;
+    this.c = c;
+    this.out = bus('amb');
+    const o = this.out;
+    this.wind = new Layer(c, 'white', [['bandpass', 500, 0.5], ['lowpass', 1800, 0.5]], o);
+    this.rain = new Layer(c, 'white', [['highpass', 1500, 0.5], ['lowpass', 7500, 0.5]], o);
+    this.rumble = new Layer(c, 'brown', [['lowpass', 220, 0.7]], o);        // niski pomruk ognia
+    this.murmur = new Layer(c, 'white', [['bandpass', 420, 1.3], ['lowpass', 1100, 0.7]], o);   // gwar rozmów
+    // gwar „oddycha”: powolna fala głośności
+    const lfo = c.createOscillator(), lg = c.createGain();
+    lfo.frequency.value = 0.35; lg.gain.value = 0.35; lfo.connect(lg); lg.connect(this.murmur.gain.gain); lfo.start();
+    // świerszcze: wysoki ton przerywany szybkim impulsem
+    this.cricketLevel = c.createGain(); this.cricketLevel.gain.value = 0; this.cricketLevel.connect(o);
+    this.crickets = [4300, 4620].map((f, i) => {
+      const osc = c.createOscillator(); osc.type = 'sine'; osc.frequency.value = f;
+      const am = c.createGain(); am.gain.value = 0;
+      const pulse = c.createOscillator(); pulse.type = 'square'; pulse.frequency.value = 13 + i * 2.3;
+      const ps = c.createGain(); ps.gain.value = 0.5; pulse.connect(ps).connect(am.gain);
+      const slow = c.createOscillator(); slow.frequency.value = 0.4 + i * 0.13;       // grupy trzasków
+      const ss = c.createGain(); ss.gain.value = 0.4; slow.connect(ss).connect(am.gain);
+      osc.connect(am).connect(this.cricketLevel);
+      osc.start(); pulse.start(); slow.start();
+      return osc;
+    });
+    this.ready = true;
+    return true;
+  }
+
+  // ---------- zdarzenia pojedyncze ----------
+  _out(pan = 0) {
+    const c = this.c;
+    if (!c.createStereoPanner) return this.out;
+    const p = c.createStereoPanner(); p.pan.value = pan; p.connect(this.out);
+    return p;
+  }
+  _tone(freq, dur, type, peak, when = 0, slide = 1, pan = 0) {
+    const c = this.c, t0 = c.currentTime + when;
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t0);
+    if (slide !== 1) o.frequency.exponentialRampToValueAtTime(Math.max(20, freq * slide), t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(peak, t0 + Math.min(0.02, dur / 3));
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g).connect(this._out(pan));
+    o.start(t0); o.stop(t0 + dur + 0.05);
+  }
+  _burst(dur, freq, q, peak, when = 0, pan = 0) {
+    const c = this.c, t0 = c.currentTime + when;
+    const s = c.createBufferSource(); s.buffer = buffers(c).white;
+    const f = c.createBiquadFilter(), g = c.createGain();
+    f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q;
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(peak, t0 + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    s.connect(f).connect(g).connect(this._out(pan));
+    s.start(t0, Math.random() * 3, dur + 0.05);
+  }
+
+  bird(near) {
+    const pan = rnd(-0.8, 0.8), base = rnd(2400, 4600), v = near ? 0.05 : 0.025;
+    const kind = Math.floor(rnd(0, 3));
+    if (kind === 0) {                                  // trel: seria szybkich dźwięków
+      const n = Math.floor(rnd(3, 7));
+      for (let i = 0; i < n; i++) this._tone(base * rnd(0.9, 1.15), 0.07, 'sine', v, i * 0.085, rnd(0.8, 1.3), pan);
+    } else if (kind === 1) {                           // gwizd w górę lub w dół
+      this._tone(base * 0.8, 0.22, 'sine', v, 0, rnd(1.4, 1.9), pan);
+      if (Math.random() < 0.6) this._tone(base * 1.3, 0.15, 'sine', v * 0.8, 0.28, 0.7, pan);
+    } else {                                           // dwa krótkie „ćwir-ćwir”
+      this._tone(base, 0.09, 'triangle', v, 0, 1.25, pan);
+      this._tone(base * 1.1, 0.09, 'triangle', v, 0.16, 1.25, pan);
+    }
+  }
+  owl() {
+    const pan = rnd(-0.7, 0.7);
+    this._tone(420, 0.35, 'sine', 0.05, 0, 0.9, pan);
+    this._tone(350, 0.6, 'sine', 0.05, 0.5, 0.88, pan);
+  }
+  crackle(power = 1) {                                // trzask polana
+    this._burst(rnd(0.012, 0.04), rnd(1500, 4200), rnd(0.8, 2), rnd(0.03, 0.09) * power, 0, rnd(-0.5, 0.5));
+    if (Math.random() < 0.3) this._burst(rnd(0.01, 0.025), rnd(3000, 6000), 1, 0.04 * power, rnd(0.02, 0.08));
+  }
+  voice(level) {                                      // pojedyncza „sylaba” rozmowy, bez słów
+    const c = this.c, t0 = c.currentTime, dur = rnd(0.12, 0.28);
+    const o = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain();
+    o.type = 'sawtooth';
+    const f0 = rnd(95, 210);
+    o.frequency.setValueAtTime(f0, t0); o.frequency.linearRampToValueAtTime(f0 * rnd(0.85, 1.2), t0 + dur);
+    f.type = 'bandpass'; f.frequency.value = rnd(450, 1200); f.Q.value = 3;
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(level, t0 + 0.03);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(f).connect(g).connect(this._out(rnd(-0.8, 0.8)));
+    o.start(t0); o.stop(t0 + dur + 0.05);
+  }
+  clink() {                                           // stuknięcie kufli
+    const p = rnd(-0.6, 0.6), f = rnd(2300, 3100);
+    this._tone(f, 0.12, 'triangle', 0.025, 0, 1, p);
+    this._tone(f * 1.51, 0.08, 'sine', 0.015, 0, 1, p);
+    this._burst(0.03, 4500, 2, 0.02, 0, p);
+  }
+  laugh() {                                           // salwa śmiechu: kilka krótkich sylab
+    const n = Math.floor(rnd(3, 6));
+    for (let i = 0; i < n; i++) setTimeout(() => { if (this.ready) this.voice(0.035); }, i * 140);
+  }
+  bellows() {                                         // miech w kuźni
+    const c = this.c, t0 = c.currentTime;
+    const s = c.createBufferSource(); s.buffer = buffers(c).white;
+    const f = c.createBiquadFilter(), g = c.createGain();
+    f.type = 'bandpass'; f.frequency.setValueAtTime(500, t0); f.frequency.linearRampToValueAtTime(1100, t0 + 0.7); f.Q.value = 0.6;
+    g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(0.07, t0 + 0.45); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.1);
+    s.connect(f).connect(g).connect(this.out); s.start(t0, 0, 1.2);
+  }
+  distantHammer() {
+    this._tone(1480, 0.5, 'triangle', 0.012, 0, 1, 0.4);
+    this._tone(2210, 0.35, 'sine', 0.008, 0.01, 1, 0.4);
+  }
+  creak() {                                           // skrzypnięcie belek
+    this._tone(rnd(110, 170), 0.35, 'sawtooth', 0.012, 0, rnd(0.8, 1.2));
+  }
+
+  _chance(key, dt, ratePerSec) {                      // zdarzenie Poissona
+    return Math.random() < 1 - Math.exp(-ratePerSec * dt);
+  }
+
+  // s: { mapId, indoor, weather, dark, season }
+  update(dt, s) {
+    if (!this.ready) { if (!this.init()) return; }
+    const c = this.c;
+    if (c.state !== 'running') return;
+    dt = Math.min(dt, 0.1);
+    const w = s.weather;
+    const out = s.indoor ? 0 : 1;
+    const isTavern = s.mapId === 'tavern_interior';
+    const isForge = s.mapId === 'forge_interior';
+    const isRoom = s.mapId === 'tavern_room';
+    const night = s.dark;
+    const wind = clamp(w.strength, 0, 1.6), rain = clamp(w.rain), snow = clamp(w.snow);
+
+    // wiatr: na zewnątrz pełny, w środku przytłumiony przez ściany
+    const wm = getVol('wind') * 2;                   // suwak „Wiatr i pogoda”: 5 = jak domyślnie, 10 = dwa razy głośniej
+    const windLvl = (out ? 0.006 + 0.06 * wind + 0.015 * snow : 0.002 + 0.018 * wind) * wm;
+    this.wind.set(windLvl, out ? 280 + 520 * wind : 160 + 200 * wind, 0.5);
+    // deszcz: w środku tylko stłumiony szum o dachu
+    this.rain.set((out ? 0.17 * rain : 0.05 * rain) * wm, out ? 1400 : 600, 0.8);
+    // niski pomruk ognia: tawerna (kominek), kuźnia (palenisko), chaty i sklep ciszej
+    const fire = s.indoor ? (isTavern ? 0.11 : isForge ? 0.14 : isRoom ? 0.02 : 0.045) : 0;
+    this.rumble.set(fire, undefined, 0.8);
+    // gwar: tylko w tawernie, głośniej wieczorem
+    const crowd = isTavern ? 0.045 + 0.05 * clamp((night - 0.3) / 0.7) : 0;
+    this.murmur.set(crowd, undefined, 1.0);
+    // świerszcze: ciepła noc na zewnątrz bez deszczu
+    const warm = s.season === 'summer' ? 1 : s.season === 'spring' || s.season === 'autumn' ? 0.55 : 0;
+    const crick = out * clamp((night - 0.55) / 0.35) * warm * (1 - clamp(rain * 3)) * (1 - clamp(wind - 0.5));
+    this.cricketLevel.gain.setTargetAtTime(crick * 0.012, c.currentTime, 1.2);
+
+    this.lvl = { wind: windLvl, rain: (out ? 0.17 * rain : 0.05 * rain) * wm, fire, crowd, crick };
+
+    // ---- zdarzenia ----
+    const day = 1 - clamp((night - 0.2) / 0.5);
+    if (out) {
+      const birdRate = day * (1 - clamp(rain * 2.5)) * (1 - clamp(wind - 0.6)) * (s.season === 'winter' ? 0.15 : 1) * (1 - clamp(w.fog * 0.4)) * 0.5;
+      if (this._chance('bird', dt, birdRate)) this.bird(Math.random() < 0.3);
+      if (night > 0.7 && rain < 0.2 && this._chance('owl', dt, 0.03)) this.owl();
+      if (day > 0.5 && rain < 0.3 && s.mapId === 'hollowmere' && this._chance('hammer', dt, 0.045)) this.distantHammer();   // kuźnia w oddali
+    }
+    if (s.indoor) {
+      if (isTavern) {
+        if (this._chance('crack', dt, 2.2)) this.crackle(0.9);
+        if (this._chance('voice', dt, 1.1 + night * 1.5)) this.voice(0.022);
+        if (this._chance('clink', dt, 0.12 + night * 0.12)) this.clink();
+        if (this._chance('laugh', dt, 0.035 + night * 0.05)) this.laugh();
+        if (this._chance('creak', dt, 0.03)) this.creak();
+      } else if (isForge) {
+        if (this._chance('crack', dt, 3)) this.crackle(1.1);
+        if (this._chance('bellows', dt, 0.07)) this.bellows();
+      } else if (!isRoom) {
+        if (this._chance('crack', dt, 1.3)) this.crackle(0.6);
+        if (this._chance('creak', dt, 0.02)) this.creak();
+      } else if (this._chance('creak', dt, 0.015)) this.creak();
+      if (rain > 0.3 && this._chance('drip', dt, 1.5 * rain)) this._tone(rnd(900, 1500), 0.05, 'sine', 0.006, 0, 0.6, rnd(-0.5, 0.5));
+    }
+  }
+}

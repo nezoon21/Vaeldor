@@ -7,6 +7,9 @@ import { ATTRS, PROFESSIONS, MAX_LEVEL, RACES, SLOTS, ensureChar, derived, gear,
 import { ensureInv } from '../world/economy.js';
 import { icon } from './icons.js';
 
+// liczby pochodne bez brzydkich ułamków (2.9888 → 3, 6.4 zostaje)
+const fmt1 = (v) => String(Math.round(v * 10) / 10);
+
 const $ = (id) => document.getElementById(id);
 const TABS = ['char', 'equip', 'prof', 'feats'];
 const LEFT_SLOTS = ['head', 'chest', 'legs', 'boots'], RIGHT_SLOTS = ['weapon', 'offhand', 'amulet', 'ring'];
@@ -194,7 +197,8 @@ export class Sheet {
       const add = this.pending[a] || 0;
       const row = h('div', `sw-attr${i === this.cursor ? ' sel' : ''}`);
       row.dataset.row = i;
-      row.append(h('span', 'ab', t(`attr.${a}.s`)), h('span', 'nm', t(`attr.${a}`)));
+      const ab = h('span', 'ab'); ab.title = t(`attr.${a}.s`); ab.appendChild(icon(`attr_${a}`, 2));
+      row.append(ab, h('span', 'nm', t(`attr.${a}`)));
       const minus = h('button', 'step minus', '−'); minus.dataset.step = -1; minus.dataset.row = i; minus.disabled = !add;
       const gb = gear(c).bonus[a] || 0;
       const val = h('b', `val${add ? ' up' : ''}`, String(c.attrs[a] + add));
@@ -217,7 +221,7 @@ export class Sheet {
     const d = derived(preview);
     left.appendChild(h('div', 'sw-sec', t('sheet.derived')));
     const grid = h('div', 'sw-derived');
-    const rows = [['sheet.hp', d.hp], ['sheet.mana', d.mana], ['sheet.stamina', d.stamina], ['sheet.atk', d.atk], ['sheet.def', d.def], ['sheet.carry', `${carried(this.flags)} / ${d.carry} kg`], ['sheet.crit', `${d.crit.toFixed(1)}%`]];
+    const rows = [['sheet.hp', d.hp], ['sheet.mana', d.mana], ['sheet.stamina', d.stamina], ['sheet.atk', fmt1(d.atk)], ['sheet.def', fmt1(d.def)], ['sheet.carry', `${carried(this.flags)} / ${d.carry} kg`], ['sheet.crit', `${d.crit.toFixed(1)}%`]];
     for (const [k, v] of rows) grid.append(h('span', 'k', t(k)), h('b', 'v', String(v)));
     left.appendChild(grid);
 

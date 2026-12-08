@@ -533,7 +533,8 @@ html, body {
 #sheet .sw-bar.alt i { background: repeating-linear-gradient(90deg, #4aa6b0 0 6px, #2f7f8a 6px 8px); }
 #sheet .sw-attr { display: flex; align-items: center; gap: 8px; padding: 2px 6px; border: 1px solid transparent; cursor: pointer; }
 #sheet .sw-attr.sel { background: rgba(138, 32, 48, .12); border-color: #a07c52; box-shadow: inset 3px 0 0 #6a1622; }
-#sheet .sw-attr .ab { width: 38px; font-weight: 800; letter-spacing: 2px; font-size: 13px; color: #6a1622; }
+#sheet .sw-attr .ab { width: 38px; display: flex; align-items: center; justify-content: center; }
+#sheet .sw-attr .ab canvas { display: block; image-rendering: pixelated; }
 #sheet .sw-attr .nm { flex: 1; font-size: 15px; }
 #sheet .sw-attr .val { min-width: 28px; text-align: center; font-size: 18px; color: var(--ink); }
 #sheet .sw-attr .val.up { color: #2f5a22; }
@@ -757,7 +758,6 @@ html body *, html body *::before, html body *::after { font-style: normal !impor
 #sheet .sw-sec { font-size: 17px; } #sheet .eq-cmp-t { font-size: 15px; }
 #cal .cal-wd { font-size: 15px; } #cal .cal-blk .bk { font-size: 15px; }
 #sheet-runes, #cal-runes { letter-spacing: 4px; }
-#sheet .sw-attr .ab { letter-spacing: 0; font-weight: 800; }
 #sheet .sw-apply { font-family: var(--font-head); font-weight: 400; font-size: 18px; letter-spacing: .5px; text-transform: none; }
 #sheet .eq-slot small { letter-spacing: 0; }
 #title-sub { font-family: var(--font-head); font-weight: 400; font-size: 28px; letter-spacing: 3px; text-transform: none; }
@@ -772,3 +772,35 @@ html body *, html body *::before, html body *::after { font-style: normal !impor
 .choices li .num { flex: none; width: 1.6em; }
 .choices li.hasnew::after { display: none; }
 #vnums .vn, .slot, #shop-list li, #sheet .row, #cal .tag { align-items: center; }
+
+/* Koło emotek (V) */
+#emote-wheel { position: fixed; left: 50%; top: 50%; width: 0; height: 0; z-index: 50; pointer-events: none; }
+#emote-wheel .ew-ring { position: absolute; left: -185px; top: -185px; width: 370px; height: 370px; border-radius: 50%; background: radial-gradient(circle, rgba(20, 12, 8, .72) 0 62%, rgba(20, 12, 8, .35) 63% 100%); box-shadow: 0 0 0 var(--px) #2a1a10, inset 0 0 0 calc(2 * var(--px)) #8a5a1c; }
+#emote-wheel .ew-label { position: absolute; left: -90px; top: -14px; width: 180px; text-align: center; font-family: var(--font-head); font-size: 22px; color: #f4d878; text-shadow: 1px 1px 0 #1a0e08; }
+#emote-wheel .ew-cell { position: absolute; width: calc(15 * var(--px)); height: calc(19 * var(--px)); transform: translate(-50%, -50%); background: linear-gradient(#3a2616, #24160c); border: calc(2 * var(--px)) solid #8a5a1c; box-shadow: 0 0 0 var(--px) #2a1a10, inset 0 0 0 var(--px) #1a0e08; display: flex; align-items: flex-end; justify-content: center; pointer-events: auto; cursor: pointer; overflow: hidden; }
+#emote-wheel .ew-cell.on { border-color: #f4d878; transform: translate(-50%, -50%) scale(1.12); }
+#emote-wheel .ew-cell canvas { width: calc(24 * var(--px) * .5); height: calc(40 * var(--px) * .5); image-rendering: pixelated; }
+
+/* Mapa świata (M) */
+#wmap { position: absolute; left: 50%; top: 50%; width: min(680px, calc(100vw - 24px)); max-height: calc(100vh - 16px); transform: translate(-50%, -50%); z-index: 20; padding: 4px 12px 6px; overflow: visible; }
+#wmap.opening { animation: pause-open 280ms steps(6) both; }
+#wmap.closing { animation: pause-close 200ms steps(4) both; }
+#wmap-seal { position: absolute; top: calc(-9 * var(--px)); right: calc(-7 * var(--px)); width: calc(24 * var(--px)); height: calc(24 * var(--px)); background: url(assets/ui/seal.png) no-repeat; background-size: 100% 100%; image-rendering: pixelated; z-index: 3; }
+#wmap.opening #wmap-seal { animation: stamp 420ms 160ms cubic-bezier(.2, 1.6, .4, 1) both; }
+#wmap-head { display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: #6a1622; border-bottom: var(--px) solid #c88a2a; padding: 0 calc(14 * var(--px)) 1px 2px; }
+#wmap-head #wmap-sys::before { content: 'ᛉ '; color: #1f7f8c; letter-spacing: 0; text-shadow: 0 0 5px rgba(60, 200, 215, .9); }
+#wmap-runes { letter-spacing: 6px; color: #1f7f8c; text-shadow: 0 0 5px rgba(60, 200, 215, .85); font-family: 'Noto Sans Runic', 'Segoe UI Historic', 'Apple Symbols', sans-serif; animation: rune-pulse 2400ms steps(8) infinite; }
+#wmap-title { font-family: var(--font-head); font-size: 32px; line-height: 1.05; text-align: center; color: #4a1a16; text-shadow: 1px 1px 0 rgba(255, 240, 200, .5); }
+#wmap-tabs { display: flex; gap: 6px; justify-content: center; margin: 2px 0 6px; }
+#wmap-tabs span { padding: 0 14px; font-size: 15px; cursor: pointer; color: var(--ink-soft); border-bottom: var(--px) solid transparent; }
+#wmap-tabs span:hover, #wmap-tabs span.on { color: #6a1622; }
+#wmap-tabs span.on { font-weight: bold; border-bottom-color: var(--gold); }
+#wmap-cv { display: block; margin: 0 auto; width: 100%; max-height: calc(100vh - 290px); object-fit: contain; image-rendering: pixelated; border: calc(var(--px)) solid #2a1a10; box-shadow: 0 0 0 calc(var(--px)) #c88a2a; background: #1b3550; }
+#wmap-legend { margin-top: 8px; font-size: 13px; color: var(--ink); }
+.wm-row { display: grid; grid-template-columns: 14px 110px 1fr; gap: 8px; align-items: center; padding: 1px 0; }
+.wm-row i { width: 12px; height: 12px; border: 1px solid #2a1a10; display: block; }
+.wm-row b { font-family: var(--font-head); font-size: 17px; font-weight: normal; }
+.wm-row span { color: var(--ink-soft); font-size: 12px; }
+.wm-row.dim { opacity: .6; }
+.wm-note { text-align: center; color: var(--ink-soft); font-size: 13px; }
+#wmap-help { margin-top: 6px; padding-top: 3px; border-top: 1px dotted #a07c52; font-size: 12px; text-align: center; color: var(--ink-soft); }

@@ -1,10 +1,11 @@
 // Menu pauzy (Esc): ramka średnia, te same klawisze co w rozmowie (W/S, E/Enter, Esc) i obsługa myszki.
 // Gra stoi, gdy menu jest otwarte. Akcje przekazuje main.js.
 import { t, language } from '../core/i18n.js';
-import { play, soundOn } from './sfx.js';
+import { play } from './sfx.js';
+import { audioItems, adjustVol, activateAudio } from './audiorows.js';
 
 const CONTROLS = [
-  ['WASD / ↑↓←→', 'ctl.move'], ['Shift', 'ctl.sprint'], ['Z / X', 'ctl.crouchjump'], ['H B G Y', 'ctl.emotes'], ['E', 'ctl.use'], ['I', 'ctl.inv'], ['C', 'ctl.sheet'], ['O', 'ctl.cal'], ['Esc', 'ctl.menu'],
+  ['WASD / ↑↓←→', 'ctl.move'], ['Shift', 'ctl.sprint'], ['Z / X', 'ctl.crouchjump'], ['V', 'ctl.emotes'], ['E', 'ctl.use'], ['I', 'ctl.inv'], ['C', 'ctl.sheet'], ['O', 'ctl.cal'], ['M', 'ctl.map'], ['Esc', 'ctl.menu'],
   ['F5 / F9', 'ctl.saveload'], ['F6 / F7', 'ctl.file'], ['N', 'ctl.daynight'], ['T', 'ctl.time'], ['L', 'ctl.lang'], ['F3', 'ctl.debug'],
 ];
 
@@ -32,6 +33,7 @@ export class PauseMenu {
 
   items() {
     if (this.view === 'controls') return [];
+    if (this.view === 'audio') return audioItems();
     return [
       { id: 'resume', label: t('pause.resume') },
       { id: 'save', label: t('pause.save'), key: 'F5' },
@@ -39,7 +41,7 @@ export class PauseMenu {
       { id: 'exportFile', label: t('pause.export'), key: 'F6' },
       { id: 'importFile', label: t('pause.import'), key: 'F7' },
       { id: 'language', label: t('pause.language', { lang: language() === 'pl' ? 'Polski' : 'English' }), key: 'L' },
-      { id: 'sound', label: t(soundOn() ? 'pause.sound_on' : 'pause.sound_off') },
+      { id: 'sound', label: t('pause.audio') },
       { id: 'controls', label: t('pause.controls') },
     ];
   }
@@ -64,7 +66,7 @@ export class PauseMenu {
   }
 
   back() {
-    if (this.view !== 'main') { this.view = 'main'; this.cursor = 7; play('select'); this.draw(); } else this.hide();
+    if (this.view !== 'main') { this.cursor = this.view === 'audio' ? 6 : 7; this.view = 'main'; play('select'); this.draw(); } else this.hide();
   }
 
   activate(i) {
@@ -72,6 +74,11 @@ export class PauseMenu {
     if (!it) return;
     play('select');
     if (it.id === 'controls') { this.view = 'controls'; this.draw(); return; }
+    if (it.id === 'sound') { this.view = 'audio'; this.cursor = 0; this.draw(); return; }
+    if (this.view === 'audio') {
+      if (activateAudio(it)) this.back(); else this.draw();
+      return;
+    }
     if (it.id === 'resume') { this.hide(); return; }
     const closeAfter = this.actions[it.id]();
     if (closeAfter) this.hide(); else this.draw();
@@ -80,6 +87,13 @@ export class PauseMenu {
   update(input) {
     if (!this.open) return false;
     if (input.wasPressed('Escape')) { this.back(); return true; }
+    if (this.view === 'audio') {
+      const it = this.items()[this.cursor];
+      if (it && it.id.startsWith('vol:')) {
+        if (input.wasPressed('KeyA', 'ArrowLeft')) { adjustVol(it.id.slice(4), -1); this.draw(); }
+        if (input.wasPressed('KeyD', 'ArrowRight')) { adjustVol(it.id.slice(4), 1); this.draw(); }
+      }
+    }
     if (this.view === 'controls') {
       if (input.wasPressed('KeyE', 'Enter', 'Space')) this.back();
       return true;
@@ -94,7 +108,7 @@ export class PauseMenu {
   refresh() { if (this.open) this.draw(); }
 
   draw() {
-    document.getElementById('pause-title').textContent = t(this.view === 'controls' ? 'pause.controls' : 'pause.title');
+    document.getElementById('pause-title').textContent = t(this.view === 'controls' ? 'pause.controls' : this.view === 'audio' ? 'pause.audio' : 'pause.title');
     const ctl = document.getElementById('pause-controls');
     const back = document.getElementById('pause-back');
     back.textContent = t('pause.back');
@@ -121,6 +135,11 @@ export class PauseMenu {
     this.items().forEach((it, i) => {
       const li = document.createElement('li');
       li.textContent = it.label;
+      if (it.val) {
+        const k = document.createElement('kbd');
+        k.textContent = it.val;
+        li.appendChild(k);
+      }
       if (it.key) {
         const k = document.createElement('kbd');
         k.textContent = it.key;

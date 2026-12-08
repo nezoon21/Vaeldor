@@ -6,10 +6,10 @@
     "sprites/tavern.png"
    ],
    "w": 192,
-   "h": 132,
+   "h": 150,
    "foot": [
     104,
-    132
+    150
    ],
    "base": [
     -80,
@@ -24,8 +24,8 @@
     70
    ],
    "door": [
-    73,
-    95
+    71,
+    97
    ],
    "lights": [
     [
@@ -59,20 +59,20 @@
      0.75
     ],
     [
-     44.5,
-     122,
+     44.1,
+     134,
      38.4,
      0.98
     ],
     [
      135.0,
-     122,
+     134,
      38.4,
      0.98
     ],
     [
-     102.5,
-     118,
+     106.5,
+     130,
      18.0,
      0.75
     ]
@@ -96,10 +96,10 @@
     "sprites/house.png"
    ],
    "w": 122,
-   "h": 88,
+   "h": 104,
    "foot": [
     61,
-    88
+    104
    ],
    "base": [
     -56,
@@ -114,19 +114,19 @@
     54
    ],
    "door": [
-    54,
-    68
+    52,
+    70
    ],
    "lights": [
     [
      25.9,
-     76,
+     86,
      31.4,
      0.98
     ],
     [
      96.0,
-     76,
+     86,
      31.2,
      0.98
     ]
@@ -150,10 +150,10 @@
     "sprites/smithy.png"
    ],
    "w": 138,
-   "h": 96,
+   "h": 112,
    "foot": [
     69,
-    96
+    112
    ],
    "base": [
     -64,
@@ -168,19 +168,19 @@
     60
    ],
    "door": [
-    39,
-    53
+    37,
+    55
    ],
    "lights": [
     [
      115.4,
-     79,
+     95,
      38.4,
      0.98
     ],
     [
-     22.1,
-     80,
+     20.1,
+     90,
      26.2,
      0.75
     ]
@@ -204,10 +204,10 @@
     "sprites/shop.png"
    ],
    "w": 122,
-   "h": 90,
+   "h": 106,
    "foot": [
     61,
-    90
+    106
    ],
    "base": [
     -56,
@@ -222,51 +222,39 @@
     52
    ],
    "door": [
-    87,
-    101
+    85,
+    103
    ],
    "lights": [
     [
      36.9,
-     77,
+     85,
      17.0,
      0.75
     ],
     [
-     56.9,
-     76,
-     16.1,
+     57.0,
+     85,
+     16.8,
      0.75
     ],
     [
-     67.5,
-     77,
-     19.2,
+     67.3,
+     85,
+     19.9,
      0.75
     ],
     [
      14.7,
-     77,
+     85,
      15.6,
      0.75
     ],
     [
-     15.5,
-     81,
-     15.8,
-     0.75
-    ],
-    [
-     30.0,
-     82,
-     17.5,
-     0.75
-    ],
-    [
-     44.0,
-     81,
-     15.8,
-     0.75
+     37.9,
+     95,
+     38.4,
+     0.98
     ]
    ],
    "wallX": [
@@ -288,10 +276,10 @@
     "sprites/farmhouse.png"
    ],
    "w": 122,
-   "h": 86,
+   "h": 102,
    "foot": [
     61,
-    86
+    102
    ],
    "base": [
     -56,
@@ -306,19 +294,19 @@
     54
    ],
    "door": [
-    46,
-    59
+    44,
+    61
    ],
    "lights": [
     [
      23.6,
-     75,
+     85,
      26.9,
      0.75
     ],
     [
      74.5,
-     75,
+     85,
      27.8,
      0.75
     ]
@@ -342,10 +330,10 @@
     "sprites/guardhouse.png"
    ],
    "w": 106,
-   "h": 92,
+   "h": 102,
    "foot": [
     53,
-    92
+    102
    ],
    "base": [
     -48,
@@ -360,26 +348,26 @@
     46
    ],
    "door": [
-    32,
-    46
+    30,
+    48
    ],
    "lights": [
     [
+     50.5,
+     71,
+     18.0,
+     0.75
+    ],
+    [
      85.8,
-     73,
+     79,
      20.2,
      0.75
     ],
     [
      91.0,
-     73,
+     79,
      18.2,
-     0.75
-    ],
-    [
-     52.5,
-     71,
-     18.0,
      0.75
     ]
    ],
@@ -401,28 +389,28 @@
    "frames": [
     "sprites/oak0.png"
    ],
-   "w": 48,
-   "h": 56,
+   "w": 62,
+   "h": 73,
    "foot": [
-    24,
-    56
+    31,
+    73
    ],
    "base": [
+    -4,
     -3,
-    -3,
-    6,
+    8,
     3
    ],
    "kind": "tree",
    "fade": [
     0,
-    42
+    55
    ],
    "shadow": {
     "type": "ellipse",
     "dx": 5,
     "dy": -1,
-    "rx": 15.4,
+    "rx": 19.8,
     "ry": 4.5
    }
   },
@@ -430,28 +418,28 @@
    "frames": [
     "sprites/oak1.png"
    ],
-   "w": 52,
-   "h": 54,
+   "w": 68,
+   "h": 70,
    "foot": [
-    27,
-    54
+    36,
+    70
    ],
    "base": [
+    -4,
     -3,
-    -3,
-    6,
+    8,
     3
    ],
    "kind": "tree",
    "fade": [
     0,
-    40
+    52
    ],
    "shadow": {
     "type": "ellipse",
     "dx": 5,
     "dy": -1,
-    "rx": 16.6,
+    "rx": 21.8,
     "ry": 4.5
    }
   },
@@ -459,11 +447,156 @@
    "frames": [
     "sprites/oak2.png"
    ],
+   "w": 57,
+   "h": 81,
+   "foot": [
+    28,
+    81
+   ],
+   "base": [
+    -4,
+    -3,
+    8,
+    3
+   ],
+   "kind": "tree",
+   "fade": [
+    0,
+    63
+   ],
+   "shadow": {
+    "type": "ellipse",
+    "dx": 5,
+    "dy": -1,
+    "rx": 18.2,
+    "ry": 4.5
+   }
+  },
+  "oak3": {
+   "frames": [
+    "sprites/oak3.png"
+   ],
+   "w": 62,
+   "h": 73,
+   "foot": [
+    31,
+    73
+   ],
+   "base": [
+    -4,
+    -3,
+    8,
+    3
+   ],
+   "kind": "tree",
+   "fade": [
+    0,
+    55
+   ],
+   "shadow": {
+    "type": "ellipse",
+    "dx": 5,
+    "dy": -1,
+    "rx": 19.8,
+    "ry": 4.5
+   }
+  },
+  "pine0": {
+   "frames": [
+    "sprites/pine0.png"
+   ],
+   "w": 42,
+   "h": 83,
+   "foot": [
+    21,
+    83
+   ],
+   "base": [
+    -4,
+    -3,
+    8,
+    3
+   ],
+   "kind": "tree",
+   "fade": [
+    0,
+    67
+   ],
+   "shadow": {
+    "type": "ellipse",
+    "dx": 5,
+    "dy": -1,
+    "rx": 13.4,
+    "ry": 4.5
+   }
+  },
+  "pine1": {
+   "frames": [
+    "sprites/pine1.png"
+   ],
+   "w": 42,
+   "h": 83,
+   "foot": [
+    21,
+    83
+   ],
+   "base": [
+    -4,
+    -3,
+    8,
+    3
+   ],
+   "kind": "tree",
+   "fade": [
+    0,
+    67
+   ],
+   "shadow": {
+    "type": "ellipse",
+    "dx": 5,
+    "dy": -1,
+    "rx": 13.4,
+    "ry": 4.5
+   }
+  },
+  "pine2": {
+   "frames": [
+    "sprites/pine2.png"
+   ],
+   "w": 42,
+   "h": 83,
+   "foot": [
+    21,
+    83
+   ],
+   "base": [
+    -4,
+    -3,
+    8,
+    3
+   ],
+   "kind": "tree",
+   "fade": [
+    0,
+    67
+   ],
+   "shadow": {
+    "type": "ellipse",
+    "dx": 5,
+    "dy": -1,
+    "rx": 13.4,
+    "ry": 4.5
+   }
+  },
+  "birch0": {
+   "frames": [
+    "sprites/birch0.png"
+   ],
    "w": 44,
-   "h": 62,
+   "h": 73,
    "foot": [
     22,
-    62
+    73
    ],
    "base": [
     -3,
@@ -474,7 +607,7 @@
    "kind": "tree",
    "fade": [
     0,
-    48
+    52
    ],
    "shadow": {
     "type": "ellipse",
@@ -484,177 +617,32 @@
     "ry": 4.5
    }
   },
-  "oak3": {
-   "frames": [
-    "sprites/oak3.png"
-   ],
-   "w": 48,
-   "h": 56,
-   "foot": [
-    24,
-    56
-   ],
-   "base": [
-    -3,
-    -3,
-    6,
-    3
-   ],
-   "kind": "tree",
-   "fade": [
-    0,
-    42
-   ],
-   "shadow": {
-    "type": "ellipse",
-    "dx": 5,
-    "dy": -1,
-    "rx": 15.4,
-    "ry": 4.5
-   }
-  },
-  "pine0": {
-   "frames": [
-    "sprites/pine0.png"
-   ],
-   "w": 32,
-   "h": 64,
-   "foot": [
-    16,
-    64
-   ],
-   "base": [
-    -3,
-    -3,
-    6,
-    3
-   ],
-   "kind": "tree",
-   "fade": [
-    0,
-    52
-   ],
-   "shadow": {
-    "type": "ellipse",
-    "dx": 5,
-    "dy": -1,
-    "rx": 10.2,
-    "ry": 4.5
-   }
-  },
-  "pine1": {
-   "frames": [
-    "sprites/pine1.png"
-   ],
-   "w": 32,
-   "h": 64,
-   "foot": [
-    16,
-    64
-   ],
-   "base": [
-    -3,
-    -3,
-    6,
-    3
-   ],
-   "kind": "tree",
-   "fade": [
-    0,
-    52
-   ],
-   "shadow": {
-    "type": "ellipse",
-    "dx": 5,
-    "dy": -1,
-    "rx": 10.2,
-    "ry": 4.5
-   }
-  },
-  "pine2": {
-   "frames": [
-    "sprites/pine2.png"
-   ],
-   "w": 32,
-   "h": 64,
-   "foot": [
-    16,
-    64
-   ],
-   "base": [
-    -3,
-    -3,
-    6,
-    3
-   ],
-   "kind": "tree",
-   "fade": [
-    0,
-    52
-   ],
-   "shadow": {
-    "type": "ellipse",
-    "dx": 5,
-    "dy": -1,
-    "rx": 10.2,
-    "ry": 4.5
-   }
-  },
-  "birch0": {
-   "frames": [
-    "sprites/birch0.png"
-   ],
-   "w": 34,
-   "h": 56,
-   "foot": [
-    16,
-    56
-   ],
-   "base": [
-    -3,
-    -3,
-    5,
-    3
-   ],
-   "kind": "tree",
-   "fade": [
-    0,
-    40
-   ],
-   "shadow": {
-    "type": "ellipse",
-    "dx": 5,
-    "dy": -1,
-    "rx": 10.9,
-    "ry": 4.5
-   }
-  },
   "birch1": {
    "frames": [
     "sprites/birch1.png"
    ],
-   "w": 34,
-   "h": 56,
+   "w": 44,
+   "h": 73,
    "foot": [
-    16,
-    56
+    22,
+    73
    ],
    "base": [
     -3,
     -3,
-    5,
+    6,
     3
    ],
    "kind": "tree",
    "fade": [
     0,
-    40
+    52
    ],
    "shadow": {
     "type": "ellipse",
     "dx": 5,
     "dy": -1,
-    "rx": 10.9,
+    "rx": 14.1,
     "ry": 4.5
    }
   },
@@ -662,69 +650,11 @@
    "frames": [
     "sprites/birch2.png"
    ],
-   "w": 34,
-   "h": 56,
+   "w": 44,
+   "h": 73,
    "foot": [
-    16,
-    56
-   ],
-   "base": [
-    -3,
-    -3,
-    5,
-    3
-   ],
-   "kind": "tree",
-   "fade": [
-    0,
-    40
-   ],
-   "shadow": {
-    "type": "ellipse",
-    "dx": 5,
-    "dy": -1,
-    "rx": 10.9,
-    "ry": 4.5
-   }
-  },
-  "birch3": {
-   "frames": [
-    "sprites/birch3.png"
-   ],
-   "w": 34,
-   "h": 56,
-   "foot": [
-    16,
-    56
-   ],
-   "base": [
-    -3,
-    -3,
-    5,
-    3
-   ],
-   "kind": "tree",
-   "fade": [
-    0,
-    40
-   ],
-   "shadow": {
-    "type": "ellipse",
-    "dx": 5,
-    "dy": -1,
-    "rx": 10.9,
-    "ry": 4.5
-   }
-  },
-  "dead_tree0": {
-   "frames": [
-    "sprites/dead_tree0.png"
-   ],
-   "w": 40,
-   "h": 50,
-   "foot": [
-    20,
-    50
+    22,
+    73
    ],
    "base": [
     -3,
@@ -735,13 +665,71 @@
    "kind": "tree",
    "fade": [
     0,
-    40
+    52
    ],
    "shadow": {
     "type": "ellipse",
     "dx": 5,
     "dy": -1,
-    "rx": 12.8,
+    "rx": 14.1,
+    "ry": 4.5
+   }
+  },
+  "birch3": {
+   "frames": [
+    "sprites/birch3.png"
+   ],
+   "w": 44,
+   "h": 73,
+   "foot": [
+    22,
+    73
+   ],
+   "base": [
+    -3,
+    -3,
+    6,
+    3
+   ],
+   "kind": "tree",
+   "fade": [
+    0,
+    52
+   ],
+   "shadow": {
+    "type": "ellipse",
+    "dx": 5,
+    "dy": -1,
+    "rx": 14.1,
+    "ry": 4.5
+   }
+  },
+  "dead_tree0": {
+   "frames": [
+    "sprites/dead_tree0.png"
+   ],
+   "w": 52,
+   "h": 65,
+   "foot": [
+    26,
+    65
+   ],
+   "base": [
+    -4,
+    -3,
+    8,
+    3
+   ],
+   "kind": "tree",
+   "fade": [
+    0,
+    52
+   ],
+   "shadow": {
+    "type": "ellipse",
+    "dx": 5,
+    "dy": -1,
+    "rx": 16.6,
     "ry": 4.5
    }
   },
@@ -3187,6 +3175,221 @@
     4
    ],
    "kind": "dummy"
+  },
+  "pal_front": {
+   "frames": [
+    "sprites/pal_front.png"
+   ],
+   "w": 16,
+   "h": 56,
+   "foot": [
+    8,
+    56
+   ],
+   "kind": "fence",
+   "base": [
+    -8,
+    -6,
+    16,
+    6
+   ],
+   "fade": [
+    0,
+    46
+   ]
+  },
+  "pal_side0": {
+   "frames": [
+    "sprites/pal_side0.png"
+   ],
+   "w": 16,
+   "h": 56,
+   "foot": [
+    8,
+    56
+   ],
+   "kind": "fence",
+   "base": [
+    -5,
+    -16,
+    10,
+    16
+   ],
+   "fade": [
+    0,
+    46
+   ]
+  },
+  "pal_side1": {
+   "frames": [
+    "sprites/pal_side1.png"
+   ],
+   "w": 16,
+   "h": 56,
+   "foot": [
+    8,
+    56
+   ],
+   "kind": "fence",
+   "base": [
+    -5,
+    -16,
+    10,
+    16
+   ],
+   "fade": [
+    0,
+    46
+   ]
+  },
+  "pal_side2": {
+   "frames": [
+    "sprites/pal_side2.png"
+   ],
+   "w": 16,
+   "h": 56,
+   "foot": [
+    8,
+    56
+   ],
+   "kind": "fence",
+   "base": [
+    -5,
+    -16,
+    10,
+    16
+   ],
+   "fade": [
+    0,
+    46
+   ]
+  },
+  "pal_side3": {
+   "frames": [
+    "sprites/pal_side3.png"
+   ],
+   "w": 16,
+   "h": 56,
+   "foot": [
+    8,
+    56
+   ],
+   "kind": "fence",
+   "base": [
+    -5,
+    -16,
+    10,
+    16
+   ],
+   "fade": [
+    0,
+    46
+   ]
+  },
+  "pal_end": {
+   "frames": [
+    "sprites/pal_end.png"
+   ],
+   "w": 16,
+   "h": 64,
+   "foot": [
+    8,
+    64
+   ],
+   "kind": "fence",
+   "base": [
+    -7,
+    -7,
+    14,
+    7
+   ],
+   "fade": [
+    0,
+    54
+   ]
+  },
+  "pal_postL": {
+   "frames": [
+    "sprites/pal_postL.png"
+   ],
+   "w": 24,
+   "h": 96,
+   "foot": [
+    12,
+    96
+   ],
+   "kind": "fence",
+   "base": [
+    -10,
+    -8,
+    20,
+    8
+   ],
+   "fade": [
+    0,
+    70
+   ]
+  },
+  "pal_postR": {
+   "frames": [
+    "sprites/pal_postR.png"
+   ],
+   "w": 24,
+   "h": 96,
+   "foot": [
+    12,
+    96
+   ],
+   "kind": "fence",
+   "base": [
+    -10,
+    -8,
+    20,
+    8
+   ],
+   "fade": [
+    0,
+    70
+   ]
+  },
+  "pal_beam": {
+   "frames": [
+    "sprites/pal_beam.png"
+   ],
+   "w": 64,
+   "h": 96,
+   "foot": [
+    32,
+    96
+   ],
+   "kind": "fence",
+   "fade": [
+    0,
+    60
+   ],
+   "lights": []
+  },
+  "pal_tower": {
+   "frames": [
+    "sprites/pal_tower.png"
+   ],
+   "w": 40,
+   "h": 96,
+   "foot": [
+    20,
+    96
+   ],
+   "kind": "fence",
+   "base": [
+    -18,
+    -8,
+    36,
+    8
+   ],
+   "fade": [
+    0,
+    70
+   ]
   }
  },
  "tiles": {
