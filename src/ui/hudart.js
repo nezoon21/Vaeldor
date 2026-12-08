@@ -270,14 +270,18 @@ export function slotNiche(cv, w, h) {
   br(0, 0, 1, 1); br(w - 1, 0, -1, 1); br(0, h - 1, 1, -1); br(w - 1, h - 1, -1, -1);
 }
 // Wersja 2: okrągły medalion (jak medaliony atrybutów i klasy): złoty pierścień, ciemny dysk
-export function slotMedal(cv, w, h) {
+const MEDAL_TINT = {
+  gold: ['#fff0a0', '#e0b030', '#d09a30', '#8a5a10'],
+  blood: ['#ffc0a8', '#e0583c', '#b03a28', '#5a1a14'],    // umiejętności walki: ten sam medalion, ale czerwony pierścień
+};
+export function slotMedal(cv, w, h, tint = 'gold') {
   const { P } = cvp(cv, w, h);
-  const c = (w - 1) / 2;
+  const c = (w - 1) / 2, T = MEDAL_TINT[tint];
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const d = Math.hypot(x - c, y - c);
     if (d > c + 0.5) continue;
     if (d > c - 1) P(x, y, '#0a0706');
-    else if (d > c - 3) P(x, y, (x + y < w) ? (d > c - 2 ? '#fff0a0' : '#e0b030') : (d > c - 2 ? '#d09a30' : '#8a5a10'));
+    else if (d > c - 3) P(x, y, (x + y < w) ? (d > c - 2 ? T[0] : T[1]) : (d > c - 2 ? T[2] : T[3]));
     else if (d > c - 4) P(x, y, '#0a0706');
     else P(x, y, (x + y < w - 1 && d > c - 5.5) ? '#d2bc82' : ((x * 7 + y * 13) % 9 === 0 ? '#e0cc96' : '#ecdcab'));   // pergamin jak w panelach
   }

@@ -575,8 +575,8 @@ html, body {
 /* ---- ogólny interfejs: paski, szybkie sloty, sakiewka (ta sama ramka i pergamin co reszta) */
 #status { position: absolute; inset: 0; transition: opacity 160ms steps(3); }
 #status.dim { opacity: 0; }
-#vitals { position: absolute; left: 14px; bottom: 10px; display: flex; align-items: flex-end; gap: 0; pointer-events: auto; }
-#orb { width: calc(72 * var(--px)); height: calc(68 * var(--px)); image-rendering: pixelated; flex: none; filter: drop-shadow(0 calc(2 * var(--px)) 0 rgba(20, 8, 4, .55)); }
+#vitals { position: absolute; left: 14px; bottom: 10px; display: flex; align-items: center; gap: 0; pointer-events: auto; }
+#orb { width: calc(68 * var(--px)); height: calc(68 * var(--px)); image-rendering: pixelated; flex: none; filter: drop-shadow(0 calc(2 * var(--px)) 0 rgba(20, 8, 4, .55)); }
 #vplaque { position: relative; margin: 0 0 6px calc(-10 * var(--px)); padding: 3px 10px 5px 16px; min-width: 150px; }
 #st-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
 #st-name { font-weight: 800; font-size: 16px; }
@@ -818,7 +818,7 @@ html body *, html body *::before, html body *::after { font-style: normal !impor
 #hud-clock { margin-top: 2px; }
 #hud-time { color: var(--ink); }
 #hud-date, #hud-sub { color: var(--ink-soft); font-size: 14px; }
-#vplaque { position: relative; margin: 0 0 6px calc(-14 * var(--px)); padding: calc(5 * var(--px)) calc(8 * var(--px)) calc(5 * var(--px)) calc(36 * var(--px)); min-width: 0; }
+#vplaque { position: relative; margin: 0 0 0 calc(1 * var(--px)); padding: calc(5 * var(--px)) calc(8 * var(--px)) calc(5 * var(--px)) calc(36 * var(--px)); min-width: 0; }
 #st-medal { position: absolute; left: calc(13 * var(--px)); top: 50%; width: calc(19 * var(--px)); height: calc(19 * var(--px)); margin-top: calc(-9.5 * var(--px)); image-rendering: pixelated; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, .4)); }
 #st-head { white-space: nowrap; }
 #st-name { font-size: 18px; font-weight: 600; }
@@ -874,3 +874,10 @@ body.sv2 #hotbar .slot .sk { left: -6px; top: -6px; width: 20px; min-width: 20px
 #hb-skills .mode { align-self: center; font-size: 13px; font-weight: 800; color: #c8a860; background: rgba(20, 10, 14, .78); border: 1px solid #5a4020; padding: 2px 5px; }
 @keyframes skill-use { 0% { filter: brightness(2.4); transform: translateY(calc(-3 * var(--px))); } 100% { filter: none; transform: none; } }
 @keyframes skill-deny { 25% { transform: translateX(calc(-1.5 * var(--px))); } 75% { transform: translateX(calc(1.5 * var(--px))); } }
+
+/* HUD: liczniki i umiejętności (8.12.2026) */
+#hotbar .slot .sc { right: calc(3 * var(--px)); bottom: calc(2 * var(--px)); min-width: 0; height: auto; padding: 0; border: 0; background: none; box-shadow: none; font-size: 14px; line-height: 1; color: #fff6dc;
+  text-shadow: 0 1px 0 #1a0e08, 1px 0 0 #1a0e08, -1px 0 0 #1a0e08, 0 -1px 0 #1a0e08, 1px 1px 0 #1a0e08; }
+body.sv2 #hotbar .slot .sc { background: none; color: #fff6dc; box-shadow: none; }
+#hotbar .slot.skill .cd { inset: calc(5 * var(--px)); width: auto; height: auto; max-height: none; border: 0; border-radius: 50%; background: conic-gradient(rgba(12, 6, 14, .72) var(--cd, 0deg), transparent 0); }
+#hotbar .slot.skill canvas.ico { z-index: 0; }

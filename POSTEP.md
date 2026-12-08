@@ -433,3 +433,7 @@ Do sprawdzenia przez Anthony'ego w grze: odczucie rytmu, balans A/B, pozycje now
 - **Pod przyszłość**: `stances` (postawa broni: light/default/heavy, pole `stance` w items.json, domyślnie z rodzaju broni) i `weaponMods` (modyfikatory umiejętności per broń) w combat.json, pole `elem` w przedmiocie jeszcze nieużywane.
 - Spawny: 11 wilków w stadach po 2–3, rozbójnik z tarczą (720,716), rozbójnik (860,702), łucznik (790,740). Grafika wariantów: tools/art/export_enemies.py (tylko te dwa arkusze, nie rusza reszty zasobów).
 - Teksty PL/EN, dźwięki (cue, tell, block, shatter, twang) dopisane; sterowanie w menu pauzy.
+
+## Serce, liczniki i skille (8.12.2026), zrzut: concept/hud/serce_sloty_skille.png
+- orb.js przerysowany: kanwa 68x68, środek na granicy pikseli (symetria lustrzana), łuki stałej grubości 5 px, odstęp 3 px od medalionu, poziome złote zakończenia na CY±19, wypełnienie poziomymi liniami od dołu; serce wyśrodkowane w medalionie. Panel gracza nie nachodzi na orba (margines +3 px), #vitals wyrównany do środka w pionie.
+- Szybkie sloty: ilość jako „×N” w rogu medalionu (tylko gdy >1), bez plakietek pod slotem. Skille (skillbar.js) w tym samym medalionie z czerwonym pierścieniem (slotMedal 'blood'), koszt kondycji tylko w podpowiedzi (title, klucz combat.cost), odnowienie = ciemniejący wycinek kołowy (conic-gradient, --cd) + liczba sekund. Wariant ?sloty=1 (wnęka) zostaje tylko dla szybkich slotów, można usunąć.

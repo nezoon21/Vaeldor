@@ -1050,6 +1050,7 @@
  "skill.dash": "Doskok (Q): skok w stronę wroga i ciężkie cięcie",
  "skill.whirl": "Wir (R): cięcie dookoła",
  "skill.smash": "Rozbicie (G): powolny cios łamiący gardę",
+ "combat.cost": "kondycja",
  "ctl.attack": "cios (w rytmie), unik K, gard F",
  "ctl.skills": "umiejętności: doskok, wir, rozbicie",
  "ctl.combatmode": "tryb walki A / B"

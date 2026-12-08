@@ -1,10 +1,8 @@
 // Pasek umiejętności walki: trzy ikony (Doskok Q, Wir R, Rozbicie G) w kontenerze #hb-skills obok szybkich slotów (HUD v2).
-// Sloty mają te same ramki co szybkie sloty (hudart.js attachFrame, wariant ?sloty=1|2), ikony rysowane pikselami z map
+// Sloty to ten sam medalion co szybkie sloty, z czerwonym pierścieniem (hudart.js slotMedal 'blood'), ikony rysowane pikselami z map
 // znaków (12x12); odnowienie = ciemna zasłona od góry i liczba sekund, brak kondycji = przygaszona ikona, użycie = błysk.
 import { t } from '../core/i18n.js';
-import { attachFrame, slotNiche, slotMedal } from './hudart.js';
-
-const SV = new URLSearchParams(location.search).get('sloty') === '2' ? 2 : 1;
+import { attachFrame, slotMedal } from './hudart.js';
 
 const PAL = { o: '#1a0e14', y: '#f4d878', Y: '#ffffff', g: '#c88a2a', s: '#c4cada', S: '#7a8094', d: '#3a3a4a', r: '#d85a4a', R: '#8a2030', b: '#58c8d8', B: '#1f7f8c', w: '#8a5a2c', W: '#c08a48' };
 const ICONS = {
@@ -40,7 +38,7 @@ export class Skillbar {
       const num = document.createElement('b'); num.className = 'cdn';
       el.innerHTML = '<span class="sk"></span><span class="sc"></span>';
       el.querySelector('.sk').textContent = KEYS[id];
-      attachFrame(el, 'slot', { fn: SV === 2 ? slotMedal : slotNiche });
+      attachFrame(el, 'slot', { fn: (cv, w, h) => slotMedal(cv, w, h, 'blood') });
       el.append(ico, cd, num);
       this.root.appendChild(el);
       this.slots[id] = { el, cd, num, cost: el.querySelector('.sc') };
@@ -62,8 +60,8 @@ export class Skillbar {
       const sig = `${frac.toFixed(2)}|${txt}|${poor}|${S.cost}`;
       if (this.last[id] === sig) continue;
       this.last[id] = sig;
-      sl.cd.style.height = `${Math.round(frac * 76)}%`;
-      sl.num.textContent = txt; sl.cost.textContent = S.cost;
+      sl.cd.style.setProperty('--cd', `${Math.round(frac * 360)}deg`);
+      sl.num.textContent = txt; sl.el.title = `${t(`skill.${id}`)} · ${t('combat.cost')} ${S.cost}`;
       sl.el.classList.toggle('poor', poor); sl.el.classList.toggle('cool', cd > 0);
     }
   }

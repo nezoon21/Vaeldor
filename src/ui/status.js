@@ -111,7 +111,7 @@ export class Status {
         s.querySelector('canvas:not(.pbg)')?.remove();
         s.classList.toggle('empty', !id);
         s.title = id ? t(`item.${id}`) : '';
-        s.querySelector('.sc').textContent = id ? String(flags.inv.items[id]) : '';
+        s.querySelector('.sc').textContent = id && flags.inv.items[id] > 1 ? `×${flags.inv.items[id]}` : '';
         if (id) s.insertBefore(icon(id, 3), s.querySelector('.sk'));
         s.dataset.id = id || '';
       });

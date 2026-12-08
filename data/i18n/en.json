@@ -1050,6 +1050,7 @@
  "skill.dash": "Dash (Q): leap at an enemy with a heavy cut",
  "skill.whirl": "Whirl (R): spinning cut all around",
  "skill.smash": "Smash (G): slow blow that breaks a guard",
+ "combat.cost": "stamina",
  "ctl.attack": "strike (in rhythm), dodge K, guard F",
  "ctl.skills": "skills: dash, whirl, smash",
  "ctl.combatmode": "combat mode A / B"

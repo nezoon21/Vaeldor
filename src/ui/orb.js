@@ -3,7 +3,9 @@
 // Serce napełnia się od dołu jak naczynie (powierzchnia faluje), strata zdrowia zostawia jasną smugę,
 // przy niskim zdrowiu serce bije szybciej.
 
-const W = 72, H = 68, CX = 36, CY = 34;
+const W = 68, H = 68, CX = 34, CY = 34;      // środek na granicy pikseli: układ symetryczny
+const HS = 9.6;                                  // rozmiar serca
+const ARC_H = 19;                                // łuki kończą się równo poziomo na CY±17
 const hex = (s) => [parseInt(s.slice(1, 3), 16), parseInt(s.slice(3, 5), 16), parseInt(s.slice(5, 7), 16)];
 const mix = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
 
@@ -17,51 +19,38 @@ const C = {
   track: hex('#0e0806'), trackIn: hex('#24140c'),
 };
 
-// Statyczna część: medalion, rowki łuków, maski serca i łuków
+// Statyczna część: medalion, rowki łuków, maski serca i łuków. Wszystko liczone ze środka (CX, CY) na granicy pikseli, więc lewa
+// i prawa połowa oraz góra i dół są dokładnymi lustrami; łuki mają stałą grubość 5 px, równy odstęp 3 px od medalionu i płaskie,
+// poziome zakończenia (złote nakładki), a wypełnienie rośnie poziomymi liniami od dołu.
 function build() {
   const base = new Uint8ClampedArray(W * H * 4);
   const put = (x, y, c, a = 255) => { const i = (y * W + x) * 4; base[i] = c[0]; base[i + 1] = c[1]; base[i + 2] = c[2]; base[i + 3] = a; };
-  const arcs = [];     // { i, side, t, rr }
-  const heart = [];    // { x, y, edge, hi }
+  const arcs = [];     // { i, side, ty, rr }
   const inHeart = (x, y, s) => {
-    const u = (x - CX) / (10.2 * s), v = -(y - CY + 1) / (10.2 * s);
+    const u = (x - CX) / (HS * s), v = -(y - CY) / (HS * s);
     const f = (u * u + v * v - 1) ** 3 - u * u * v * v * v;
     return f <= 0;
   };
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const dx = x + 0.5 - CX, dy = y + 0.5 - CY, r = Math.hypot(dx, dy);
-    let a = Math.atan2(dy, dx) * 180 / Math.PI; if (a < 0) a += 360;
-    // medalion
-    if (r <= 20.2) {
-      if (r > 19.2) put(x, y, C.dark);
-      else if (r > 16.4) {
+    if (r <= 19.5) {                                   // medalion
+      if (r > 18.5) put(x, y, C.dark);
+      else if (r > 15.5) {
         const light = (-dx - dy) / r;
-        const edge = r > 18.6 ? 0.55 : r < 17.2 ? 0.7 : 1;
         const c = light > 0.45 ? C.gold : light > -0.15 ? C.brass : light > -0.6 ? C.bronze : C.deep;
-        put(x, y, mix(C.dark, c, edge));
-      } else if (r > 15.4) put(x, y, C.deep);
-      else put(x, y, mix(C.glass2, C.glass, Math.min(1, r / 15)));
+        put(x, y, r > 17.5 || r < 16.5 ? mix(C.dark, c, 0.75) : c);
+      } else if (r > 14.5) put(x, y, C.deep);
+      else put(x, y, mix(C.glass2, C.glass, Math.min(1, r / 14)));
       continue;
     }
-    // łuki
-    let side = null, t = 0;
-    if (a >= 120 && a <= 240) { side = 'sta'; t = (a - 120) / 120; }
-    else if (a >= 300 || a <= 60) { side = 'mana'; const aa = a > 180 ? a - 360 : a; t = (60 - aa) / 120; }
-    if (!side) continue;
-    if (r > 29.6 || r < 22.4) continue;
-    if (r > 28.6) { put(x, y, C.dark); continue; }
-    if (r > 27.7) { put(x, y, (t < 0.03 || t > 0.97) ? C.gold : mix(C.brass, C.gold, 0.5)); continue; }
-    if (r < 23.4) { put(x, y, r < 22.9 ? C.dark : C.bronze); continue; }
-    // rowek
-    put(x, y, mix(C.track, C.trackIn, (r - 23.4) / 4.3));
-    arcs.push({ i: (y * W + x) * 4, side, t, rr: (r - 23.4) / 4.3 });
+    if (r <= 22.5 || r > 29.5 || Math.abs(dy) > ARC_H) continue;      // odstęp 3 px, potem łuk
+    const side = dx < 0 ? 'sta' : 'mana';
+    if (r > 28.5 || r <= 23.5) { put(x, y, C.dark); continue; }          // obrys
+    if (Math.abs(dy) > ARC_H - 1) { put(x, y, (Math.abs(dx) + dy) % 2 ? C.gold : C.brass); continue; }  // płaskie, złote zakończenie
+    const rr = (r - 23.5) / 5;                                              // 0 przy medalionie, 1 przy zewnętrznej krawędzi
+    put(x, y, rr > 0.6 ? C.trackIn : C.track);
+    arcs.push({ i: (y * W + x) * 4, side, ty: (CY + ARC_H - (y + 0.5)) / (2 * ARC_H), rr });
   }
-  // zaklepki na końcach łuków (złote nity)
-  for (const [ang, rad] of [[120, 25.7], [240, 25.7], [300, 25.7], [60, 25.7]]) {
-    const x = Math.round(CX + Math.cos(ang * Math.PI / 180) * rad), y = Math.round(CY + Math.sin(ang * Math.PI / 180) * rad);
-    put(x, y, C.gold); put(x + 1, y, C.brass); put(x, y + 1, C.brass); put(x + 1, y + 1, C.bronze);
-  }
-  // serce: maska (bez pulsu; puls rysowany osobno z innym skalowaniem)
   return { base, arcs, inHeart };
 }
 
@@ -94,21 +83,21 @@ export class Orb {
     // łuki
     for (const p of this.b.arcs) {
       const frac = p.side === 'sta' ? sta : mana;
-      if (p.t > frac) continue;
+      if (p.ty > frac) continue;
       const cs = p.side === 'sta' ? [C.staHi, tired ? C.tired : C.staA, C.staB, C.staC] : [C.manHi, C.manA, C.manB, C.manC];
-      let c = p.rr > 0.8 ? cs[0] : p.rr > 0.45 ? cs[1] : p.rr > 0.15 ? cs[2] : cs[3];
-      if (((p.t * 10) % 1) < 0.07 && p.t > 0.02) c = mix(c, C.dark, 0.5);        // znaczniki co 10%
+      const c0 = p.side === 'sta' ? (p.rr > 0.8 ? cs[3] : p.rr > 0.6 ? cs[2] : p.rr > 0.2 ? cs[1] : cs[0]) : (p.rr > 0.8 ? cs[0] : p.rr > 0.4 ? cs[1] : p.rr > 0.2 ? cs[2] : cs[3]);
+      let c = c0;
       if (tired && p.side === 'sta' && ((this.t * 3) | 0) % 2) c = mix(c, C.dark, 0.35);
       put(p.i, c);
     }
     // serce
     const s = 1 + pulse;
-    const top = CY - 1 - 1.2 * 10.2 * s, bot = CY - 1 + 10.2 * s;
+    const top = CY - 1.2 * HS * s, bot = CY + HS * s;
     const fillY = bot - hp * (bot - top);
     const lagY = bot - this.lag * (bot - top);
     const inH = this.b.inHeart;
     const wave = Math.sin(this.t * 3) * 0.7;
-    for (let y = 8; y < 60; y++) for (let x = 14; x < 58; x++) {
+    for (let y = 8; y < 60; y++) for (let x = 12; x < 56; x++) {
       if (!inH(x, y, s)) continue;
       const edge = !(inH(x - 1, y, s) && inH(x + 1, y, s) && inH(x, y - 1, s) && inH(x, y + 1, s));
       const i = (y * W + x) * 4;
@@ -131,7 +120,7 @@ export class Orb {
       }
     }
     // błysk na szkle medalionu (lewy-górny)
-    for (let k = 0; k < 5; k++) { const x = 25 + k, y = 23 - ((k * 0.9) | 0); const i = (y * W + x) * 4; if (d[i + 3]) put(i, mix([d[i], d[i + 1], d[i + 2]], [255, 255, 255], 0.22)); }
+    for (let k = 0; k < 5; k++) { const x = 23 + k, y = 21 - ((k * 0.9) | 0); const i = (y * W + x) * 4; if (d[i + 3]) put(i, mix([d[i], d[i + 1], d[i + 2]], [255, 255, 255], 0.22)); }
     this.g.putImageData(this.img, 0, 0);
   }
 }
