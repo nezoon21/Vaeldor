@@ -818,10 +818,11 @@ html body *, html body *::before, html body *::after { font-style: normal !impor
 #hud-clock { margin-top: 2px; }
 #hud-time { color: var(--ink); }
 #hud-date, #hud-sub { color: var(--ink-soft); font-size: 14px; }
-#vplaque { position: relative; margin: 0 0 6px calc(-14 * var(--px)); padding: calc(6 * var(--px)) calc(11 * var(--px)) calc(6 * var(--px)) calc(40 * var(--px)); min-width: 0; }
-#st-medal { position: absolute; left: calc(15 * var(--px)); top: 50%; width: calc(19 * var(--px)); height: calc(19 * var(--px)); margin-top: calc(-9.5 * var(--px)); image-rendering: pixelated; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, .4)); }
-#st-name { font-size: 20px; font-weight: 600; }
-#st-lvl { font-size: 14px; color: var(--ink-soft); margin-left: 10px; }
+#vplaque { position: relative; margin: 0 0 6px calc(-14 * var(--px)); padding: calc(5 * var(--px)) calc(8 * var(--px)) calc(5 * var(--px)) calc(36 * var(--px)); min-width: 0; }
+#st-medal { position: absolute; left: calc(13 * var(--px)); top: 50%; width: calc(19 * var(--px)); height: calc(19 * var(--px)); margin-top: calc(-9.5 * var(--px)); image-rendering: pixelated; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, .4)); }
+#st-head { white-space: nowrap; }
+#st-name { font-size: 18px; font-weight: 600; }
+#st-lvl { font-size: 13px; color: var(--ink-soft); margin-left: 8px; }
 #st-cls { font-size: 13px; color: var(--ink-soft); line-height: 1.1; }
 #st-xpbg { height: calc(3 * var(--px)); margin-top: 4px; background: #2a1810; box-shadow: 0 0 0 2px #1a0e08, 0 0 0 3px var(--xr, #8a5a1c); }
 #st-xp { background: repeating-linear-gradient(90deg, var(--xc, #e0a838) 0 3px, var(--xd, #b8801c) 3px 6px); }
@@ -837,3 +838,44 @@ html body *, html body *::before, html body *::after { font-style: normal !impor
 @keyframes key-bob { 50% { transform: translateY(-3px); } }
 #hud-message { border: 0; background: radial-gradient(ellipse closest-side, rgba(14, 9, 6, .6) 0 55%, rgba(14, 9, 6, 0) 100%); padding: 10px 56px 12px; color: #f6ecd0; font-size: 19px; font-weight: 600; line-height: 1.4;
   text-shadow: 0 2px 0 #1a0e08, 2px 0 0 #1a0e08, -2px 0 0 #1a0e08, 0 -1px 0 #1a0e08; }
+
+/* Sloty szybkiego dostępu (8.12.2026): ramka rysowana w hudart.js, numer i licznik jako plakietki na rogach (poza ikoną).
+   #hb-skills zostawione na ikony umiejętności (wątek walki): dokładać tam .slot, układ dolnej krawędzi sam się dopasuje. */
+#hotbar { display: flex; align-items: center; gap: calc(8 * var(--px)); }
+#hb-items, #hb-skills { display: flex; gap: calc(3 * var(--px)); }
+#hb-skills:empty { display: none; }
+#hotbar .slot { position: relative; isolation: isolate; width: calc(19 * var(--px)); height: calc(19 * var(--px)); background: none; border: 0; box-shadow: none; }
+#hotbar .slot > .pbg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; image-rendering: pixelated; pointer-events: none; }
+#hotbar .slot:hover { filter: brightness(1.12); }
+#hotbar .slot.empty { opacity: 1; }
+#hotbar .slot canvas:not(.pbg) { width: calc(10 * var(--px)); height: calc(10 * var(--px)); }
+#hotbar .slot .sk, #hotbar .slot .sc { position: absolute; min-width: 18px; height: 18px; padding: 0 4px; line-height: 14px; text-align: center; font-size: 13px; font-weight: 800; text-shadow: none; border: 2px solid #1a0e08; z-index: 2; }
+#hotbar .slot .sk { left: -7px; top: -8px; }
+#hotbar .slot .sc { right: -7px; bottom: -8px; }
+#hotbar .slot .sc:empty { display: none; }
+body.sv1 #hotbar .slot .sk, body.sv1 #hotbar .slot .sc { background: #ecdcab; color: #2a1a10; box-shadow: inset 0 0 0 1px #c88a2a; }
+body.sv1 #hotbar .slot .sc { color: #6a1622; }
+body.sv2 #hotbar .slot .sk, body.sv2 #hotbar .slot .sc { background: #2a1c12; color: #f6e6b8; box-shadow: inset 0 0 0 1px #c88a2a; }
+body.sv2 #hotbar .slot .sk { color: #f0c050; }
+
+/* ---- pasek umiejętności walki (src/ui/skillbar.js): obok szybkich slotów, ta sama ramka co sloty */
+#skillbar { position: absolute; left: calc(50% + 41.5 * var(--px) + 16px); bottom: 14px; display: flex; gap: calc(2 * var(--px)); align-items: flex-end; pointer-events: none; }
+#skillbar .skill {
+  position: relative; width: calc(14 * var(--px)); height: calc(14 * var(--px)); overflow: hidden;
+  background: linear-gradient(#2e1c34, #1c1024); border: calc(2 * var(--px)) solid #7a5a2c;
+  box-shadow: 0 0 0 var(--px) #2a1a10, inset 0 0 0 var(--px) #14080e;
+  display: flex; align-items: center; justify-content: center;
+}
+#skillbar .skill canvas.ico { width: calc(12 * var(--px)); height: calc(12 * var(--px)); image-rendering: pixelated; }
+#skillbar .skill .cd { position: absolute; left: 0; top: 0; width: 100%; height: 0; background: rgba(12, 6, 14, .72); border-bottom: 1px solid rgba(232, 200, 112, .6); }
+#skillbar .skill .cdn { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 800 13px/1 var(--font-ui, 'Alegreya', serif); color: #fff6dc; text-shadow: 1px 1px 0 #1a0e08, -1px 0 #1a0e08; }
+#skillbar .skill .sk { position: absolute; left: 2px; top: -1px; font: normal 800 11px/1 var(--font-ui, 'Alegreya', serif); color: #e8d4a0; text-shadow: 1px 1px 0 #1a0e08; }
+#skillbar .skill .sc { position: absolute; right: 2px; bottom: 0; font: normal 800 10px/1 var(--font-ui, 'Alegreya', serif); color: #9ad86a; text-decoration: none; text-shadow: 1px 1px 0 #1a0e08, -1px 0 #1a0e08; }
+#skillbar .skill.poor { border-color: #5a3a2a; } #skillbar .skill.poor canvas.ico { opacity: .45; } #skillbar .skill.poor .sc { color: #d85a4a; }
+#skillbar .skill.cool canvas.ico { filter: grayscale(.6) brightness(.7); }
+#skillbar .skill.used { animation: skill-use 300ms steps(5); }
+#skillbar .skill.deny { animation: skill-deny 220ms steps(4); }
+#skillbar .mode { align-self: center; font: 800 11px/1 var(--font-ui, 'Alegreya', serif); color: #c8a860; background: rgba(20, 10, 14, .75); border: 1px solid #5a4020; padding: 2px 5px; margin-left: 4px; }
+@keyframes skill-use { 0% { filter: brightness(2.4); transform: translateY(calc(-3 * var(--px))); } 100% { filter: none; transform: none; } }
+@keyframes skill-deny { 25% { transform: translateX(calc(-1.5 * var(--px))); } 75% { transform: translateX(calc(1.5 * var(--px))); } }
+body.on-title #skillbar { display: none; }

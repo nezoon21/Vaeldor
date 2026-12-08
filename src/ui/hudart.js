@@ -2,8 +2,10 @@
 // Ramki: drawFrame na kanwie za elementem (jasne wnętrze, listwa 2 px ze skosem światła, nity w rogach); kolor i faktura listwy
 // z tabeli RIM: klasa gracza, wielkość osady (wioska/miasto/stolica), kwota w sakiewce (brąz/srebro/złoto).
 const rng = (seed) => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const BASE_D = { line: '#0a0706', fill: '#2a1c12', speck: '#34241a', shade: '#160e08' };
 const BASE_A = { line: '#1a0e08', fill: '#ecdcab', speck: '#e0cc96', shade: '#d2bc82' };
 export const RIM = {
+  slot:    { hi: '#fff0a0', mid: '#d09a30', lo: '#7a4c10', tex: 'plain', fleck: '#fff8c0', nostud: true },
   neutral: { hi: '#e6b070', mid: '#a8682c', lo: '#5a3416', stud: ['#f0c888', '#c08038', '#6a3c18'], tex: 'grain' },
   mage:    { hi: '#a4b2f8', mid: '#4a58b8', lo: '#222a6a', stud: ['#f4f8ff', '#b8c4e0', '#6a7898'], tex: 'plain', fleck: '#e8f0ff' },
   warrior: { hi: '#f0705e', mid: '#a02a2a', lo: '#561418', stud: ['#d8dce4', '#8a90a0', '#464c5c'], tex: 'plain', fleck: '#ffb0a0' },
@@ -16,8 +18,8 @@ export const RIM = {
   city:    { hi: '#f4dc88', mid: '#d09a30', lo: '#7a4c10', stud: ['#fff2a8', '#e0b030', '#8a5a10'], tex: 'brick', crenel: true, gem: '#3a7ae8' },
 };
 
-export function drawFrame(cv, w, h, rim, seed) {
-  const base = 'A', B = BASE_A, R = RIM[rim], rnd = rng(seed || 5);
+export function drawFrame(cv, w, h, rim, seed, dark) {
+  const base = dark ? 'D' : 'A', B = dark ? BASE_D : BASE_A, R = RIM[rim], rnd = rng(seed || 5);
   cv.width = w; cv.height = h;
   const g = cv.getContext('2d');
   const P = (x, y, c) => { g.fillStyle = c; g.fillRect(x, y, 1, 1); };
@@ -58,7 +60,7 @@ export function drawFrame(cv, w, h, rim, seed) {
     P(x, y, s[0]); P(x + 1, y, s[0]); P(x, y + 1, s[0]); P(x + 2, y + 2, s[2]); P(x + 1, y + 2, s[2]); P(x + 2, y + 1, s[2]);
     if (R.gem) P(x + 1, y + 1, R.gem);
   };
-  stud(1, top + 1); stud(w - 4, top + 1); stud(1, h - 4); stud(w - 4, h - 4);
+  if (!R.nostud) { stud(1, top + 1); stud(w - 4, top + 1); stud(1, h - 4); stud(w - 4, h - 4); }
 }
 
 // ---------- mapy znaków -> kanwa ----------
@@ -238,7 +240,7 @@ export function attachFrame(host, rim, o = {}) {
   const draw = () => {
     const s = px();
     const w = Math.max(8, Math.ceil(host.offsetWidth / s)), h = Math.max(8, Math.ceil(host.offsetHeight / s));
-    drawFrame(cv, w, h, state.rim, state.seed);
+    drawFrame(cv, w, h, state.rim, state.seed, o.dark);
   };
   new ResizeObserver(draw).observe(host);
   state.setRim = (r) => { if (r !== state.rim) { state.rim = r; draw(); } };

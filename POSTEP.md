@@ -413,3 +413,9 @@ Ostatnia aktualizacja: 8.12.2026 (nowy układ Hollowmere, palisada, mapa świata
   - Kompas 23x23: jasna tarcza, róża, N/E/S/W, igła czerwono-niebieska (czerwony grot = kierunek patrzenia).
   - Popupy bez ramek: podpowiedź [E] = klawisz + tekst nad głową gracza (hud.setHint(text, anchor)), komunikaty (hud-message) jako tekst z obrysem na miękkim cieniu.
 - NIE zrobione: dialog, sklep, karta i inne okna zostały z ramkami pergaminowymi (tylko nowa czcionka); wywołanie setTown dla innych osad; test na małym ekranie (--px 2).
+
+## Dolna krawędź HUD i sloty (8.12.2026), porównanie: concept/hud/sloty_v1_v2.png
+- Naprawione nachodzenie panelu gracza na sloty: panel węższy, a status.js (layoutBottom) układa pasek slotów na środku, ale między panelem gracza a sakiewką (ResizeObserver + resize okna). Sprawdzone 1280x720, 900x560, 640x480, 1920x1080.
+- Sloty: ramka rysowana (hudart.js, RIM.slot), numer i licznik jako plakietki na rogach poza ikoną. DWIE wersje do wyboru: ?sloty=1 (pergamin, domyślna) i ?sloty=2 (ciemne pola). Po wyborze zostawić jedną.
+- #hotbar = #hb-items + #hb-skills (puste, miejsce na ikony umiejętności z wątku walki; dokładać tam .slot, układ sam się dopasuje).
+- W drzewie roboczym były w tym czasie cudze, niezacommitowane zmiany walki (main.js, player.js, combat_rules.js, brak data/combat.json), przez które gra się nie uruchamiała; sloty testowałam na kopii HEAD + moje pliki.

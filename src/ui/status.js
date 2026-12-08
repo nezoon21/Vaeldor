@@ -9,6 +9,10 @@ import { Orb } from './orb.js';
 import { attachFrame, medal, compass, RIM } from './hudart.js';
 
 export const SLOT_COUNT = 5;
+// Wygląd slotów: ?sloty=1 (pergamin) lub ?sloty=2 (ciemne wpuszczane pola); wersja zostanie jedna po wyborze właściciela
+const SV = new URLSearchParams(location.search).get('sloty') === '2' ? 2 : 1;
+const SLOT_DARK = SV === 2;
+document.body.classList.add(`sv${SV}`);
 const DIR_VEC = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 
 // Kompas (hudart.js): jasna tarcza 23x23, igła wskazuje kierunek patrzenia. Rysunki 4 kierunków robimy raz.
@@ -24,11 +28,22 @@ export class Status {
     this.items = items;
     this.onUse = onUse;
     const $ = (id) => document.getElementById(id);
-    this.el = { root: $('status'), name: $('st-name'), lvl: $('st-lvl'), xp: $('st-xp'), compass: $('hud-compass'), phase: $('hud-phase'), slots: $('hotbar') };
+    this.el = { root: $('status'), name: $('st-name'), lvl: $('st-lvl'), xp: $('st-xp'), compass: $('hud-compass'), phase: $('hud-phase'), slots: $('hb-items') };
     this.frame = attachFrame($('vplaque'), 'neutral', { seed: 3 });
     this.medalEl = $('st-medal');
     this.clsEl = $('st-cls');
     this.orb = new Orb(document.getElementById('orb'));
+    // Dolna krawędź: pasek szybkich slotów stoi na środku, ale nigdy nie nachodzi na panel gracza ani sakiewkę (każda rozdzielczość)
+    const layoutBottom = () => {
+      const vit = document.getElementById('vitals'), hb = document.getElementById('hotbar'), pu = document.getElementById('purse');
+      const hbW = hb.offsetWidth, vitR = vit.getBoundingClientRect().right + 14, puL = pu.getBoundingClientRect().left - 14, W = window.innerWidth;
+      const lo = vitR + hbW / 2, hi = puL - hbW / 2;
+      hb.style.left = `${Math.round(hi < lo ? lo : Math.min(Math.max(W / 2, lo), hi))}px`;
+    };
+    const ro = new ResizeObserver(layoutBottom);
+    for (const id of ['vitals', 'purse', 'hotbar']) ro.observe(document.getElementById(id));
+    window.addEventListener('resize', layoutBottom);
+    this.layoutBottom = layoutBottom;
     this.nums = {};
     for (const k of ['hp', 'mana', 'sta']) this.nums[k] = { txt: $(`txt-${k}`), box: $(`vn-${k}`) };
     this.alert = $('vnums');
@@ -40,6 +55,7 @@ export class Status {
       s.innerHTML = '<span class="sk"></span><span class="sc"></span>';
       s.querySelector('.sk').textContent = String(i + 1);
       s.addEventListener('click', () => this.onUse(i));
+      attachFrame(s, 'slot', { seed: 20 + i, dark: SLOT_DARK });
       this.el.slots.appendChild(s);
       this.slotEls.push(s);
     }
@@ -91,11 +107,11 @@ export class Status {
       this.cache.slots = sig;
       this.slotEls.forEach((s, i) => {
         const id = ids[i];
-        s.querySelector('canvas')?.remove();
+        s.querySelector('canvas:not(.pbg)')?.remove();
         s.classList.toggle('empty', !id);
         s.title = id ? t(`item.${id}`) : '';
         s.querySelector('.sc').textContent = id ? String(flags.inv.items[id]) : '';
-        if (id) s.insertBefore(icon(id, 3), s.firstChild);
+        if (id) s.insertBefore(icon(id, 3), s.querySelector('.sk'));
         s.dataset.id = id || '';
       });
     }
