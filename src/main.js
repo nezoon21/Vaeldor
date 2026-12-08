@@ -727,6 +727,7 @@ async function start() {
     });
     const target = talkTo || dialogue.open || player.seat || player.sleep ? null : world.interactableAt(p.x, p.y);
     const seatHere = !talkTo && !target && !player.seat && !player.sleep && !dialogue.open && !fadeDir && !player.atk ? seatNear(p.x, p.y) : null;
+    hud.setStatic();
     if (player.seat && !fadeDir && !dialogue.open) hud.setHint(t(hasAle() ? 'seat.hint_drink' : 'seat.hint'));
     else if (seatHere) hud.setHint(t('ui.sit'));
     else if (talkTo && !fadeDir) hud.setHint(t('ui.talk', { name: t(talkTo.def.name) }));
