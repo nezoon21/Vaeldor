@@ -49,27 +49,38 @@ export class Player {
     this.seat = null; this.drinkT = -1;   // siedzenie (seat z mapy) i picie z kufla (czas animacji)
     this.crouch = false; this.act = null; this.jump = null; this.sleep = null; this.cool = 0;   // kucanie, emotka/akcja, skok, sen w łóżku
     this.wetT = 0; this.idleT = 0; this.drops = [];                                          // mokry po deszczu, bezczynność, krople
-    this.hitReady = false; this.buffer = 0; this.roll = null; this.atkGhost = 0; this.guardT = -1; this.guardKind = 'fist';
+    this.hitReady = false; this.buffer = 0; this.roll = null; this.dash = null; this.stumble = 0; this.atkGhost = 0; this.guardT = -1; this.guardKind = 'fist';
   }
 
   attacking() { return !!this.atk; }
   // Zamach: nie można zacząć nowego w trakcie (bufor 0,15 s pozwala płynnie łączyć ciosy)
-  startAttack(kind, big = false) {
-    if (this.jump || this.sleep) return false;
+  // opts: durMul (postawa broni / umiejętność), noMove (bez wypadu), skill (id umiejętności), force (omija ochronę przed nakładaniem zamachów)
+  startAttack(kind, big = false, opts = {}) {
+    if (this.jump || this.sleep || this.dash) return false;
     this.crouch = false; this.act = null;
-    if (this.atk && this.atk.t / this.atk.dur < 0.7) { this.buffer = 0.18; return false; }
-    this.atk = { kind, t: 0, dur: WEAPONS[kind].dur * (big ? 1.3 : 1), sign: this.nextSign, hit: false, big };
+    if (!opts.force && this.atk && this.atk.t / this.atk.dur < 0.7) { this.buffer = 0.18; return false; }
+    this.atk = { kind, t: 0, dur: WEAPONS[kind].dur * (big ? 1.3 : 1) * (opts.durMul || 1), sign: this.nextSign, hit: false, big, noMove: !!opts.noMove, skill: opts.skill || null };
     this.atkGhost = 0;
     this.nextSign = -this.nextSign;
     return true;
   }
+  // Doskok (umiejętność): szybki wypad w kierunku (dx, dy) z powidokami; cb po zakończeniu; inv = czas niewrażliwości
+  startDash(dx, dy, dist, dur, inv, cb) {
+    const d = Math.hypot(dx, dy) || 1;
+    if (this.jump || this.sleep || this.roll || this.dash) return false;
+    this.crouch = false; this.act = null; this.atk = null;
+    this.dash = { t: 0, dur, dx: dx / d, dy: dy / d, speed: dist / dur * 1.25, inv, done: cb };
+    this.facing = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down');
+    if (inv) this.invuln = Math.max(this.invuln, inv);
+    return true;
+  }
   // Unik (przewrót): krótki, szybki ślizg z niewrażliwością i powidokami
-  startRoll(dx, dy) {
+  startRoll(dx, dy, inv = 0.38) {
     const d = Math.hypot(dx, dy) || 1;
     if (this.jump || this.sleep) return;
     this.crouch = false; this.act = null;
-    this.roll = { t: 0, dur: 0.34, dx: dx / d, dy: dy / d };
-    this.atk = null; this.invuln = Math.max(this.invuln, 0.38);
+    this.roll = { t: 0, dur: 0.34, dx: dx / d, dy: dy / d, inv };
+    this.atk = null; this.invuln = Math.max(this.invuln, inv);
     this.facing = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down');
   }
   consumeHit() { const h = this.hitReady; this.hitReady = false; return h; }
@@ -170,13 +181,13 @@ export class Player {
     if (input.isDown('KeyW', 'ArrowUp')) my -= 1;
     if (input.isDown('KeyS', 'ArrowDown')) my += 1;
 
-    if (this.dead || this.roll) { mx = 0; my = 0; this.act = null; this.crouch = false; }
+    if (this.dead || this.roll || this.dash) { mx = 0; my = 0; this.act = null; this.crouch = false; }
     const moving = mx !== 0 || my !== 0;
     if (this.crouch && moving && input.isDown('ShiftLeft', 'ShiftRight')) this.crouch = false;   // Shift w biegu = wstań i biegnij
     if (this.act && (moving || this.atk)) this.act = null;                                       // ruch lub cios przerywa emotkę
     const running = moving && !this.tired && !this.crouch && input.isDown('ShiftLeft', 'ShiftRight');
     this.running = running; this.moving = moving;   // dla kondycji w interfejsie
-    const anim = this.roll ? 'run' : !moving ? 'idle' : running ? 'run' : 'walk';
+    const anim = this.roll || this.dash ? 'run' : !moving ? 'idle' : running ? 'run' : 'walk';
     if (anim !== this.anim) { this.anim = anim; this.animTime = 0; }
 
     if (moving) {
@@ -205,6 +216,7 @@ export class Player {
     this.invuln = Math.max(0, this.invuln - dt);
     this.flash = Math.max(0, this.flash - dt);
     this.buffer = Math.max(0, this.buffer - dt);
+    this.stumble = Math.max(0, this.stumble - dt);
     if (this.kx || this.ky) {
       this.tryMove(this.kx * dt, 0, world); this.tryMove(0, this.ky * dt, world);
       const f = Math.pow(0.001, dt); this.kx *= f; this.ky *= f;
@@ -215,15 +227,24 @@ export class Player {
       r.t += dt;
       const sp = 150 * (1 - 0.55 * (r.t / r.dur)) * dt;
       this.tryMove(r.dx * sp, 0, world); this.tryMove(0, r.dy * sp, world);
-      this.invuln = Math.max(this.invuln, 0.05);
+      if (r.t < r.inv) this.invuln = Math.max(this.invuln, 0.05);
       this.ghostTimer = Math.min(this.ghostTimer, 0);
       if (r.t >= r.dur) this.roll = null;
+    }
+    if (this.dash) {
+      const d = this.dash;
+      d.t += dt;
+      const sp = d.speed * (1 - 0.45 * (d.t / d.dur)) * dt;
+      this.tryMove(d.dx * sp, 0, world); this.tryMove(0, d.dy * sp, world);
+      if (d.inv) this.invuln = Math.max(this.invuln, 0.05);
+      this.ghostTimer = Math.min(this.ghostTimer, 0);
+      if (d.t >= d.dur) { const cb = d.done; this.dash = null; if (cb) cb(); }
     }
     if (this.atk) {
       const a = this.atk;
       a.t += dt;
       const p = a.t / a.dur;
-      if (p >= 0.24 && p < 0.52) {
+      if (p >= 0.24 && p < 0.52 && !a.noMove) {
         const [fx, fy] = DIRS[this.facing], sp = a.big ? 58 : 40;
         this.tryMove(fx * sp * dt, 0, world); this.tryMove(0, fy * sp * dt, world);
         this.atkGhost -= dt;
@@ -235,7 +256,7 @@ export class Player {
 
     // Sprint: 3 powidoki w chłodnym odcieniu i kurz spod butów
     this.ghostTimer -= dt;
-    if ((running || this.roll) && this.ghostTimer <= 0) {
+    if ((running || this.roll || this.dash) && this.ghostTimer <= 0) {
       this.ghostTimer = 0.06;
       this.ghosts.push({ x: Math.round(this.x), y: Math.round(this.y), dir: this.facing, anim: 'run', frame: this.frameIndex(), age: 0 });
     }
@@ -353,11 +374,12 @@ export class Player {
     }
     const blink = this.invuln > 0 && !this.roll && !this.dead && Math.floor(this.invuln / 0.06) % 2 === 0;
     const guard = this.guardT >= 0 && !this.atk && !this.dead;
-    if (this.atk || this.flash > 0 || this.dead || guard) {
+    const stum = this.stumble > 0 && !this.atk && !this.dead && !guard;
+    if (this.atk || this.flash > 0 || this.dead || guard || stum) {
       const a = this.atk;
       const p2 = a ? a.t / a.dur : 0;
       const lunge = a && p2 >= 0.24 && p2 < 0.6 ? DIRS[this.facing].map((v) => v * (a.big ? 4 : 3)) : null;
-      const img = compose(frame, { foot: this.hero.foot, facing: this.facing, atk: a ? { kind: a.kind, p: p2, sign: a.sign, big: a.big } : guard ? { kind: this.guardKind, p: 0.1, sign: 1 } : null, pose: guard && !hand ? { lean: -1.5, shift: -1, drop: 0.6 } : null, hand, lunge: hand ? null : lunge, tint: this.flash > 0 ? (this.dead ? '#a02030' : '#ffffff') : null });
+      const img = compose(frame, { foot: this.hero.foot, facing: this.facing, atk: a ? { kind: a.kind, p: p2, sign: a.sign, big: a.big } : guard ? { kind: this.guardKind, p: 0.1, sign: 1 } : null, pose: stum ? { lean: -2.5, shift: -1.5, drop: 1.4 } : guard && !hand ? { lean: -1.5, shift: -1, drop: 0.6 } : null, hand, lunge: hand ? null : lunge, tint: this.flash > 0 ? (this.dead ? '#a02030' : '#ffffff') : stum && Math.floor(this.stumble / 0.07) % 3 === 0 ? '#9aa0b8' : null });
       out.push({ footY: Math.round(this.y), footX: Math.round(this.x), id: 0, x: p.x - MARGIN, y: p.y - MARGIN, img, alpha: this.dead ? 0.55 : blink ? 0.55 : 1 });
     } else {
       out.push({ footY: Math.round(this.y), footX: Math.round(this.x), id: 0, x: p.x, y: p.y, img: frame, alpha: blink ? 0.55 : this.roll ? 0.8 : 1 });

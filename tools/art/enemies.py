@@ -278,9 +278,27 @@ BANDIT_MAT = {
 CLOTH = ramp('#2a0a14', '#561424', '#8a2234', '#b43a40')       # czerwona chusta
 
 
-def _bandit_pose(d, a, i, base):
-    saved = {k: HR.MAT[k] for k in BANDIT_MAT}
-    HR.MAT.update(BANDIT_MAT)
+# Warianty rozbójnika (ta sama bryła, inna paleta): z tarczą (stalowy kaptur, rdzawa opończa) i łucznik (zielony kaptur)
+def _variant(hair, cloak, tunic, iron, pants):
+    m = dict(BANDIT_MAT)
+    m['hair'] = (ramp(*hair), 1, 4); m['cloak'] = (ramp(*cloak), 1, 4); m['tunic'] = (ramp(*tunic), 1, 4)
+    m['iron'] = (ramp(*iron), 1, 4); m['pants'] = (ramp(*pants), 1, 3)
+    return m
+
+
+SHIELD_MAT = _variant(('#10121a', '#232a38', '#3c4658', '#5c6a82', '#8a98b0'), ('#140c0a', '#2e1a14', '#4e2a1e', '#704030', '#8e5a42', '#a87454'),
+                      ('#0e0c10', '#24202a', '#3c3640', '#58505a', '#766c72'), ('#12141a', '#2c303a', '#4a505e', '#7a8294', '#aab2c4'), ('#0e0c10', '#1c1a1e', '#2e2c32', '#464450'))
+SHIELD_CLOTH = ramp('#10182a', '#1c2c48', '#2e4a72', '#4a6a98')
+ARCHER_MAT = _variant(('#0a140c', '#142a16', '#244a24', '#366a34', '#4e8a46'), ('#08100a', '#122216', '#1e3a22', '#2e5632', '#447246', '#5c8e5a'),
+                      ('#100e0a', '#24201a', '#3c3426', '#58493a', '#766450'), ('#18161a', '#2c2a2c', '#464444', '#6c6864', '#8e8a84'), ('#0e0c0a', '#201a14', '#34281c', '#4a3a28'))
+ARCHER_CLOTH = ramp('#2a1c0a', '#4e3414', '#7a5224', '#a87a3a')
+VARIANTS = {'bandit': (BANDIT_MAT, None), 'bandit_shield': (SHIELD_MAT, SHIELD_CLOTH), 'archer': (ARCHER_MAT, ARCHER_CLOTH)}
+
+
+def _bandit_pose(d, a, i, base, mat=None):
+    mat = mat or BANDIT_MAT
+    saved = {k: HR.MAT[k] for k in mat}
+    HR.MAT.update(mat)
     img = HR.pose(d, a, i)
     HR.MAT.update(saved)
     return img
@@ -290,13 +308,15 @@ def _is_skin(px):
     return any(tuple(px[:3]) == tuple(s[:3]) for s in epic.E['skin'])
 
 
-def bandit_frames():
+def bandit_frames(variant='bandit'):
+    mat, cloth_ramp = VARIANTS[variant]
+    CL = cloth_ramp or CLOTH
     out = {}
     for d in ('down', 'up', 'right'):
         for a, n in HR.ANIMS.items():
             frs = []
             for i in range(n):
-                img = _bandit_pose(d, a, i, None)
+                img = _bandit_pose(d, a, i, None, mat)
                 frs.append(img)
             out[(d, a)] = frs
     # chusta: dolna polowa twarzy (z przodu i z boku) + opaska na czole
@@ -316,9 +336,9 @@ def bandit_frames():
                             lit = (BAYER4[y % 4, x % 4] + x * .02) % 1
                             idx = 2 if lit > .38 else 1
                             if x < 12 and d == 'down': idx = 3 if lit > .6 else idx
-                            img[y, x] = CLOTH[idx]
+                            img[y, x] = CL[idx]
                         elif rel == 1:
-                            img[y, x] = CLOTH[1]                              # opaska na czole
+                            img[y, x] = CL[1]                              # opaska na czole
     for a in HR.ANIMS:
         out[('left', a)] = [np.ascontiguousarray(f[:, ::-1]) for f in out[('right', a)]]
     return out

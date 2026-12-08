@@ -210,6 +210,32 @@ export class CombatFx {
   constructor() {
     this.sparks = []; this.stains = []; this.numbers = []; this.stars = []; this.rings = [];
     this.shakeMag = 0; this.hurt = 0; this.lowPulse = 0; this.white = 0; this.slashes = []; this.waves = [];
+    this.cueS = null; this.cueU = 0; this.cueCharge = -1; this.cx = 0; this.cy = 0; this.cueT = 0; this.cueFx = [];
+  }
+
+  // Pierścień rytmu pod stopami gracza (stan z main): close = zbliża się, open = zapalony „w punkt”, late = gaśnie,
+  // stumble = szary, rozerwany; charge = ładowanie Rozbicia (u 0..1)
+  setCue(x, y, state, u, charge = -1) { this.cx = x; this.cy = y; this.cueS = state; this.cueU = u; this.cueCharge = charge; }
+  cue(x, y, kind) { this.cueFx.push({ x, y, kind, age: 0 }); }
+  drawCue(ctx) {
+    const dot = (x, y, a, col) => { ctx.globalAlpha = a; ctx.fillStyle = col; ctx.fillRect(Math.round(x), Math.round(y), 1, 1); };
+    const ring = (x, y, r, a, col, step = 16, gap = 0) => { for (let i = 0; i < step; i++) { if (gap && i % gap === 0) continue; const th = i * Math.PI * 2 / step; dot(x + Math.cos(th) * r, y + Math.sin(th) * r * 0.5, a, col); } };
+    this.cueT += 1 / 60;
+    const x = this.cx, y = this.cy;
+    if (this.cueS === 'close') { const r = 20 - 10 * this.cueU; ring(x, y, r, 0.25 + 0.35 * this.cueU, '#e8c870', 20); }
+    else if (this.cueS === 'open') { const pul = 0.75 + 0.25 * Math.sin(this.cueT * 30); ring(x, y, 10, pul, '#fff0a0', 20); ring(x, y, 11.5, 0.5 * pul, '#ffc040', 24); }
+    else if (this.cueS === 'late') ring(x, y, 11, 0.4, '#c8a860', 18, 3);
+    else if (this.cueS === 'stumble') ring(x, y, 10, 0.55, '#8a90a8', 16, 2);
+    if (this.cueCharge >= 0) { const u = Math.min(1, this.cueCharge); ring(x, y, 24 - 12 * u, 0.3 + 0.5 * u, u > 0.7 ? '#ff6a30' : '#ffb050', 24); }
+    for (const c of this.cueFx) {
+      c.age += 1 / 60;
+      const t = c.age / 0.3;
+      if (c.kind === 'ping') { ring(c.x, c.y, 10 + t * 12, 0.9 * (1 - t), '#fff4b8', 24); ring(c.x, c.y, 8 + t * 8, 0.6 * (1 - t), '#ffc040', 18); }
+      else if (c.kind === 'stumble') { ring(c.x, c.y, 8 + t * 5, 0.7 * (1 - t), '#9aa0b8', 12, 2); }
+      else if (c.kind === 'charge') { ring(c.x, c.y, 26 - t * 18, 0.8 * (1 - t), '#ffb050', 24); }
+    }
+    this.cueFx = this.cueFx.filter((c) => c.age < 0.3);
+    ctx.globalAlpha = 1;
   }
 
   // Trafienie: gwiazda uderzenia, iskry w stronę przeciwną do ciosu, kilka kropli krwi

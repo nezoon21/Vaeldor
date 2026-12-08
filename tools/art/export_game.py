@@ -433,7 +433,9 @@ for nid, fr in (('innkeeper', NP.innkeeper_frames()),) + tuple((n, TF.frames(n))
 import enemies as EN
 for nid, fr, w, h, foot, base, shadow in (
         ('wolf', EN.wolf_frames(), EN.WW, EN.WH, EN.WOLF_FOOT, [-9, -6, 18, 6], [10, 3]),
-        ('bandit', EN.bandit_frames(), HR.W, HR.H, NP.FOOT, [-5, -5, 10, 5], [6.5, 2.5])):
+        ('bandit', EN.bandit_frames('bandit'), HR.W, HR.H, NP.FOOT, [-5, -5, 10, 5], [6.5, 2.5]),
+        ('bandit_shield', EN.bandit_frames('bandit_shield'), HR.W, HR.H, NP.FOOT, [-5, -5, 10, 5], [6.5, 2.5]),
+        ('archer', EN.bandit_frames('archer'), HR.W, HR.H, NP.FOOT, [-5, -5, 10, 5], [6.5, 2.5])):
     sh, anims = EN.sheet(fr, w, h)
     save_png(sh, f'npc_{nid}.png')
     manifest['npcs'][nid] = {'image': f'npc_{nid}.png', 'w': w, 'h': h, 'foot': list(foot),

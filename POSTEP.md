@@ -1,6 +1,6 @@
 # Vaeldor: stan prac (zapis do wznowienia)
 
-Ostatnia aktualizacja: 8.12.2026 (nowy układ Hollowmere, palisada, mapa świata)
+Ostatnia aktualizacja: 8.12.2026 (walka 2: rytm, wrogowie z charakterem, umiejętności)
 
 ## Zrobione
 - Etap „Hollowmere”: grafika z tools/art w grze, bohater 24x40 (tools/art/hero.py), mapa
@@ -419,3 +419,17 @@ Ostatnia aktualizacja: 8.12.2026 (nowy układ Hollowmere, palisada, mapa świata
 - Sloty (ciemne, 2 różne bryły do wyboru): ?sloty=1 kamienna wnęka w żelaznej oprawie ze złotymi narożnikami i plakietką numeru na górze, ?sloty=2 okrągłe medaliony na skórzanym pasie z nitami. Rysowane w hudart.js (slotNiche, slotMedal, slotBelt).
 - #hotbar = #hb-items + #hb-skills (puste, miejsce na ikony umiejętności z wątku walki; dokładać tam .slot, układ sam się dopasuje).
 - W drzewie roboczym były w tym czasie cudze, niezacommitowane zmiany walki (main.js, player.js, combat_rules.js, brak data/combat.json), przez które gra się nie uruchamiała; sloty testowałam na kopii HEAD + moje pliki.
+
+## Walka 2: rytm, charakter wrogów, umiejętności (8.12.2026)
+Kopie sprzed: backup/przed_walka2/. Podgląd nowych wrogów: walka2_wrogowie.png. NIE uruchomione w pełnej grze (automat blokuje serwer):
+sprawdzone składnią, symulacją AI w node (`node tools/combat_sim.mjs`, 29 sprawdzeń w obu trybach, wszystkie OK) i podglądem sprite'ów.
+Do sprawdzenia przez Anthony'ego w grze: odczucie rytmu, balans A/B, pozycje nowych spawnów (są nudgowane na wolny teren), położenie tarczy i łuku na sprite'ach.
+- **Dwa tryby**: A „zwinna” (domyślny), B „ciężka/soulslike”. Przełączanie: **F8**, `?walka=A|B` albo localStorage `vaeldor.combatMode`; ikonka trybu przy pasku umiejętności. Wszystkie liczby w `data/combat.json` (src/world/combat_rules.js: `M()`).
+- **Kondycja**: każdy cios kosztuje (B ×1,6), po wydatku regeneracja stoi 0,45 s (B 1,0 s, w B także podczas gardy).
+- **Rytm**: pierścień pod stopami zbliża się w trakcie zamachu i zapala się w oknie „w punkt” (main.js `tryAttack`, fx.setCue). Cios w oknie: +28% obrażeń (B +40%), zwrot kondycji, kolejny cios od razu; w środku: zapamiętany; zbyt wcześnie: potknięcie (blokada, strata kondycji, pochylona poza, szary pierścień). A: finisher co 3. cios serii; B: finisher tylko po ciosie w punkt.
+- **Wrogowie**: wilk ('pack') okrąża gracza w przeciwnych kierunkach i atakuje po kolei (A: 2 naraz, B: 1 i tylko gdy gracz jest otwarty); rozbójnik z tarczą ('shield', nowy sprite bandit_shield) blokuje frontalnie, poise (pasek złoty pod HP) pęka po 4–6 blokach, garda pęknięta = x1,5 i pewny krytyk, tarcza obraca się z ograniczoną prędkością (można go obejść), opuszcza ją na czas ciosu; łucznik ('archer', sprite archer) trzyma dystans, ucieka przed zwarciem, celuje z przerywaną linią, namiar blokuje na 0,3 s przed strzałem (unik na K trafia w idealny unik), strzała blokowana przez przeszkody, gard/parowanie działają.
+- **Telegrafy**: pas ostrzegawczy na ziemi (żółty, pomarańczowy, czerwony), „!” nad wrogiem, migotanie, dźwięk.
+- **Umiejętności** (pasek ikon obok slotów, src/ui/skillbar.js): **Q Doskok** (samonaprowadzanie, ciężkie cięcie na końcu), **R Wir** (4 cięcia obrotem, obrażenia dookoła), **G Rozbicie** (wolny cios łamiący gardę każdego tarczownika, ogłuszenie). Koszt kondycji i odnowienie z combat.json, mnożniki trybu.
+- **Pod przyszłość**: `stances` (postawa broni: light/default/heavy, pole `stance` w items.json, domyślnie z rodzaju broni) i `weaponMods` (modyfikatory umiejętności per broń) w combat.json, pole `elem` w przedmiocie jeszcze nieużywane.
+- Spawny: 11 wilków w stadach po 2–3, rozbójnik z tarczą (720,716), rozbójnik (860,702), łucznik (790,740). Grafika wariantów: tools/art/export_enemies.py (tylko te dwa arkusze, nie rusza reszty zasobów).
+- Teksty PL/EN, dźwięki (cue, tell, block, shatter, twang) dopisane; sterowanie w menu pauzy.

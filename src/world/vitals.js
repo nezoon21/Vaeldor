@@ -16,7 +16,7 @@ export function ensureVit(flags) {
   return v;
 }
 
-export function tickVitals(flags, dt, { running = false, moving = false } = {}) {
+export function tickVitals(flags, dt, { running = false, moving = false, noRegen = false, staMul = 1 } = {}) {
   const v = ensureVit(flags), m = maxima(flags);
   if (v.hp > 0) v.hp = Math.min(m.hp, v.hp + 0.35 * dt);
   v.mana = Math.min(m.mana, v.mana + 1.2 * dt);
@@ -24,7 +24,7 @@ export function tickVitals(flags, dt, { running = false, moving = false } = {}) 
     v.sta = Math.max(0, v.sta - 16 * dt);
     if (v.sta <= 0) v.tired = true;
   } else {
-    v.sta = Math.min(m.sta, v.sta + (moving ? 7 : 14) * dt);
+    if (!noRegen) v.sta = Math.min(m.sta, v.sta + (moving ? 7 : 14) * staMul * dt);
     if (v.tired && v.sta >= 25) v.tired = false;
   }
 }

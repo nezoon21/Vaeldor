@@ -548,7 +548,7 @@
  "equip.pickslot": "Wybierz przedmiot z plecaka, aby założyć.",
  "enemy.wolf": "Wilk leśny",
  "enemy.bandit": "Rozbójnik z traktu",
- "combat.hint": "Wilki! Cios: J, Spacja lub klik (3. cios w serii jest mocniejszy). Unik: K. Gard: trzymaj F; gard tuż przed ciosem to parowanie i pewny krytyk w odpowiedzi. Broń zakładasz w ekwipunku (I).",
+ "combat.hint": "Wilki! Cios: J, Spacja lub klik. Bij w rytmie: kolejny cios, gdy pierścień pod stopami zapłonie (zbyt szybkie klikanie = potknięcie). Unik: K. Gard: trzymaj F (tuż przed ciosem = parowanie). Umiejętności: Q doskok, R wir, G rozbicie gardy. Broń zakładasz w ekwipunku (I).",
  "combat.tired": "Brak tchu na kolejny cios.",
  "combat.loot": "{name}: łup — {list}.",
  "combat.loot_none": "{name}: nic przy nim nie znalazłeś.",
@@ -1039,5 +1039,18 @@
  "wm.cont.sahrun.d": "pustynia, oazy, ruiny · szkło, przyprawy, sole",
  "wm.cont.ilumbra": "Ilumbra",
  "wm.cont.ilumbra.d": "tropikalne wyspy, dżungle · zioła, trucizny, perły",
- "ctl.map": "mapa świata"
+ "ctl.map": "mapa świata",
+ "enemy.bandit_shield": "Rozbójnik z tarczą",
+ "enemy.archer": "Łucznik z traktu",
+ "combat.rhythm": "Potknąłeś się: bijesz za szybko. Poczekaj, aż pierścień pod stopami zapłonie, i uderz w punkt.",
+ "combat.mode": "Walka: tryb {mode}, {name}.",
+ "combat.mode.A": "zwinna",
+ "combat.mode.B": "ciężka",
+ "combat.mode.title": "Tryb walki (F8): A zwinna, B ciężka",
+ "skill.dash": "Doskok (Q): skok w stronę wroga i ciężkie cięcie",
+ "skill.whirl": "Wir (R): cięcie dookoła",
+ "skill.smash": "Rozbicie (G): powolny cios łamiący gardę",
+ "ctl.attack": "cios (w rytmie), unik K, gard F",
+ "ctl.skills": "umiejętności: doskok, wir, rozbicie",
+ "ctl.combatmode": "tryb walki A / B"
 }

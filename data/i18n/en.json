@@ -548,7 +548,7 @@
  "equip.pickslot": "Pick a bag item to equip.",
  "enemy.wolf": "Forest wolf",
  "enemy.bandit": "Road bandit",
- "combat.hint": "Wolves! Strike: J, Space or click (every 3rd hit is a heavy finisher). Dodge: K. Guard: hold F; a guard just before a hit is a parry and your next blow crits. Equip a weapon in your inventory (I).",
+ "combat.hint": "Wolves! Strike: J, Space or click. Fight in rhythm: land the next blow when the ring under your feet lights up (mashing makes you stumble). Dodge: K. Guard: hold F (just before a hit = parry). Skills: Q dash, R whirl, G guard break. Equip a weapon in your inventory (I).",
  "combat.tired": "Too winded for another strike.",
  "combat.loot": "{name}: loot — {list}.",
  "combat.loot_none": "{name}: you find nothing on it.",
@@ -1039,5 +1039,18 @@
  "wm.cont.sahrun.d": "desert, oases, ruins · glass, spices, salts",
  "wm.cont.ilumbra": "Ilumbra",
  "wm.cont.ilumbra.d": "tropical islands, jungle · herbs, poisons, pearls",
- "ctl.map": "world map"
+ "ctl.map": "world map",
+ "enemy.bandit_shield": "Shielded bandit",
+ "enemy.archer": "Road archer",
+ "combat.rhythm": "You stumbled: striking too fast. Wait for the ring under your feet to light up, then hit on the beat.",
+ "combat.mode": "Combat: mode {mode}, {name}.",
+ "combat.mode.A": "nimble",
+ "combat.mode.B": "heavy",
+ "combat.mode.title": "Combat mode (F8): A nimble, B heavy",
+ "skill.dash": "Dash (Q): leap at an enemy with a heavy cut",
+ "skill.whirl": "Whirl (R): spinning cut all around",
+ "skill.smash": "Smash (G): slow blow that breaks a guard",
+ "ctl.attack": "strike (in rhythm), dodge K, guard F",
+ "ctl.skills": "skills: dash, whirl, smash",
+ "ctl.combatmode": "combat mode A / B"
 }

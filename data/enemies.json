@@ -11,10 +11,10 @@
   "aggro": 84,
   "leash": 190,
   "range": 16,
-  "hitRange": 21,
+  "hitRange": 24,
   "windup": 0.5,
   "cooldown": 1.1,
-  "dash": 150,
+  "dash": 190,
   "knock": 7,
   "respawn": 150,
   "loot": [
@@ -30,7 +30,10 @@
     1,
     2
    ]
-  ]
+  ],
+  "ai": "pack",
+  "circleR": 40,
+  "_ai": "pack: okrąża gracza (circleR px), po kolei atakuje (packMax w combat.json)"
  },
  "bandit": {
   "name": "enemy.bandit",
@@ -77,6 +80,99 @@
    ]
   ]
  },
+ "bandit_shield": {
+  "name": "enemy.bandit_shield",
+  "sprite": "bandit_shield",
+  "hp": 52,
+  "atk": 11,
+  "def": 3,
+  "xp": 46,
+  "speed": 44,
+  "aggro": 100,
+  "leash": 200,
+  "range": 20,
+  "hitRange": 24,
+  "windup": 0.75,
+  "cooldown": 1.5,
+  "dash": 40,
+  "knock": 4,
+  "respawn": 240,
+  "weapon": "cleaver",
+  "ai": "shield",
+  "shield": {
+   "cos": 0.35,
+   "poise": 44
+  },
+  "loot": [
+   [
+    "gold",
+    1,
+    4,
+    11
+   ],
+   [
+    "bread",
+    0.3,
+    1,
+    1
+   ],
+   [
+    "rope",
+    0.25,
+    1,
+    1
+   ],
+   [
+    "hunting_knife",
+    0.1,
+    1,
+    1
+   ]
+  ]
+ },
+ "archer": {
+  "name": "enemy.archer",
+  "sprite": "archer",
+  "hp": 24,
+  "atk": 10,
+  "def": 0,
+  "xp": 32,
+  "speed": 50,
+  "aggro": 150,
+  "leash": 230,
+  "range": 0,
+  "hitRange": 0,
+  "windup": 0.95,
+  "cooldown": 1.9,
+  "dash": 0,
+  "knock": 3,
+  "respawn": 220,
+  "ai": "archer",
+  "bow": true,
+  "keepMin": 66,
+  "keepMax": 118,
+  "shootRange": 175,
+  "loot": [
+   [
+    "gold",
+    1,
+    2,
+    7
+   ],
+   [
+    "bread",
+    0.25,
+    1,
+    1
+   ],
+   [
+    "rope",
+    0.2,
+    1,
+    1
+   ]
+  ]
+ },
  "spawns": [
   {
    "type": "wolf",
@@ -90,8 +186,24 @@
    "type": "wolf",
    "map": "hollowmere",
    "at": [
+    104,
+    76
+   ]
+  },
+  {
+   "type": "wolf",
+   "map": "hollowmere",
+   "at": [
     300,
     80
+   ]
+  },
+  {
+   "type": "wolf",
+   "map": "hollowmere",
+   "at": [
+    326,
+    92
    ]
   },
   {
@@ -114,8 +226,32 @@
    "type": "wolf",
    "map": "hollowmere",
    "at": [
+    902,
+    98
+   ]
+  },
+  {
+   "type": "wolf",
+   "map": "hollowmere",
+   "at": [
     140,
     722
+   ]
+  },
+  {
+   "type": "wolf",
+   "map": "hollowmere",
+   "at": [
+    166,
+    734
+   ]
+  },
+  {
+   "type": "wolf",
+   "map": "hollowmere",
+   "at": [
+    118,
+    746
    ]
   },
   {
@@ -127,7 +263,15 @@
    ]
   },
   {
-   "type": "bandit",
+   "type": "wolf",
+   "map": "hollowmere",
+   "at": [
+    626,
+    744
+   ]
+  },
+  {
+   "type": "bandit_shield",
    "map": "hollowmere",
    "at": [
     720,
@@ -140,6 +284,14 @@
    "at": [
     860,
     702
+   ]
+  },
+  {
+   "type": "archer",
+   "map": "hollowmere",
+   "at": [
+    790,
+    740
    ]
   }
  ]
