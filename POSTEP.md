@@ -392,5 +392,5 @@ Ostatnia aktualizacja: 8.12.2026 (nowy układ Hollowmere, palisada, mapa świata
 - Podpowiedź klawiszy: wszystkie teksty pomocy w pl.json są po polsku (ui.help też); angielski tekst pojawia się tylko gdy w localStorage jest vaeldor.lang=en (klawisz L przełącza). Nie odtworzono w przeglądarce, brak testu graficznego (oszczędność tokenów).
 
 ## Latarnie przy bramach i wieżach (8.12.2026)
-- Dodano 8 obiektów `lamp` w hollowmere.json: po obu stronach bramy północnej i południowej oraz przy 4 wieżach palisady (świecą nocą z istniejącego systemu świateł). Nie sprawdzone w przeglądarce (brak Playwrighta lokalnie); walidator mapy odpali się przy starcie gry.
+- Po uwagach właściciela zostały tylko 2 latarnie (po jednej przy bramie północnej i południowej, x=446). Więcej dopiero jako warianty grafik po resecie limitu.
 - NIE zrobione: skrzydła bram (otwarte/zamknięte), strażnicy na murach — wymagają nowej grafiki.
