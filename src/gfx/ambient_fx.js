@@ -21,6 +21,24 @@ const BIRD_SPOTS = {
 const FORGE_OFF = [46, -22];       // względem stóp kuźni
 const LAMP_OFF = [0, -33];         // lampa: stopy → płomień
 
+// poświata świetlika 13x13 w 4 poziomach jasności (żółto-zielone pierścienie, rysowane trybem 'lighter')
+const FF_SPRITES = [];
+function fireflySprite(lvl) {
+  if (FF_SPRITES[lvl]) return FF_SPRITES[lvl];
+  const c = document.createElement('canvas'); c.width = 13; c.height = 13;
+  const g = c.getContext('2d');
+  const k = (lvl + 1) / 4;
+  for (let y = 0; y < 13; y++) for (let x = 0; x < 13; x++) {
+    const d = Math.hypot(x - 6, y - 6);
+    if (d > 5.6) continue;
+    const a = Math.pow(1 - d / 5.6, 1.6) * 0.85 * k;
+    if (a < 0.03) continue;
+    g.globalAlpha = a; g.fillStyle = d < 2.2 ? '#d8f060' : '#8cc02c';
+    g.fillRect(x, y, 1, 1);
+  }
+  return (FF_SPRITES[lvl] = c);
+}
+
 export class AmbientFx {
   constructor() {
     this.t = 0;
@@ -178,8 +196,9 @@ export class AmbientFx {
           if (b.def.kind !== 'lamp') continue;
           for (let k = 0; k < 2; k++) this.bugs.push({ type: 'moth', cx: b.x + LAMP_OFF[0], cy: b.y + LAMP_OFF[1], a: rnd(0, 6.28), r: rnd(5, 14), sp: rnd(1.5, 3) * (Math.random() < 0.5 ? -1 : 1), ph: rnd(0, 6), x: 0, y: 0 });
         }
-        if (season === 'summer' || season === 'spring') {
-          for (let k = 0; k < 26; k++) this.bugs.push({ type: 'fly', cx: rnd(40, world.w * 16 - 40), cy: rnd(80, world.h * 16 - 60), a: rnd(0, 6.28), r: rnd(6, 18), sp: rnd(0.3, 0.8), ph: rnd(0, 6), x: 0, y: 0 });
+        if (season !== 'winter') {   // wiosna i lato najgęściej, jesienią mniej
+          const nFly = season === 'autumn' ? 55 : 85;
+          for (let k = 0; k < nFly; k++) this.bugs.push({ type: 'fly', cx: rnd(40, world.w * 16 - 40), cy: rnd(80, world.h * 16 - 60), a: rnd(0, 6.28), r: rnd(6, 18), sp: rnd(0.3, 0.8), ph: rnd(0, 6), f1: rnd(1.3, 2.6), f2: rnd(0.5, 1.4), x: 0, y: 0 });
         }
       }
       for (const b of this.bugs) {
@@ -194,14 +213,23 @@ export class AmbientFx {
           px(ctx, sx(b.x) - 1, sy(b.y) - flutter, '#d8cca4', 0.8); px(ctx, sx(b.x) + 1, sy(b.y) - flutter, '#d8cca4', 0.8);
         } else {
           b.x = b.cx + Math.cos(b.a) * b.r + Math.sin(this.t * 0.7 + b.ph) * 6;
-          b.y = b.cy + Math.sin(b.a * 0.8 + b.ph) * b.r * 0.7;
-          if (!vis(b.x, b.y)) continue;
-          const pulse = Math.max(0, Math.sin(this.t * 1.6 + b.ph * 2));
-          if (pulse < 0.15) continue;
-          px(ctx, sx(b.x), sy(b.y), '#e8ff8a', pulse);
-          ctx.globalAlpha = pulse * 0.25; ctx.fillStyle = '#c8f060';
+          b.y = b.cy + Math.sin(b.a * 1.3 + b.ph) * b.r * 0.7 + Math.sin(this.t * 1.1 + b.ph * 2) * 2;
+          if (!vis(b.x, b.y, 12)) continue;
+          // nierówny rytm: dwie fale o własnych okresach, błysk tylko na szczycie
+          const w = Math.sin(this.t * b.f1 + b.ph) + 0.6 * Math.sin(this.t * b.f2 + b.ph * 2.3);
+          const pulse = Math.min(1, Math.max(0, (w + 0.1) / 1.1));
           const X = Math.round(sx(b.x)), Y = Math.round(sy(b.y));
-          ctx.fillRect(X - 1, Y, 1, 1); ctx.fillRect(X + 1, Y, 1, 1); ctx.fillRect(X, Y - 1, 1, 1); ctx.fillRect(X, Y + 1, 1, 1);
+          // ledwo widoczne ciało owada także między błyskami
+          ctx.globalAlpha = 0.4; ctx.fillStyle = '#1a2208'; ctx.fillRect(X, Y, 1, 1);
+          if (pulse <= 0.02) continue;
+          const prev = ctx.globalCompositeOperation;
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = 0.3 + 0.7 * pulse;
+          ctx.drawImage(fireflySprite(Math.min(3, Math.floor(pulse * 4))), X - 6, Y - 6);
+          ctx.globalCompositeOperation = prev;
+          ctx.globalAlpha = 1; ctx.fillStyle = pulse > 0.55 ? '#fbffd0' : '#e4f87a';
+          ctx.fillRect(X, Y, 1, 1);
+          if (pulse > 0.7) { ctx.globalAlpha = 0.9; ctx.fillRect(X, Y + 1, 1, 1); }
         }
       }
       ctx.globalAlpha = 1;
