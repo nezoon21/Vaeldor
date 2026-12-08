@@ -398,3 +398,8 @@ Ostatnia aktualizacja: 8.12.2026 (nowy układ Hollowmere, palisada, mapa świata
 ## Linia wzroku wrogów i podpowiedź [E] (8.12.2026)
 - enemy.js: lineClear() próbkuje odcinek wróg–gracz co 10 px po kolizji świata; palisada/budynki blokują wykrycie (canSee).
 - style.css: #hud-hint przeniesiony na górę ekranu (top 14px), żeby nie zasłaniał wejść do budynków. Nie sprawdzone w przeglądarce.
+
+## Przebudowa HUD: makiety (8.12.2026), pliki: concept/hud/*.png, źródło tools/hud_mockup/index.html (render: ?s=A|B|var|fonts&font=Nazwa)
+- Etap 1 tylko makiety (bez zmian w grze): wersja A „Pergamin” (jasne wnętrza), wersja B „Ciemna stal”; obie z unikatowymi ramkami dla 3 elementów (panel gracza z kolorem klasy i emblematem, panel miasta wg wielkości osady i godła kontynentu, sakiewka brąz/srebro/złoto), nowym kompasem 23x23, nowym srebrnikiem i popupami bez ramek.
+- Czekam na wybór wersji i czcionki (Metamorphous / Grenze / Almendra / Texturina; kandydaci w tools/hud_mockup/fonts, do gry trafi tylko zwycięzca z OFL).
+- ZAŁOŻENIA: progi sakiewki (<1 korona brąz, <50 koron srebro, reszta złoto), neutralny emblemat = pierścień Zasłony, godło Ardenmarku = dąb.
