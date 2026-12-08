@@ -218,7 +218,7 @@ CP16 = {'copper': dict(L='#f6b878', M='#d08040', N='#b86a30', D='#8a4a22', K='#5
         'silver': dict(L='#ffffff', M='#cdd6e4', N='#b2bdd0', D='#7a869e', K='#4a566e', H='#ffffff'),
         'gold':   dict(L='#fff6b0', M='#f2c442', N='#e4aa30', D='#b87822', K='#7a4612', H='#fffbd0')}
 EMB16 = {
- 'gold':   ['K..KK..K', 'KK.KK.KK', 'KKKKKKKK', 'KKKKKKKK', '........', 'KKKKKKKK'],
+ 'gold':   ['.K.KK.K.'[1:7], 'KKKKKK', 'KKKKKK', '......', 'KKKKKK'],
  'silver': ['..KKKK..', '.K....K.', '.K.KK.K.', '.K.KK.K.', '.K....K.', '..KKKK..'],
  'copper': ['........', '...KK...', '..KKKK..', '..KKKK..', '...KK...', '........'],
 }
@@ -236,7 +236,8 @@ def coin16(metal):
             elif d > 3.8 and t < .25: ch = 'N'
             rows[y][x] = ch
     # emblem: wypełnienie jasne, krawędzie prawa/dolna ciemne, 8x6 na środku (kol. 4-11, wiersze 5-10)
-    emb = EMB16[metal]; mask = {(4 + i, 5 + j) for j, r in enumerate(emb) for i, v in enumerate(r) if v == 'K'}
+    emb = EMB16[metal]; ox = 4 + (8 - len(emb[0])) // 2; oy = 5 + (6 - len(emb)) // 2
+    mask = {(ox + i, oy + j) for j, r in enumerate(emb) for i, v in enumerate(r) if v == 'K'}
     for (x, y) in mask:
         rows[y][x] = 'K'
     for (x, y) in mask:                       # relief: lewa/górna krawędź w ciemnym brązie, światło pod emblematem
