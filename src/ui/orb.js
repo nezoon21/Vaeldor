@@ -27,7 +27,7 @@ function build() {
   const put = (x, y, c, a = 255) => { const i = (y * W + x) * 4; base[i] = c[0]; base[i + 1] = c[1]; base[i + 2] = c[2]; base[i + 3] = a; };
   const arcs = [];     // { i, side, ty, rr }
   const inHeart = (x, y, s) => {
-    const u = (x - CX + 1) / (HS * s), v = -(y - CY - 2) / (HS * s);   // optycznie na środku medalionu: 1 px w lewo, 2 px w dół
+    const u = (x - CX) / (HS * s), v = -(y - CY - 2) / (HS * s);   // optycznie na środku medalionu: 2 px w dół
     const f = (u * u + v * v - 1) ** 3 - u * u * v * v * v;
     return f <= 0;
   };
