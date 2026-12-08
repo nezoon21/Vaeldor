@@ -212,6 +212,40 @@ PAL_B = {'copper': dict(L='#f0b070', M='#c47c3c', D='#86481e', K='#86481e', h='#
          'silver': dict(L='#ffffff', M='#c8d2e0', D='#76829a', K='#6a788e', h='#ffffff'),
          'gold':   dict(L='#fff4b0', M='#e8b830', D='#a2681a', K='#9a5a12', h='#fffbd8')}
 
+
+# ------------------------------------------------------------------ MONETY 16x16 (jedna bryła, trzy metale): rant z błyskiem, rowek, pole z reliefem
+CP16 = {'copper': dict(L='#f6b878', M='#d08040', N='#b86a30', D='#8a4a22', K='#5e2e12', H='#ffd8a8'),
+        'silver': dict(L='#ffffff', M='#cdd6e4', N='#b2bdd0', D='#7a869e', K='#4a566e', H='#ffffff'),
+        'gold':   dict(L='#fff6b0', M='#f2c442', N='#e4aa30', D='#b87822', K='#7a4612', H='#fffbd0')}
+EMB16 = {
+ 'gold':   ['K..KK..K', 'KK.KK.KK', 'KKKKKKKK', 'KKKKKKKK', '........', 'KKKKKKKK'],
+ 'silver': ['..KKKK..', '.K....K.', '.K.KK.K.', '.K.KK.K.', '.K....K.', '..KKKK..'],
+ 'copper': ['........', '...KK...', '..KKKK..', '..KKKK..', '...KK...', '........'],
+}
+def coin16(metal):
+    n = 16; C = 7.5; rows = [['.'] * n for _ in range(n)]
+    for y in range(n):
+        for x in range(n):
+            dx, dy = x - C, y - C; d = math.hypot(dx, dy); t = lit(dx, dy)
+            if d > 7.9: continue
+            if d > 7.0: rows[y][x] = 'o'; continue
+            if d > 5.9: rows[y][x] = 'L' if t > .68 else ('D' if t < .32 else 'M'); continue
+            if d > 5.0: rows[y][x] = 'D' if t > .35 else 'K'; continue   # rowek: cień od światła
+            ch = 'M'
+            if d > 3.8 and t > .75: ch = 'L'
+            elif d > 3.8 and t < .25: ch = 'N'
+            rows[y][x] = ch
+    # emblem: wypełnienie jasne, krawędzie prawa/dolna ciemne, 8x6 na środku (kol. 4-11, wiersze 5-10)
+    emb = EMB16[metal]; mask = {(4 + i, 5 + j) for j, r in enumerate(emb) for i, v in enumerate(r) if v == 'K'}
+    for (x, y) in mask:
+        rows[y][x] = 'K'
+    for (x, y) in mask:                       # relief: lewa/górna krawędź w ciemnym brązie, światło pod emblematem
+        if ((x - 1, y) not in mask) or ((x, y - 1) not in mask): rows[y][x] = 'D'
+        if (x, y + 1) not in mask and rows[y + 1][x] in 'MNLD' and (x, y + 1) not in mask: rows[y + 1][x] = 'H' if rows[y + 1][x] != 'D' else 'D'
+    return [''.join(r) for r in rows]
+COIN16 = {m: coin16(m) for m in CP16}
+PAL16 = {m: {'o': '#2a1a10', **CP16[m]} for m in CP16}
+
 def coin_img(rows, pal=COINPAL, s=1):
     h, w = len(rows), len(rows[0]); im = Image.new('RGBA', (w, h), (0, 0, 0, 0)); p = im.load()
     for y, r in enumerate(rows):
@@ -305,7 +339,7 @@ def export_js(path):
                 o += cp[col]
             res.append(o)
         return res
-    coins = {m: cenc(rows, pal) for m, rows, pal in (('copper', COIN_A['copper'], COINPAL), ('silver', COIN_B['silver'], {**COINPAL, **PAL_B['silver']}), ('gold', COIN_B['gold'], {**COINPAL, **PAL_B['gold']}))}
+    coins = {m: cenc(COIN16[m], PAL16[m]) for m in COIN16}
     out['coins'] = {'pal': {c: k for k, c in cp.items()}, **coins}
     js = '// GENEROWANE przez tools/art/hud_compass.py (python3 hud_compass.py js src/ui/compassart.js) — nie edytuj ręcznie.\n'
     js += '// Kompas HUD (A/B): klatki 4 kierunków jako mapki znaków; coins: ikony monet 10x10 (A: tylko srebrnik, B: komplet).\nexport const COMPASS = ' + json.dumps({'A': out['A']}, ensure_ascii=False) + ';\nexport const COINGFX = ' + json.dumps(out['coins'], ensure_ascii=False) + ';\n'

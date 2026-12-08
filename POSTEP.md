@@ -455,5 +455,5 @@ Do sprawdzenia przez Anthony'ego w grze: odczucie rytmu, balans A/B, pozycje now
 
 ## Kompas i monety (9.12.2026), porównanie: concept/hud/kompas_monety_przed_po.png, koncepcje: concept/hud/kompas_monety_A_B.png
 - Kompas 37x37 (wariant A „tarcza nawigatora”: złota listwa, ciemny pierścień ze złotymi literami 5x6, jasna tarcza z różą, igła czerwono-niebieska). Klatki 4 kierunków generuje tools/art/hud_compass.py (`python3 hud_compass.py js ../../src/ui/compassart.js`), rozmiar w CSS przez --cw/--ch/--cy ustawiane w status.js.
-- Monety 10x10: miedź jak dotąd, srebro z podniesionym rantem i pierścieniem (wariant B), złoto z koroną i błyskiem. Dane w compassart.js (COINGFX), wpięte w icons.js. Uwaga: miedź jest mniejsza (8 px) niż srebro i złoto (10 px); miedziaka nie ma jeszcze w sakiewce (money() pokazuje korony i srebrniki).
+- Monety 16x16 (jedna bryła, 3 metale; rant ze światłem z lewej-góry, rowek, relief): miedź = rąbek, srebro = pierścień, złoto = korona z listwą (generator coin16 w hud_compass.py; wcześniejsza wersja 10x10 zastąpiona po prośbie o większą, bogatszą monetę). Dane w compassart.js (COINGFX), wpięte w icons.js. Miedziaka nie ma jeszcze w sakiewce (money() pokazuje korony i srebrniki).
 - Test w grze headless: 0 błędów w konsoli, kompas i sakiewka OK. Usunięte stare SILVER_NEW/COINPAL z hudart.js.
