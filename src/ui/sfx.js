@@ -121,6 +121,9 @@ SOUNDS.hiss = () => { for (let i = 0; i < 6; i++) tone(5200 + i * 300, 0.18, 'sa
 SOUNDS.whoosh = () => { tone(180, 0.35, 'sawtooth', 0.02, 0, 0.5); tone(260, 0.3, 'triangle', 0.015, 0.05, 0.6); };
 SOUNDS.thock = () => { tone(150, 0.07, 'square', 0.05, 0, 0.5); noise(0.05, 900, 1, 0.04); };
 SOUNDS.simmer = () => { noise(0.28, 2600, 0.6, 0.02); tone(420, 0.05, 'sine', 0.015, 0.05); tone(520, 0.04, 'sine', 0.012, 0.14); };
+SOUNDS.thud = () => { tone(88, 0.14, 'square', 0.09, 0, 0.4); noise(0.1, 500, 0.8, 0.07); tone(190, 0.06, 'square', 0.04, 0, 0.5); };   // maul o słupek
+SOUNDS.scrape = () => { for (let i = 0; i < 3; i++) tone(3000 + i * 260, 0.09, 'sawtooth', 0.009, i * 0.05); noise(0.14, 4200, 1.2, 0.015); };   // brusek po ostrzu
+SOUNDS.rustle = () => { noise(0.22, 3200, 0.5, 0.022); noise(0.14, 2400, 0.6, 0.015, 0.1); };   // słoma
 SOUNDS.grind = () => { for (let i = 0; i < 4; i++) tone(2600 + (i % 2) * 400, 0.08, 'sawtooth', 0.012, i * 0.07); };
 
 // Walka 2: rytm i potknięcie, zapowiedź ciosu, blok na tarczy, pęknięcie gardy, cięciwa łuku

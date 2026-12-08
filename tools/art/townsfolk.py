@@ -447,7 +447,7 @@ def frames(name):
             out.update(forge_brogan.frames(s))
         if name in ('farmer', 'forester', 'guard'):
             import farm_pell                      # dom farmera: gotowanie, naprawa narzedzi, liczenie plonow
-            out.update(farm_pell.frames(s))
+            out.update(farm_pell.frames(s, work=(name == 'farmer')))
         if name == 'beggar':
             out[('down', 'sit')] = [sit_pose(out[('down', 'idle')][0], i) for i in range(2)]
     finally:

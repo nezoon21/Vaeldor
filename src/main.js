@@ -988,7 +988,7 @@ async function start() {
       // Wnętrza: stały półmrok (światło z kominka i świec), okna jak na zewnątrz
       darkness: world.indoor ? Math.max(world.indoor.ambient, time.darkness()) : Math.max(time.darkness(), weather.dim),
       nightImages: time.darkness(), dusk: world.indoor ? 0 : time.duskGlow(), lights: [...lights, ...fx.lights(), ...forge.lights(), ...farm.lights(), ...homes.flatMap((h) => h.lights())], fade,
-      sortables: [...player.sortables(), ...npcs.flatMap((n) => n.sortables()), ...enemies.flatMap((e) => e.sortables()), ...arrows.flatMap((a) => a.sortables())],
+      sortables: [...player.sortables(), ...farm.sortables(), ...npcs.flatMap((n) => n.sortables()), ...enemies.flatMap((e) => e.sortables()), ...arrows.flatMap((a) => a.sortables())],
       underlay: (ctx) => { if (!world.indoor) gfx.draw(ctx, fxDt, world, weather, camX, camY, renderer.viewW, renderer.viewH, time.darkness()); for (const n of npcs) n.drawUnderlay(ctx); fx.drawGround(ctx); for (const e of enemies) e.drawUnderlay(ctx); for (const a of arrows) a.drawGround(ctx); player.drawUnderlay(ctx); fx.drawCue(ctx); },
       wind: world.indoor ? null : { amp: weather.strength * weather.dir * 1.6, t: elapsed },
       effects: (ctx) => {

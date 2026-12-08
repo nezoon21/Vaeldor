@@ -2,7 +2,7 @@
 // Grafika z assets.npcs (tools/art/npc.py), sortowanie po stopach jak gracz i obiekty.
 import { rect } from '../engine/objects.js';
 
-const FRAME_TIME = { idle: 0.7, sit: 1.1, hold: 0.9, drink: 0.32, wipe: 0.22, walk: 0.17, sweep: 0.2, tidy: 0.45, weigh: 0.4, angry: 0.25, hammer: 0.17, bellows: 0.3, quench: 0.45, grind: 0.2, inspect: 0.5, cook: 0.3, repair: 0.17, count: 0.35 };
+const FRAME_TIME = { idle: 0.7, sit: 1.1, hold: 0.9, drink: 0.32, wipe: 0.22, walk: 0.17, sweep: 0.2, tidy: 0.45, weigh: 0.4, angry: 0.25, hammer: 0.17, bellows: 0.3, quench: 0.45, grind: 0.2, inspect: 0.5, cook: 0.3, repair: 0.17, count: 0.35, maul: 0.2, sharpen: 0.22, thatch: 0.3 };
 const NOTICE_DIST = 44;      // z tej odległości NPC odwraca się do gracza
 
 export class Npc {
@@ -20,6 +20,7 @@ export class Npc {
     this.talking = false;
     this.cyc = Math.random() * 9;
     this.hold = false;       // true = wraca za ladę i czeka (obsługa klienta)
+    this.lift = 0;           // px nad ziemią (drabina Pella przy dachu)
     this.cy = null;          // stan cyklu zajęć (slot.cycle)   // cykl picia siedzących (slot.drinks)
   }
 
@@ -31,7 +32,7 @@ export class Npc {
   update(dt, time, worldId, player) {
     const slot = this.routineAt(time.hour);
     if (slot !== this.slot) {
-      this.slot = slot; this.cy = null;
+      this.slot = slot; this.cy = null; this.lift = 0;
       if (slot && slot.at) { this.x = slot.at[0]; this.y = slot.at[1]; this.facing = slot.facing || 'down'; }
       if (slot && slot.walk) { this.x = slot.walk.pts[0][0]; this.y = slot.walk.pts[0][1]; this.seg = 0; this.dir = 1; this.wait = 0; }
     }
@@ -47,6 +48,10 @@ export class Npc {
       const r = this.updateCycle(dt, slot.cycle);
       anim = r.anim; facing = r.facing;
       if (r.atCounter && (near || this.talking)) { anim = 'idle'; facing = Math.abs(dx) > Math.abs(dy) * 1.2 ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down'); }
+    }
+    if (slot.cycle && slot.faceNear && (near || this.talking) && !this.lift && anim !== 'walk') {   // praca na dworze: przerywa i patrzy na gracza
+      anim = 'idle';
+      facing = Math.abs(dx) > Math.abs(dy) * 1.2 ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down');
     }
     if (slot.walk && !(near || this.talking)) {
       // przechodzień: idzie po punktach tam i z powrotem, na końcach chwilę stoi
@@ -90,6 +95,7 @@ export class Npc {
     const st = c.stops;
     if (!this.cy) { this.cy = { i: 0, t: this.rnd(st[0].dur), path: [] }; this.x = st[0].at[0]; this.y = st[0].at[1]; }
     const cy = this.cy;
+    if (this.lift > 0 && cy.path.length) { this.lift = Math.max(0, this.lift - 24 * dt); return { anim: 'walk', facing: 'up', atCounter: false }; }
     if (cy.path.length) {
       const [tx, ty] = cy.path[0];
       const ddx = tx - this.x, ddy = ty - this.y, dist = Math.hypot(ddx, ddy), step = (c.speed || 36) * dt;
@@ -98,6 +104,8 @@ export class Npc {
       const facing = Math.abs(ddx) > Math.abs(ddy) * 1.2 ? (ddx < 0 ? 'left' : 'right') : (ddy < 0 ? 'up' : 'down');
       return { anim: 'walk', facing, atCounter: false };
     }
+    // drabina: przed ruszeniem z miejsca schodzi, po dojściu do stanowiska z lift wchodzi (plecami do widza)
+    if ((st[cy.i].lift || 0) > this.lift) { this.lift = Math.min(st[cy.i].lift, this.lift + 24 * dt); return { anim: 'walk', facing: 'up', atCounter: false }; }
     const here = st[cy.i];
     if (this.hold && cy.i !== 0) this.goTo(0);
     else if (!this.hold && !this.talking) {
@@ -148,12 +156,12 @@ export class Npc {
     if (!this.present) return [];
     return [{
       footY: Math.round(this.y), footX: Math.round(this.x), id: 1000 + this.def.order,
-      x: Math.round(this.x) - this.gfx.foot.x, y: Math.round(this.y) - this.gfx.foot.y, img: this.frame(),
+      x: Math.round(this.x) - this.gfx.foot.x, y: Math.round(this.y - this.lift) - this.gfx.foot.y, img: this.frame(),
     }];
   }
 
   drawUnderlay(ctx) {
-    if (!this.present) return;
+    if (!this.present || this.lift > 0) return;
     const sh = this.gfx.shadowImg;
     ctx.globalAlpha = 0.4;
     ctx.drawImage(sh.canvas, Math.round(this.x + 1 - sh.ox), Math.round(this.y - 1 - sh.oy));
