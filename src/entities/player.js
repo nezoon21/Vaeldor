@@ -332,7 +332,7 @@ export class Player {
       return out;
     }
     const still = this.stance && !this.moving && !this.act && !this.jump && !this.seat && !this.sleep && !this.crouch && !this.atk && !this.dead && !this.roll;   // postawa preferowanej broni
-    const stGuard = !!still && this.stance === 'guard', stCrouch = !!still && this.stance === 'crouch';
+    const stGuard = !!still && (this.stance === 'guard' || this.stance === 'reach'), stCrouch = !!still && this.stance === 'crouch';
     const X = this.hero.extra;
     if (X && !this.dead && !this.roll && !this.atk && !this.seat && (this.jump || this.act || this.crouch || stCrouch)) {
       let list, idx, lift = 0;
@@ -383,7 +383,7 @@ export class Player {
       const a = this.atk;
       const p2 = a ? a.t / a.dur : 0;
       const lunge = a && p2 >= 0.24 && p2 < 0.6 ? DIRS[this.facing].map((v) => v * (a.big ? 4 : 3)) : null;
-      const img = compose(frame, { foot: this.hero.foot, facing: this.facing, atk: a ? { kind: a.kind, p: p2, sign: a.sign, big: a.big } : guard ? { kind: this.guardKind, p: 0.1, sign: 1 } : null, pose: stum ? { lean: -2.5, shift: -1.5, drop: 1.4 } : guard && !hand ? { lean: -1.5, shift: -1, drop: 0.6 } : null, hand, lunge: hand ? null : lunge, tint: this.flash > 0 ? (this.dead ? '#a02030' : '#ffffff') : stum && Math.floor(this.stumble / 0.07) % 3 === 0 ? '#9aa0b8' : null });
+      const img = compose(frame, { foot: this.hero.foot, facing: this.facing, atk: a ? { kind: a.kind, p: p2, sign: a.sign, big: a.big } : guard ? { kind: this.guardKind, p: 0.1, sign: 1 } : null, pose: stum ? { lean: -2.5, shift: -1.5, drop: 1.4 } : guard && !hand ? (this.stance === 'reach' && this.guardT < 0 ? { lean: -2.2, shift: -1.6, drop: 1.1 } : { lean: -1.5, shift: -1, drop: 0.6 }) : null, hand, lunge: hand ? null : lunge, tint: this.flash > 0 ? (this.dead ? '#a02030' : '#ffffff') : stum && Math.floor(this.stumble / 0.07) % 3 === 0 ? '#9aa0b8' : null });
       out.push({ footY: Math.round(this.y), footX: Math.round(this.x), id: 0, x: p.x - MARGIN, y: p.y - MARGIN, img, alpha: this.dead ? 0.55 : blink ? 0.55 : 1 });
     } else {
       out.push({ footY: Math.round(this.y), footX: Math.round(this.x), id: 0, x: p.x, y: p.y, img: frame, alpha: blink ? 0.55 : this.roll ? 0.8 : 1 });

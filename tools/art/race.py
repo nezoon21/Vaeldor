@@ -85,23 +85,23 @@ def R_durg_beard(c, g):
     if v == 'back':
         m, val = ellipsoid(12, 15.5 + b, 4.0, 1.6)
         m &= PY > 14.5 + b
-        c.draw(m, 'hair', folds(val, 3, .1), 14)
+        c.draw(m, 'fur', folds(val, 3, .1), 14)
         return
     if v == 'side':
         hx = g['hx0']
         m, val = ellipsoid(hx + 2.4, 18.0 + b, 3.2, 4.8)
         m &= (PY > 13.4 + b) & (PX > hx - 1.2)
-        c.draw(m, 'hair', folds(val, 2.4, .18) + .05, 22)
+        c.draw(m, 'fur', folds(val, 2.4, .18) + .05, 22)
         for k in range(5):                                           # zaplecione koncowki
-            pxz(c, int(hx) + 2, int(21 + b + k), 'hair', .75 if k % 2 == 0 else .35, 22, c.n)
+            pxz(c, int(hx) + 2, int(21 + b + k), 'fur', .75 if k % 2 == 0 else .35, 22, c.n)
         c.n += 1
         return
     m, val = ellipsoid(12.0, 18.4 + b, 4.8, 5.2)
     m &= (PY > 13.4 + b) & ~((PY < 14.6 + b) & (abs(PX - 12) < 1.1))   # wąsy zaczynają się pod nosem, szpara na usta
-    c.draw(m, 'hair', folds(val, 2.2, .2) + .06, 22)
+    c.draw(m, 'fur', folds(val, 2.2, .2) + .06, 22)
     for k in range(7):                                               # dwa warkocze
         shade = .8 if k % 2 == 0 else .3
-        pxz(c, 9, int(21 + b + k * .8), 'hair', shade, 22, c.n); pxz(c, 14, int(21 + b + k * .8), 'hair', shade - .1, 22, c.n)
+        pxz(c, 9, int(21 + b + k * .8), 'fur', shade, 22, c.n); pxz(c, 14, int(21 + b + k * .8), 'fur', shade - .1, 22, c.n)
     c.n += 1
     for x in (9, 14):
         pxz(c, x, int(26.6 + b), 'gold', .8, 23, c.n)                # spinki

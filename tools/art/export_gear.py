@@ -38,14 +38,16 @@ def _cap_render(c):
 
 HR.render = _cap_render
 HA.render = _cap_render
+import sitting as SIT
+SIT.render = _cap_render
 HEX.render = _cap_render
 
 BODY = ['skin', 'hair', 'shirt', 'sleeve', 'pants', 'boot', 'belt', 'sheath', 'gold', 'iron', 'hand']
 MODMATS = ['metal', 'trim', 'cloth', 'cloth2', 'lacq', 'fur', 'void']
 MATS = BODY + MODMATS
 MID = {n: i + 1 for i, n in enumerate(MATS)}
-import race as RC
-for _n, _f in RC.MODS.items():
+import race as RC, hairs as HS
+for _n, _f in {**RC.MODS, **HS.MODS}.items():
     setattr(GR, _n, _f)
 GR.LOOKS['R'] = {'fur': 'fur', 'void': 'void'}
 GR.LOOKS['U'] = {k: GR.LOOKS['B'][k] for k in ('metal', 'trim', 'cloth', 'cloth2', 'lacq', 'fur', 'void')}
@@ -54,7 +56,7 @@ GR.LOOKS['U'] = {k: GR.LOOKS['B'][k] for k in ('metal', 'trim', 'cloth', 'cloth2
 def gen_all():
     """Wszystkie klatki w stalej kolejnosci: lista (arkusz, klucz, i, obraz)."""
     out = []
-    for name, d in (('hero', HR.frames()), ('attack', {k: [im for im, _ in v] for k, v in HA.frames().items()}), ('extra', HEX.frames())):
+    for name, d in (('hero', HR.frames()), ('attack', {k: [im for im, _ in v] for k, v in HA.frames().items()}), ('extra', HEX.frames()), ('sit', SIT.frames_for(None))):
         for k in d:
             for i, im in enumerate(d[k]):
                 out.append((name, k, i, im))
@@ -174,17 +176,24 @@ mods = {n: f for n, f in vars(GR).items() if (n[:2] in ('A_', 'B_', 'C_', 'R_'))
 sel = sys.argv[1:] or sorted(mods)
 for mid in sel:
     fr, cap = run([mods[mid]])
+    _isR = mid.startswith('R_')
     assert len(cap) == len(base_cap)
     ov = []
     for (name, k, i, im), (kk, flip) in zip(fr, match):
         img, mat, idx = cap[kk]
         _, bmat, bidx = base_cap[kk]
         diff = (mat != bmat) | (idx != bidx)
-        diff &= np.array([[bool(x) for x in row] for row in mat])
+        has = np.array([[bool(x) for x in row] for row in mat])
+        diff &= has
+        er = np.array([[bool(x) for x in row] for row in bmat]) & ~has     # moduł zdjął piksel ciała (np. fryzura łysa)
         if flip:
-            mat, idx, diff = mat[:, ::-1], idx[:, ::-1], diff[:, ::-1]
-        ov.append(encode(mat, idx, diff))
+            mat, idx, diff, er = mat[:, ::-1], idx[:, ::-1], diff[:, ::-1], er[:, ::-1]
+        e = encode(mat, idx, diff)
+        e[er] = (250, 0, 0, 255)
+        ov.append(e)
     for name, items in group(fr, ov).items():
+        if name == 'sit' and not _isR:
+            continue                                   # w pozie siedzącej tylko moduły wyglądu (R_), nie zbroje
         save(build_sheet(name, items), f'{mid}_{name}.png')
     print('modul', mid)
 
@@ -201,7 +210,7 @@ meta = {'mats': MID, 'ramps': ramps, 'w': HR.W, 'h': HR.H,
         'default': {n: {'ramp': {'skin': 'e_skin', 'hair': 'e_hair', 'shirt': 'linen', 'sleeve': 'linen', 'pants': 'e_pants', 'boot': 'e_leather', 'belt': 'e_leather',
                                  'sheath': 'e_leather', 'gold': 'e_gold', 'iron': 'e_iron', 'hand': 'e_skin'}[n]} for n in BODY},
         'modules': sorted(mods)}
-LAYER = {'ears': 5, 'tusks': 5, 'beard': 5, 'curls': 5, 'club': 2, 'dagger': 2, 'axe': 2, 'spear': 2, 'mail': 3, 'round': 4, 'mask': 4, 'kettle': 5, 'cap': 5, 'cloak': 1, 'mantle': 1, 'katana': 2, 'sword': 2, 'plate': 3, 'vest': 3, 'bracers': 4, 'helm': 5, 'hood': 5}
+LAYER = {'r_hs': 5, 'r_bd': 5, 'r_sc': 5, 'ears': 5, 'tusks': 5, 'beard': 5, 'curls': 5, 'club': 2, 'dagger': 2, 'axe': 2, 'spear': 2, 'mail': 3, 'round': 4, 'mask': 4, 'kettle': 5, 'cap': 5, 'cloak': 1, 'mantle': 1, 'katana': 2, 'sword': 2, 'plate': 3, 'vest': 3, 'bracers': 4, 'helm': 5, 'hood': 5}
 meta['mods'] = {mid: {'layer': next((v for k, v in LAYER.items() if k in mid.lower()), 3),
                       'weapon': any(k in mid.lower() for k in ('katana', 'sword', 'dagger', 'axe', 'spear', 'club')),
                       'mats': {k: v for k, v in GR.LOOKS[mid[0]].items() if k in MODMATS}} for mid in sorted(mods)}

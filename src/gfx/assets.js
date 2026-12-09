@@ -183,6 +183,7 @@ export async function loadAssets(base = 'assets/') {
         hero.sit[dir][anim] = list.map(([x, y]) => {
           const [c, ctx] = makeCanvas(hs.w, hs.h);
           ctx.drawImage(sheetS, x, y, hs.w, hs.h, 0, 0, hs.w, hs.h);
+          hero._cuts.push({ cv: c, sheet: 'sit', x, y });
           return c;
         });
       }

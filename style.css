@@ -1094,3 +1094,4 @@ body.sv2 #hotbar .slot .sc { background: none; color: #fff6dc; box-shadow: none;
 .cr-st { display: flex; align-items: center; gap: 6px; font-size: 14px; line-height: 1.5; flex-wrap: wrap; } .cr-sk { width: 96px; } .cr-sv { width: 22px; text-align: right; }
 .cr-mod.pref { color: #6a1622; border-color: #6a1622; font-size: 12px; }
 .sw-pref { font-size: 13px; opacity: .7; margin: 2px 0 4px; } .sw-pref.on { opacity: 1; color: #6a1622; }
+.cr-opt { font-size: 14px; cursor: pointer; }

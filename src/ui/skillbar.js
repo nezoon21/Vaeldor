@@ -12,8 +12,10 @@ const ICONS = {
     '...oooooo...', '..oYYYYYYo..', '.oYoooooYYo.', 'oYo......oYo', 'oYo.......oo', 'oYYo........', '.oYYYo......', '..ooYYYo..o.', '.....ooYYoYo', '........oYYo', '.o.....oYYo.', '..oooooooo..'],
   smash: [
     '.....oo.....', '....osso....', '...osYYso...', '..osYrrYso..', '..osYrRrYso.', '..osYrRrYso.', '..osYrrRYso.', '..osYrRrYso.', '...osYrYso..', '....osYso...', '.....osso...', '......oo....'],
+  throw: [
+    '............', '.........oo.', '........oYso', '.......osYso', '......osso..', '.....ow.o...', '....owo.....', '...owo......', '..owo.......', '.rwo........', 'rRro........', '.rr.........'],
 };
-const KEYS = { dash: 'Q', whirl: 'R', smash: 'G' };
+const KEYS = { dash: 'Q', whirl: 'R', smash: 'G', throw: 'B' };
 
 function draw(id, dim) {
   const c = document.createElement('canvas'); c.width = c.height = 12;
@@ -55,6 +57,7 @@ export class Skillbar {
     this.modeEl.textContent = this.modeId();
     for (const id of Object.keys(this.defs)) {
       const S = this.skillFor(id, kind), sl = this.slots[id], cd = cds[id] || 0;
+      if (id === 'throw') sl.el.style.display = kind === 'spear' ? '' : 'none';      // rzut tylko z włócznią
       const frac = cd > 0 ? Math.min(1, cd / S.cd) : 0, txt = cd > 0 ? (cd >= 10 ? Math.ceil(cd) : cd.toFixed(1)) : '';
       const poor = sta < S.cost && cd <= 0;
       const sig = `${frac.toFixed(2)}|${txt}|${poor}|${S.cost}`;

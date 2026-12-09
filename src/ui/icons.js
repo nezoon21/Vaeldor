@@ -103,6 +103,8 @@ Object.assign(ICONS, {   // ekwipunek v2: rękawice, płaszcz, pas, obrączka, w
   leather_belt: ['..........', '..........', 'oooooooooo', 'owWWWWWWWo', 'owWoyyoWWo', 'owWoyYoWWo', 'owWoyyoWWo', 'oowWWWWWwo', '.ooooooooo', '..........'],
   silver_ring: ['..........', '...oooo...', '..oCCcco..', '.oCo..oco.', '.oCo..oco.', '.oCo..oco.', '..occcco..', '...oooo...', '..........', '..........'],
   hunting_spear: ['.......ooo', '......oCCo', '.....oCCCo', '....oCCCo.', '....ooCco.', '...owoo...', '..owWo....', '.owWo.....', 'owWo......', 'oo........'],
+  javelin: ['.........oo', '........oYCo', '.......oCCco', '......oCCco.', '.....owoo...', '....owWo....', '...owWo.....', '.orwWo......', 'orRrWo......', '.orro.......'],
+  boar_spear: ['.......ooo', '......oCCo', '.....oCCCo', '....oCCCo.', '...ooCCo..', '..oCCoCo..', '..ooWwoo..', '.owWo.....', 'owWo......', 'oo........'],
   ember_shard: ['..........', '....oo....', '...oYRo...', '..oYYRro..', '.oYYRRrro.', '.oRRRRrro.', '..orrrro..', '...oooo...', '..........', '..........'],
   frost_shard: ['..........', '....oo....', '...ojLo...', '..ojLLlo..', '.ojLLLllo.', '.oLLLllLo.', '..olllllo.', '...oooo...', '..........', '..........'],
   storm_shard: ['..........', '....oo....', '...oPYo...', '..oPYYpo..', '.oPYYPppo.', '.oPPYPppo.', '..oppppo..', '...oooo...', '..........', '..........'],

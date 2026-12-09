@@ -26,10 +26,9 @@
     "cha": -1
    },
    "skill": "race.durg.skill",
-   "mods_gear": [
-    "R_durg_beard"
-   ],
-   "hair": 6
+   "mods_gear": [],
+   "hair": 6,
+   "beard": 6
   },
   "mirri": {
    "mods": {
@@ -1360,7 +1359,39 @@
  "poses": {
   "sword": "guard",
   "mace": "guard",
-  "spear": "guard",
+  "spear": "reach",
   "dagger": "crouch"
+ },
+ "styles": {
+  "cut": [
+   null,
+   "R_hs_bald",
+   "R_hs_crest",
+   "R_hs_long",
+   "R_hs_pony",
+   "R_hs_knot",
+   "R_hs_braid",
+   "R_hs_bob",
+   "R_hs_undercut",
+   "R_hs_spiky",
+   "R_hs_pigtails"
+  ],
+  "beard": [
+   null,
+   "R_bd_stubble",
+   "R_bd_mustache",
+   "R_bd_goatee",
+   "R_bd_short",
+   "R_bd_long",
+   "R_durg_beard"
+  ],
+  "scar": [
+   null,
+   "R_sc_eye",
+   "R_sc_cheek",
+   "R_sc_brow",
+   "R_sc_claw",
+   "R_sc_lip"
+  ]
  }
 }

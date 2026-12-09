@@ -7,7 +7,8 @@ import { lookOf } from '../gfx/gear.js';
 import { ATTRS, BASE_ATTR, derived, ensureChar, itemWeight } from '../world/character.js';
 
 const TABS = ['race', 'look', 'soul', 'class', 'name'];
-const ROWS = ['skin', 'hair', 'shirt', 'pants'];
+const ROWS = ['skin', 'hair', 'cut', 'beard', 'bcol', 'scar', 'shirt', 'pants'];
+const STYLE = ['cut', 'beard', 'scar'];
 const DIRS = ['down', 'right', 'up', 'left'];
 const ARCH = ['predator', 'guardian', 'scout', 'trickster', 'healer', 'seeker'];
 
@@ -35,7 +36,7 @@ export class Creator {
 
   reset() {
     this.tab = 0; this.cursor = 0; this.dir = 0; this.t = 0;
-    this.race = 0; this.sel = { skin: 0, hair: 1, shirt: 0, pants: 0 };
+    this.race = 0; this.sel = { skin: 0, hair: 1, cut: 0, beard: 0, bcol: 1, scar: 0, shirt: 0, pants: 0 }; this.bcolOwn = false;
     this.answers = []; this.weapon = 1; this.name = ''; this.scene = 0;
   }
 
@@ -72,7 +73,7 @@ export class Creator {
   skinList() { return this.data.palettes.skin[this.raceId()]; }
   appearance() {
     const p = this.data.palettes;
-    return { skin: this.skinList()[this.sel.skin % this.skinList().length].id, hair: p.hair[this.sel.hair].id, mods: this.data.races[this.raceId()].mods_gear, shirt: p.shirt[this.sel.shirt], pants: p.pants[this.sel.pants] };
+    return { skin: this.skinList()[this.sel.skin % this.skinList().length].id, hair: p.hair[this.sel.hair].id, beard: p.hair[this.sel.bcol].id, mods: [...this.data.races[this.raceId()].mods_gear, ...STYLE.map((k) => this.data.styles[k][this.sel[k]]).filter(Boolean)], shirt: p.shirt[this.sel.shirt], pants: p.pants[this.sel.pants] };
   }
   weaponDef() { return this.data.weapons[this.weapon]; }
   scores() {
@@ -110,8 +111,10 @@ export class Creator {
   }
   change(d, abs) {   // zmiana wartości w zakładce Wygląd (d = kierunek lub, gdy abs, numer próbki)
     if (TABS[this.tab] !== 'look') return;
-    const row = ROWS[this.cursor], len = row === 'skin' ? this.skinList().length : this.data.palettes[row === 'hair' ? 'hair' : row].length;
+    const row = ROWS[this.cursor], len = row === 'skin' ? this.skinList().length : STYLE.includes(row) ? this.data.styles[row].length : this.data.palettes[row === 'bcol' ? 'hair' : row].length;
+    if (row === 'bcol') this.bcolOwn = true;
     this.sel[row] = abs ? d : (this.sel[row] + d + len) % len;
+    if (row === 'hair' && !this.bcolOwn) this.sel.bcol = this.sel.hair;
     play('tick'); this.refreshLook(); this.draw();
   }
   activate() {
@@ -135,7 +138,8 @@ export class Creator {
   nameOk() { const n = this.name.trim(); return n.length >= 2 && n.length <= 16; }
   randomize() {
     const r = () => Math.floor(Math.random() * 1000);
-    this.race = r() % this.races.length; this.sel = { skin: r() % 4, hair: r() % this.data.palettes.hair.length, shirt: r() % this.data.palettes.shirt.length, pants: r() % this.data.palettes.pants.length };
+    this.race = r() % this.races.length; this.sel = { skin: r() % 4, hair: r() % this.data.palettes.hair.length, cut: r() % this.data.styles.cut.length, beard: r() % 3 ? 0 : r() % this.data.styles.beard.length, scar: r() % 3 ? 0 : r() % this.data.styles.scar.length, shirt: r() % this.data.palettes.shirt.length, pants: r() % this.data.palettes.pants.length };
+    this.sel.bcol = this.sel.hair; this.bcolOwn = false;
     play('stamp'); this.refreshLook(); this.draw();
   }
 
@@ -175,7 +179,7 @@ export class Creator {
   previewCursor() {   // najechanie na broń/rasę pokazuje podgląd od razu
     const k = TABS[this.tab];
     if (k === 'class') { this.weapon = this.cursor; this.refreshLook(); this.draw(true); }
-    if (k === 'race') { this.race = this.cursor; this.sel.skin = 0; this.sel.hair = this.data.races[this.raceId()].hair ?? this.sel.hair; this.refreshLook(); this.draw(true); }
+    if (k === 'race') { this.race = this.cursor; this.sel.skin = 0; this.sel.hair = this.data.races[this.raceId()].hair ?? this.sel.hair; if (!this.bcolOwn) this.sel.bcol = this.sel.hair; this.sel.beard = this.data.races[this.raceId()].beard ?? 0; this.refreshLook(); this.draw(true); }
   }
 
   finish() {
@@ -287,7 +291,8 @@ export class Creator {
   }
   swatches(row, i) {
     const p = this.data.palettes;
-    const list = row === 'skin' ? this.skinList().map((s) => rgb(s.ramp[2])) : row === 'hair' ? p.hair.map((s) => rgb(s.ramp[2]))
+    if (STYLE.includes(row)) { const b = h('b', 'cr-opt', `◀ ${t(`style.${row}.${this.sel[row]}`)} ▶`); b.dataset.sw = (this.sel[row] + 1) % this.data.styles[row].length; return [b]; }
+    const list = row === 'skin' ? this.skinList().map((s) => rgb(s.ramp[2])) : (row === 'hair' || row === 'bcol') ? p.hair.map((s) => rgb(s.ramp[2]))
       : p[row].map((id) => rgb((this.gear.meta?.ramps?.[id] || [[120, 120, 120], [120, 120, 120], [120, 120, 120]])[2]));
     return list.map((c, j) => { const s = h('i', `cr-sw${j === this.sel[row] ? ' on' : ''}`); s.style.background = c; s.dataset.sw = j; return s; });
   }

@@ -773,5 +773,35 @@
    ]
   },
   "swing": "katana"
+ },
+ "boar_spear": {
+  "cat": "weapon",
+  "value": 88,
+  "slot": "weapon",
+  "wtype": "spear",
+  "swing": "spear",
+  "stance": "reach",
+  "hands": 2,
+  "atk": 9,
+  "w": 4.2,
+  "sockets": 1,
+  "stock": 1,
+  "look": {
+   "mods": [
+    "C_spear"
+   ],
+   "mats": {
+    "lacq": "e_wood"
+   }
+  }
+ },
+ "javelin": {
+  "cat": "weapon",
+  "value": 7,
+  "w": 0.6,
+  "stock": 6,
+  "throw": {
+   "atk": 6
+  }
  }
 }

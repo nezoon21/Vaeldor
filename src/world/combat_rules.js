@@ -32,3 +32,11 @@ export function skillFor(id, kind) {
   o.cd = o.cd * M().skillCd;
   return o;
 }
+
+// Włócznia (data/combat.json: spear) i tryb rzutu: 'javelin' (oszczepy w plecaku) albo 'spear' (rzut własną włócznią). ?rzut=1|2, zapamiętane.
+export const spearCfg = () => CFG.spear;
+export function throwMode() {
+  const q = new URLSearchParams(location.search).get('rzut');
+  if (q === '1' || q === '2') localStorage.setItem('vaeldor.throwMode', q);
+  return (localStorage.getItem('vaeldor.throwMode') || '2') === '2' ? 'spear' : 'javelin';
+}

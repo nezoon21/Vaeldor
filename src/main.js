@@ -28,7 +28,7 @@ import { Music } from './audio/music.js';
 import { Sheet } from './ui/sheet.js';
 import { CalendarWin } from './ui/calendar.js';
 import { WorldMap, ensureMap } from './ui/worldmap.js';
-import { setItemDefs, ensureChar, derived, prefActive, carried, gainXp, gainProf, addFeat } from './world/character.js';
+import { equipItem, unequipSlot, setItemDefs, ensureChar, derived, prefActive, carried, gainXp, gainProf, addFeat } from './world/character.js';
 import { ensureVit, tickVitals, restoreAll, applyUse, maxima } from './world/vitals.js';
 import { Status } from './ui/status.js';
 import { EmoteWheel } from './ui/emotewheel.js';
@@ -51,8 +51,8 @@ import * as FM from './world/farm.js';
 import { Enemy } from './entities/enemy.js';
 import { CombatFx } from './gfx/combat_fx.js';
 import { WEAPONS } from './gfx/combat_fx.js';
-import { loadCombat, M, modeId, toggleMode, skillFor, skills as skillDefs, stanceOf } from './world/combat_rules.js';
-import { Arrow } from './entities/projectile.js';
+import { loadCombat, M, modeId, toggleMode, skillFor, skills as skillDefs, stanceOf, spearCfg, throwMode } from './world/combat_rules.js';
+import { Arrow, Javelin } from './entities/projectile.js';
 import { Skillbar } from './ui/skillbar.js';
 import * as CR from './world/crime.js';
 import { LockPick } from './ui/lockpick.js';
@@ -595,7 +595,7 @@ async function start() {
   const FACING = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] };
   let hitstop = 0, dying = false, atkQueue = 0, combo = 0, comboT = 0, slowT = 0, riposteT = 0;
   let sinceSwing = 99, staLock = 0, whirl = null;                       // rytm: czas od końca zamachu; blokada regeneracji kondycji; trwający Wir
-  const arrows = [], cds = { dash: 0, whirl: 0, smash: 0 };           // strzały łuczników; odnowienia umiejętności (s)
+  const arrows = [], javs = [], cds = { dash: 0, whirl: 0, smash: 0, throw: 0 };           // strzały łuczników; odnowienia umiejętności (s)
   const weaponKind = () => {
     const id = ensureChar(flags).equip.weapon, it = id && items[id];
     return !it ? 'fist' : it.swing || (id === 'oak_club' ? 'club' : id === 'hunting_knife' ? 'knife' : 'sword');
@@ -657,7 +657,7 @@ async function start() {
   }
 
   // ---- umiejętności (data/combat.json): Q Doskok, R Wir, G Rozbicie. Koszt kondycji, odnowienie, modyfikatory broni.
-  const SKILL_ORDER = ['dash', 'whirl', 'smash'];
+  const SKILL_ORDER = ['dash', 'whirl', 'smash', 'throw'];
   function trySkill(id) {
     if (dying || dialogue.open || fadeDir || player.dead || player.seat || player.jump || player.sleep || player.roll || player.dash || whirl || player.stumble > 0) return;
     const kind = weaponKind(), S = skillFor(id, kind), v = ensureVit(flags);
@@ -666,7 +666,9 @@ async function start() {
     if (v.sta < S.cost) { warnTired(); skills_ui.deny(id); return; }
     const st = stanceOf(kind, weaponItem());
     player.lastKind = kind; player.lastStance = st; player.lastTiming = 'ok';
-    if (id === 'dash') {
+    if (id === 'throw') {
+      if (!tryThrow(S, st)) return;
+    } else if (id === 'dash') {
       let dx = (input.isDown('KeyD', 'ArrowRight') ? 1 : 0) - (input.isDown('KeyA', 'ArrowLeft') ? 1 : 0), dy = (input.isDown('KeyS', 'ArrowDown') ? 1 : 0) - (input.isDown('KeyW', 'ArrowUp') ? 1 : 0);
       if (!dx && !dy) [dx, dy] = FACING[player.facing];
       let len = S.reach, dl = Math.hypot(dx, dy) || 1, best = null;
@@ -692,6 +694,53 @@ async function start() {
       fx.cue(player.x, player.y, 'charge'); play('whoosh');
     }
     spend(v, S.cost); cds[id] = S.cd; skills_ui.used(id);
+  }
+  // Rzut (B): oszczep z plecaka (tryb 1) albo własna włócznia (tryb 2, leży na ziemi do podniesienia). Wymaga włóczni w dłoniach.
+  const THROW = throwMode();
+  function tryThrow(S, st) {
+    const c = ensureChar(flags), inv = ensureInv(flags), wid = c.equip.weapon, wi = wid && items[wid];
+    if (!wi || wi.wtype !== 'spear') { say('combat.throw_need', 2); play('error'); return false; }
+    let itemId = 'javelin', dmg = items.javelin.throw.atk;
+    if (THROW === 'javelin') { if (!invCount(inv, 'javelin')) { say('combat.nojav', 2); play('error'); return false; } removeItem(inv, 'javelin', 1); }
+    else { itemId = wid; dmg = wi.atk; unequipSlot(flags, 'weapon'); removeItem(inv, wid, 1); c.thrown = wid; }
+    let ux = FACING[player.facing][0], uy = FACING[player.facing][1], best = null;
+    for (const e of enemies) {                                               // lekkie samonaprowadzanie w stożku przed bohaterem
+      if (!e.present) continue;
+      const vx = e.x - player.x, vy = e.centerY() - (player.y - 8), d = Math.hypot(vx, vy) || 1;
+      if (d < S.range && (vx * ux + vy * uy) / d > 0.8 && (!best || d < best.d)) best = { vx, vy, d };
+    }
+    if (best) { ux = best.vx / best.d; uy = best.vy / best.d; } else { const l = Math.hypot(ux, uy) || 1; ux /= l; uy /= l; }
+    player.startAttack('spear', false, { force: true, durMul: 0.7, noMove: true, skill: 'throw' });
+    if (player.atk) player.atk.hit = true;
+    javs.push(new Javelin(player.x + ux * 8, player.y - 6, ux, uy, S.speed, S.range, worldId, itemId, dmg));
+    play('whoosh'); return true;
+  }
+  function javBack(j, say_) {
+    const c = ensureChar(flags), inv = ensureInv(flags);
+    addItem(inv, j.itemId, 1);
+    if (j.itemId !== 'javelin') { c.thrown = null; if (!c.equip.weapon) equipItem(flags, j.itemId); }
+    if (say_) { sys('combat.javback', 'info'); play('select'); }
+  }
+  function javsUpdate(dt) {
+    const c = ensureChar(flags), SP = spearCfg();
+    if (c.pref && c.pref.wtype === 'spear' && !flags.javGift) { flags.javGift = true; addItem(ensureInv(flags), 'javelin', 6); }   // łowca zaczyna z kilkoma oszczepami
+    if (!javs.length && c.thrown) { addItem(ensureInv(flags), c.thrown, 1); if (!c.equip.weapon) equipItem(flags, c.thrown); c.thrown = null; }
+    for (const j of javs) {
+      if (j.mapId !== worldId) { javBack(j, false); j.dead = true; continue; }
+      const res = j.update(dt, world, player);
+      if (res === 'wall') { fx.burst(j.x, j.gy - 6, 'dust', 4); play('thock'); }
+      if (j.state === 'fly') {
+        for (const e of enemies) {
+          if (!e.present || Math.hypot(e.x - j.x, e.centerY() - (j.gy - j.h)) > 11) continue;
+          const mult = skillFor('throw', 'spear').dmg * (1 + 0.02 * j.dmg), S2 = skillFor('throw', 'spear');
+          hitEnemy(e, { cx: j.x - j.ux * 10, cy: j.gy - 8, big: false, mult, poise: S2.poise, skill: 'throw', push: 40 });
+          if (j.itemId === 'javelin' && Math.random() > SP.recover) { j.dead = true; fx.burst(j.x, j.gy - 6, 'dust', 6); }
+          else { j.x = e.x; j.gy = e.y + 2; j.land(); }
+          break;
+        }
+      } else if (j.state === 'ground' && j.age > 0.25 && Math.hypot(player.x - j.x, player.y - j.gy) < SP.pickupR) { javBack(j, true); j.dead = true; }
+    }
+    for (let i = javs.length - 1; i >= 0; i--) if (javs[i].dead) javs.splice(i, 1);
   }
   // Wir: cztery krótkie cięcia obrotem (kierunki po kolei), obrażenia wokół w połowie obrotu
   function whirlUpdate(dt) {
@@ -743,6 +792,7 @@ async function start() {
     const killed = e.hurt(dmg, o.cx, o.cy, crit, o.big ? 2.2 : 1);
     FG.wearHit(flags, 'swing', forgeCfg);
     if (!killed && o.stun) e.heavyStun(o.stun);
+    if (!killed && o.push) { e.kx += ux * o.push; e.ky += uy * o.push * 0.6; }
     fx.hit(ex - ux * 4, ey, ux, uy, { crit });
     fx.number(ex, e.y - e.gfx.h + 6, String(dmg), crit || o.big || o.perfect ? '#ffd24a' : '#ffffff', crit || o.big || o.perfect);
     fx.slash(ex - ux * 2, ey, ux, uy, o.big);
@@ -759,15 +809,22 @@ async function start() {
     const kind = player.lastKind || 'fist', w = WEAPONS[kind], big = !!player.lastBig, R = M().rhythm;
     const skId = player.lastSkill, S = skId ? skillFor(skId, kind) : null, st = player.lastStance || stanceOf(kind, null);
     const perfect = player.lastTiming === 'perfect', [fx_, fy_] = FACING[player.facing], cx = player.x, cy = player.y - 8;
-    const reach = w.reach + 8 + (big ? 5 : 0) + (skId === 'dash' ? 8 : 0);
+    const SP = kind === 'spear' && !skId ? spearCfg() : null;                  // włócznia: pchnięcie (wąski stożek, daleko) i szeroki zamach (finisher)
+    const reach = SP ? w.reach + 8 + (big ? SP.sweepReach : 0) : w.reach + 8 + (big ? 5 : 0) + (skId === 'dash' ? 8 : 0);
+    const cosT = SP ? (big ? SP.sweepCos : SP.thrustCos) : 0.34;
     for (const e of enemies) {
       if (!e.present) continue;
       const ex = e.x, ey = e.centerY(), vx = ex - cx, vy = ey - cy, dist = Math.hypot(vx, vy) || 1;
       if (dist > reach) continue;
-      if (dist > 13 && (vx * fx_ + vy * fy_) / dist < 0.34) continue;           // poza łukiem zamachu (około ±70°)
-      const mult = (big ? 1.6 : 1) * st.dmgMul * (perfect ? 1 + R.bonus : 1) * (S ? S.dmg : 1);
+      if (dist > 13 && (vx * fx_ + vy * fy_) / dist < cosT) continue;           // poza łukiem zamachu (około ±70°, włócznia: wąsko albo szeroko)
+      let mult = (big ? 1.6 : 1) * st.dmgMul * (perfect ? 1 + R.bonus : 1) * (S ? S.dmg : 1), push = 0;
+      if (SP && big) { mult *= SP.sweepMul; push = 45; }
+      else if (SP) {                                                             // utrzymanie dystansu: koniec drzewca mocniej, przy ciele słabiej i odpycha
+        if (dist < SP.closeDist) { mult *= SP.closeMul; push = SP.closePush; }
+        else if (dist > reach * SP.tipFrom) { mult *= SP.tipMul; push = SP.tipKnock * 30; fx.cue(ex, ey - 6, 'ping'); }
+      }
       const poise = (S ? S.poise : big ? 26 : 12) * st.poiseMul * (perfect ? 1.4 : 1);
-      hitEnemy(e, { cx, cy, big, mult, poise, perfect, skill: skId, stun: skId === 'smash' ? S.stun : 0, riposte: riposteT > 0 });
+      hitEnemy(e, { cx, cy, big, mult, poise, perfect, skill: skId, stun: skId === 'smash' ? S.stun : 0, riposte: riposteT > 0, push });
     }
     if (hadRiposte) riposteT = 0;
   }
@@ -1141,7 +1198,7 @@ async function start() {
     fx.update(dt);
     const env = { enemies, player, world, worldId, darkness: time.darkness(), frozen: !!fadeDir || dying, onStrike: enemyStrike, onAlert: enemyAlert, onTell: enemyTell, onShoot: enemyShoot };
     for (const e of enemies) e.update(dt, env);
-    arrowsUpdate(dt);
+    arrowsUpdate(dt); javsUpdate(dt);
     if (!dying && !fadeDir && ensureVit(flags).hp <= 0) die();
 
     if (fadeDir) {
@@ -1305,8 +1362,8 @@ async function start() {
       // Wnętrza: stały półmrok (światło z kominka i świec), okna jak na zewnątrz
       darkness: world.indoor ? Math.max(world.indoor.ambient, time.darkness()) : Math.max(time.darkness(), weather.dim),
       nightImages: time.darkness(), dusk: world.indoor ? 0 : time.duskGlow(), lights: [...lights, ...fx.lights(), ...forge.lights(), ...farm.lights(), ...homes.flatMap((h) => h.lights())], fade,
-      sortables: [...player.sortables(), ...farm.sortables(), ...npcs.flatMap((n) => n.sortables()), ...crowd.sortables(), ...fauna.sortables(worldId), ...enemies.flatMap((e) => e.sortables()), ...arrows.flatMap((a) => a.sortables())],
-      underlay: (ctx) => { if (!world.indoor) gfx.draw(ctx, fxDt, world, weather, camX, camY, renderer.viewW, renderer.viewH, time.darkness()); for (const n of npcs) n.drawUnderlay(ctx); crowd.drawUnderlay(ctx); fauna.drawUnderlay(ctx, worldId); fx.drawGround(ctx); for (const e of enemies) e.drawUnderlay(ctx); for (const a of arrows) a.drawGround(ctx); player.drawUnderlay(ctx); fx.drawCue(ctx); },
+      sortables: [...player.sortables(), ...farm.sortables(), ...npcs.flatMap((n) => n.sortables()), ...crowd.sortables(), ...fauna.sortables(worldId), ...enemies.flatMap((e) => e.sortables()), ...arrows.flatMap((a) => a.sortables()), ...javs.flatMap((a) => a.sortables())],
+      underlay: (ctx) => { if (!world.indoor) gfx.draw(ctx, fxDt, world, weather, camX, camY, renderer.viewW, renderer.viewH, time.darkness()); for (const n of npcs) n.drawUnderlay(ctx); crowd.drawUnderlay(ctx); fauna.drawUnderlay(ctx, worldId); fx.drawGround(ctx); for (const e of enemies) e.drawUnderlay(ctx); for (const a of arrows) a.drawGround(ctx); for (const a of javs) a.drawGround(ctx); player.drawUnderlay(ctx); fx.drawCue(ctx); },
       wind: world.indoor ? null : { amp: weather.strength * weather.dir * 1.6, t: elapsed },
       effects: (ctx) => {
         fx.drawWorld(ctx);

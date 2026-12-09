@@ -13,7 +13,7 @@ export const WEAPONS = {
   knife:   { dur: 0.22, reach: 18, len: 8,  arc: [-55, 55], smear: [10, 17], head: '#ffffff', tail: '#cfe0ff', stamina: 5, blade: ['#2c2a36', '#7a8094', '#c4cada', '#f0f4fc'], grip: ['#241a1c', '#573830'] },
   sword:   { dur: 0.30, reach: 23, len: 15, arc: [-85, 75], smear: [11, 24], head: '#ffffff', tail: '#bcd0ff', stamina: 7, blade: ['#2c2a38', '#7e8296', '#c8ccd8', '#f4f6fc'], grip: ['#241a1c', '#573830'] },
   club:    { dur: 0.36, reach: 21, len: 12, arc: [-80, 60], smear: [11, 21], head: '#fff2d6', tail: '#e0b88a', stamina: 8, blade: ['#2a1a1c', '#5c3a2c', '#8a5a3c', '#b07c50'], grip: ['#241618', '#43282a'], thick: true },
-  spear:   { dur: 0.34, reach: 31, len: 27, arc: [-22, 22], smear: [16, 31], head: '#ffffff', tail: '#bcd0ff', stamina: 8, blade: ['#2c2a38', '#7e8296', '#c8ccd8', '#f4f6fc'], grip: ['#241a1c', '#573830'], shaft: ['#2e1e10', '#6e4a28', '#9a7240'], spear: true },
+  spear:   { dur: 0.34, reach: 38, len: 32, arc: [-7, 7], bigArc: [-80, 80], smear: [16, 31], head: '#ffffff', tail: '#bcd0ff', stamina: 8, blade: ['#2c2a38', '#7e8296', '#c8ccd8', '#f4f6fc'], grip: ['#241a1c', '#573830'], shaft: ['#2e1e10', '#6e4a28', '#9a7240'], spear: true },
   katana:  { dur: 0.26, reach: 25, len: 17, arc: [-80, 70], smear: [11, 25], head: '#ffffff', tail: '#cdbfff', stamina: 6, blade: ['#2a2438', '#8a8ca8', '#d8dcec', '#ffffff'], grip: ['#2a1020', '#a02838'], katana: true },
   axe:     { dur: 0.42, reach: 21, len: 14, arc: [-82, 62], smear: [10, 22], head: '#fff2d6', tail: '#e0b88a', stamina: 9, blade: ['#2c2a38', '#7e8296', '#c8ccd8', '#f4f6fc'], grip: ['#241a1c', '#573830'], shaft: ['#2e1e10', '#6e4a28', '#9a7240'], axe: true },
   cleaver: { dur: 0.46, reach: 19, len: 11, arc: [-80, 65], smear: [9, 20],  head: '#ffd8d0', tail: '#c07070', stamina: 0, blade: ['#3a3234', '#8a7a78', '#c4b0a4', '#ece0d0'], grip: ['#1e1416', '#3c2420'] },
@@ -46,11 +46,19 @@ export function silhouette(img, color) {
 // Kąt broni w czasie zamachu p (0..1): lekki zamach w tył, szybkie cięcie (ease-out), utrzymanie.
 export function angleAt(kind, p, sign, big = false) {
   const w = WEAPONS[kind], k = big ? 1.4 : 1;
-  const a0 = (sign > 0 ? w.arc[0] : w.arc[1]) * k, a1 = (sign > 0 ? w.arc[1] : w.arc[0]) * k;
+  const arc = big && w.bigArc ? w.bigArc : w.arc, kk = big && w.bigArc ? 1 : k;
+  const a0 = (sign > 0 ? arc[0] : arc[1]) * kk, a1 = (sign > 0 ? arc[1] : arc[0]) * kk;
   const back = a0 - Math.sign(a1 - a0) * 16;
   if (p < 0.24) { const u = p / 0.24; return a0 + (back - a0) * u; }
   if (p < 0.52) { const u = (p - 0.24) / 0.28, e = 1 - Math.pow(1 - u, 3); return back + (a1 - back) * e; }
   return a1;
+}
+
+// Włócznia: pchnięcie = dłoń cofa się, potem wypada do przodu (px wzdłuż kierunku). Szeroki zamach (big) bez wypadu.
+export function thrustOff(p) {
+  if (p < 0.24) return -3.5 * (p / 0.24);
+  if (p < 0.52) { const u = (p - 0.24) / 0.28; return -3.5 + 11 * (1 - Math.pow(1 - u, 3)); }
+  return 7.5 - 2.5 * Math.min(1, (p - 0.52) / 0.3);
 }
 
 // Piksele łuku smugi: [{x, y, t}] od ogona (t=0) do czoła (t=1), sylwetka półksiężyca
@@ -76,6 +84,17 @@ function smearPixels(kind, facing, p, sign, cx, cy, big) {
 
 function drawSmear(ctx, kind, facing, p, sign, cx, cy, big) {
   if (p < 0.27 || p > 0.74) return;
+  if (kind === 'spear' && !big) {                                          // pchnięcie: prosta smuga wzdłuż drzewca
+    const th = FACE[facing] * Math.PI / 180, dx = Math.cos(th), dy = Math.sin(th) * 0.9, f = p < 0.52 ? 1 : p < 0.6 ? 0.6 : 0.3, W = WEAPONS.spear;
+    const r1 = 11 + W.len + thrustOff(p) - 3;
+    for (let r = 13; r <= r1; r += 0.5) {
+      const t = (r - 13) / (r1 - 13 || 1);
+      ctx.globalAlpha = f * (0.25 + 0.6 * t); ctx.fillStyle = t > 0.8 ? '#ffffff' : '#bcd0ff';
+      ctx.fillRect(Math.round(cx + dx * r + dy * 2.2), Math.round(cy + dy * r - dx * 2.2), 1, 1);
+      ctx.fillRect(Math.round(cx + dx * r - dy * 2.2), Math.round(cy + dy * r + dx * 2.2), 1, 1);
+    }
+    ctx.globalAlpha = 1; return;
+  }
   const fade = p < 0.52 ? 1 : p < 0.6 ? 0.66 : 0.33;
   const w = WEAPONS[kind], head = big ? '#fff4b8' : w.head, tail = big ? '#ff9a3c' : w.tail;
   const pix = smearPixels(kind, facing, p, sign, cx, cy, big);
@@ -95,7 +114,8 @@ function drawWeapon(ctx, kind, facing, p, sign, cx, cy, big) {
   const w = WEAPONS[kind];
   if (!w.len) return;
   const th = (FACE[facing] + angleAt(kind, p, sign, big)) * Math.PI / 180;
-  const dx = Math.cos(th), dy = Math.sin(th) * 0.9, nx = -dy, ny = dx;     // normalna do klingi
+  const dx = Math.cos(th), dy = Math.sin(th) * 0.9, nx = -dy, ny = dx;
+  if (w.spear && !big) { const o = thrustOff(p); cx += dx * o; cy += dy * o; }     // normalna do klingi
   const lightSide = (nx + ny) < 0 ? 1 : -1;                                   // po której stronie jest światło
   const put = (x, y, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), 1, 1); };
   for (let r = 0; r <= 4; r += 0.5) put(cx + dx * r, cy + dy * r, w.grip[r > 2 ? 1 : 0]);               // rękojeść

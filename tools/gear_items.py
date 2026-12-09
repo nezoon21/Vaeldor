@@ -18,6 +18,7 @@ LOOKS = {
     'oak_club': {'mods': ['C_club'], 'mats': {'lacq': 'e_wood'}},
     'war_axe': {'mods': ['C_axe'], 'mats': {'lacq': 'e_wood'}},
     'hunting_spear': {'mods': ['C_spear'], 'mats': {'lacq': 'e_wood'}},
+    'boar_spear': {'mods': ['C_spear'], 'mats': {'lacq': 'e_wood'}},
 }
 # Zestaw czarnego rycerza (wizja Anthony'ego): ciężka zbroja A + katana. Nie ma go w sklepach (łup / nagroda / kuźnia później).
 BLACK = {

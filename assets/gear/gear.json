@@ -636,11 +636,31 @@
   "C_mask",
   "C_round",
   "C_spear",
+  "R_bd_goatee",
+  "R_bd_long",
+  "R_bd_mustache",
+  "R_bd_short",
+  "R_bd_stubble",
   "R_durg_beard",
   "R_elf_ears",
   "R_gharn_tusks",
   "R_gnurk_ears",
-  "R_mirri_curls"
+  "R_hs_bald",
+  "R_hs_bob",
+  "R_hs_braid",
+  "R_hs_crest",
+  "R_hs_knot",
+  "R_hs_long",
+  "R_hs_pigtails",
+  "R_hs_pony",
+  "R_hs_spiky",
+  "R_hs_undercut",
+  "R_mirri_curls",
+  "R_sc_brow",
+  "R_sc_cheek",
+  "R_sc_claw",
+  "R_sc_eye",
+  "R_sc_lip"
  ],
  "mods": {
   "A_cloak": {
@@ -851,6 +871,46 @@
     "void": "void"
    }
   },
+  "R_bd_goatee": {
+   "layer": 5,
+   "weapon": false,
+   "mats": {
+    "fur": "fur",
+    "void": "void"
+   }
+  },
+  "R_bd_long": {
+   "layer": 5,
+   "weapon": false,
+   "mats": {
+    "fur": "fur",
+    "void": "void"
+   }
+  },
+  "R_bd_mustache": {
+   "layer": 5,
+   "weapon": false,
+   "mats": {
+    "fur": "fur",
+    "void": "void"
+   }
+  },
+  "R_bd_short": {
+   "layer": 5,
+   "weapon": false,
+   "mats": {
+    "fur": "fur",
+    "void": "void"
+   }
+  },
+  "R_bd_stubble": {
+   "layer": 5,
+   "weapon": false,
+   "mats": {
+    "fur": "fur",
+    "void": "void"
+   }
+  },
   "R_durg_beard": {
    "layer": 5,
    "weapon": false,
@@ -883,7 +943,127 @@
     "void": "void"
    }
   },
+  "R_hs_bald": {
+   "layer": 5,
+   "weapon": false,
+   "mats": {
+    "fur": "fur",
+    "void": "void"
+   }
+  },
+  "R_hs_bob": {
+   "layer": 5,
+   "weapon": false,
+   "mats": {
+    "fur": "fur",
+    "void": "void"
+   }
+  },
+  "R_hs_braid": {
+   "layer": 5,
+   "weapon": false,
+   "mats": {
+    "fur": "fur",
+    "void": "void"
+   }
+  },
+  "R_hs_crest": {
+   "layer": 5,
+   "weapon": false,
+   "mats": {
+    "fur": "fur",
+    "void": "void"
+   }
+  },
+  "R_hs_knot": {
+   "layer": 5,
+   "weapon": false,
+   "mats": {
+    "fur": "fur",
+    "void": "void"
+   }
+  },
+  "R_hs_long": {
+   "layer": 5,
+   "weapon": false,
+   "mats": {
+    "fur": "fur",
+    "void": "void"
+   }
+  },
+  "R_hs_pigtails": {
+   "layer": 5,
+   "weapon": false,
+   "mats": {
+    "fur": "fur",
+    "void": "void"
+   }
+  },
+  "R_hs_pony": {
+   "layer": 5,
+   "weapon": false,
+   "mats": {
+    "fur": "fur",
+    "void": "void"
+   }
+  },
+  "R_hs_spiky": {
+   "layer": 5,
+   "weapon": false,
+   "mats": {
+    "fur": "fur",
+    "void": "void"
+   }
+  },
+  "R_hs_undercut": {
+   "layer": 5,
+   "weapon": false,
+   "mats": {
+    "fur": "fur",
+    "void": "void"
+   }
+  },
   "R_mirri_curls": {
+   "layer": 5,
+   "weapon": false,
+   "mats": {
+    "fur": "fur",
+    "void": "void"
+   }
+  },
+  "R_sc_brow": {
+   "layer": 5,
+   "weapon": false,
+   "mats": {
+    "fur": "fur",
+    "void": "void"
+   }
+  },
+  "R_sc_cheek": {
+   "layer": 5,
+   "weapon": false,
+   "mats": {
+    "fur": "fur",
+    "void": "void"
+   }
+  },
+  "R_sc_claw": {
+   "layer": 5,
+   "weapon": false,
+   "mats": {
+    "fur": "fur",
+    "void": "void"
+   }
+  },
+  "R_sc_eye": {
+   "layer": 5,
+   "weapon": false,
+   "mats": {
+    "fur": "fur",
+    "void": "void"
+   }
+  },
+  "R_sc_lip": {
    "layer": 5,
    "weapon": false,
    "mats": {

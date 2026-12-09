@@ -2,7 +2,7 @@
 // Generuje tools/art/export_gear.py. Klatki bohatera (canvasy w assets.hero) są przerysowywane w miejscu, więc reszta gry nic nie wie.
 // Wygląd z przedmiotu (data/items.json -> look): { mods: ['A_helm'], mats: { metal: 'blacksteel' }, body: { shirt: 'gamb' } }.
 
-const SHEETS = ['hero', 'attack', 'extra'];
+const SHEETS = ['hero', 'attack', 'extra', 'sit'];
 
 function loadImage(src) {
   return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error(src)); i.src = src; });
@@ -46,7 +46,7 @@ export class Gear {
   async need(id) {                                      // nakładki modułu wczytywane na żądanie
     if (this.mods[id]) return this.mods[id];
     const o = {};
-    await Promise.all(SHEETS.map(async (s) => { o[s] = pixels(await loadImage(`${this.dir}${id}_${s}.png`)); }));
+    await Promise.all(SHEETS.map(async (s) => { o[s] = await loadImage(`${this.dir}${id}_${s}.png`).then(pixels).catch(() => null); }));   // brak pliku (np. zbroja w pozie siedzącej) = bez nakładki
     return (this.mods[id] = o);
   }
 
@@ -84,10 +84,12 @@ export class Gear {
       }
       for (const m of mods) {
         if (m.weapon && s === 'attack') continue;       // w ataku broń rysuje combat_fx
+        if (!this.mods[m.id][s]) continue;
         const ov = this.mods[m.id][s].data, rm = {};
         for (const [mat, id] of Object.entries(M)) rm[id] = this.ramp((m.mats && m.mats[mat]) || (this.meta.mods[m.id].mats[mat]) || 'steel');
         for (let i = 0; i < o.length; i += 4) {
           if (!ov[i + 3]) continue;
+          if (ov[i] === 250) { o[i + 3] = 0; continue; }       // moduł zdejmuje piksel ciała (łysina)
           const rp = rm[ov[i]]; if (!rp) continue;
           const c = rp[Math.min(ov[i + 1], rp.length - 1)];
           o[i] = c[0]; o[i + 1] = c[1]; o[i + 2] = c[2]; o[i + 3] = 255;
@@ -117,7 +119,7 @@ export function lookOf(equip, items, app) {
     if (app.hair) look.body.hair = app.hair;
     if (app.shirt) { look.body.shirt = app.shirt; look.body.sleeve = app.shirt; }
     if (app.pants) look.body.pants = app.pants;
-    for (const id of app.mods || []) look.mods.push({ id, mats: { skin: app.skin, hair: app.hair, hand: app.skin } });   // moduły rasowe (uszy, kły, broda)
+    for (const id of app.mods || []) look.mods.push({ id, mats: { skin: app.skin, hair: app.hair, hand: app.skin, gold: 'e_gold', ...(/^R_(bd_|durg_beard)/.test(id) ? { fur: app.beard || app.hair } : {}) } });   // moduły rasowe (uszy, kły, broda)
   }
   for (const id of Object.values(equip || {})) {
     const l = id && items[id] && items[id].look;

@@ -101,6 +101,8 @@ export class Npc {
     if (!A || !A[anim]) anim = 'idle';
     if (anim !== this.anim) { this.anim = anim; this.animTime = 0; }
     if (this.react && !slot.cycle && !slot.fixed && slot.anim !== 'sit' && slot.anim !== 'sleep' && !slot.walk) { facing = Math.abs(dx) > Math.abs(dy) * 1.2 ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down'); }
+    // po obrocie do gracza bieżąca animacja może nie istnieć w nowym kierunku -> idle
+    { const A2 = this.gfx.anims[facing]; if (!A2 || !A2[anim]) { anim = 'idle'; this.anim = anim; this.animTime = 0; } }
     this.facing = facing;
     this.sway = slot.sway ? Math.round(Math.sin(this.cyc * 0.9 + this.animTime * 0.3) * 1.2) : 0;
     if (slot.sway) this.cyc += dt;
@@ -166,9 +168,12 @@ export class Npc {
   }
 
   frame() {
-    const list = this.gfx.anims[this.facing][this.anim];
-    const i = Math.floor(this.animTime / FRAME_TIME[this.anim]);
-    return list[this.anim === 'drink' ? Math.min(i, list.length - 1) : i % list.length];
+    const set = this.gfx.anims[this.facing] || this.gfx.anims.down;
+    let anim = this.anim;
+    let list = set[anim];
+    if (!list || !list.length) { anim = 'idle'; list = set.idle || this.gfx.anims.down.idle; }
+    const i = Math.floor(this.animTime / (FRAME_TIME[anim] || 0.2));
+    return list[anim === 'drink' ? Math.min(i, list.length - 1) : i % list.length];
   }
 
   sortables() {
