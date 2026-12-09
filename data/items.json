@@ -1,5 +1,5 @@
 {
- "_info": "Przedmioty: value = bazowa cena w srebrnikach (sr). cat: food, goods, material, weapon, quest. Opisy i nazwy w i18n (item.<id>, item.<id>.d). use: {hp,mana,sta} = efekt użycia z szybkiego slotu (klawisze 1-5).",
+ "_info": "Przedmioty: value = bazowa cena w srebrnikach (sr). cat: food, goods, material, weapon, quest. Opisy i nazwy w i18n (item.<id>, item.<id>.d). use: {hp,mana,sta} = efekt użycia z szybkiego slotu (klawisze 1-5). Ekwipunek: wtype, hands (1|2), sockets (gniazda na kamienie), gem {elem,power} dla cat gem, slot 'ring' = ring1/ring2.",
  "bread": {
   "cat": "food",
   "value": 3,
@@ -73,7 +73,14 @@
   "value": 22,
   "slot": "weapon",
   "atk": 3,
-  "w": 0.8
+  "w": 0.8,
+  "wtype": "dagger",
+  "hands": 1,
+  "look": {
+   "mods": [
+    "C_dagger"
+   ]
+  }
  },
  "medallion": {
   "cat": "quest",
@@ -91,14 +98,32 @@
   "slot": "weapon",
   "atk": 6,
   "w": 2.4,
-  "stock": 2
+  "stock": 2,
+  "wtype": "sword",
+  "hands": 1,
+  "sockets": 1,
+  "look": {
+   "mods": [
+    "B_sword"
+   ]
+  }
  },
  "oak_club": {
   "cat": "weapon",
   "value": 20,
   "slot": "weapon",
   "atk": 4,
-  "w": 3
+  "w": 3,
+  "wtype": "mace",
+  "hands": 1,
+  "look": {
+   "mods": [
+    "C_club"
+   ],
+   "mats": {
+    "lacq": "e_wood"
+   }
+  }
  },
  "wooden_shield": {
   "cat": "armor",
@@ -106,14 +131,28 @@
   "slot": "offhand",
   "def": 3,
   "w": 2.6,
-  "stock": 2
+  "stock": 2,
+  "look": {
+   "mods": [
+    "C_round"
+   ],
+   "mats": {
+    "lacq": "e_wood",
+    "metal": "e_iron"
+   }
+  }
  },
  "leather_cap": {
   "cat": "armor",
   "value": 14,
   "slot": "head",
   "def": 1,
-  "w": 0.5
+  "w": 0.5,
+  "look": {
+   "mods": [
+    "C_cap"
+   ]
+  }
  },
  "iron_cap": {
   "cat": "armor",
@@ -123,6 +162,11 @@
   "w": 1.4,
   "bonus": {
    "con": 1
+  },
+  "look": {
+   "mods": [
+    "C_kettle"
+   ]
   }
  },
  "linen_shirt": {
@@ -137,7 +181,12 @@
   "value": 38,
   "slot": "chest",
   "def": 3,
-  "w": 3.2
+  "w": 3.2,
+  "look": {
+   "mods": [
+    "B_vest"
+   ]
+  }
  },
  "wool_trousers": {
   "cat": "armor",
@@ -221,35 +270,68 @@
   "slot": "weapon",
   "atk": 5,
   "w": 0.9,
-  "swing": "knife"
+  "swing": "knife",
+  "look": {
+   "mods": [
+    "C_dagger"
+   ]
+  }
  },
  "iron_sword": {
   "cat": "weapon",
   "value": 118,
   "slot": "weapon",
   "atk": 8,
-  "w": 2.2
+  "w": 2.2,
+  "look": {
+   "mods": [
+    "B_sword"
+   ]
+  }
  },
  "war_axe": {
   "cat": "weapon",
   "value": 132,
   "slot": "weapon",
   "atk": 9,
-  "w": 3.4
+  "w": 3.4,
+  "look": {
+   "mods": [
+    "C_axe"
+   ],
+   "mats": {
+    "lacq": "e_wood"
+   }
+  },
+  "swing": "axe"
  },
  "chain_vest": {
   "cat": "armor",
   "value": 145,
   "slot": "chest",
   "def": 5,
-  "w": 6.5
+  "w": 6.5,
+  "look": {
+   "mods": [
+    "C_mail"
+   ]
+  }
  },
  "iron_shield": {
   "cat": "armor",
   "value": 92,
   "slot": "offhand",
   "def": 4,
-  "w": 3.6
+  "w": 3.6,
+  "look": {
+   "mods": [
+    "C_round"
+   ],
+   "mats": {
+    "lacq": "steel",
+    "metal": "e_iron"
+   }
+  }
  },
  "potato": {
   "cat": "food",
@@ -432,5 +514,264 @@
    "winter": "out"
   },
   "stock": 6
+ },
+ "leather_gloves": {
+  "cat": "armor",
+  "value": 18,
+  "slot": "hands",
+  "def": 1,
+  "w": 0.4,
+  "stock": 2,
+  "look": {
+   "mods": [
+    "B_bracers"
+   ],
+   "body": {
+    "hand": "leather2"
+   }
+  }
+ },
+ "traveler_cloak": {
+  "cat": "armor",
+  "value": 40,
+  "slot": "cloak",
+  "def": 1,
+  "w": 1.1,
+  "bonus": {
+   "per": 1
+  },
+  "stock": 1,
+  "look": {
+   "mods": [
+    "B_mantle"
+   ]
+  }
+ },
+ "leather_belt": {
+  "cat": "armor",
+  "value": 12,
+  "slot": "belt",
+  "def": 0,
+  "w": 0.4,
+  "bonus": {
+   "str": 1
+  },
+  "stock": 2
+ },
+ "silver_ring": {
+  "cat": "jewel",
+  "value": 64,
+  "slot": "ring",
+  "w": 0.1,
+  "bonus": {
+   "luck": 1,
+   "int": 1
+  },
+  "stock": 1
+ },
+ "hunting_spear": {
+  "cat": "weapon",
+  "value": 48,
+  "slot": "weapon",
+  "wtype": "spear",
+  "swing": "spear",
+  "stance": "reach",
+  "hands": 2,
+  "atk": 7,
+  "w": 3.1,
+  "sockets": 1,
+  "stock": 1,
+  "look": {
+   "mods": [
+    "C_spear"
+   ],
+   "mats": {
+    "lacq": "e_wood"
+   }
+  }
+ },
+ "ember_shard": {
+  "cat": "gem",
+  "value": 40,
+  "w": 0.1,
+  "gem": {
+   "elem": "fire",
+   "power": 2
+  },
+  "stock": 2
+ },
+ "frost_shard": {
+  "cat": "gem",
+  "value": 40,
+  "w": 0.1,
+  "gem": {
+   "elem": "frost",
+   "power": 2
+  },
+  "stock": 2
+ },
+ "storm_shard": {
+  "cat": "gem",
+  "value": 46,
+  "w": 0.1,
+  "gem": {
+   "elem": "storm",
+   "power": 2
+  }
+ },
+ "lockpick": {
+  "cat": "goods",
+  "value": 10,
+  "w": 0.1
+ },
+ "mask": {
+  "cat": "armor",
+  "value": 30,
+  "slot": "head",
+  "def": 0,
+  "w": 0.2,
+  "disguise": true,
+  "look": {
+   "mods": [
+    "C_mask"
+   ],
+   "mats": {
+    "cloth": "nightcloth"
+   }
+  }
+ },
+ "thief_hood": {
+  "cat": "armor",
+  "value": 48,
+  "slot": "head",
+  "def": 1,
+  "w": 0.5,
+  "disguise": true,
+  "bonus": {
+   "dex": 1
+  },
+  "look": {
+   "mods": [
+    "B_hood"
+   ],
+   "mats": {
+    "cloth": "leather2",
+    "cloth2": "leather2"
+   }
+  }
+ },
+ "black_helm": {
+  "cat": "armor",
+  "value": 420,
+  "slot": "head",
+  "def": 4,
+  "w": 2.6,
+  "bonus": {
+   "con": 1
+  },
+  "look": {
+   "mods": [
+    "A_helm"
+   ]
+  }
+ },
+ "black_plate": {
+  "cat": "armor",
+  "value": 780,
+  "slot": "chest",
+  "def": 11,
+  "w": 12,
+  "bonus": {
+   "str": 1
+  },
+  "look": {
+   "mods": [
+    "A_plate"
+   ],
+   "body": {
+    "shirt": "gamb",
+    "sleeve": "gamb"
+   }
+  }
+ },
+ "black_greaves": {
+  "cat": "armor",
+  "value": 260,
+  "slot": "legs",
+  "def": 4,
+  "w": 4,
+  "look": {
+   "body": {
+    "pants": "darkpants"
+   }
+  }
+ },
+ "black_boots": {
+  "cat": "armor",
+  "value": 180,
+  "slot": "boots",
+  "def": 3,
+  "w": 2.4,
+  "look": {
+   "body": {
+    "boot": "darkboot"
+   }
+  }
+ },
+ "black_gauntlets": {
+  "cat": "armor",
+  "value": 210,
+  "slot": "hands",
+  "def": 3,
+  "w": 1.6,
+  "look": {
+   "body": {
+    "hand": "blacksteel"
+   }
+  }
+ },
+ "black_cloak": {
+  "cat": "armor",
+  "value": 300,
+  "slot": "cloak",
+  "def": 2,
+  "w": 1.8,
+  "look": {
+   "mods": [
+    "A_cloak"
+   ]
+  }
+ },
+ "katana": {
+  "cat": "weapon",
+  "value": 640,
+  "slot": "weapon",
+  "wtype": "sword",
+  "hands": 1,
+  "atk": 11,
+  "w": 1.6,
+  "sockets": 1,
+  "look": {
+   "mods": [
+    "A_katana"
+   ]
+  },
+  "swing": "katana"
+ },
+ "worn_katana": {
+  "cat": "weapon",
+  "value": 90,
+  "slot": "weapon",
+  "wtype": "sword",
+  "hands": 1,
+  "atk": 5,
+  "w": 1.8,
+  "sockets": 0,
+  "look": {
+   "mods": [
+    "A_katana"
+   ]
+  },
+  "swing": "katana"
  }
 }

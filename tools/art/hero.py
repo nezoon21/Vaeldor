@@ -34,8 +34,27 @@ MAT = {
     'sheath': (LTH, 1, 3),
 }
 
+# --- warstwy sprzetu (gear.py): NAKED = nagie cialo w bieliznie (koszula, spodnie, buty) bez peleryny, naramiennikow i miecza,
+# MODS = lista funkcji (c, g) dorysowujacych modul sprzetu do tego samego Canvas (g = geometria pozy)
+LINEN = [(40, 30, 38, 255), (84, 70, 80, 255), (136, 118, 114, 255), (184, 168, 150, 255), (220, 206, 180, 255)]
+MAT['shirt'] = (LINEN, 1, 4)
+MAT['sleeve'] = (LINEN, 1, 4)
+MAT['hand'] = (SKIN, 2, 4)
+ALIAS = {'tunic': 'shirt', 'cloak': 'sleeve'}
+NAKED = False
+MODS = []
+LAST = {}      # po render(): 'mat' (nazwa materialu na piksel) i 'idx' (indeks w rampie) ostatniej klatki
+
+
+def _run_mods(c, g):
+    c.g = g
+    for f in MODS:
+        f(c, g)
+
+
 YY, XX = np.mgrid[0:H, 0:W]
 PX, PY = XX + .5, YY + .5
+FWD = [lambda x, y: (x, y)]    # (x, y) modelu -> piksel wyjscia; ustawia bodies.py (ciala ras)
 
 
 class Canvas:
@@ -130,7 +149,9 @@ def body_front(c, b, arm_l, arm_r, legs, back=False, run=False, arm_pos=None, ar
     flare = 1.0 if run else 0.0
     cl = [(6.5, 16 + b), (17.5, 16 + b), (19.5 + flare, 33), (4.5 - flare, 33)]
     m, v = poly(cl)
-    if back:
+    if NAKED:
+        pass
+    elif back:
         c.draw(m, 'cloak', folds(v, 3.4, .2) - .12 * (PY > 30), 6)
     else:
         c.draw(m, 'cloak', v - .25, 0)
@@ -163,6 +184,7 @@ def body_front(c, b, arm_l, arm_r, legs, back=False, run=False, arm_pos=None, ar
         m, v = ellipsoid(15.2, 27.3 + b, 1.5, 1.7)
         c.draw(m, 'sheath', v, 3.4)
     # rece (rekawy w kolorze peleryny, ktora opada na ramiona) i dlonie
+    hpos = []
     for sx, d, sgn in ((6.6, arm_l, -1), (17.4, arm_r, 1)):
         hx, hy = sx + sgn * .9, 26 + b + d
         if arm_pos is not None and sgn == 1:
@@ -173,12 +195,15 @@ def body_front(c, b, arm_l, arm_r, legs, back=False, run=False, arm_pos=None, ar
         zc = 2 if back else 4
         c.draw(m, 'cloak', v, zc + (6 if back else 0))
         m, v = ellipsoid(hx, hy, 1.55, 1.6)
-        c.draw(m, 'skin', v, zc + 6.1 if back else zc + .1)
+        c.draw(m, 'hand', v, zc + 6.1 if back else zc + .1)
+        hpos.append((hx, hy))
     # naramienniki
-    for sx in (7.2, 16.8):
+    for sx in (7.2, 16.8) if not NAKED else ():
         m, v = ellipsoid(sx, 17.4 + b, 2.3, 1.9)
         c.draw(m, 'iron', v, 12 if back else 5)
-    if arm_pos is not None and not sheath:
+    if NAKED:
+        pass
+    elif arm_pos is not None and not sheath:
         pass                                  # miecz jest w dloni: brak pochwy na plecach
     elif back:
         # pochwa miecza po skosie przez plecy i rekojesc nad prawym ramieniem
@@ -204,10 +229,13 @@ def body_front(c, b, arm_l, arm_r, legs, back=False, run=False, arm_pos=None, ar
     m, v = rect(10, 13 + b, 14, 17 + b)
     c.draw(m, 'skin', v - .3, 2.5 if not back else 7)
     head_front(c, b, back)
+    _run_mods(c, dict(view='back' if back else 'front', b=b, hands=hpos, legs=list(legs), run=run, armed=arm_pos is not None))
 
 
 def head_front(c, b, back):
-    P = lambda x, y, mat, v: (c.mat.__setitem__((y + b, x), mat), c.val.__setitem__((y + b, x), v))
+    def P(x, y, mat, v):
+        x, y = FWD[0](x, y + b)
+        c.mat[y, x] = mat; c.val[y, x] = v
     if not back:
         m, v = ellipsoid(12, 10.6 + b, 4.9, 5.1)
         c.draw(m, 'skin', v + .12, 8)
@@ -251,7 +279,9 @@ def body_side(c, b, ph, run=False, lean_px=None, arm=None, stance=None, flare=0.
     # peleryna z tylu (po lewej), faluje
     tail = 4.0 - (1.5 if run else .6) * abs(s) - (2.2 if run else 0) - flare
     m, v = poly([(9.5 + lean, 15.5 + b), (13.5 + lean, 16 + b), (12.5, 32), (tail, 33 - (2 if run else 0)), (7.0 + lean * .5, 19 + b)])
-    c.draw(m, 'cloak', folds(v, 3, .1) - .2, 0)
+    if not NAKED:
+        c.draw(m, 'cloak', folds(v, 3, .1) - .2, 0)
+    feet = []
     # nogi: dalsza (ciemniejsza) i blizsza
     for k, sign, z, dark in ((0, -1, 1, .22), (1, 1, 4, 0)):
         off = sign * s * stride
@@ -259,6 +289,7 @@ def body_side(c, b, ph, run=False, lean_px=None, arm=None, stance=None, flare=0.
         if stance:
             off, lift = stance[0 if k == 0 else 1], (lifts[k] if lifts else 0)
         fx, fy = hipx + off, 37 - lift
+        feet.append((fx, fy))
         m, v = capsule(hipx, hipy, fx, fy - 1, 2.0, 1.8)
         c.draw(m, 'pants', v, z, dark)
         m, v = capsule(fx - .6, fy, fx + 1.6, fy + .6, 1.6, 1.3)
@@ -283,7 +314,7 @@ def body_side(c, b, ph, run=False, lean_px=None, arm=None, stance=None, flare=0.
     m, v = rect(14.2 + lean, 23.6 + b, 15.8 + lean, 26.4 + b)
     c.draw(m, 'gold', v, 3.3)
     # pochwa miecza po skosie na plecach, rekojesc nad lewym ramieniem
-    if not arm or sheath:
+    if (not arm or sheath) and not NAKED:
         m, v = capsule(10.4 + lean, 7.5 + b, 9.0 + lean, 13 + b, .85)
         c.draw(m, 'iron', v, 2.7)
         m, v = capsule(7.2 + lean, 12.6 + b, 11.0 + lean, 13.6 + b, .8)
@@ -302,9 +333,10 @@ def body_side(c, b, ph, run=False, lean_px=None, arm=None, stance=None, flare=0.
     if not arm:
         hx, hy = sx + 9.2 * math.sin(a), sy + 9.2 * math.cos(a) - .5
     m, v = ellipsoid(hx, hy, 1.5, 1.6)
-    c.draw(m, 'skin', v, az + .1)
-    m, v = ellipsoid(11.5 + lean, 17.6 + b, 2.8, 2.3)
-    c.draw(m, 'iron', v, 7)
+    c.draw(m, 'hand', v, az + .1)
+    if not NAKED:
+        m, v = ellipsoid(11.5 + lean, 17.6 + b, 2.8, 2.3)
+        c.draw(m, 'iron', v, 7)
     # szyja i glowa z profilu
     m, v = rect(10.5 + lean, 13 + b, 14 + lean, 17 + b)
     c.draw(m, 'skin', v - .3, 2.5)
@@ -317,19 +349,24 @@ def body_side(c, b, ph, run=False, lean_px=None, arm=None, stance=None, flare=0.
     keep = (PY < 6.8 + b) | (PX < hx0 - .3) | ((PY < 8.2 + b) & (PX < hx0 + 3.6))
     m = hm & keep & (PY < 14.6 + b)
     c.draw(m, 'hair', folds(hv, 2.4, .14) + .12 * (PY < 6 + b), 9)
-    P = lambda x, y, mat, v: (c.mat.__setitem__((y + b, x + lean), mat), c.val.__setitem__((y + b, x + lean), v))
+    def P(x, y, mat, v):
+        x, y = FWD[0](x + lean, y + b)
+        if not (0 <= x < c.mat.shape[1] and 0 <= y < c.mat.shape[0]): return
+        c.mat[y, x] = mat; c.val[y, x] = v
     P(15, 9, 'hair', .1); P(16, 9, 'hair', .05)
     P(15, 10, 'hair', 0); P(15, 11, 'hair', 0)
     P(16, 14, 'skin', .0)
     P(12, 10, 'skin', .25); P(12, 11, 'skin', .1); P(13, 11, 'skin', .35)   # ucho
     P(17, 12, 'skin', .1)
+    _run_mods(c, dict(view='side', b=b, lean=lean, hand=(hx, hy), sh=(sx, sy), feet=feet, hx0=hx0, run=run, armed=bool(arm)))
 
 
 # ---------------------------------------------------------------- rasteryzacja
 
 def render(c):
     img = canvas(W, H)
-    mats = c.mat
+    mats = np.array([[(ALIAS.get(n, n) if NAKED else n) for n in row] for row in c.mat], dtype=object)
+    idx = np.full((H, W), -1, dtype=int)
     for y in range(H):
         for x in range(W):
             mname = mats[y, x]
@@ -341,8 +378,10 @@ def render(c):
             if f - i > BAYER4[y % 4, x % 4] * .9 + .05 and i < hi:
                 i += 1
             img[y, x] = rmp[max(lo, min(hi, i))]
+            idx[y, x] = max(lo, min(hi, i))
     # kontur wewnetrzny: tam gdzie czesc z przodu styka sie z czescia z tylu, tylna ciemnieje
     out = img.copy()
+    omat = mats.copy()
     for y in range(H):
         for x in range(W):
             if not mats[y, x]:
@@ -351,14 +390,18 @@ def render(c):
                 nx, ny = x + dx, y + dy
                 if 0 <= nx < W and 0 <= ny < H and mats[ny, nx] and c.part[ny, nx] != c.part[y, x] \
                         and c.z[ny, nx] > c.z[y, x] + .5 and mats[ny, nx] != mats[y, x] \
-                        and not (mats[ny, nx] == 'skin' and ny > 20):   # dlon nie wycina ciemnej dziury w tunice
+                        and not (mats[ny, nx] in ('skin', 'hand') and ny > 20):   # dlon nie wycina ciemnej dziury w tunice
                     rmp, lo, hi = MAT[mats[y, x]]
-                    out[y, x] = rmp[max(0, lo - 1)] if mats[y, x] != 'skin' else rmp[1]
+                    k = max(0, lo - 1) if mats[y, x] not in ('skin', 'hand') else 1
+                    out[y, x] = rmp[k]
+                    idx[y, x] = k
                     break
     img = out
     # obrys zewnetrzny selektywny: ciemny kolor rampy, po stronie swiatla o stopien jasniejszy
     a = img[:, :, 3] > 0
     out = img.copy()
+    omat = np.full((H, W), '', dtype=object)
+    omat[a] = mats[a]
     for y in range(H):
         for x in range(W):
             if a[y, x]:
@@ -369,11 +412,14 @@ def render(c):
                 if 0 <= nx < W and 0 <= ny < H and a[ny, nx]:
                     rmp = MAT[mats[ny, nx]][0]
                     lit_side = dx > 0 or dy > 0       # piksel obrysu na lewo/nad bryla
-                    col = rmp[1] if (lit_side and mats[ny, nx] not in ('pants', 'boot')) else rmp[0]
+                    k = 1 if (lit_side and mats[ny, nx] not in ('pants', 'boot')) else 0
+                    col = rmp[k]
                     if best is None or sum(col[:3]) < sum(best[:3]):
-                        best = col
+                        best = col; bk = (mats[ny, nx], k)
             if best is not None:
                 out[y, x] = best
+                omat[y, x] = bk[0]; idx[y, x] = bk[1]
+    LAST['mat'] = omat; LAST['idx'] = idx
     return out
 
 

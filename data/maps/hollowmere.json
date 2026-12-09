@@ -294,7 +294,7 @@
    "name": "obj.lamp"
   },
   {
-   "sprite": "lamp",
+   "sprite": "pa_torch",
    "at": [
     90,
     364
@@ -302,7 +302,7 @@
    "name": "obj.lamp"
   },
   {
-   "sprite": "lamp",
+   "sprite": "pa_torch",
    "at": [
     90,
     432
@@ -310,7 +310,7 @@
    "name": "obj.lamp"
   },
   {
-   "sprite": "lamp",
+   "sprite": "pa_torch",
    "at": [
     894,
     364
@@ -318,7 +318,7 @@
    "name": "obj.lamp"
   },
   {
-   "sprite": "lamp",
+   "sprite": "pa_torch",
    "at": [
     894,
     432
@@ -369,21 +369,21 @@
    ]
   },
   {
-   "sprite": "crate",
+   "sprite": "pa_crate_veg",
    "at": [
     440,
     350
    ]
   },
   {
-   "sprite": "barrel",
+   "sprite": "pa_barrel_rope",
    "at": [
     426,
     353
    ]
   },
   {
-   "sprite": "barrel",
+   "sprite": "pa_barrel_rain",
    "at": [
     722,
     350
@@ -404,7 +404,7 @@
    ]
   },
   {
-   "sprite": "crate",
+   "sprite": "pa_crate_stack",
    "at": [
     470,
     604
@@ -1931,14 +1931,14 @@
    "text": "text.cart"
   },
   {
-   "sprite": "barrel",
+   "sprite": "pa_barrel_apples",
    "at": [
     736,
     486
    ]
   },
   {
-   "sprite": "crate",
+   "sprite": "pa_basket",
    "at": [
     866,
     474
@@ -2676,6 +2676,896 @@
     644
    ],
    "name": "obj.lamp"
+  },
+  {
+   "sprite": "fence_h",
+   "at": [
+    600,
+    592
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_h",
+   "at": [
+    600,
+    656
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_h",
+   "at": [
+    616,
+    592
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_h",
+   "at": [
+    616,
+    656
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_h",
+   "at": [
+    632,
+    592
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_h",
+   "at": [
+    632,
+    656
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_h",
+   "at": [
+    648,
+    592
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_h",
+   "at": [
+    648,
+    656
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_h",
+   "at": [
+    664,
+    592
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_h",
+   "at": [
+    664,
+    656
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_v",
+   "at": [
+    592,
+    608
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_v",
+   "at": [
+    672,
+    608
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_v",
+   "at": [
+    592,
+    624
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_v",
+   "at": [
+    672,
+    624
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_v",
+   "at": [
+    592,
+    640
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_v",
+   "at": [
+    672,
+    640
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "pen_coop",
+   "at": [
+    632,
+    616
+   ],
+   "pen": true
+  },
+  {
+   "sprite": "pen_trough",
+   "at": [
+    656,
+    640
+   ],
+   "pen": true
+  },
+  {
+   "sprite": "fence_h",
+   "at": [
+    696,
+    592
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_h",
+   "at": [
+    696,
+    656
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_h",
+   "at": [
+    712,
+    592
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_h",
+   "at": [
+    712,
+    656
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_h",
+   "at": [
+    728,
+    592
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_h",
+   "at": [
+    728,
+    656
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_h",
+   "at": [
+    744,
+    592
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_h",
+   "at": [
+    744,
+    656
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_v",
+   "at": [
+    688,
+    608
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_v",
+   "at": [
+    752,
+    608
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_v",
+   "at": [
+    688,
+    624
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_v",
+   "at": [
+    752,
+    624
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_v",
+   "at": [
+    688,
+    640
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_v",
+   "at": [
+    752,
+    640
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "pen_sty",
+   "at": [
+    720,
+    620
+   ],
+   "pen": true
+  },
+  {
+   "sprite": "pen_trough",
+   "at": [
+    700,
+    648
+   ],
+   "pen": true
+  },
+  {
+   "sprite": "fence_h",
+   "at": [
+    776,
+    592
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_h",
+   "at": [
+    776,
+    720
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_h",
+   "at": [
+    792,
+    592
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_h",
+   "at": [
+    792,
+    720
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_h",
+   "at": [
+    808,
+    592
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_h",
+   "at": [
+    808,
+    720
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_h",
+   "at": [
+    824,
+    592
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_h",
+   "at": [
+    824,
+    720
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_h",
+   "at": [
+    840,
+    592
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_h",
+   "at": [
+    840,
+    720
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_h",
+   "at": [
+    856,
+    592
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_h",
+   "at": [
+    856,
+    720
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_h",
+   "at": [
+    872,
+    592
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_h",
+   "at": [
+    872,
+    720
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_h",
+   "at": [
+    888,
+    592
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_h",
+   "at": [
+    888,
+    720
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_h",
+   "at": [
+    904,
+    592
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_h",
+   "at": [
+    904,
+    720
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_h",
+   "at": [
+    920,
+    592
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_h",
+   "at": [
+    920,
+    720
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_h",
+   "at": [
+    936,
+    592
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_h",
+   "at": [
+    936,
+    720
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_v",
+   "at": [
+    768,
+    608
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_v",
+   "at": [
+    944,
+    608
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_v",
+   "at": [
+    768,
+    624
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_v",
+   "at": [
+    944,
+    624
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_v",
+   "at": [
+    768,
+    640
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_v",
+   "at": [
+    944,
+    640
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_v",
+   "at": [
+    768,
+    656
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_v",
+   "at": [
+    944,
+    656
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_v",
+   "at": [
+    768,
+    672
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_v",
+   "at": [
+    944,
+    672
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_v",
+   "at": [
+    768,
+    688
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_v",
+   "at": [
+    944,
+    688
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_v",
+   "at": [
+    768,
+    704
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_v",
+   "at": [
+    944,
+    704
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "pen_trough",
+   "at": [
+    800,
+    640
+   ],
+   "pen": true
+  },
+  {
+   "sprite": "pen_bale",
+   "at": [
+    912,
+    620
+   ],
+   "pen": true
+  },
+  {
+   "sprite": "pen_bale",
+   "at": [
+    928,
+    628
+   ],
+   "pen": true
+  },
+  {
+   "sprite": "fence_h",
+   "at": [
+    600,
+    672
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_h",
+   "at": [
+    600,
+    752
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_h",
+   "at": [
+    616,
+    672
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_h",
+   "at": [
+    632,
+    672
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_h",
+   "at": [
+    648,
+    672
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_h",
+   "at": [
+    664,
+    672
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_h",
+   "at": [
+    680,
+    672
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_h",
+   "at": [
+    680,
+    752
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_h",
+   "at": [
+    696,
+    672
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_h",
+   "at": [
+    696,
+    752
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_h",
+   "at": [
+    712,
+    672
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_h",
+   "at": [
+    712,
+    752
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_h",
+   "at": [
+    728,
+    672
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_h",
+   "at": [
+    728,
+    752
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_h",
+   "at": [
+    744,
+    672
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_h",
+   "at": [
+    744,
+    752
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_v",
+   "at": [
+    592,
+    688
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_v",
+   "at": [
+    752,
+    688
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_v",
+   "at": [
+    592,
+    704
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_v",
+   "at": [
+    752,
+    704
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_v",
+   "at": [
+    592,
+    720
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_v",
+   "at": [
+    752,
+    720
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_v",
+   "at": [
+    592,
+    736
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "fence_v",
+   "at": [
+    752,
+    736
+   ],
+   "pen": true,
+   "kind": "fence"
+  },
+  {
+   "sprite": "pen_stable",
+   "at": [
+    640,
+    752
+   ],
+   "pen": true
+  },
+  {
+   "sprite": "pen_trough",
+   "at": [
+    716,
+    700
+   ],
+   "pen": true
+  },
+  {
+   "sprite": "pen_bale",
+   "at": [
+    730,
+    690
+   ],
+   "pen": true
   }
  ],
  "decor": [

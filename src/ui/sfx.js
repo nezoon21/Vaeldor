@@ -85,6 +85,13 @@ const SOUNDS = {
   text: () => tone(1200 + Math.random() * 200, 0.012, 'square', 0.008),             // pisanie
   system: () => { tone(1318, 0.18, 'sine', 0.04); tone(1760, 0.22, 'sine', 0.035, 0.07); tone(2637, 0.3, 'sine', 0.02, 0.14); },
   error: () => tone(220, 0.15, 'square', 0.04, 0, 0.7),
+  lock_set: () => { tone(1500, 0.025, 'square', 0.03); tone(2300, 0.04, 'triangle', 0.035, 0.02); noise(0.03, 3500, 3, 0.03); },   // zapadka wskakuje
+  lock_miss: () => { noise(0.08, 900, 2, 0.05); tone(300, 0.07, 'square', 0.02); },                  // zgrzyt
+  lock_open: () => { tone(1100, 0.05, 'square', 0.03); tone(1650, 0.06, 'square', 0.03, 0.05); noise(0.16, 1400, 1, 0.05, 0.1); tone(180, 0.18, 'sine', 0.06, 0.12, 0.7); },
+  lock_snap: () => { noise(0.05, 5000, 4, 0.08); tone(2600, 0.05, 'triangle', 0.05, 0, 0.5); },     // pęka wytrych
+  lock_creak: () => tone(150 + Math.random() * 40, 0.05, 'sawtooth', 0.012),
+  alarm: () => { tone(660, 0.12, 'square', 0.05); tone(880, 0.12, 'square', 0.05, 0.14); tone(660, 0.12, 'square', 0.05, 0.28); },
+  cell: () => { noise(0.2, 700, 1, 0.09); tone(95, 0.3, 'sine', 0.12, 0.02, 0.6); tone(2100, 0.06, 'triangle', 0.03, 0.05); },
 };
 
 export function play(name) {

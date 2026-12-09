@@ -10,6 +10,10 @@ export const RIM = {
   neutral: { hi: '#e6b070', mid: '#a8682c', lo: '#5a3416', stud: ['#f0c888', '#c08038', '#6a3c18'], tex: 'grain' },
   mage:    { hi: '#a4b2f8', mid: '#4a58b8', lo: '#222a6a', stud: ['#f4f8ff', '#b8c4e0', '#6a7898'], tex: 'plain', fleck: '#e8f0ff' },
   warrior: { hi: '#f0705e', mid: '#a02a2a', lo: '#561418', stud: ['#d8dce4', '#8a90a0', '#464c5c'], tex: 'plain', fleck: '#ffb0a0' },
+  defender: { hi: '#a8c4e8', mid: '#4a6a9a', lo: '#1e2e4a', stud: ['#e0e8f4', '#8a9ab8', '#44506a'], tex: 'plain', fleck: '#d8e8ff' },
+  rogue:    { hi: '#b898d8', mid: '#6a4a8a', lo: '#2e1c46', stud: ['#d8c8e8', '#8a78a8', '#44385a'], tex: 'plain', fleck: '#e8d8ff' },
+  hunter:   { hi: '#d8b068', mid: '#8a6a2c', lo: '#46340e', stud: ['#e6b070', '#a8682c', '#5a3416'], tex: 'plain', fleck: '#f0d8a0' },
+  guardian: { hi: '#f0e0a0', mid: '#c8a850', lo: '#6a5420', stud: ['#fffbd0', '#e0c060', '#8a6a1c'], tex: 'plain', fleck: '#fff8d8' },
   archer:  { hi: '#a4d878', mid: '#4a8a38', lo: '#244a22', stud: ['#e6b070', '#a8682c', '#5a3416'], tex: 'plain', fleck: '#d8f0a8' },
   bronze:  { hi: '#f0b078', mid: '#b0702c', lo: '#5e3416', stud: ['#f8c890', '#c88038', '#6a3c18'], tex: 'plain', fleck: '#ffd8a8' },
   silver:  { hi: '#f4f8ff', mid: '#a8b6cc', lo: '#4a566c', stud: ['#ffffff', '#c8d4e4', '#6a7890'], tex: 'plain', fleck: '#ffffff' },
@@ -123,6 +127,7 @@ function ringSprite() {   // neutralny: pierścień Zasłony z przerwą u góry 
   return c;
 }
 export function emblem(cls) {
+  cls = { defender: 'warrior', rogue: 'axe', hunter: 'archer', guardian: 'mage' }[cls] || cls;   // tymczasowo: emblematy nowych klas to aliasy (do narysowania)
   if (cls === 'archer') return bowSprite();
   if (cls === 'neutral') return ringSprite();
   return sprite(EMB[cls === 'axe' ? 'axe' : cls]);

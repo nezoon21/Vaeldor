@@ -1,0 +1,104 @@
+{
+ "id": "guard_jail",
+ "w": 14,
+ "h": 9,
+ "floor": "guard",
+ "legend": {
+  "#": "wall",
+  ".": "floor"
+ },
+ "ground": [
+  "##############",
+  "##############",
+  "##############",
+  "#............#",
+  "#............#",
+  "#............#",
+  "#............#",
+  "#............#",
+  "##############"
+ ],
+ "indoor": {
+  "ambient": 0.42,
+  "lights": [
+   [
+    112,
+    62,
+    78,
+    0.38
+   ],
+   [
+    40,
+    60,
+    40,
+    0.18
+   ],
+   [
+    184,
+    60,
+    40,
+    0.18
+   ]
+  ]
+ },
+ "regions": [],
+ "defaultRegion": "region.guardhouse",
+ "spawn": [
+  100,
+  106
+ ],
+ "exits": [],
+ "objects": [
+  {
+   "sprite": "guard_wall",
+   "at": [
+    112,
+    48
+   ],
+   "name": "obj.guard_wall",
+   "text": "text.guard_wall"
+  },
+  {
+   "sprite": "guard_bunk",
+   "at": [
+    48,
+    98
+   ],
+   "name": "obj.jail_bunk",
+   "text": "text.jail_bunk"
+  },
+  {
+   "sprite": "barrel",
+   "at": [
+    24,
+    128
+   ]
+  },
+  {
+   "sprite": "crate",
+   "at": [
+    64,
+    130
+   ]
+  },
+  {
+   "sprite": "guard_cell",
+   "at": [
+    176,
+    136
+   ],
+   "name": "obj.jail_door",
+   "text": "jail.cell_text",
+   "jail": true
+  }
+ ],
+ "decor": [
+  {
+   "sprite": "rug",
+   "at": [
+    96,
+    108
+   ]
+  }
+ ]
+}

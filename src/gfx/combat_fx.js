@@ -13,6 +13,9 @@ export const WEAPONS = {
   knife:   { dur: 0.22, reach: 18, len: 8,  arc: [-55, 55], smear: [10, 17], head: '#ffffff', tail: '#cfe0ff', stamina: 5, blade: ['#2c2a36', '#7a8094', '#c4cada', '#f0f4fc'], grip: ['#241a1c', '#573830'] },
   sword:   { dur: 0.30, reach: 23, len: 15, arc: [-85, 75], smear: [11, 24], head: '#ffffff', tail: '#bcd0ff', stamina: 7, blade: ['#2c2a38', '#7e8296', '#c8ccd8', '#f4f6fc'], grip: ['#241a1c', '#573830'] },
   club:    { dur: 0.36, reach: 21, len: 12, arc: [-80, 60], smear: [11, 21], head: '#fff2d6', tail: '#e0b88a', stamina: 8, blade: ['#2a1a1c', '#5c3a2c', '#8a5a3c', '#b07c50'], grip: ['#241618', '#43282a'], thick: true },
+  spear:   { dur: 0.34, reach: 31, len: 27, arc: [-22, 22], smear: [16, 31], head: '#ffffff', tail: '#bcd0ff', stamina: 8, blade: ['#2c2a38', '#7e8296', '#c8ccd8', '#f4f6fc'], grip: ['#241a1c', '#573830'], shaft: ['#2e1e10', '#6e4a28', '#9a7240'], spear: true },
+  katana:  { dur: 0.26, reach: 25, len: 17, arc: [-80, 70], smear: [11, 25], head: '#ffffff', tail: '#cdbfff', stamina: 6, blade: ['#2a2438', '#8a8ca8', '#d8dcec', '#ffffff'], grip: ['#2a1020', '#a02838'], katana: true },
+  axe:     { dur: 0.42, reach: 21, len: 14, arc: [-82, 62], smear: [10, 22], head: '#fff2d6', tail: '#e0b88a', stamina: 9, blade: ['#2c2a38', '#7e8296', '#c8ccd8', '#f4f6fc'], grip: ['#241a1c', '#573830'], shaft: ['#2e1e10', '#6e4a28', '#9a7240'], axe: true },
   cleaver: { dur: 0.46, reach: 19, len: 11, arc: [-80, 65], smear: [9, 20],  head: '#ffd8d0', tail: '#c07070', stamina: 0, blade: ['#3a3234', '#8a7a78', '#c4b0a4', '#ece0d0'], grip: ['#1e1416', '#3c2420'] },
 };
 
@@ -96,6 +99,45 @@ function drawWeapon(ctx, kind, facing, p, sign, cx, cy, big) {
   const lightSide = (nx + ny) < 0 ? 1 : -1;                                   // po której stronie jest światło
   const put = (x, y, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), 1, 1); };
   for (let r = 0; r <= 4; r += 0.5) put(cx + dx * r, cy + dy * r, w.grip[r > 2 ? 1 : 0]);               // rękojeść
+  if (w.spear) {                                                                                              // włócznia: drzewiec + liściasty grot
+    const head = 7, shaftEnd = 4.5 + w.len - head;
+    for (let r = 4.5; r <= shaftEnd; r += 0.5) { const x = cx + dx * r, y = cy + dy * r; put(x, y, w.shaft[2]); put(x - nx * lightSide * 0.9, y - ny * lightSide * 0.9, w.shaft[0]); }
+    for (let r = shaftEnd; r <= 4.5 + w.len; r += 0.5) {
+      const f = (r - shaftEnd) / head, x = cx + dx * r, y = cy + dy * r, wid = 1.6 * Math.sin(Math.min(1, f * 0.9 + 0.2) * Math.PI) * (1 - f * 0.4);
+      put(x, y, w.blade[2]); put(x + nx * wid * lightSide, y + ny * wid * lightSide, w.blade[3]); put(x - nx * wid * lightSide, y - ny * wid * lightSide, w.blade[1]);
+    }
+    put(cx + dx * (5.5 + w.len), cy + dy * (5.5 + w.len), w.blade[3]);
+    return;
+  }
+  if (w.katana) {                                                                                             // katana: smukła, lekko wygięta klinga, owinięta rękojeść, okrągła tsuba
+    for (let r = 0; r <= 6; r += 0.5) {
+      const x = cx + dx * r, y = cy + dy * r, on = Math.floor(r) % 2 === 0;
+      put(x, y, on ? w.grip[1] : w.grip[0]);
+      if (on && r > 0.5 && r < 6) put(x + nx * 0.7, y + ny * 0.7, w.grip[0]);
+    }
+    put(cx - dx, cy - dy, '#d89a30');                                                                        // głowica
+    for (const [a, b, c] of [[-1.6, 0, '#3a2a20'], [1.6, 0, '#3a2a20'], [-1, 0.6, '#d89a30'], [1, 0.6, '#d89a30'], [0, 0.6, '#3a2a20'], [-1, -0.4, '#3a2a20'], [1, -0.4, '#3a2a20']]) put(cx + dx * (6.5 + b) + nx * a, cy + dy * (6.5 + b) + ny * a, c);   // tsuba
+    for (let r = 7; r <= 7 + w.len; r += 0.5) {
+      const f = (r - 7) / w.len, bend = f * f * 2.6 * -lightSide;                                          // krzywizna ku tyłowi klingi
+      const x = cx + dx * r + nx * bend, y = cy + dy * r + ny * bend;
+      put(x, y, w.blade[2]);
+      put(x + nx * lightSide * 0.8, y + ny * lightSide * 0.8, w.blade[3]);                                // jasna krawędź (hamon)
+      put(x - nx * lightSide * 0.8, y - ny * lightSide * 0.8, f > 0.12 ? w.blade[1] : w.blade[0]);
+    }
+    put(cx + dx * (7.6 + w.len) + nx * 2.6 * -lightSide, cy + dy * (7.6 + w.len) + ny * 2.6 * -lightSide, w.blade[3]);   // czubek
+    return;
+  }
+  if (w.axe) {                                                                                                // topór: drzewce i szerokie ostrze z grzbietem
+    for (let r = 0; r <= 4.5 + w.len; r += 0.5) { const x = cx + dx * r, y = cy + dy * r; put(x, y, w.shaft[1]); put(x - nx * lightSide * 0.8, y - ny * lightSide * 0.8, w.shaft[0]); }
+    const h0 = 4.5 + w.len - 7.5;
+    for (let r = h0; r <= 4.5 + w.len + 0.5; r += 0.5) {
+      const f = (r - h0) / 8, x = cx + dx * r, y = cy + dy * r, wid = 6 * Math.sin(Math.min(1, f) * Math.PI * 0.85 + 0.25);
+      for (let k = 0; k <= wid; k += 0.5) put(x + nx * k * lightSide, y + ny * k * lightSide, k > wid - 1 ? w.blade[3] : k > wid * 0.5 ? w.blade[2] : w.blade[1]);   // ostrze po stronie światła
+      put(x - nx * lightSide * 1.2, y - ny * lightSide * 1.2, w.blade[0]);                                  // grzbiet
+    }
+    put(cx + dx * (6 + w.len), cy + dy * (6 + w.len), w.blade[3]);
+    return;
+  }
   const guard = w.thick ? 0 : 1.6;
   if (guard) for (const s of [-1, 1]) put(cx + dx * 4.5 + nx * guard * s, cy + dy * 4.5 + ny * guard * s, '#d89a30');   // złoty jelec
   for (let r = 4.5; r <= 4.5 + w.len; r += 0.5) {

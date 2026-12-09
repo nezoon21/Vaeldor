@@ -79,6 +79,10 @@ export function tinted(img, color) {
 export async function loadAssets(base = 'assets/') {
   const res = await fetch(`${base}manifest.json`);
   const m = await res.json();
+  try {   // NPC tła (tools/art/export_bg.py): tłum i bywalcy tawerny, osobny manifest
+    const bg = await (await fetch(`${base}bg_manifest.json`)).json();
+    m.npcs = { ...(m.npcs || {}), ...bg.npcs };
+  } catch (e) { /* brak = gra bez tła */ }
   const files = new Set([m.tiles.image, m.hero.image, ...(m.hero_attack ? [m.hero_attack.image] : []), ...(m.hero_sit ? [m.hero_sit.image] : []), ...(m.hero_extra ? [m.hero_extra.image, m.hero_sleep.image] : []), ...Object.values(m.npcs || {}).map((n) => n.image)]);
   for (const s of Object.values(m.sprites)) {
     s.frames.forEach((f) => files.add(f));
@@ -103,6 +107,7 @@ export async function loadAssets(base = 'assets/') {
       shadow: s.shadow || null,
       wallX: s.wallX || null,
       smoke: s.smoke || null,
+      tag: s.tag || null,   // [x, y, w, h] kredowej tafli z ceną (sklep)
     };
     // Piksele świecące: z wersji nocnej budynku albo z każdej klatki latarni
     if (s.emissiveAlways) def.emis = frames.map(emissiveOf);
@@ -118,6 +123,7 @@ export async function loadAssets(base = 'assets/') {
     base: { x: m.hero.base[0], y: m.hero.base[1], w: m.hero.base[2], h: m.hero.base[3] },
     anims: {},
     ghost: {},
+    _cuts: [],                      // [{cv, sheet, x, y, mirror}] — skąd wycięto klatki (src/gfx/gear.js przerysowuje je w miejscu)
     hands: m.hero.hands || null,    // punkty dłoni (idle/walk/run): tu wisi koszyk (tools/art/shop_hands.py)
   };
   // Każda klatka bohatera jako osobny canvas + chłodna wersja na powidoki sprintu
@@ -128,12 +134,18 @@ export async function loadAssets(base = 'assets/') {
       hero.anims[dir][anim] = list.map(([x, y]) => {
         const [c, ctx] = makeCanvas(hero.w, hero.h);
         ctx.drawImage(sheet, x, y, hero.w, hero.h, 0, 0, hero.w, hero.h);
+        hero._cuts.push({ cv: c, sheet: 'hero', x, y });
         return c;
       });
       hero.ghost[dir][anim] = hero.anims[dir][anim].map((c) => tinted(c, 'rgb(110, 150, 230)'));
     }
   }
   hero.shadowImg = shadowEllipse(6.5, 2.5);
+  hero.refreshGhost = () => {
+    for (const [dir, anims] of Object.entries(hero.anims)) {
+      for (const [anim, list] of Object.entries(anims)) hero.ghost[dir][anim] = list.map((c) => tinted(c, 'rgb(110, 150, 230)'));
+    }
+  };
 
   // NPC: ten sam format arkusza co bohater (tools/art/npc.py)
   const npcs = {};
@@ -145,6 +157,7 @@ export async function loadAssets(base = 'assets/') {
       base: { x: n.base[0], y: n.base[1], w: n.base[2], h: n.base[3] },
       anims: {},
       hands: n.hands || null,
+      tag: n.tag || null,
       shadowImg: n.shadow ? shadowEllipse(n.shadow[0], n.shadow[1]) : shadowEllipse(7, 2.5),
     };
     for (const [dir, anims] of Object.entries(n.anims)) {
@@ -186,6 +199,7 @@ export async function loadAssets(base = 'assets/') {
         hero.extra[dir][anim] = list.map(([x, y]) => {
           const [c, ctx] = makeCanvas(he.w, he.h);
           ctx.drawImage(sheetX, x, y, he.w, he.h, 0, 0, he.w, he.h);
+          hero._cuts.push({ cv: c, sheet: 'extra', x, y });
           return c;
         });
       }
@@ -209,11 +223,13 @@ export async function loadAssets(base = 'assets/') {
         for (let i = 0; i < col.n; i++) {
           const [c, ctx] = makeCanvas(ha.w, ha.h);
           ctx.drawImage(sheetA, col.x + i * ha.w, ha.rows[dir].y, ha.w, ha.h, 0, 0, ha.w, ha.h);
+          hero._cuts.push({ cv: c, sheet: 'attack', x: col.x + i * ha.w, y: ha.rows[dir].y });
           const [hx, hy] = col.hands[i];
           list.push({ img: c, hand: { x: hx, y: hy } });
           if (dir === 'right') {
             const [c2, x2] = makeCanvas(ha.w, ha.h);
             x2.translate(ha.w, 0); x2.scale(-1, 1); x2.drawImage(c, 0, 0);
+            hero._cuts.push({ cv: c2, sheet: 'attack', x: col.x + i * ha.w, y: ha.rows[dir].y, mirror: true });
             mirror.push({ img: c2, hand: { x: ha.w - hx, y: hy } });
           }
         }

@@ -139,7 +139,7 @@
    "sprite": "st_bread",
    "at": [
     104,
-    86
+    90
    ],
    "name": "obj.st_bread",
    "text": "text.st_bread",

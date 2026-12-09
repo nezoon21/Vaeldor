@@ -8,6 +8,14 @@ export const NPC_ID = 'shopkeeper';
 export const OPEN = [8, 19];
 const hash = (s) => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) % 1000003; return h; };
 
+// Wyprzedane/wykradzione towary wracają na półki stopniowo: 1 sztuka na dzień gry (wspólne dla Maeve i Pella)
+export function soldNow(h, id, day) { const s = h.sold; if (!s || !s.day) return 0; return Math.max(0, (s.items[id] || 0) - Math.max(0, day - s.day)); }
+export function markSold(h, id, n, day) {
+  const s = h.sold, d = s.day ? Math.max(0, day - s.day) : 0;
+  for (const k of Object.keys(s.items)) { s.items[k] = Math.max(0, s.items[k] - d); if (!s.items[k]) delete s.items[k]; }
+  s.day = day; s.items[id] = (s.items[id] || 0) + n;
+}
+
 export function ensureShop(flags) {
   const s = flags.shop = flags.shop && typeof flags.shop === 'object' ? flags.shop : {};
   s.basket = !!s.basket;                       // czy gracz trzyma koszyk
@@ -41,7 +49,7 @@ export function offer(items, id, def, rel, day, flags) {
   const base = it.stock ?? (it.cat === 'food' ? 7 : 4);
   let qty = base + hash(id + day) % 3;
   if (d.market) qty = Math.ceil(qty * 1.5);            // dzień targowy: dostawa
-  const sold = sh.sold.day === day ? (sh.sold.items[id] || 0) : 0;
+  const sold = soldNow(sh, id, day);
   const left = Math.max(0, qty - sold);
   let mult = 1; const tags = [];
   if (season === 'fresh') { mult *= 0.85; tags.push('fresh'); }
@@ -93,8 +101,7 @@ export function pay(items, def, flags, rel, day) {
   if (!sum) return { ok: false, empty: true };
   if (inv.gold < sum) return { ok: false, poor: true, sum };
   inv.gold -= sum;
-  if (s.sold.day !== day) s.sold = { day, items: {} };
-  for (const [id, n] of Object.entries(s.items)) { addItem(inv, id, n); s.sold.items[id] = (s.sold.items[id] || 0) + n; }
+  for (const [id, n] of Object.entries(s.items)) { addItem(inv, id, n); markSold(s, id, n, day); }
   clearBasket(flags);
   return { ok: true, sum };
 }
@@ -140,7 +147,8 @@ export function commitTheft(items, flags, loot, seen, day) {
 export function visit(flags, day, rnd = Math.random()) {
   const s = ensureShop(flags);
   let out = null;
-  if (s.lastVisit && s.lastVisit < day && s.unseen > 0 && rnd < 0.6) {
+  if ((s.lastVisit || 0) < day && s.unseen > 0 && (rnd < 0.6 || s.sure)) {
+    s.sure = false;
     s.owed += s.unseen; s.thefts += 1;
     const r = changeRelation(npcState(flags, NPC_ID, 5), -3);
     out = { suspect: true, value: s.unseen, delta: r.delta };

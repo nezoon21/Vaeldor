@@ -97,9 +97,36 @@ Object.assign(ICONS, {
   attr_cha: ['......oooooo......', '....ooYYYYYyoo....', '...oYYqqqqqqyyo...', '..oYYqMMmMmmqyyo..', '.oYYqMMMMmMmmqyyo.', '.oYqoMMMoommmoqyo.', 'oYqoYoMoYYomoYoqao', 'oYqoYYoYYYYoYYoqao', 'oYqoYYYYYYYYYyoqao', 'oYqoYRYYYLYYRyoqao', 'oYqoyyyyyyyyyaoqao', 'oyqoaaaaaaaaaaoqao', '.oyqooooooooooqao.', '.oyyqmmmmmmmmqaao.', '..oyyqmmmmmmqaao..', '...oyyqqqqqqaao...', '....ooaaaaaaoo....', '......oooooo......'],
   attr_luck: ['......oooooo......', '....ooYYYYYyoo....', '...oYYqqqqqqyyo...', '..oYYqoomMmooyyo..', '.oYYqoGGomoGGoyyo.', '.oYqohhGGohhGgoyo.', 'oYqoGhhGGGhhGgkqao', 'oYqoGGGGgGGGGgkqao', 'oYqmoggggogggkoqao', 'oYqMohhGGohhGgoqao', 'oYqmohhGGGhhGGoqao', 'oyqoGhhGGghhGgkqao', '.oyqoGGGggGGGgoao.', '.oyyogggkogggkoao.', '..oyyooooogoooao..', '...oyyqqqqqqaao...', '....ooaaaaaaoo....', '......oooooo......'],
 });
+Object.assign(ICONS, {   // ekwipunek v2: rękawice, płaszcz, pas, obrączka, włócznia, kamienie żywiołów
+  leather_gloves: ['..........', '.oo.oo.oo.', '.oWoWoWoWo', '.oWWWWWWwo', '.oWWWWWWwo', '..oWWWWwo.', '..oWWWWwo.', '..oyyyywo.', '..oooooo..', '..........'],
+  traveler_cloak: ['...oooooo.', '..ogGGGGgo', '.ogGggGGgo', '.ogGgggGgo', '.ogGgggGgo', 'ogGgggggGo', 'ogGgggggGo', 'ogGgggggGo', 'oggggggggo', '.oo.oo.oo.'],
+  leather_belt: ['..........', '..........', 'oooooooooo', 'owWWWWWWWo', 'owWoyyoWWo', 'owWoyYoWWo', 'owWoyyoWWo', 'oowWWWWWwo', '.ooooooooo', '..........'],
+  silver_ring: ['..........', '...oooo...', '..oCCcco..', '.oCo..oco.', '.oCo..oco.', '.oCo..oco.', '..occcco..', '...oooo...', '..........', '..........'],
+  hunting_spear: ['.......ooo', '......oCCo', '.....oCCCo', '....oCCCo.', '....ooCco.', '...owoo...', '..owWo....', '.owWo.....', 'owWo......', 'oo........'],
+  ember_shard: ['..........', '....oo....', '...oYRo...', '..oYYRro..', '.oYYRRrro.', '.oRRRRrro.', '..orrrro..', '...oooo...', '..........', '..........'],
+  frost_shard: ['..........', '....oo....', '...ojLo...', '..ojLLlo..', '.ojLLLllo.', '.oLLLllLo.', '..olllllo.', '...oooo...', '..........', '..........'],
+  storm_shard: ['..........', '....oo....', '...oPYo...', '..oPYYpo..', '.oPYYPppo.', '.oPPYPppo.', '..oppppo..', '...oooo...', '..........', '..........'],
+});
+Object.assign(ICONS, {   // włamania: wytrych, maska, kaptur złodzieja
+  lockpick: ['..........', '.......oo.', '......oCco', '.....oCco.', '....oCco..', '.oo.oco...', 'oBbooo....', 'oBbo......', '.oo.......', '..........'],
+  mask: ['..........', '.oooooooo.', 'okkkkkkkko', 'okMkkkkMko', 'okoCkkCoko', 'okkkooEkko', '.okkkkkko.', '..ooEEoo..', '...oooo...', '..........'],
+  thief_hood: ['...oooo...', '..okkkko..', '.okMkkMko.', '.okkkkkko.', '.okqooqko.', '.okoCCoko.', '.okkkkkko.', 'okkMkkMkko', 'okkkkkkkko', '.oooooooo.'],
+});
 const cache = {};
 
 Object.assign(ICONS, { iron_ingot: ICONS.iron_ore, iron_dagger: ICONS.hunting_knife, iron_sword: ICONS.short_sword, war_axe: ICONS.oak_club, chain_vest: ICONS.leather_jerkin || ICONS.cloth, iron_shield: ICONS.wooden_shield || ICONS.cloth });
+// Czarny Rycerz i katana (9.12.2026): czerniona stal D/d/x/X, karmazyn r/R. Katana: dwie wersje rysunku jak w combat_fx (krzywizna, owinięta rękojeść, tsuba)
+Object.assign(PAL, { D: '#14121e', d: '#32324c', x: '#5e6086', X: '#9496b8' });
+const recolor = (rows, map) => rows.map((r) => [...r].map((ch) => map[ch] || ch).join(''));
+Object.assign(ICONS, {
+  katana: ['........oo', '.......oCo', '.......oCo', '......oCco', '.....oCCo.', '....oCco..', '...oCco...', '..oddyo...', '.okrRo....', 'orkRoo....'],
+  black_helm: ['....rr....', '..oooooo..', '.odxXdddo.', '.odXddddDo', '.oooxxooo.', '.odxxdddDo', '.odxdodDDo', '.oddddodDo', '..oddddo..', '...oooo...'],
+  black_plate: ['.ooo..ooo.', 'oXXxooddDo', 'oxxdddddDo', '.oddXxdddo', '.odxXrdddo', '.oooooooo.', '.odxdddddo', '.ooddddoo.', '..oodddo..', '...oooo...'],
+  black_greaves: ['.oooooooo.', '.odxddddDo', '.odxdooddo', '.oXxdooddo', '.odxdooddo', '.oddxooddo', '.oxXdooxdo', '.oddoooddo', '.odd.o.ddo', '.ooo...ooo'],
+  black_boots: recolor(['..........', '..ooo.....', '..orro....', '..oWWo....', '..oWwo....', '.ooWwooo..', '.oWWWWWWo.', '.owwwwwwo.', '..oooooo..', '..........'], { W: 'x', w: 'd' }),
+  black_gauntlets: recolor(['..........', '.oo.oo.oo.', '.oWoWoWoWo', '.oWWWWWWwo', '.oWWWWWWwo', '..oWWWWwo.', '..oWWWWwo.', '..oyyyywo.', '..oooooo..', '..........'], { W: 'x', w: 'd', y: 'r' }),
+  black_cloak: ['...oooooo.', '..odxxxxdo', '.odxddxxdo', '.odxdddxdo', '.odxdddxdo', 'odxdddddxo', 'odxdddddxo', 'odxdddddxo', 'oddddddddo', '.rr.rr.rr.'],
+});
 
 export function icon(id, scale = 3) {
   const key = id + scale;

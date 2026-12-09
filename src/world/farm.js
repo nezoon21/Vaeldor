@@ -4,6 +4,7 @@
 import { dateOf } from './calendar.js';
 import { buyPrice, sellPrice, ensureInv, addItem, removeItem, count } from './economy.js';
 import { levelOf } from './relations.js';
+import { soldNow, markSold } from './shopkeep.js';
 
 export const NPC_ID = 'farmer';
 export const MAP_ID = 'farm_interior';
@@ -37,7 +38,7 @@ export function offer(items, cfg, id, rel, day, flags) {
   const base = it.stock ?? (it.cat === 'seed' ? 6 : 8);
   let qty = base + hash(id + day) % 3;
   if (d.market) qty = Math.ceil(qty * 1.5);
-  const sold = f.sold.day === day ? (f.sold.items[id] || 0) : 0;
+  const sold = soldNow(f, id, day);
   let mult = 1; const tags = [];
   if (season === 'fresh') { mult *= cfg.mult.fresh; tags.push('fresh'); }
   if (season === 'stored') { mult *= cfg.mult.stored; tags.push('stored'); }
@@ -56,8 +57,7 @@ export function buy(items, cfg, flags, id, qty, rel, day) {
   if (n < 1) return { ok: false, why: 'poor' };
   inv.gold -= n * o.price;
   addItem(inv, id, n);
-  if (f.sold.day !== day) f.sold = { day, items: {} };
-  f.sold.items[id] = (f.sold.items[id] || 0) + n;
+  markSold(f, id, n, day);
   return { ok: true, n, sum: n * o.price, price: o.price };
 }
 

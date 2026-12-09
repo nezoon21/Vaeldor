@@ -14,6 +14,8 @@ const DIRS = { down: [0, 1], up: [0, -1], left: [-1, 0], right: [1, 0] };
 // Dodatkowe animacje (tools/art/hero_extra.py): czas trwania, pętla, czas klatki (ft); warm trwa, dopóki gracz stoi przy ogniu
 const ACTS = {
   wave: { dur: 2.0, loop: true, ft: 0.16 }, bow: { dur: 1.5 }, shrug: { dur: 1.2 }, dance: { dur: 6.4, loop: true, ft: 0.2 },
+  salute: { dur: 1.8 }, clap: { dur: 2.2, loop: true, ft: 0.14 }, cheer: { dur: 2.2, loop: true, ft: 0.18 }, laugh: { dur: 2.4, loop: true, ft: 0.16 },
+  toast: { dur: 2.6 }, threat: { dur: 1.9, loop: true, ft: 0.12 }, touched: { dur: 2.4, loop: true, ft: 0.4 }, point: { dur: 1.6 }, finger: { dur: 2.0, loop: true, ft: 0.14 },
   drink: { dur: 2.2 }, shake: { dur: 1.1, loop: true, ft: 0.07 }, warm: { dur: Infinity, loop: true, ft: 0.45 },
   // losowe animacje bezczynności (envUpdate): look = rozglądanie się obrotem postaci, rub = zacieranie rąk (klatki warm)
   stretch: { dur: 2.2 }, yawn: { dur: 2.0 }, cloak: { dur: 1.8 }, scratch: { dur: 1.8, loop: true, ft: 0.2 }, kick: { dur: 1.5 },
@@ -49,7 +51,7 @@ export class Player {
     this.seat = null; this.drinkT = -1;   // siedzenie (seat z mapy) i picie z kufla (czas animacji)
     this.crouch = false; this.act = null; this.jump = null; this.sleep = null; this.cool = 0;   // kucanie, emotka/akcja, skok, sen w łóżku
     this.wetT = 0; this.idleT = 0; this.drops = [];                                          // mokry po deszczu, bezczynność, krople
-    this.hitReady = false; this.buffer = 0; this.roll = null; this.dash = null; this.stumble = 0; this.atkGhost = 0; this.guardT = -1; this.guardKind = 'fist';
+    this.hitReady = false; this.buffer = 0; this.roll = null; this.dash = null; this.stumble = 0; this.atkGhost = 0; this.guardT = -1; this.guardKind = 'fist'; this.stance = null;
   }
 
   attacking() { return !!this.atk; }
@@ -329,8 +331,10 @@ export class Player {
       out.push({ footY: bd.y + 0.5, footX: bd.x, id: 0.2, x: bp.x, y: bp.y, img: this.hero.sleep[Math.floor(this.animTime / 1.1) % this.hero.sleep.length] });
       return out;
     }
+    const still = this.stance && !this.moving && !this.act && !this.jump && !this.seat && !this.sleep && !this.crouch && !this.atk && !this.dead && !this.roll;   // postawa preferowanej broni
+    const stGuard = !!still && this.stance === 'guard', stCrouch = !!still && this.stance === 'crouch';
     const X = this.hero.extra;
-    if (X && !this.dead && !this.roll && !this.atk && !this.seat && (this.jump || this.act || this.crouch)) {
+    if (X && !this.dead && !this.roll && !this.atk && !this.seat && (this.jump || this.act || this.crouch || stCrouch)) {
       let list, idx, lift = 0;
       if (this.jump) {
         const pj = this.jump.t / this.jump.dur;
@@ -363,7 +367,7 @@ export class Player {
       const list = AT[this.facing][String(this.atk.sign)], pp = this.atk.t / this.atk.dur;
       let i = 0; AT.ps.forEach((v, k) => { if (pp >= v) i = k; });
       frame = list[i].img; hand = list[i].hand;
-    } else if (AT && this.guardT >= 0 && !this.atk && !this.dead) {
+    } else if (AT && (this.guardT >= 0 || stGuard) && !this.atk && !this.dead) {
       const g = AT[this.facing].guard[0]; frame = g.img; hand = g.hand;
     }
     if (this.roll && !this.dead) {                            // przewrót: pełny obrót, kierunek zgodny z ruchem
@@ -373,7 +377,7 @@ export class Player {
       return out;
     }
     const blink = this.invuln > 0 && !this.roll && !this.dead && Math.floor(this.invuln / 0.06) % 2 === 0;
-    const guard = this.guardT >= 0 && !this.atk && !this.dead;
+    const guard = (this.guardT >= 0 || stGuard) && !this.atk && !this.dead;
     const stum = this.stumble > 0 && !this.atk && !this.dead && !guard;
     if (this.atk || this.flash > 0 || this.dead || guard || stum) {
       const a = this.atk;

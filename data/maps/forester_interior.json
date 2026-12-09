@@ -192,8 +192,9 @@
     202,
     166
    ],
-   "name": "obj.cabin_chest",
-   "text": "text.cabin_chest"
+   "name": "obj.chest",
+   "text": "text.chest",
+   "lock": "chest_low"
   }
  ],
  "decor": [

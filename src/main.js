@@ -1,6 +1,7 @@
 // Vaeldor: start gry i pętla. Rysowanie: engine/renderer.js, zasady obiektów: engine/objects.js.
 // Grafika: assets/ (generowana z tools/art/export_game.py), mapa: data/maps, teksty: data/i18n.
 import { loadAssets, TILE } from './gfx/assets.js';
+import { Gear, lookOf } from './gfx/gear.js';
 import { loadMap, buildWorld } from './world/map.js';
 import { loadTexts, t, nextLanguage } from './core/i18n.js';
 import { GameTime } from './world/time.js';
@@ -16,6 +17,10 @@ import { Dialogue } from './ui/dialogue.js';
 import { Shop } from './ui/shop.js';
 import { ensureInv } from './world/economy.js';
 import { Notify } from './ui/notify.js';
+import { Bubbles } from './ui/bubbles.js';
+import { Crowd } from './entities/crowd.js';
+import { Fauna } from './entities/fauna.js';
+import { TavernLife } from './ui/tavernlife.js';
 import { PauseMenu } from './ui/pause.js';
 import { toggleSound, play } from './ui/sfx.js';
 import { Ambience } from './audio/ambience.js';
@@ -23,18 +28,20 @@ import { Music } from './audio/music.js';
 import { Sheet } from './ui/sheet.js';
 import { CalendarWin } from './ui/calendar.js';
 import { WorldMap, ensureMap } from './ui/worldmap.js';
-import { setItemDefs, ensureChar, derived, carried, gainXp, gainProf, addFeat } from './world/character.js';
+import { setItemDefs, ensureChar, derived, prefActive, carried, gainXp, gainProf, addFeat } from './world/character.js';
 import { ensureVit, tickVitals, restoreAll, applyUse, maxima } from './world/vitals.js';
 import { Status } from './ui/status.js';
 import { EmoteWheel } from './ui/emotewheel.js';
+import { EmoteReactions, EMOTE } from './world/emotes.js';
 import { Weather, TYPES as WX_TYPES } from './world/weather.js';
 import { WeatherFx } from './gfx/weather_fx.js';
 import { AmbientFx } from './gfx/ambient_fx.js';
 import { GroundFx } from './gfx/ground_fx.js';
 import { dateOf } from './world/calendar.js';
 import { Title } from './ui/title.js';
+import { Creator, loadCreatorData, creatorRamps } from './ui/creator.js';
 import { SAVE_KEY } from './core/save.js';
-import { removeItem, addItem } from './world/economy.js';
+import { removeItem, addItem, count as invCount } from './world/economy.js';
 import { ShopFloor } from './ui/shopfloor.js';
 import { ForgeFloor } from './ui/forgefloor.js';
 import * as FG from './world/forge.js';
@@ -47,6 +54,11 @@ import { WEAPONS } from './gfx/combat_fx.js';
 import { loadCombat, M, modeId, toggleMode, skillFor, skills as skillDefs, stanceOf } from './world/combat_rules.js';
 import { Arrow } from './entities/projectile.js';
 import { Skillbar } from './ui/skillbar.js';
+import * as CR from './world/crime.js';
+import { LockPick } from './ui/lockpick.js';
+import { Prison } from './ui/prison.js';
+import { npcState as relState, changeRelation as relChange } from './world/relations.js';
+import { ensureShop } from './world/shopkeep.js';
 
 const STEP = 1 / 60;          // stały krok logiki
 const TARGET_TILES_W = 26;    // ile kafelków mniej więcej widać w poziomie
@@ -60,7 +72,7 @@ async function start() {
   await loadTexts();
   hud.setStatic();
   hud.showMessage(t('ui.loading'), 30);
-  const MAPS = ['hollowmere', 'tavern_interior', 'tavern_room', 'shop_interior', 'forge_interior', 'farm_interior', 'forester_interior', 'guard_interior'];
+  const MAPS = ['hollowmere', 'tavern_interior', 'tavern_hall', 'tavern_room', 'tavern_room2', 'tavern_room3', 'shop_interior', 'forge_interior', 'farm_interior', 'forester_interior', 'guard_interior', 'guard_jail', 'fence_cellar'];
   const [assets, npcData, enemyData, , ...maps] = await Promise.all([
     loadAssets(), fetch('data/npcs.json').then((r) => r.json()), fetch('data/enemies.json').then((r) => r.json()), loadCombat(), ...MAPS.map((m) => loadMap(`data/maps/${m}.json`)),
   ]);
@@ -98,6 +110,11 @@ async function start() {
   // NPC z rutynami (data/npcs.json); ich podstawy blokują ruch na każdej mapie
   const npcs = Object.entries(npcData).filter(([id]) => !id.startsWith('_')).map(([id, d]) => new Npc(id, d, assets.npcs[d.sprite]));
   for (const w of Object.values(worlds)) w.collision.dynamic.push(...npcs);
+  // NPC tła: dymki, tłum na ulicach (data/crowd.json) i życie tawerny (kości, nuty barda, śpiący)
+  const bubbles = new Bubbles(renderer);
+  const fauna = new Fauna(); fauna.load();      // zwierzęta Hollowmere (assets/animals, entities/animals.js)
+  const crowd = new Crowd({ npcGfx: assets.npcs, cfg: await (await fetch('data/crowd.json')).json(), bubbles, t });
+  const tavernLife = new TavernLife(npcs, bubbles, t);
   // Przeciwnicy z data/enemies.json: miejsce lęgowe przesuwane na wolny teren; blokują ich teren i NPC, ale nie ciało gracza (żeby nie utknąć w nakładających się podstawach)
   const fx = new CombatFx();
   const enemies = enemyData.spawns.map((sp, i) => {
@@ -112,13 +129,30 @@ async function start() {
   const dialogue = new Dialogue();
   const items = await fetch('data/items.json').then((r) => r.json());
   setItemDefs(items);
+  const gear = new Gear(assets.hero); gear.load().catch((e) => console.warn('gear', e));
+  const creatorData = await loadCreatorData(); gear.addRamps(creatorRamps(creatorData));   // wygląd sprzętu na bohaterze (tools/art/export_gear.py)
+  let gearT = 0;
+  window.__gear = gear;
   const shop = new Shop(items);
+  shop.stolenOf = (id) => CR.stolenOf(flags, id);
   const sheet = new Sheet();
   const calwin = new CalendarWin();
   const wmap = new WorldMap();
   let sinceSave = 0;
+  window.__getFlags = () => flags;
   let flags = {};             // miejsce na stan fabuły, zadań itp. (zapisywane razem z grą)
   ensureInv(flags);           // ekwipunek: flags.inv (srebrniki + przedmioty)
+  // Do testów: ?srebro=500 w adresie dodaje srebrniki przy starcie, a w konsoli przeglądarki vaeldor.giveMoney(500) w dowolnej chwili
+  const giveMoney = (n) => { ensureInv(flags).gold += Number(n) || 0; play('coin'); return ensureInv(flags).gold; };
+  // Debug: wszystkie przedmioty wyposażenia i kamienie do plecaka. ?wszystko=1 (raz przy starcie) albo w konsoli: vaeldor.giveAll()
+  const giveAll = (n = 1) => {
+    const inv = ensureInv(flags), got = [];
+    for (const [id, it] of Object.entries(items)) if (it && (it.slot || it.gem || id === 'lockpick') && !String(id).startsWith('_')) { if (!invCount(inv, id)) addItem(inv, id, n); got.push(id); }
+    play('select');
+    return got.length;
+  };
+  window.vaeldor = Object.assign(window.vaeldor || {}, { giveAll });
+  if (params.has('srebro')) ensureInv(flags).gold += Number(params.get('srebro')) || 0;
   ensureChar(flags);          // postać: flags.char (poziom, PD, atrybuty, rasa, zawody, Księga Czynów)
   ensureVit(flags);           // zdrowie, mana, kondycja: flags.vit
   ensureMap(flags);           // mapa świata: flags.map (odkryte kontynenty, mgła)
@@ -152,6 +186,7 @@ async function start() {
     if (forge) forge.onEnterWorld(to);
     if (farm) farm.onEnterWorld(to);
     for (const h of homes) h.onEnterWorld(to);
+    if (to === 'guard_jail' && CR.ensureCrime(flags).jail) prison.show(prisonCtx());
   }
   let fadeRate = 4;
   function travel(link) {
@@ -173,6 +208,207 @@ async function start() {
   // Komunikaty Systemu „Vaeldor Online” (zapis, wczytanie, relacje): osobne, chłodne okienka
   const notify = new Notify();
   const sys = (key, kind = 'info', vars) => notify.push(t(key, vars), { kind });
+
+  // ---- włamania, straż i cela (world/crime.js, ui/lockpick.js, ui/prison.js, dane data/crime.json)
+  const crimeCfg = await fetch('data/crime.json').then((r) => r.json());
+  const lockpick = new LockPick();
+  const prison = new Prison();
+  const OWNER_OF_MAP = { forester_interior: 'forester', farm_interior: 'farmer', forge_interior: 'smith', shop_interior: 'shopkeeper' };
+  const JAIL_EXIT = { to: 'hollowmere', at: [791, 370], facing: 'down' };
+  const pickStyle = (key) => Number(params.get('zamek')) || (crimeCfg.locks[key] && crimeCfg.locks[key].style) || 1;
+  let alarm = null;               // {t, world, x, y, masked}: ktoś krzyczy, straż nadchodzi
+  let breakIn = null;             // {gate, snap}: włamanie w toku, po wyjściu nowe przedmioty = kradzione
+  let lastCrimeDay = 0, susT = 0;
+  // ?wytrychy=N: uzupełnia wytrychy do N po starcie i po każdym wczytaniu zapisu (Kontynuuj, F9)
+  const giveLockpicks = () => { if (!params.has('wytrychy')) return; const inv = ensureInv(flags), n = Number(params.get('wytrychy')) || 3, have = invCount(inv, 'lockpick'); if (have < n) addItem(inv, 'lockpick', n - have); };
+  giveLockpicks();
+  const gateState = (gate) => {
+    if (gate === 'shop') return floor.canEnter();
+    if (gate === 'forge') return forge.canEnter();
+    if (gate === 'farm') return farm.canEnter();
+    const h = homes.find((x) => x.cfg.gate === gate);
+    return h ? h.canEnter() : null;
+  };
+  const lockKey = (tg) => {
+    if (!tg) return null;
+    if (tg.lock) return tg.lock;
+    if (tg.enter && tg.gate && crimeCfg.locks[tg.gate]) { const g = gateState(tg.gate); if (g && !g.ok) return tg.gate; }
+    return null;
+  };
+  // Kto widzi gracza: NPC w tej mapie, przechodnie, strażnik; właściciel w swoim domu widzi zawsze
+  function witnessScan(key, spec) {
+    const L = crimeCfg.locks[key] || {}, owner = L.owner || OWNER_OF_MAP[worldId];
+    const people = [];
+    for (const n of npcs) if (n.present && n.mapId === worldId) people.push({ id: n.id, ref: n, x: n.x, y: n.y - 6, facing: n.facing, kind: n.id === 'guard' ? 'guard' : 'npc', owner: !!world.indoor && n.id === owner });
+    if (worldId === 'hollowmere') for (const w of crowd.walkers) people.push({ id: 'w' + w.id, ref: w, x: w.x, y: w.y - 6, facing: w.facing, kind: 'walker' });
+    const lit = lights.some((l) => l.strength >= 0.3 && Math.hypot(l.x - player.x, l.y - player.y) < l.r * 0.75);
+    return CR.scan(crimeCfg, { x: player.x, y: player.y, people, darkness: world.indoor ? 0.3 : time.darkness(), lit, crouch: spec.sneaking, masked: spec.masked });
+  }
+  function startPick(key, onOpen, after) {
+    const inv = ensureInv(flags), c = CR.ensureCrime(flags), L = crimeCfg.locks[key];
+    if (!invCount(inv, 'lockpick')) { say('crime.door_nopick', 6); return false; }
+    if (L.lvl - c.lp.lvl >= 4) { say('crime.too_hard', 6); return false; }
+    const spec = { sneaking: player.crouch, masked: CR.isMasked(flags, items) };
+    player.moving = false; player.running = false; player.crouch = true; player.act = null;
+    hud.hideMessage();
+    lockpick.start({
+      style: pickStyle(key), lvl: L.lvl, skill: c.lp.lvl, picks: invCount(inv, 'lockpick'),
+      rate: () => witnessScan(key, spec).rate,
+      onBreak: () => { removeItem(inv, 'lockpick'); return invCount(inv, 'lockpick'); },
+      onTick: (dt) => time.update(dt, 4),
+      onEnd: (res) => {
+        player.crouch = spec.sneaking;
+        if (res === 'open') {
+          const ups = CR.gainLockXp(flags, 6 + L.lvl * 6);
+          if (ups) sys('crime.skill_up', 'good', { lvl: c.lp.lvl });
+          onOpen();
+        } else if (res === 'spotted') { if (key !== 'cell') startAlarm(witnessScan(key, spec).best, spec.masked, key); }
+        else if (res === 'nopicks') say('crime.failed', 6);
+        else say('crime.cancel', 4);
+        if (after) after(res);
+      },
+    });
+    return true;
+  }
+  function pickDoor(tg) {
+    const key = tg.gate;
+    startPick(key, () => {
+      say('crime.opened', 4);
+      breakIn = { gate: key, snap: { ...ensureInv(flags).items } };
+      travel(tg.enter);
+    });
+  }
+  function chestInteract(tg) {
+    const k = `${worldId}:${tg.x},${tg.y}`, c = CR.ensureCrime(flags);
+    if (c.opened[k] && time.day - c.opened[k] < 3) { say('crime.chest_empty', 5); return; }
+    if (!invCount(ensureInv(flags), 'lockpick')) { say('crime.chest_nopick', 5); return; }
+    startPick(tg.lock, () => {
+      c.opened[k] = time.day;
+      const loot = CR.rollLoot(crimeCfg, tg.lock), inv = ensureInv(flags), list = [];
+      for (const [id, n] of Object.entries(loot)) {
+        if (id === '_gold') { inv.gold += n; list.push(`${n} sr`); continue; }
+        addItem(inv, id, n); CR.addStolen(flags, id, n); if (breakIn) breakIn.snap[id] = (breakIn.snap[id] || 0) + n;
+        list.push(`${t(`item.${id}`)} ×${n}`);
+      }
+      say('crime.loot', 7, { list: list.join(', ') }); play('select');
+    });
+  }
+  function finishBreakIn() {                    // nowe przedmioty po włamaniu do budynku = kradzione
+    if (!breakIn) return;
+    const inv = ensureInv(flags);
+    let took = 0;
+    for (const [id, n] of Object.entries(inv.items)) { const d = n - (breakIn.snap[id] || 0); if (d > 0) { CR.addStolen(flags, id, d); took += d; } }
+    if (took && breakIn.gate === 'shop') ensureShop(flags).sure = true;      // po włamaniu do sklepu Maeve na pewno zauważy braki następnego dnia
+    breakIn = null;
+  }
+  function startAlarm(spotter, masked, key) {
+    CR.onSpotted(flags, crimeCfg, items, time.day, masked);
+    const who = (spotter && spotter.ref) || { x: player.x, y: player.y - 30 };
+    bubbles.show(who, t(masked ? 'crime.shout_masked' : `crime.shout_${1 + Math.floor(Math.random() * 3)}`), 4.5);
+    alarm = { t: 7, world: worldId, x: player.x, y: player.y, masked };
+    let gd = npcs.filter((n) => n.id === 'guard' && n.present && n.mapId === worldId)[0];       // strażnik biegnie po gracza
+    if (!gd) {                                                                                    // brak strażnika na mapie: wpada przez wyjście
+      gd = npcs.find((n) => n.id === 'guard');
+      if (gd) { const ex = (world.exits && world.exits[0]) ? world.exits[0].rect : null; gd.x = ex ? ex.x + ex.w / 2 : player.x + 120; gd.y = ex ? ex.y + ex.h / 2 : player.y; gd.chase = { t: 16, dist: 999, map: worldId }; }
+    }
+    if (gd) { gd.chase = { ...(gd.chase || {}), t: 16, dist: 999 }; alarm.guard = gd; bubbles.show(gd, t('crime.guard_run'), 3.5); fx.shake(1.5); }
+    sys('crime.spotted', 'bad'); sys(masked ? 'crime.suspect_masked' : 'crime.suspect_known', masked ? 'info' : 'bad');
+    const owner = (crimeCfg.locks[key] || {}).owner || OWNER_OF_MAP[worldId];
+    if (!masked && owner) {
+      relChange(relState(flags, owner), -20);
+      if (owner === 'shopkeeper') { const sh = ensureShop(flags); sh.thefts += 1; sh.banUntil = time.day + 3; }
+    }
+    play('alarm');
+  }
+  function arrestPlayer() {
+    alarm = null; finishBreakIn();
+    const r = CR.arrest(flags, crimeCfg, items, time.day, time.hour);
+    sys('crime.caught', 'bad');
+    const list = Object.entries(r.taken).map(([id, n]) => `${t(`item.${id}`)} ×${n}`).join(', ');
+    if (list) sys('crime.confiscated', 'bad', { list });
+    if (r.fine) sys('crime.fined', 'bad', { n: r.fine });
+    sys('crime.rep_down', 'warn', { n: CR.ensureCrime(flags).rep });
+    player.atk = null; player.crouch = false; player.act = null; player.moving = false;
+    travel({ to: 'guard_jail', at: [100, 106], facing: 'down' });
+    fadeRate = 1.2; play('cell');
+  }
+  function alarmTick(dt) {
+    if (!alarm) return;
+    alarm.t -= dt;
+    const gd = alarm.guard;
+    if (gd) {
+      if (worldId !== alarm.world || !gd.present || !gd.chase) { gd.chase = null; alarm.guard = null; }
+      else if (gd.chase.dist < 22 && !alarm.caught) {                 // scenka: chwyt, okrzyk, wygaszenie
+        alarm.caught = 1; gd.chase.t = 99; player.speedMul = 0; player.atk = null; player.moving = false;
+        bubbles.show(gd, t('crime.caught_line'), 2.4); fx.shake(4); fx.flashWhite && fx.flashWhite(0.25); play('hit');
+        alarm.t = 0.9;
+      }
+      else if (alarm.caught) { if (alarm.t <= 0) { gd.chase = null; player.speedMul = 1; arrestPlayer(); return; } return; }
+      else if (gd.chase.t <= 0) { gd.chase = null; alarm.guard = null; }
+    }
+    if (alarm.t > 0 || (alarm.guard && alarm.guard.chase)) return;
+    const a = alarm; alarm = null;
+    if (worldId === a.world && Math.hypot(player.x - a.x, player.y - a.y) < 280) { alarm = a; arrestPlayer(); } else sys('crime.escaped', 'good');
+  }
+  function wantedTick() {
+    if (!CR.wanted(flags, crimeCfg) || fadeDir || alarm || worldId === 'guard_jail' || CR.isMasked(flags, items)) return;
+    for (const n of npcs) if (n.id === 'guard' && n.present && n.mapId === worldId && Math.hypot(n.x - player.x, n.y - player.y) < 64) { say('crime.wanted_guard', 4); arrestPlayer(); return; }
+  }
+  function suspicionTick(dt) {
+    susT -= dt; if (susT > 0) return; susT = 4;
+    if (!CR.looksLikeSuspect(flags, items, time.day, crimeCfg)) return;
+    for (const n of npcs) {
+      if (!n.present || n.mapId !== worldId || Math.hypot(n.x - player.x, n.y - player.y) > 70) continue;
+      const st = relState(flags, n.id, n.def.startRelation ?? 0);
+      if (st.daily.sus === time.day) continue;
+      st.daily.sus = time.day; relChange(st, crimeCfg.suspicion.relPerMeet);
+      bubbles.show(n, t('crime.suspicion', { name: t(n.def.name) }), 3.5);
+    }
+  }
+  // ---- cela
+  const guardRel = () => { const g = npcs.find((n) => n.id === 'guard'); return relState(flags, 'guard', g ? g.def.startRelation ?? 0 : 0).rel; };
+  const leaveJail = (msgKey) => { prison.hide(); say(msgKey, 7); travel({ ...JAIL_EXIT }); };
+  function prisonCtx() {
+    const c = CR.ensureCrime(flags), inv = ensureInv(flags);
+    return {
+      intro: t('jail.arrive', { days: c.jail ? c.jail.days : 0 }),
+      info: () => (c.jail ? t('jail.sentence', { days: c.jail.days, until: c.jail.until }) + ' · ' + t('jail.rep', { rep: c.rep }) + ` · ${inv.gold} sr` : ''),
+      rows: () => {
+        const j = c.jail; if (!j) return [];
+        const bribeCost = crimeCfg.jail.bribeBase + j.days * 12 + c.record * 5;
+        return [
+          { id: 'serve', label: t('jail.serve'), desc: t('jail.serve_d') },
+          { id: 'bail', label: t('jail.bail', { n: j.bail }), desc: t('jail.bail_d'), off: inv.gold < j.bail ? t('jail.bail_poor') : '' },
+          { id: 'bribe', label: t('jail.bribe', { n: bribeCost }), desc: t('jail.bribe_d'), off: inv.gold < bribeCost ? t('jail.bail_poor') : '' },
+          { id: 'escape', label: t('jail.escape'), desc: t('jail.escape_d'), off: invCount(inv, 'lockpick') ? '' : t('jail.escape_no') },
+        ];
+      },
+      act: (id) => {
+        if (id === 'serve') {
+          const days = CR.serve(flags, time.day);
+          time.day += days; time.minutes = 8 * 60; restoreAll(flags);
+          leaveJail('jail.served'); return { close: true };
+        }
+        if (id === 'bail') { if (CR.bail(flags)) { leaveJail('jail.free'); return { close: true }; } return { msg: t('jail.bail_poor') }; }
+        if (id === 'bribe') {
+          const r = CR.bribe(flags, crimeCfg, guardRel());
+          if (r.ok) { leaveJail('jail.bribe_ok'); return { close: true }; }
+          return { msg: r.why === 'poor' ? t('jail.bail_poor') : t('jail.bribe_fail') };
+        }
+        if (id === 'escape') {
+          prison.hide();
+          const started = startPick('cell', () => { CR.release(flags, true); say('jail.escape_ok', 7); travel({ ...JAIL_EXIT }); }, (res) => {
+            if (res === 'open') return;                              // wynik inny niż otwarcie: wracamy do okna celi
+            if (res === 'nopicks' || res === 'spotted') { CR.failEscape(flags, crimeCfg); sys('jail.escape_fail', 'bad'); }
+            prison.show(prisonCtx());
+          });
+          if (!started) { prison.show(prisonCtx()); return { close: false }; }
+          return { close: false };
+        }
+        return {};
+      },
+    };
+  }
   // PD, zawody i czyny: jedno miejsce, które zgłasza awanse oknami Systemu
   function giveXp(n) {
     const r = gainXp(flags, n);
@@ -207,26 +443,45 @@ async function start() {
   for (const h of homes) h.onEnterWorld(worldId);
   farm.onEnterWorld(worldId);     // start bezpośrednio w domu farmera (?mapa=farm_interior) też podpina animacje
   dialogue.visible = (k) => (['orderReady', 'hasOrders'].includes(k) ? forge.visible(k) : floor.visible(k));
-  dialogue.onAction = (npc, tp) => (npc.id === FG.NPC_ID ? forge.onAction(npc, tp) : npc.id === FM.NPC_ID ? farm.onAction(npc, tp) : floor.onAction(npc, tp));
+  // ---- paser: skup kradzionych rzeczy i zlecenia (data/crime.json: fence.jobs)
+  shop.onFenceSale = (id, n) => { const c = CR.ensureCrime(flags); c.stolen[id] = Math.max(0, (c.stolen[id] || 0) - n); if (c.job) c.job.got += n; CR.cleanStolen(flags); };
+  function fenceAction(npc, tp) {
+    if (tp.action !== 'fence_job') return null;
+    const c = CR.ensureCrime(flags), jobs = crimeCfg.fence.jobs, done = c.jobsDone || 0;
+    if (c.job && c.job.got >= c.job.need) {
+      ensureInv(flags).gold += c.job.reward; sys('fence.sys_job', 'good', { n: c.job.reward }); play('coin');
+      const r = c.job.reward; c.job = null; c.jobsDone = done + 1;
+      return { lines: [{ key: 'fence.job_done', vars: { reward: r } }] };
+    }
+    if (c.job) return { lines: [{ key: 'fence.job_open', vars: c.job }] };
+    const j = jobs[done];
+    if (!j) return { lines: ['fence.job_all'] };
+    if (c.rep > j.rep) return { lines: ['fence.job_none'] };
+    c.job = { need: j.need, reward: j.reward, got: 0 };
+    return { lines: [{ key: 'fence.job_new', vars: c.job }] };
+  }
+  dialogue.onAction = (npc, tp) => (npc.id === 'fence' ? fenceAction(npc, tp) : npc.id === FG.NPC_ID ? forge.onAction(npc, tp) : npc.id === FM.NPC_ID ? farm.onAction(npc, tp) : floor.onAction(npc, tp));
   dialogue.onLevelUp = (npc, level) => { sys('sys.relation', 'good', { name: t(npc.def.name), level: t(level.key) }); giveXp(25); };
 
 
   // ---- pokoje w tawernie: wynajem u karczmarza, łóżko, sen do rana
   const absMin = () => time.day * 1440 + time.minutes;
   const roomPaid = () => !!(flags.inn && absMin() < flags.inn.until);
-  const BED_SPOT = { world: 'tavern_room', at: [44, 106], facing: 'down' };
+  // numer pokoju przydziela karczmarz przy wynajmie (flags.inn.room 1-3); każdy pokój ma własną mapę i łóżko
+  const ROOM_MAPS = { 1: ['tavern_room', 44, 106], 2: ['tavern_room2', 50, 104], 3: ['tavern_room3', 44, 104] };
+  const bedSpot = () => { const [world, x, y] = ROOM_MAPS[(flags.inn && flags.inn.room) || 1]; return { world, at: [x, y], facing: 'down' }; };
   dialogue.onRoom = (npc) => {
     const inv = ensureInv(flags), K = `npc.${npc.id}.`;
     const price = (npc.def.room && npc.def.room.price) || 15;
-    if (roomPaid()) return [K + 'room_have'];
+    if (roomPaid()) return [K + 'room_have', K + 'room_num' + ((flags.inn && flags.inn.room) || 1)];
     if (inv.gold < price) return [K + 'room_poor'];
     inv.gold -= price;
     // ważny do 10:00 następnego ranka (albo tego samego, gdy wynajmujesz przed 10:00)
-    flags.inn = { until: (time.minutes < 600 ? time.day : time.day + 1) * 1440 + 600 };
-    flags.respawn = { ...BED_SPOT };
+    flags.inn = { until: (time.minutes < 600 ? time.day : time.day + 1) * 1440 + 600, room: 1 + Math.floor(Math.random() * 3) };
+    flags.respawn = { ...bedSpot() };
     play('coin');
     sys('inn.rented', 'good', { price });
-    return [K + 'room_ok1', K + 'room_ok2'];
+    return [K + 'room_ok1', K + 'room_ok2', K + 'room_num' + flags.inn.room];
   };
   // Kufel: Odo pierwszy dnia daje gratis (def.ale.free), kolejne i cały kufel od Revy płatne (def.ale.price, domyślnie 4 sr)
   dialogue.onAle = (npc, fresh) => {
@@ -241,7 +496,7 @@ async function start() {
     if (!roomPaid()) { say('inn.bed_no', 6); return; }
     if (time.darkness() < 0.3) { say('inn.not_tired', 6); return; }
     const bed = world.objects.find((o) => o.name === 'obj.bed');
-    if (!bed || player.sleep || !player.hero.sleep) { travel({ to: worldId, at: BED_SPOT.at, facing: 'down', sleep: true }); return; }
+    if (!bed || player.sleep || !player.hero.sleep) { travel({ to: worldId, at: bedSpot().at, facing: 'down', sleep: true }); return; }
     // Kładzie się w łóżku (nakładka z oddechem), po chwili ściemnienie i poranek
     player.crouch = false; player.act = null; player.sleep = { bed, t: 0, sent: false }; player.animTime = 0;
     play('tick');
@@ -250,7 +505,7 @@ async function start() {
   function sleepUntilMorning() {
     if (time.minutes >= 7 * 60) time.day += 1;
     time.minutes = 7 * 60;
-    flags.respawn = { ...BED_SPOT };
+    flags.respawn = { ...bedSpot() };
     restoreAll(flags);
     say('inn.woke', 7);
   }
@@ -317,11 +572,17 @@ async function start() {
       const dx = (input.isDown('KeyD', 'ArrowRight') ? 1 : 0) - (input.isDown('KeyA', 'ArrowLeft') ? 1 : 0), dy = (input.isDown('KeyS', 'ArrowDown') ? 1 : 0) - (input.isDown('KeyW', 'ArrowUp') ? 1 : 0);
       if (v.sta >= 8 && player.startJump(dx, dy)) { v.sta -= 8; play('tick'); }
     }
-    if (input.wasPressed('KeyV') && !player.act && !player.jump && !player.atk && !player.roll) { player.moving = false; player.running = false; emoteWheel.show(); }
+    if (input.wasPressed('KeyV') && !player.jump && !player.atk && !player.roll) { player.moving = false; player.running = false; emoteWheel.show(); }
   }
+  // reakcje NPC, przechodniów i zwierząt na emotki (world/emotes.js)
+  const emoteReact = new EmoteReactions({
+    npcs, crowd, fauna, bubbles, t, player, worldId: () => worldId, hour: () => time.hour, day: () => time.day,
+    relState: (id) => relState(flags, id, (npcs.find((n) => n.id === id) || { def: {} }).def.startRelation ?? 0), relChange,
+  });
   function playEmote(act) {
     if (act === 'dance' && !worldId.startsWith('tavern')) { say('emote.nodance', 3); return; }
-    player.startAct(act);
+    player.act = null;                                  // przerywa losową animację bezczynności
+    if (player.startAct(act) && EMOTE[act]) { const wait = { wave: 0.5, bow: 0.7, salute: 0.5, toast: 1.0, laugh: 0.4 }[act] ?? 0.3; setTimeout(() => emoteReact.trigger(act), wait * 1000); }
   }
   function heroEnv(dt) {
     const dark = time.darkness(), winter = dateOf(time.day).season === 'winter';
@@ -463,7 +724,7 @@ async function start() {
     const ex = e.x, ey = e.centerY(), vx = ex - o.cx, vy = ey - o.cy, dist = Math.hypot(vx, vy) || 1, ux = vx / dist, uy = vy / dist;
     const open = e.state === 'broken';
     const crit = !!o.riposte || open || Math.random() * 100 < d.crit;
-    const raw = d.atk * (0.85 + Math.random() * 0.3) * (crit ? 1.6 : 1) * o.mult * (open ? 1.5 : 1);
+    const raw = (d.hit || d.atk) * (0.85 + Math.random() * 0.3) * (crit ? 1.6 : 1) * o.mult * (open ? 1.5 : 1);
     if (e.shieldBlocks(o.cx, o.cy)) {
       const dmg = Math.max(0, Math.round(raw * (1 - tune.shieldReduce)) - e.def.def);
       e.hp = Math.max(1, e.hp - dmg);
@@ -642,6 +903,8 @@ async function start() {
     ensureChar(flags);
     ensureVit(flags);
     ensureMap(flags);
+    if (params.has('wszystko')) giveAll();      // ?wszystko=1: sprzęt po każdym wczytaniu (Kontynuuj, F9)
+    giveLockpicks();
     fade = 0; fadeDir = 0; pending = null;
     sinceSave = 0;
     return true;
@@ -649,6 +912,7 @@ async function start() {
 
   if (errorCount) sys('ui.validator', 'warn', { n: errorCount });
   if (saved && applySave(saved)) sys('ui.continued', 'info', { day: saved.time.day });
+  if (params.has('wszystko')) giveAll();
   else say('ui.intro', 7);
 
   // ---- interfejs: paski, szybkie sloty, ekran tytułowy
@@ -679,11 +943,23 @@ async function start() {
   const title = new Title({
     hasSave: () => !!saved,
     cont: () => {},
-    fresh: () => { noSave = true; localStorage.removeItem(SAVE_KEY); sessionStorage.setItem('vaeldor.skiptitle', '1'); location.reload(); },
+    fresh: () => { noSave = true; localStorage.removeItem(SAVE_KEY); sessionStorage.setItem('vaeldor.skiptitle', '1'); sessionStorage.setItem('vaeldor.creator', '1'); location.reload(); },
     language: () => actions.language(),
   });
-  if (!forced && !sessionStorage.getItem('vaeldor.skiptitle')) title.show();
-  sessionStorage.removeItem('vaeldor.skiptitle');
+  const creator = new Creator({
+    data: creatorData, gear, hero: assets.hero, items,
+    onDone: (r) => {   // wynik kreatora trafia do flags.char; nowa postać dostaje premie ras/klasy i startową broń
+      const c = ensureChar(flags);
+      Object.assign(c, { name: r.name, race: r.race, cls: r.cls, attrs: r.attrs, look: r.look, pref: r.pref, beast: r.beast, axes: r.axes, created: true });
+      for (const [sl, id] of Object.entries(r.equip)) c.equip[sl] = id;
+      if (!forced) save(false);
+      sys('creator.welcome', 'good', { name: r.name });
+    },
+  });
+  window.__dbg = { gear, creator };   // podgląd z konsoli
+  if (params.has('kreator') || sessionStorage.getItem('vaeldor.creator')) creator.show();
+  else if (!forced && !sessionStorage.getItem('vaeldor.skiptitle')) title.show();
+  sessionStorage.removeItem('vaeldor.skiptitle'); sessionStorage.removeItem('vaeldor.creator');
 
   // ---- akcje wspólne dla klawiszy i menu pauzy
   const actions = {
@@ -731,9 +1007,9 @@ async function start() {
     if (dark > 0.6) nightMusic = true; else if (dark < 0.4) nightMusic = false;   // histereza, żeby motyw nie skakał
     const id = world.id, house = world.indoor && id !== 'tavern_interior';
     amb.update(dt, { mapId: id, indoor: !!world.indoor, weather, dark, season: dateOf(time.day).season });
-    const mode = id === 'tavern_interior' || id === 'tavern_room' ? 'tavern' : nightMusic ? 'night' : 'day';
-    const muffle = id === 'tavern_room' ? 0.85 : house ? 0.7 : 0;
-    const gain = (house ? 0.6 : id === 'tavern_room' ? 0.6 : 1) * (pause.open ? 0.55 : 1) * (1 - 0.3 * weather.rain);
+    const mode = id === 'tavern_interior' || id.startsWith('tavern_') ? 'tavern' : nightMusic ? 'night' : 'day';
+    const muffle = id.startsWith('tavern_room') ? 0.85 : house ? 0.7 : 0;
+    const gain = (house ? 0.6 : id.startsWith('tavern_room') ? 0.6 : id === 'tavern_hall' ? 0.8 : 1) * (pause.open ? 0.55 : 1) * (1 - 0.3 * weather.rain);
     music.update(dt, { mode, gain, muffle });
   }
 
@@ -743,8 +1019,9 @@ async function start() {
     comboT = Math.max(0, comboT - dt); riposteT = Math.max(0, riposteT - dt);
     staLock = Math.max(0, staLock - dt); if (!player.atk) sinceSwing += dt; else sinceSwing = 0;
     for (const k of SKILL_ORDER) cds[k] = Math.max(0, cds[k] - dt);
-    status.setVisible(!(pause.open || sheet.open || calwin.open || wmap.open || shop.open || dialogue.open || title.open));
+    status.setVisible(!(pause.open || sheet.open || calwin.open || wmap.open || shop.open || dialogue.open || title.open || creator.open));
     status.update(flags, dt, player.facing, time);
+    if (creator.open) { creator.update(input, dt); input.endFrame(); return; }
     // Ekran tytułowy: świat stoi
     if (title.open) {
       title.update(input);
@@ -757,13 +1034,32 @@ async function start() {
     shade.classList.toggle('hidden', !pause.open);
     if (pause.open) {
       pause.update(input);
-      hud.setLocation(t(world.regionAt(Math.floor(player.x / TILE), Math.floor(player.y / TILE))));
+      hud.setLocation(t(world.regionAt(Math.floor(player.x / TILE), Math.floor(player.y / TILE))), !world.indoor);
       hudClock();
       hud.update(dt);
       input.endFrame();
       return;
     }
     hud.setGold(ensureInv(flags).gold);
+    if (lockpick.open) {                      // minigra zamka: świat żyje (świadkowie chodzą), gracz stoi
+      hud.setHint(''); hud.hideMessage();
+      for (const n of npcs) n.update(dt, time, worldId, player);
+      { const dd = dateOf(time.day); crowd.update(dt, { worldId, world, hour: time.hour, season: dd.season, weather, player, npcs, market: dd.market, gameMin: time.day * 1440 + time.minutes }); }
+      lockpick.update(input, dt);
+      hud.update(dt); input.endFrame();
+      return;
+    }
+    if (prison.open) {
+      hud.setHint(''); hud.hideMessage();
+      if (fadeDir < 0) { fade = Math.max(0, fade + fadeDir * dt * fadeRate); if (fade === 0) fadeDir = 0; }   // rozjaśnienie po wejściu do celi
+      prison.update(input);
+      hud.update(dt); input.endFrame();
+      return;
+    }
+    if ((gearT -= dt) <= 0) {           // wygląd sprzętu na bohaterze; przy otwartym oknie postaci odświeża podgląd od razu
+      gearT = 0.08;
+      gear.useRace(ensureChar(flags).race).then(() => gear.set(lookOf(ensureChar(flags).equip, items, ensureChar(flags).look))).then((ch) => { if (ch && sheet.open) sheet.refresh(); });
+    }
     if (sheet.open) {
       hud.setHint('');
       hud.hideMessage();
@@ -833,7 +1129,15 @@ async function start() {
     }
     if (input.wasPressed('KeyL')) actions.language();
     for (const n of npcs) n.update(dt, time, worldId, player);
+    if (!dialogue.open && !title.open) {
+      const dd = dateOf(time.day);
+      crowd.update(dt, { worldId, world, hour: time.hour, season: dd.season, weather, player, npcs, market: dd.market, gameMin: time.day * 1440 + time.minutes });
+      tavernLife.update(dt, worldId, player);
+      fauna.update(dt, { worldId, world, hour: time.hour, player, bubbles, flags });
+    }
     for (const h of homes) h.update(dt);
+    if (time.day !== lastCrimeDay) { CR.dayTick(flags, crimeCfg, time.day); CR.cleanStolen(flags); lastCrimeDay = time.day; }
+    alarmTick(dt); wantedTick(); suspicionTick(dt);
     fx.update(dt);
     const env = { enemies, player, world, worldId, darkness: time.darkness(), frozen: !!fadeDir || dying, onStrike: enemyStrike, onAlert: enemyAlert, onTell: enemyTell, onShoot: enemyShoot };
     for (const e of enemies) e.update(dt, env);
@@ -848,12 +1152,12 @@ async function start() {
       player.anim = 'idle';
     } else if (emoteWheel.open) {
       player.moving = false; player.running = false;
-      emoteWheel.update(input);
+      emoteWheel.update(input, dt);
     } else if (player.sleep) {
       const sl = player.sleep;
       sl.t += dt; player.update(dt, input, world);
       if (!sl.zT || sl.t - sl.zT > 1.1) { sl.zT = sl.t; fx.number(sl.bed.x + 5, sl.bed.y - 28, 'z', '#9ab6ee', false); }
-      if (!sl.sent && sl.t > 1.7) { sl.sent = true; travel({ to: worldId, at: BED_SPOT.at, facing: 'down', sleep: true }); }
+      if (!sl.sent && sl.t > 1.7) { sl.sent = true; travel({ to: worldId, at: bedSpot().at, facing: 'down', sleep: true }); }
     } else if (player.seat) {
       seatedUpdate();
       if (player.seat) player.update(dt, input, world);
@@ -863,6 +1167,7 @@ async function start() {
       const guarding = input.isDown('KeyF') && !dying && !player.atk && !player.roll && ensureVit(flags).sta > 2;
       player.guardT = guarding ? (player.guardT < 0 ? 0 : player.guardT + dt) : -1;
       player.guardKind = weaponKind();
+      { const c = ensureChar(flags); player.stance = prefActive(c) ? (creatorData.poses[c.pref.wtype] || null) : null; }
       for (const id of SKILL_ORDER) if (input.wasPressed(skillDefs()[id].key) && !guarding) trySkill(id);
       if (input.wasPressed('F8')) { const m = toggleMode(); sys('combat.mode', 'info', { mode: m, name: t(`combat.mode.${m}`) }); skills_ui.refresh(); }
       const pressed = input.wasPressed('KeyJ', 'Space') || input.mouse.clicked || atkQueue > 0, fromBuf = !pressed && player.buffer > 0 && !player.atk;
@@ -872,7 +1177,7 @@ async function start() {
       heroEnv(dt);
       if (player.consumeHit()) resolveSwing();
       const exit = world.exitAt(player.baseRect());
-      if (exit) { if (exit.bell) floor.beforeExit(); travel(exit); }
+      if (exit) { if (exit.bell) floor.beforeExit(); finishBreakIn(); travel(exit); }
     }
     {                                                       // pierścień rytmu pod stopami: zbliża się i zapala w oknie „w punkt”
       const R = M().rhythm, a = player.atk;
@@ -896,12 +1201,15 @@ async function start() {
       return p.x >= r.x && p.x < r.x + r.w && p.y >= r.y && p.y < r.y + r.h;
     });
     const target = talkTo || dialogue.open || player.seat || player.sleep ? null : world.interactableAt(p.x, p.y);
+    const pet = !talkTo && !target && !player.seat && !player.sleep && !dialogue.open && worldId === 'hollowmere' ? fauna.at(p.x, p.y) : null;
     const seatHere = !talkTo && !target && !player.seat && !player.sleep && !dialogue.open && !fadeDir && !player.atk ? seatNear(p.x, p.y) : null;
     hud.setStatic();
     const hintAt = { x: (player.x - camera.x) * renderer.cssScale, y: (player.y - 58 - camera.y) * renderer.cssScale };
     if (player.seat && !fadeDir && !dialogue.open) hud.setHint(t(hasAle() ? 'seat.hint_drink' : 'seat.hint'), hintAt);
     else if (seatHere) hud.setHint(t('ui.sit'), hintAt);
     else if (talkTo && !fadeDir) hud.setHint(t('ui.talk', { name: t(talkTo.def.name) }), hintAt);
+    else if (pet && !fadeDir) hud.setHint(fauna.hint(pet, flags), hintAt);
+    else if (target && !fadeDir && lockKey(target) && invCount(ensureInv(flags), 'lockpick') && target.name !== 'obj.jail_door') hud.setHint(t('crime.pick_hint', { name: t(target.name) }), hintAt);
     else hud.setHint(target && !fadeDir ? t(target.enter ? 'ui.enter' : 'ui.hint', { name: t(target.name) }) : '', hintAt);
     if (seatHere && input.wasPressed('KeyE')) {
       sitDown(seatHere);
@@ -915,11 +1223,18 @@ async function start() {
       hud.hideMessage();
       dialogue.start(talkTo, flags, time);
       feat('first_talk');
+    } else if (pet && !fadeDir && input.wasPressed('KeyE')) {
+      fauna.interact(pet, { flags, day: time.day, bubbles, play, player });
     } else if (!player.seat && target && !fadeDir && input.wasPressed('KeyE')) {
       // Miejsce pracy NPC, którego teraz nie ma (rutyna): osobny tekst
       const away = npcs.find((n) => !n.present && n.def.absent && n.def.absent.object === target.name && n.def.routine.some((r) => r.map === worldId));
-      if (target.def.name === 'bed') useBed(target);
+      if (target.name === 'obj.bed') useBed(target);
+      else if (target.name === 'obj.jail_door') { if (CR.ensureCrime(flags).jail) prison.show(prisonCtx()); else say('jail.cell_text', 5); }
+      else if (target.fence && !(CR.ensureCrime(flags).rep <= -2 || Object.keys(CR.ensureCrime(flags).stolen).length || invCount(ensureInv(flags), 'lockpick'))) say('fence.hatch_plain', 5);
+      else if (target.lock) chestInteract(target);
+      else if (lockKey(target) && invCount(ensureInv(flags), 'lockpick')) pickDoor(target);
       else if (target.enter && target.gate === 'inn' && !roomPaid()) say('inn.locked', 6);
+      else if (target.enter && /^room\d$/.test(target.gate || '') && !(roomPaid() && ((flags.inn && flags.inn.room) || 1) === Number(target.gate.slice(4)))) say('inn.room_locked', 5);
       else if (target.enter && target.gate === 'shop' && !floor.canEnter().ok) say(floor.canEnter().msg, 7);
       else if (target.enter && target.gate === 'forge' && !forge.canEnter().ok) say(forge.canEnter().msg, 7);
       else if (target.enter && target.gate === 'farm' && !farm.canEnter().ok) say(farm.canEnter().msg, 7);
@@ -946,7 +1261,7 @@ async function start() {
     }
 
     const ptx = Math.floor(player.x / TILE), pty = Math.floor(player.y / TILE);
-    hud.setLocation(t(world.regionAt(ptx, pty)));
+    hud.setLocation(t(world.regionAt(ptx, pty)), !world.indoor);
     hudClock();
     if (debugOn) {
       const rep = world.report;
@@ -983,16 +1298,20 @@ async function start() {
     lastRender = nowMs;
     const [shx, shy] = fx.shakeOffset();
     const camX = Math.round(camera.x) + shx, camY = Math.round(camera.y) + shy;
+    emoteReact.update(fxDt);
+    bubbles.update(fxDt, camX, camY, !!(dialogue.open || title.open || pause.open || sheet.open || shop.open));
     renderer.render({
       world, camX, camY, time: elapsed,
       // Wnętrza: stały półmrok (światło z kominka i świec), okna jak na zewnątrz
       darkness: world.indoor ? Math.max(world.indoor.ambient, time.darkness()) : Math.max(time.darkness(), weather.dim),
       nightImages: time.darkness(), dusk: world.indoor ? 0 : time.duskGlow(), lights: [...lights, ...fx.lights(), ...forge.lights(), ...farm.lights(), ...homes.flatMap((h) => h.lights())], fade,
-      sortables: [...player.sortables(), ...farm.sortables(), ...npcs.flatMap((n) => n.sortables()), ...enemies.flatMap((e) => e.sortables()), ...arrows.flatMap((a) => a.sortables())],
-      underlay: (ctx) => { if (!world.indoor) gfx.draw(ctx, fxDt, world, weather, camX, camY, renderer.viewW, renderer.viewH, time.darkness()); for (const n of npcs) n.drawUnderlay(ctx); fx.drawGround(ctx); for (const e of enemies) e.drawUnderlay(ctx); for (const a of arrows) a.drawGround(ctx); player.drawUnderlay(ctx); fx.drawCue(ctx); },
+      sortables: [...player.sortables(), ...farm.sortables(), ...npcs.flatMap((n) => n.sortables()), ...crowd.sortables(), ...fauna.sortables(worldId), ...enemies.flatMap((e) => e.sortables()), ...arrows.flatMap((a) => a.sortables())],
+      underlay: (ctx) => { if (!world.indoor) gfx.draw(ctx, fxDt, world, weather, camX, camY, renderer.viewW, renderer.viewH, time.darkness()); for (const n of npcs) n.drawUnderlay(ctx); crowd.drawUnderlay(ctx); fauna.drawUnderlay(ctx, worldId); fx.drawGround(ctx); for (const e of enemies) e.drawUnderlay(ctx); for (const a of arrows) a.drawGround(ctx); player.drawUnderlay(ctx); fx.drawCue(ctx); },
       wind: world.indoor ? null : { amp: weather.strength * weather.dir * 1.6, t: elapsed },
       effects: (ctx) => {
         fx.drawWorld(ctx);
+        tavernLife.draw(ctx, worldId);
+        crowd.drawWorld(ctx);
         floor.drawWorld(ctx, world);
         forge.drawWorld(ctx);
         farm.drawWorld(ctx);
@@ -1030,7 +1349,7 @@ async function start() {
   requestAnimationFrame(frame);
 
   // Do podglądu w konsoli przeglądarki
-  window.vaeldor = { amb, music, farm, forge, weather, wfx, afx, gfx, get world() { return world; }, player, camera, renderer, time, assets, save: () => save(true), state: currentState, npcs, enemies, fx, dialogue, shop, sheet, calwin, wmap, status, title, notify, pause, giveXp, giveProf, feat, get flags() { return flags; } };
+  window.vaeldor = { startAlarm, giveAll, giveMoney, amb, music, farm, forge, weather, wfx, afx, gfx, get world() { return world; }, player, camera, renderer, time, assets, save: () => save(true), state: currentState, npcs, crowd, fauna, bubbles, enemies, fx, dialogue, shop, sheet, calwin, wmap, status, title, notify, pause, giveXp, giveProf, feat, get flags() { return flags; } };
 }
 
 start().catch((e) => {

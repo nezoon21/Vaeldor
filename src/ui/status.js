@@ -85,7 +85,7 @@ export class Status {
       const g = this.medalEl.getContext('2d'); g.clearRect(0, 0, 19, 19); g.drawImage(medal(cls, RIM[cls] ? cls : 'neutral'), 0, 0);
       document.getElementById('vplaque').dataset.cls = cls;
     }
-    this.text('name', this.el.name, t('ui.name'));
+    this.text('name', this.el.name, c.name || t('ui.name'));
     this.text('lvl', this.el.lvl, t('ui.lvl', { n: c.level }));
     this.text('cls', this.clsEl, c.cls ? t(`cls.${c.cls}`) : t('sheet.noclass'));
     const xpPct = c.level >= 10 ? 100 : Math.floor((c.xp / xpToNext(c.level)) * 100);

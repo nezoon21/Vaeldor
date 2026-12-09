@@ -94,25 +94,34 @@ export class WeatherFx {
     }
     if (this.drops.length > want + 20) this.drops.length = want;
     const slant = w.dir * (0.18 + w.strength * 0.45);
-    for (const d of this.drops) {
+    for (const d of this.drops) {                 // ruch i pluski
       d.y += d.vy * dt;
       d.x += d.vy * slant * dt;
       if (d.y >= d.endY) {
         if (d.near) this.splashes.push({ x: Math.round(d.x), y: Math.round(d.y), age: 0 });
         d.y = rnd(-30, -2); d.x = rnd(-40, vw + 40); d.endY = rnd(vh * 0.18, vh);
-        continue;
       }
-      const len = d.near ? 5 : 3;
-      ctx.fillStyle = d.near ? 'rgba(214,228,244,.78)' : 'rgba(160,180,206,.5)';
-      const x0 = Math.round(d.x), y0 = Math.round(d.y);
-      for (let i = 0; i < len; i++) ctx.fillRect(x0 - Math.round(i * slant), y0 - i, 1, 1);
-      if (d.near) { ctx.fillStyle = 'rgba(246,250,255,.8)'; ctx.fillRect(x0, y0, 1, 1); }   // jasny czubek
     }
+    // rysunek grupami stylu: kropla to 2 kreski zamiast 3-5 pikseli (dolna i górna połowa ze skosem)
+    for (const near of [false, true]) {
+      ctx.fillStyle = near ? 'rgba(214,228,244,.78)' : 'rgba(160,180,206,.5)';
+      const len = near ? 5 : 3, h1 = near ? 3 : 2, sh = Math.round(h1 * slant);
+      for (const d of this.drops) {
+        if (d.near !== near) continue;
+        const x0 = Math.round(d.x), y0 = Math.round(d.y);
+        ctx.fillRect(x0, y0 - h1 + 1, 1, h1);                         // dolna część (czubek na dole)
+        ctx.fillRect(x0 - sh, y0 - len + 1, 1, len - h1);              // górna część przesunięta o skos
+      }
+    }
+    ctx.fillStyle = 'rgba(246,250,255,.8)';                           // jasny czubek bliskich kropel
+    for (const d of this.drops) if (d.near) ctx.fillRect(Math.round(d.x), Math.round(d.y), 1, 1);
     for (let i = this.splashes.length - 1; i >= 0; i--) {
       const s = this.splashes[i];
       s.age += dt;
-      if (s.age > 0.22) { this.splashes.splice(i, 1); continue; }
-      ctx.fillStyle = 'rgba(214,228,244,.65)';
+      if (s.age > 0.22) this.splashes.splice(i, 1);
+    }
+    ctx.fillStyle = 'rgba(214,228,244,.65)';
+    for (const s of this.splashes) {
       if (s.age < 0.1) { ctx.fillRect(s.x - 1, s.y, 3, 1); } else { ctx.fillRect(s.x - 2, s.y, 1, 1); ctx.fillRect(s.x + 2, s.y, 1, 1); ctx.fillRect(s.x, s.y - 1, 1, 1); }
     }
   }
@@ -123,17 +132,19 @@ export class WeatherFx {
       this.flakes.push({ x: rnd(-30, vw + 30), y: rnd(-10, vh), near: Math.random() < 0.4, ph: rnd(0, 6), vy: rnd(16, 34) });
     }
     if (this.flakes.length > want + 15) this.flakes.length = want;
-    for (const f of this.flakes) {
+    const fl = this.flakes;
+    for (const f of fl) {                       // ruch
       f.y += f.vy * (f.near ? 1.35 : 1) * dt;
       f.x += (Math.sin(this.t * 1.6 + f.ph) * 9 + w.dir * w.strength * 46) * dt;
       if (f.y > vh + 3) { f.y = -3; f.x = rnd(-30, vw + 30); }
       if (f.x > vw + 30) f.x = -30; else if (f.x < -30) f.x = vw + 30;
-      const x = Math.round(f.x), y = Math.round(f.y);
-      if (f.near) {
-        ctx.fillStyle = 'rgba(244,247,255,.92)'; ctx.fillRect(x, y, 2, 2);
-        ctx.fillStyle = 'rgba(200,212,236,.8)'; ctx.fillRect(x + 1, y + 1, 1, 1);
-      } else { ctx.fillStyle = 'rgba(214,224,244,.7)'; ctx.fillRect(x, y, 1, 1); }
     }
+    ctx.fillStyle = 'rgba(214,224,244,.7)';     // rysunek grupami (jedna zmiana stylu na grupę zamiast na każdy płatek)
+    for (const f of fl) if (!f.near) ctx.fillRect(Math.round(f.x), Math.round(f.y), 1, 1);
+    ctx.fillStyle = 'rgba(244,247,255,.92)';
+    for (const f of fl) if (f.near) ctx.fillRect(Math.round(f.x), Math.round(f.y), 2, 2);
+    ctx.fillStyle = 'rgba(200,212,236,.8)';
+    for (const f of fl) if (f.near) ctx.fillRect(Math.round(f.x) + 1, Math.round(f.y) + 1, 1, 1);
   }
 
   leavesFx(ctx, dt, w, vw, vh, camX, camY, season, darkness) {

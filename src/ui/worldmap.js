@@ -5,6 +5,7 @@
 // Vinterhald–Ardenmark–Kazrath i południowa para Sahrun–Ilumbra, Thal'Mor pod środkiem.
 import { t } from '../core/i18n.js';
 import { play } from './sfx.js';
+import { renderBase, plaques, drawPlaque, drawIcon } from './localmap.js';
 
 const $ = (id) => document.getElementById(id);
 const CELL = 4;          // kafelki na komórkę mgły
@@ -117,6 +118,9 @@ export class WorldMap {
     this.base = null;
     this.mapJson = {}; this.manifest = null;
     this.raf = 0;
+    this.hover = null;
+    this.cvs.addEventListener('mousemove', (e) => { const r = this.cvs.getBoundingClientRect(); this.hover = this.tab === 'local' && r.width ? { x: (e.clientX - r.left) * this.cvs.width / r.width, y: (e.clientY - r.top) * this.cvs.height / r.height } : null; });
+    this.cvs.addEventListener('mouseleave', () => { this.hover = null; });
     $('wmap-seal').addEventListener('click', () => { if (this.open) this.hide(); });
     $('wmap-tabs').addEventListener('click', (e) => {
       const s = e.target.closest('[data-tab]');
@@ -186,6 +190,9 @@ export class WorldMap {
     return true;
   }
 
+  localId() { const m = ensureMap(this.flags); return (this.world && !this.world.indoor ? this.world.id : null) || (m.last && m.last.id) || 'hollowmere'; }
+  localStyle() { return 'chart'; }
+
   refresh() { if (this.open) this.drawChrome(); }
 
   drawChrome() {
@@ -211,6 +218,17 @@ export class WorldMap {
       p.className = 'wm-note';
       p.textContent = t('wm.local.note');
       box.appendChild(p);
+      const mj = this.mapJson[this.localId()];
+      if (mj && this.manifest) {
+        const list = document.createElement('div'); list.className = 'wm-places';
+        const lb = this.localBases && this.localBases[this.localId() + ':' + this.localStyle()];
+        for (const p of (lb ? lb.plaques : [])) {
+          const chip = document.createElement('span'), ic = document.createElement('canvas');
+          ic.width = ic.height = 20; drawIcon(ic.getContext('2d'), p.kind, 10, 10, 8, '#4a1a16');
+          chip.append(ic, document.createTextNode(t(p.key))); list.appendChild(chip);
+        }
+        box.appendChild(list);
+      }
       return;
     }
     const m = ensureMap(this.flags);
@@ -245,11 +263,11 @@ export class WorldMap {
     this.ctx.imageSmoothingEnabled = false;
   }
 
-  text(str, x, y, size = 10, color = '#ffe296', align = 'center') {
+  text(str, x, y, size = 10, color = '#ffe296', align = 'center', halo = 'rgba(20,12,8,.9)') {
     const c = this.ctx;
     c.font = `bold ${size}px Grenze, Georgia, serif`;
     c.textAlign = align; c.textBaseline = 'middle';
-    c.lineWidth = 3; c.strokeStyle = 'rgba(20,12,8,.9)'; c.lineJoin = 'round';
+    c.lineWidth = 3; c.strokeStyle = halo; c.lineJoin = 'round';
     c.strokeText(str, x, y);
     c.fillStyle = color; c.fillText(str, x, y);
   }
@@ -319,68 +337,110 @@ export class WorldMap {
       if (!this.loading) { this.loading = this.load(id).finally(() => { this.loading = null; }); }
       return;
     }
-    const mj = this.mapJson[id], W = mj.w, H = mj.h;
-    const m = ensureMap(this.flags);
-    const ts = Math.max(3, Math.min(8, Math.floor(Math.min(560 / W, 330 / H))));
-    this.setSize(W * ts, H * ts);
+    const mj = this.mapJson[id], W = mj.w, H = mj.h, TW = 16;
+    const m = ensureMap(this.flags), st = this.localStyle(), chart = st === 'chart';
+    this.localBases = this.localBases || {};
+    const key = id + ':' + st;
+    const lb = this.localBases[key] || (this.localBases[key] = renderBase(mj, this.manifest.sprites, st));
+    this.setSize(W * TW, H * TW);
+    this.cvs.style.imageRendering = 'auto';
     const c = this.ctx;
-    const grass = ['#3f6f3c', '#447640', '#3b6a3a'];
-    const pathc = ['#a27a55', '#9a7250'];
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-      const isP = mj.legend[mj.ground[y][x]] === 'path';
-      c.fillStyle = isP ? pathc[(x + y) & 1] : grass[(x * 7 + y * 3) % 3];
-      c.fillRect(x * ts, y * ts, ts, ts);
-    }
+    c.imageSmoothingEnabled = true;
+    c.drawImage(lb.cv, 0, 0);
+    if (!lb.plaques) { lb.plaques = plaques(lb.a, st); this.drawLegend(); }
     const f = m.fog[id];
-    const spr = this.manifest.sprites;
-    const s = ts / 16;
-    // obiekty: drzewa jako kropki, płoty i palisada jako kreski, budynki jako obrysy podstaw
-    const BUILD = new Set(['tavern', 'house', 'smithy', 'shop', 'farmhouse', 'guardhouse']);
-    const labels = [];
-    for (const o of mj.objects) {
-      const [x, y] = o.at, sp = o.sprite;
-      if (BUILD.has(sp)) {
-        const b = spr[sp].base;
-        const bx = (x + b[0]) * s, by = (y + b[1]) * s, bw = b[2] * s, bh = b[3] * s;
-        c.fillStyle = sp === 'smithy' || sp === 'guardhouse' ? '#5a6a82' : sp === 'farmhouse' ? '#c8a64a' : '#a0463e';
-        c.fillRect(bx, by, bw, bh);
-        c.strokeStyle = '#2a1a10'; c.lineWidth = 1; c.strokeRect(bx + 0.5, by + 0.5, bw - 1, bh - 1);
-        if (o.name) labels.push([o.name, bx + bw / 2, by + bh / 2, x, y]);
-      } else if (/^(tree|oak|pine|birch)/.test(sp)) {
-        c.fillStyle = '#1e3b33'; c.fillRect(x * s - 1, (y - 8) * s - 1, Math.max(2, ts * 0.55), Math.max(2, ts * 0.55));
-      } else if (/^(fence|pal_)/.test(sp)) {
-        c.fillStyle = '#5c3a2a'; c.fillRect(x * s - ts / 2, y * s - 2, ts, Math.max(2, ts * 0.25));
-      } else if (sp === 'well') {
-        c.fillStyle = '#6aa2cc'; c.beginPath(); c.arc(x * s, (y - 5) * s, Math.max(2, ts * 0.45), 0, 7); c.fill();
-      } else if (sp === 'signpost') {
-        c.fillStyle = '#e0bc70'; c.fillRect(x * s - 1, (y - 6) * s, 3, 3);
+    // mgła odkrywania: miękka maska z komórek (skalowana z wygładzaniem), ciemny pergamin z kropkowaniem
+    const sig = f ? f.b.reduce((p, v) => p + v, 0) : -1;
+    if (!lb.fog || lb.fogSig !== sig) {
+      if (!lb.fogTex) {
+        const ft = document.createElement('canvas'); ft.width = W * TW; ft.height = H * TW;
+        const g = ft.getContext('2d');
+        g.fillStyle = chart ? '#2a1c14' : '#10161c'; g.fillRect(0, 0, ft.width, ft.height);
+        g.fillStyle = chart ? 'rgba(170,130,80,.14)' : 'rgba(110,140,170,.10)';
+        for (let y = 0; y < ft.height; y += 14) for (let x = (y / 14) % 2 ? 0 : 14; x < ft.width; x += 28) g.fillRect(x, y, 6, 6);
+        g.strokeStyle = chart ? 'rgba(170,130,80,.12)' : 'rgba(110,140,170,.10)'; g.lineWidth = 2;
+        for (let i = 0; i < 30; i++) { g.beginPath(); g.arc(Math.random() * ft.width, Math.random() * ft.height, 30 + Math.random() * 80, 0, 7); g.stroke(); }
+        lb.fogTex = ft;
       }
-    }
-    for (const rg of mj.regions || []) labels.push([rg.name, (rg.rect[0] + rg.rect[2] / 2) * ts, (rg.rect[1] + 1.2) * ts, 0, 0, true]);
-    // mgła wojny
-    if (f) {
-      for (let cy = 0; cy < f.h; cy++) for (let cx = 0; cx < f.w; cx++) {
-        if (f.b[cy * f.w + cx]) continue;
-        const px = cx * CELL * ts, py = cy * CELL * ts, sz = CELL * ts;
-        c.fillStyle = 'rgba(36,26,24,.94)'; c.fillRect(px, py, sz, sz);
-        c.fillStyle = 'rgba(160,124,82,.16)';
-        for (let yy = 0; yy < sz; yy += 6) for (let xx = (yy / 6) % 2 ? 0 : 6; xx < sz; xx += 12) c.fillRect(px + xx, py + yy, 3, 3);
+      const mask = document.createElement('canvas');
+      const fw = f ? f.w : 1, fh = f ? f.h : 1;
+      mask.width = fw + 2; mask.height = fh + 2;           // ramka 1 komórki: brzeg mapy zostaje ciemny
+      const mc = mask.getContext('2d'), mi = mc.createImageData(fw + 2, fh + 2);
+      for (let y = 0; y < fh + 2; y++) for (let x = 0; x < fw + 2; x++) {
+        const inside = x > 0 && y > 0 && x <= fw && y <= fh, seen = f && inside ? f.b[(y - 1) * fw + (x - 1)] : 0;
+        mi.data[(y * (fw + 2) + x) * 4 + 3] = seen ? 0 : 242;
       }
-    } else {
-      c.fillStyle = 'rgba(36,26,24,.94)'; c.fillRect(0, 0, W * ts, H * ts);
+      mc.putImageData(mi, 0, 0);
+      const fc = document.createElement('canvas'); fc.width = W * TW; fc.height = H * TW;
+      const g = fc.getContext('2d'); g.imageSmoothingEnabled = true;
+      const cell = 4 * TW;
+      g.drawImage(mask, 0, 0, fw + 2, fh + 2, -cell, -cell, (fw + 2) * cell, (fh + 2) * cell);
+      g.globalCompositeOperation = 'source-in'; g.drawImage(lb.fogTex, 0, 0);
+      lb.fog = fc; lb.fogSig = sig;
     }
-    const seen = (px, py) => !f || f.b[Math.min(f.h - 1, Math.floor(py / ts / CELL)) * f.w + Math.min(f.w - 1, Math.floor(px / ts / CELL))];
-    for (const [nm, lx, ly, , , rg] of labels) {
-      if (!seen(lx, ly)) continue;
-      this.text(t(nm), lx, ly, rg ? 12 : 9, rg ? '#e7d8a8' : '#ffe296');
+    c.drawImage(lb.fog, 0, 0);
+    // plakietki z ikonami zamiast pełnych nazw; pełna nazwa w dymku po najechaniu i w legendzie
+    const seen = (px, py) => !f || f.b[Math.min(f.h - 1, Math.max(0, Math.floor(py / TW / CELL))) * f.w + Math.min(f.w - 1, Math.max(0, Math.floor(px / TW / CELL)))];
+    if (!lb.plaques) lb.plaques = plaques(lb.a, st);
+    const hv = this.hover; let hot = null;
+    for (const p of lb.plaques) {
+      if (!seen(p.x, p.y + 20)) continue;
+      const on = hv && (hv.x - p.x) ** 2 + (hv.y - p.y) ** 2 < 22 * 22;
+      if (on) hot = p;
+      drawPlaque(c, p, chart, on);
     }
+    this.localPlaques = lb.plaques;
+    this.cvs.style.cursor = hot ? 'help' : '';
+    for (const rg of mj.regions || []) {
+      const rx = (rg.rect[0] + rg.rect[2] / 2) * TW, ry = (rg.rect[1] + rg.rect[3] * 0.45) * TW;
+      if (seen(rx, ry)) this.text(t(rg.name).toUpperCase().split('').join(' '), rx, ry, 19, chart ? '#6a4a24' : '#b8c8a0', 'center', chart ? 'rgba(236,222,180,.8)' : 'rgba(10,20,14,.85)');
+    }
+    // tytuł z wstęgą
+    const title = t(mj.defaultRegion || 'region.hollowmere'), tx = W * TW / 2, ty = 44;
+    c.font = 'bold 32px Grenze, Georgia, serif';
+    const tw = c.measureText(title).width + 56;
+    c.fillStyle = chart ? '#ead9a8' : 'rgba(22,16,14,.88)'; c.strokeStyle = chart ? '#33200f' : '#c88a2a'; c.lineWidth = 2.5;
+    c.beginPath(); c.moveTo(tx - tw / 2 - 14, ty - 16); c.lineTo(tx - tw / 2, ty - 16); c.lineTo(tx + tw / 2, ty - 16); c.lineTo(tx + tw / 2 + 14, ty - 16); c.lineTo(tx + tw / 2 + 4, ty); c.lineTo(tx + tw / 2 + 14, ty + 16); c.lineTo(tx + tw / 2, ty + 16); c.lineTo(tx - tw / 2, ty + 16); c.lineTo(tx - tw / 2 - 14, ty + 16); c.lineTo(tx - tw / 2 - 4, ty); c.closePath(); c.fill(); c.stroke();
+    this.text(title, tx, ty + 1, 32, chart ? '#4a1a16' : '#ffe296', 'center', chart ? 'rgba(236,222,180,0)' : 'rgba(20,12,8,.9)');
+    this.legendBox(c, chart, H * TW);
     // gracz (na zewnątrz) albo ostatnie znane miejsce (w środku)
     const pos = this.world && !this.world.indoor ? this.player : (m.last && m.last.id === id ? m.last : null);
     if (pos) {
-      const px = pos.x * s, py = (pos.y - 8) * s, pulse = 0.5 + 0.5 * Math.sin(now / 260);
-      c.fillStyle = `rgba(255,226,150,${0.25 + 0.3 * pulse})`; c.beginPath(); c.arc(px, py, ts * 1.2 + pulse * 3, 0, 7); c.fill();
-      c.fillStyle = '#ffe296'; c.strokeStyle = '#2a1a10'; c.lineWidth = 2;
-      c.beginPath(); c.moveTo(px, py - 6); c.lineTo(px + 5, py); c.lineTo(px, py + 6); c.lineTo(px - 5, py); c.closePath(); c.stroke(); c.fill();
+      const px = pos.x, py = pos.y - 8, pulse = 0.5 + 0.5 * Math.sin(now / 260);
+      c.fillStyle = `rgba(255,226,150,${0.25 + 0.3 * pulse})`; c.beginPath(); c.arc(px, py, 14 + pulse * 7, 0, 7); c.fill();
+      c.fillStyle = '#ffe296'; c.strokeStyle = '#2a1a10'; c.lineWidth = 3;
+      c.beginPath(); c.moveTo(px, py - 12); c.lineTo(px + 9, py); c.lineTo(px, py + 12); c.lineTo(px - 9, py); c.closePath(); c.stroke(); c.fill();
+      this.text(t('wm.here'), px, py - 30, 19, '#fff', 'center', 'rgba(20,12,8,.95)');
     }
+    if (hot) this.tip(c, t(hot.key), hot.x, hot.y - 26, chart, W * TW);
+  }
+
+  tip(c, txt, x, y, chart, WW) {
+    c.font = 'bold 22px Grenze, Georgia, serif';
+    const w = c.measureText(txt).width + 24, h = 34, tx = Math.max(w / 2 + 14, Math.min(WW - w / 2 - 14, x)), ty = Math.max(h / 2 + 14, y);
+    c.fillStyle = chart ? '#ead9a8' : 'rgba(18,14,14,.95)'; c.strokeStyle = chart ? '#33200f' : '#e0a838'; c.lineWidth = 2.5;
+    c.fillRect(tx - w / 2, ty - h / 2, w, h); c.strokeRect(tx - w / 2, ty - h / 2, w, h);
+    c.fillStyle = chart ? '#33200f' : '#ffe296'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(txt, tx, ty + 1);
+  }
+
+  legendBox(c, chart, HH) {
+    const rows = [['tree', 'wm.lg.tree'], ['house', 'wm.lg.house'], ['wall', 'wm.lg.wall'], ['fence', 'wm.lg.fence'], ['path', 'wm.lg.path'], ['field', 'wm.lg.field'], ['well', 'wm.lg.well'], ['lamp', 'wm.lg.lamp']];
+    const x = 26, rh = 26, w = 196, h = rows.length * rh + 14, y = HH - h - 26;
+    c.fillStyle = chart ? 'rgba(234,217,168,.94)' : 'rgba(18,14,14,.84)'; c.strokeStyle = chart ? '#33200f' : '#c88a2a'; c.lineWidth = 2;
+    c.fillRect(x, y, w, h); c.strokeRect(x, y, w, h);
+    const ink = chart ? '#33200f' : '#2a1a10';
+    rows.forEach(([k, lab], i) => {
+      const cy = y + 19 + i * rh, ix = x + 21;
+      c.strokeStyle = ink; c.lineWidth = 1.5; c.fillStyle = '#888';
+      if (k === 'tree') { c.fillStyle = chart ? '#8fa65e' : '#3d7a42'; c.beginPath(); c.arc(ix, cy, 7, 0, 7); c.fill(); c.stroke(); }
+      else if (k === 'house') { c.fillStyle = chart ? '#b4503a' : '#8a3a30'; c.fillRect(ix - 9, cy - 6, 18, 12); c.strokeRect(ix - 9, cy - 6, 18, 12); c.fillStyle = 'rgba(255,255,255,.25)'; c.fillRect(ix - 9, cy - 6, 18, 4); }
+      else if (k === 'wall') { c.fillStyle = chart ? '#d2c298' : '#6b4a30'; c.fillRect(ix - 10, cy - 4, 20, 8); c.strokeRect(ix - 10, cy - 4, 20, 8); }
+      else if (k === 'fence') { c.strokeStyle = chart ? ink : '#9a7248'; c.lineWidth = 2; c.beginPath(); c.moveTo(ix - 10, cy); c.lineTo(ix + 10, cy); c.stroke(); for (const d of [-9, 0, 9]) c.fillRect(ix + d - 1, cy - 4, 2, 8); }
+      else if (k === 'path') { c.fillStyle = chart ? '#e2c892' : '#a58660'; c.fillRect(ix - 10, cy - 4, 20, 8); c.strokeStyle = chart ? ink : '#6e5238'; c.setLineDash([3, 2]); c.strokeRect(ix - 10, cy - 4, 20, 8); c.setLineDash([]); }
+      else if (k === 'field') { c.fillStyle = chart ? 'rgba(130,100,50,.4)' : '#4b3722'; c.fillRect(ix - 10, cy - 6, 20, 12); c.strokeStyle = chart ? ink : '#7fae47'; c.lineWidth = 1; for (let r = -4; r <= 4; r += 4) { c.beginPath(); c.moveTo(ix - 10, cy + r); c.lineTo(ix + 10, cy + r); c.stroke(); } }
+      else if (k === 'well') { c.fillStyle = chart ? '#7ea2b4' : '#6fb4dc'; c.beginPath(); c.arc(ix, cy, 6, 0, 7); c.fill(); c.strokeStyle = chart ? ink : '#8a9096'; c.lineWidth = 2; c.stroke(); }
+      else { c.fillStyle = '#ffd36a'; c.beginPath(); c.arc(ix, cy, 4, 0, 7); c.fill(); c.strokeStyle = chart ? ink : 'rgba(255,214,120,.5)'; c.lineWidth = 1.5; c.stroke(); }
+      c.font = 'bold 18px Grenze, Georgia, serif'; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillStyle = chart ? '#33200f' : '#e7d8a8'; c.fillText(t(lab), x + 40, cy + 1);
+    });
   }
 }

@@ -208,6 +208,16 @@
    ],
    "name": "obj.dog_sleep",
    "text": "text.dog_sleep"
+  },
+  {
+   "sprite": "chest",
+   "at": [
+    30,
+    172
+   ],
+   "name": "obj.chest",
+   "text": "text.chest",
+   "lock": "chest_mid"
   }
  ],
  "decor": [

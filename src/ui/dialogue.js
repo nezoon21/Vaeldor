@@ -151,7 +151,8 @@ export class Dialogue {
   }
 
   currentText() {
-    return t(this.lines[this.lineIndex], { name: t(this.npc.def.name) });
+    const l = this.lines[this.lineIndex];
+    return typeof l === 'object' ? t(l.key, { name: t(this.npc.def.name), ...l.vars }) : t(l, { name: t(this.npc.def.name) });
   }
 
   // Tematy widoczne teraz: spełnione warunki fabularne; zablokowane poziomem relacji są wyszarzone

@@ -74,8 +74,8 @@ export function buildWorld(map, assets, options = {}) {
 
   // Przejścia: wejście drzwiami (E przy drzwiach) i wyjście (wejście na prostokąt wyjścia)
   for (const o of objects) {
-    const src = map.objects.find((m) => (m.enter || m.station || m.baskets) && m.sprite === o.def.name && m.at[0] === o.x && m.at[1] === o.y);
-    if (src) { o.enter = src.enter; o.gate = src.gate || null; o.station = src.station || null; o.baskets = !!src.baskets; }
+    const src = map.objects.find((m) => (m.enter || m.station || m.baskets || m.lock) && m.sprite === o.def.name && m.at[0] === o.x && m.at[1] === o.y);
+    if (src) { o.enter = src.enter; o.gate = src.gate || null; o.station = src.station || null; o.baskets = !!src.baskets; o.lock = src.lock || null; o.fence = !!src.fence; }
   }
   const exits = (map.exits || []).map((e) => ({ ...e, rect: rect(...e.rect) }));
 
@@ -117,8 +117,12 @@ function renderGround(map, assets, kindAt, isPath, isWall, objects, decor) {
       const kind = kindAt(x, y);
       let sx, sy;
       if (kind === 'floor') [sx, sy] = floor[(x * 7 + y * 13 + (v % 3)) % floor.length];
-      else if (kind === 'wall') [sx, sy] = wall[0];
-      else {
+      else if (kind === 'wall') {
+        [sx, sy] = wall[0];
+        const sk = map.skin && map.skin[y] && map.skin[y][x];   // opcjonalne odmiany ścian (strop bloku pokoi, front przegrody, pustka)
+        const set = sk && sk !== ' ' && assets.tiles[map.skinLegend[sk]];
+        if (set) [sx, sy] = set[(x * 5 + y * 3) % set.length];
+      } else {
         const idx = corner(x, y) * 8 + corner(x + 1, y) * 4 + corner(x, y + 1) * 2 + corner(x + 1, y + 1);
         [sx, sy] = idx === 0 ? grass[(x * 7 + y * 13 + (v % 3)) % grass.length] : path[(x * 5 + y * 11) % 4][idx];
       }

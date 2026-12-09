@@ -235,6 +235,16 @@
     270,
     128
    ]
+  },
+  {
+   "sprite": "chest",
+   "at": [
+    60,
+    206
+   ],
+   "name": "obj.chest",
+   "text": "text.chest",
+   "lock": "chest_mid"
   }
  ],
  "decor": [

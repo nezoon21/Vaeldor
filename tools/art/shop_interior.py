@@ -215,14 +215,32 @@ def sign_post(img, x, ytop, ybase, w=11, h=9):
     return (x + 1, ytop + 1, w - 2, h - 2)
 
 
+TAGS = {}
+
+
+def slate(img, x, y, w=15, h=8):
+    """Oprawna tabliczka z kredowa tafla (15x8): drewniana rama, dwa gwozdzie, ciemna lupkowa tafla. Zwraca wnetrze (x,y,w,h)."""
+    for yy in range(y, y + h):
+        for xx in range(x, x + w):
+            edge = yy in (y, y + h - 1) or xx in (x, x + w - 1)
+            if edge:
+                c = W_[5] if yy == y else W_[1] if yy == y + h - 1 else W_[4] if xx == x else W_[2]
+            else:
+                c = dither_pick(SLATE, .5 - (yy - y) * .035, xx, yy, 1, 3)
+            px(img, xx, yy, c)
+    px(img, x + 1, y + 1, GD[3]); px(img, x + w - 2, y + 1, GD[2])     # gwozdzie w rogach
+    return (x + 1, y + 1, w - 2, h - 2)
+
+
 def st_fruit():
     """Stoisko z owocami: stol na kozlach, trzy kosze (jablka, gruszki, sliwki), skrzynka z jablkami, tabliczka z cena."""
-    w, h = 60, 40
+    w, h = 64, 40
     img = canvas(w, h)
     _trestle(img, 2, 49, 17, h, front=8)
     for i, (kind, bx, bw) in enumerate((('apple', 4, 14), ('pear', 19, 14), ('plum', 34, 13))):
         _fruit_basket(img, bx, 8, bw, kind, i + 3)
-    tag = sign_post(img, 50, 4, 24, 9, 9)                    # tabliczka przy prawym koncu
+    tag = sign_post(img, 49, 6, 26, 15, 8)                   # tabliczka z cena na kiju przy prawym koncu
+    TAGS['st_fruit'] = tag
     # skrzynka z jablkami na ziemi przy stole
     for y in range(h - 9, h):
         for x in range(36, 54):
@@ -241,7 +259,7 @@ def st_fruit():
 
 def st_bread():
     """Regal piekarsko-nabialowy: bochenki, chleb w koszu, kola sera, maslo, sloiki konfitur i miodu."""
-    w, h = 46, 54
+    w, h = 46, 66
     img = canvas(w, h)
     for y in range(4, h):                                    # deski tylne (ciemne)
         for x in range(3, w - 3):
@@ -283,6 +301,18 @@ def st_bread():
         fill(img, jx - 1, 38, jx + 6, 40, CREAM[3]); px(img, jx + 2, 37, CREAM[4])
         fill(img, jx - 1, 39, jx + 6, 40, CREAM[2])
         px(img, jx + 1, 42, GL[5]); px(img, jx + 1, 43, GL[4])
+    # szafka pod polkami: drewniany front z tabliczka z cena
+    for y in range(52, h - 1):
+        for x in range(3, w - 3):
+            c = W_[4] if y < 54 else (W_[3] if ((x - 3) // 8) % 2 else W_[2])
+            if y == 52:
+                c = W_[5]
+            px(img, x, y, c)
+    for x in range(3, w - 3):
+        px(img, x, h - 1, W_[1])
+    tx, ty, tw, th = slate(img, (w - 15) // 2, 55)
+    img = np.ascontiguousarray(np.delete(img, range(6, 12), axis=0))   # puste pol nad bochenkami: nizszy regal, nie zaslania tablicy dnia
+    TAGS['st_bread'] = (tx, ty - 6, tw, th)
     outline(img, W_)
     return img
 
@@ -344,6 +374,7 @@ def st_goods():
     ell(img, sx + 5, h - 15, 2.8, 1.2, DARKW, 1, 2)
     for k in range(3):
         px(img, sx + 1 + k * 3, h - 16 + (k % 2), ROPE[3])
+    TAGS['st_goods'] = slate(img, cx + 2, cy + 12)
     outline(img, W_)
     return img
 
@@ -416,6 +447,7 @@ def st_clothes():
             px(img, x, y, c if y > h - 11 else W_[4])
     for x in range(8, 50):
         px(img, x, h - 3, W_[1])
+    TAGS['st_clothes'] = slate(img, (w - 15) // 2, h - 11)
     outline(img, W_)
     return img
 
@@ -475,6 +507,7 @@ def st_arms():
     for y in range(47, h - 1):
         px(img, w // 2, y, I[2])
     px(img, w // 2 + 1, 50, GD[3])                            # zamek
+    TAGS['st_arms'] = slate(img, (w - 15) // 2, h - 10)
     outline(img, W_)
     return img
 

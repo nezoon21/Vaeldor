@@ -195,7 +195,18 @@
    "at": [
     30,
     172
-   ]
+   ],
+   "name": "obj.cellar_hatch",
+   "text": "text.cellar_hatch",
+   "enter": {
+    "to": "fence_cellar",
+    "at": [
+     100,
+     118
+    ],
+    "facing": "up"
+   },
+   "fence": true
   },
   {
    "sprite": "sack",
@@ -220,10 +231,10 @@
    "name": "obj.stairs",
    "text": "text.stairs",
    "enter": {
-    "to": "tavern_room",
+    "to": "tavern_hall",
     "at": [
-     80,
-     102
+     262,
+     160
     ],
     "facing": "up"
    },

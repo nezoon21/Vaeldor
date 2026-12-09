@@ -4,7 +4,9 @@ const dict = {};
 let lang = localStorage.getItem('vaeldor.lang') || 'pl';
 
 export async function loadTexts(base = 'data/i18n/') {
-  await Promise.all(LANGS.map(async (l) => { dict[l] = await (await fetch(`${base}${l}.json`)).json(); }));
+  await Promise.all(LANGS.map(async (l) => { dict[l] = await (await fetch(`${base}${l}.json`)).json();
+    try { Object.assign(dict[l], await (await fetch(`${base}bg_${l}.json`)).json()); } catch (e) { /* teksty tła opcjonalne */ }
+  }));
   if (!dict[lang]) lang = 'pl';
 }
 

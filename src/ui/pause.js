@@ -50,6 +50,7 @@ export class PauseMenu {
     this.open = true;
     this.view = 'main';
     this.cursor = 0;
+    this.fresh = true;
     this.el.classList.remove('hidden', 'closing');
     void this.el.offsetWidth;
     this.el.classList.add('opening');
@@ -66,15 +67,15 @@ export class PauseMenu {
   }
 
   back() {
-    if (this.view !== 'main') { this.cursor = this.view === 'audio' ? 6 : 7; this.view = 'main'; play('select'); this.draw(); } else this.hide();
+    if (this.view !== 'main') { this.cursor = this.view === 'audio' ? 6 : 7; this.view = 'main'; this.fresh = true; play('select'); this.draw(); } else this.hide();
   }
 
   activate(i) {
     const it = this.items()[i];
     if (!it) return;
     play('select');
-    if (it.id === 'controls') { this.view = 'controls'; this.draw(); return; }
-    if (it.id === 'sound') { this.view = 'audio'; this.cursor = 0; this.draw(); return; }
+    if (it.id === 'controls') { this.view = 'controls'; this.fresh = true; this.draw(); return; }
+    if (it.id === 'sound') { this.view = 'audio'; this.cursor = 0; this.fresh = true; this.draw(); return; }
     if (this.view === 'audio') {
       if (activateAudio(it)) this.back(); else this.draw();
       return;
@@ -131,6 +132,8 @@ export class PauseMenu {
     ctl.classList.add('hidden');
     back.classList.add('hidden');
     this.list.classList.remove('hidden');
+    this.list.classList.toggle('still', !this.fresh);
+    this.fresh = false;
     this.list.innerHTML = '';
     this.items().forEach((it, i) => {
       const li = document.createElement('li');

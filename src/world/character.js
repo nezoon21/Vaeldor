@@ -5,7 +5,14 @@
 
 import { addItem, removeItem, count, ensureInv } from './economy.js';
 
-export const SLOTS = ['head', 'chest', 'legs', 'boots', 'weapon', 'offhand', 'amulet', 'ring'];
+// 12 slotów. Przedmiot ma slot logiczny (item.slot); 'ring' pasuje do ring1 i ring2.
+// Wzór przedmiotu (items.json) pod modułowość: wtype (sword/spear/axe/mace/dagger/bow/staff...), hands 1|2 (dwuręczna blokuje tarczę),
+// sockets (liczba gniazd na kamienie), parts (zarezerwowane: człony broni: ostrze/jelec/rękojeść), look (kolory wyglądu).
+// Kamień: cat 'gem', gem {elem, power}. W broni daje obrażenia żywiołu, w zbroi/ozdobie odporność na żywioł.
+export const SLOTS = ['head', 'chest', 'hands', 'legs', 'boots', 'cloak', 'weapon', 'offhand', 'belt', 'amulet', 'ring1', 'ring2'];
+export const ELEMENTS = ['fire', 'frost', 'storm', 'earth'];
+const SLOT_ALIAS = { ring: ['ring1', 'ring2'] };
+export const slotsOf = (it) => (it && it.slot ? SLOT_ALIAS[it.slot] || [it.slot] : []);
 const START_GEAR = { chest: 'linen_shirt', legs: 'wool_trousers', boots: 'leather_boots' };
 let ITEMS = {};
 const WEAR_LOSS = 0.4;
@@ -20,7 +27,11 @@ export const POINTS_PER_LEVEL = 5;
 export const BASE_ATTR = 5;
 export const RACES = {                    // MVP: Ludzie i Durgowie; skill rasowy z dokumentu świata
   human: { skill: 'race.human.skill' },
+  elar: { skill: 'race.elar.skill' },
   durg: { skill: 'race.durg.skill' },
+  mirri: { skill: 'race.mirri.skill' },
+  gharn: { skill: 'race.gharn.skill' },
+  gnurk: { skill: 'race.gnurk.skill' },
 };
 
 export const xpToNext = (level) => 80 * level + 20 * level * level;       // PD potrzebne na wyjście z poziomu
@@ -46,6 +57,8 @@ export function ensureChar(flags) {
     s.xp = s.xp > 0 ? s.xp : 0;
   }
   if (!c.equip || typeof c.equip !== 'object') c.equip = { ...START_GEAR };
+  if (c.equip.ring) { if (!c.equip.ring1) c.equip.ring1 = c.equip.ring; delete c.equip.ring; }   // stary zapis: jeden pierścień
+  c.mods = c.mods || {};                  // mods[slot] = { gems: [id|null, ...] } — kamienie wprawione w założony przedmiot
   for (const sl of SLOTS) if (c.equip[sl] && !ITEMS[c.equip[sl]] && Object.keys(ITEMS).length) delete c.equip[sl];
   c.feats = Array.isArray(c.feats) ? c.feats : [];   // Księga Czynów: [{id, day}]
   return c;
@@ -53,7 +66,7 @@ export function ensureChar(flags) {
 
 // Sprzęt: suma ataku, obrony, premii do atrybutów i wagi założonych przedmiotów
 export function gear(c) {
-  const g = { atk: 0, def: 0, weight: 0, bonus: {} };
+  const g = { atk: 0, def: 0, weight: 0, bonus: {}, elem: {}, res: {} };
   for (const sl of SLOTS) {
     const id = c.equip && c.equip[sl];
     const it = id && ITEMS[id];
@@ -62,6 +75,13 @@ export function gear(c) {
     g.atk += (it.atk || 0) * k; g.def += (it.def || 0) * k; g.weight += itemWeight(id);
     if (sl === 'weapon' && c.sharp && c.sharp.id === id && c.sharp.hits > 0) g.atk += c.sharp.bonus || 2;   // naostrzone u kowala
     for (const [a, v] of Object.entries(it.bonus || {})) g.bonus[a] = (g.bonus[a] || 0) + v;
+    for (const gid of (c.mods && c.mods[sl] && c.mods[sl].gems) || []) {          // kamienie żywiołów
+      const gm = gid && ITEMS[gid] && ITEMS[gid].gem;
+      if (!gm) continue;
+      const tgt = sl === 'weapon' ? g.elem : g.res;
+      tgt[gm.elem] = (tgt[gm.elem] || 0) + gm.power;
+      g.weight += itemWeight(gid);
+    }
   }
   return g;
 }
@@ -75,26 +95,76 @@ export function carried(flags) {
   return Math.round(w * 10) / 10;
 }
 
-// Zakłada przedmiot z plecaka (zdejmowany ze slotu wraca do plecaka). Zwraca false, gdy się nie da.
-export function equipItem(flags, id) {
-  const c = ensureChar(flags), inv = ensureInv(flags), it = ITEMS[id];
-  if (!it || !it.slot || !count(inv, id)) return false;
-  if (c.equip[it.slot]) addItem(inv, c.equip[it.slot], 1);
-  removeItem(inv, id, 1);
-  c.equip[it.slot] = id;
-  return true;
+// Kamienie z założonego przedmiotu wracają do plecaka (przy zdejmowaniu / wymianie)
+function returnGems(flags, slot) {
+  const c = ensureChar(flags), inv = ensureInv(flags), m = c.mods[slot];
+  if (m) for (const g of m.gems) if (g) addItem(inv, g, 1);
+  delete c.mods[slot];
 }
-export function unequipSlot(flags, slot) {
+const takeOff = (flags, slot) => {
   const c = ensureChar(flags), inv = ensureInv(flags);
-  if (!c.equip[slot]) return false;
+  if (!c.equip[slot]) return;
+  returnGems(flags, slot);
   addItem(inv, c.equip[slot], 1);
   delete c.equip[slot];
+};
+// Slot docelowy dla przedmiotu: wskazany, pierwszy wolny z możliwych albo pierwszy możliwy
+export function targetSlot(c, id, want) {
+  const opts = slotsOf(ITEMS[id]);
+  if (want && opts.includes(want)) return want;
+  return opts.find((sl) => !c.equip[sl]) || opts[0] || null;
+}
+// Zakłada przedmiot z plecaka (zdejmowany wraca do plecaka). Broń dwuręczna zdejmuje tarczę, tarcza zdejmuje dwuręczną.
+// Zwraca nazwę slotu albo false.
+export function equipItem(flags, id, want) {
+  const c = ensureChar(flags), inv = ensureInv(flags), it = ITEMS[id];
+  if (!it || !it.slot || !count(inv, id)) return false;
+  const sl = targetSlot(c, id, want);
+  if (!sl) return false;
+  removeItem(inv, id, 1);
+  takeOff(flags, sl);
+  if (sl === 'weapon' && it.hands === 2) takeOff(flags, 'offhand');
+  if (sl === 'offhand' && c.equip.weapon && ITEMS[c.equip.weapon] && ITEMS[c.equip.weapon].hands === 2) takeOff(flags, 'weapon');
+  c.equip[sl] = id;
+  const n = it.sockets || 0;
+  if (n) c.mods[sl] = { gems: Array(n).fill(null) };
+  return sl;
+}
+export function unequipSlot(flags, slot) {
+  const c = ensureChar(flags);
+  if (!c.equip[slot]) return false;
+  takeOff(flags, slot);
   return true;
+}
+// Wprawia kamień z plecaka w gniazdo założonego przedmiotu (zajęty kamień wraca do plecaka)
+export function socketGem(flags, slot, idx, gemId) {
+  const c = ensureChar(flags), inv = ensureInv(flags), m = c.mods[slot];
+  if (!m || idx < 0 || idx >= m.gems.length || !ITEMS[gemId] || !ITEMS[gemId].gem || !count(inv, gemId)) return false;
+  removeItem(inv, gemId, 1);
+  if (m.gems[idx]) addItem(inv, m.gems[idx], 1);
+  m.gems[idx] = gemId;
+  return true;
+}
+export function unsocketGem(flags, slot, idx) {
+  const c = ensureChar(flags), inv = ensureInv(flags), m = c.mods[slot];
+  if (!m || !m.gems[idx]) return false;
+  addItem(inv, m.gems[idx], 1);
+  m.gems[idx] = null;
+  return true;
+}
+// Żywioł broni (dominujący kamień) albo null
+export function weaponElement(flags) {
+  const e = gear(ensureChar(flags)).elem;
+  let best = null;
+  for (const k of Object.keys(e)) if (!best || e[k] > e[best]) best = k;
+  return best;
 }
 
 // Wartości pochodne (wzory do zrównoważenia przy walce); atrybuty liczone razem z premią ze sprzętu
+// Preferowana broń (kreator): c.pref = { wtype, mods }. Premia z klasy działa tylko, gdy w ręku jest broń tego rodzaju.
+export const prefActive = (c) => !!(c.pref && c.equip && c.equip.weapon && ITEMS[c.equip.weapon] && ITEMS[c.equip.weapon].wtype === c.pref.wtype);
 export function derived(c) {
-  const g = gear(c), e = (a) => c.attrs[a] + (g.bonus[a] || 0);
+  const g = gear(c), pm = prefActive(c) ? c.pref.mods : {}, e = (a) => c.attrs[a] + (g.bonus[a] || 0) + (pm[a] || 0);
   return {
     hp: 50 + e('con') * 10 + c.level * 5,
     mana: 20 + e('int') * 6 + c.level * 2,
@@ -102,7 +172,9 @@ export function derived(c) {
     carry: 20 + e('str') * 3,
     crit: Math.min(50, 2 + e('per') * 0.8 + e('luck') * 0.3),
     atk: Math.round((1 + g.atk + e('str') * 0.5) * 10) / 10,
-    def: g.def,
+    def: Math.round(g.def * 10) / 10,
+    elem: g.elem, res: g.res,
+    hit: Math.round((1 + g.atk + e('str') * 0.5 + Object.values(g.elem).reduce((a, b) => a + b, 0)) * 10) / 10,   // atak + obrażenia żywiołu (używa walka)
   };
 }
 

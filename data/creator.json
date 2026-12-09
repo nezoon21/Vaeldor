@@ -1,0 +1,1366 @@
+{
+ "_note": "ZAŁOŻENIE: premie atrybutów ras i klas to propozycja (dokument świata ich nie podaje); skille i charakter z dokumentu. Suma premii ras ~0, żeby żadna nie dominowała.",
+ "races": {
+  "human": {
+   "mods": {},
+   "skill": "race.human.skill",
+   "mods_gear": [],
+   "hair": 1
+  },
+  "elar": {
+   "mods": {
+    "dex": 1,
+    "int": 1,
+    "con": -1
+   },
+   "skill": "race.elar.skill",
+   "mods_gear": [
+    "R_elf_ears"
+   ],
+   "hair": 3
+  },
+  "durg": {
+   "mods": {
+    "str": 1,
+    "con": 1,
+    "cha": -1
+   },
+   "skill": "race.durg.skill",
+   "mods_gear": [
+    "R_durg_beard"
+   ],
+   "hair": 6
+  },
+  "mirri": {
+   "mods": {
+    "luck": 2,
+    "dex": 1,
+    "str": -1,
+    "con": -1
+   },
+   "skill": "race.mirri.skill",
+   "mods_gear": [
+    "R_mirri_curls"
+   ],
+   "hair": 2
+  },
+  "gharn": {
+   "mods": {
+    "str": 2,
+    "con": 1,
+    "int": -1,
+    "cha": -1
+   },
+   "skill": "race.gharn.skill",
+   "mods_gear": [
+    "R_gharn_tusks"
+   ],
+   "hair": 1
+  },
+  "gnurk": {
+   "mods": {
+    "cha": 1,
+    "luck": 1,
+    "int": 1,
+    "str": -1,
+    "con": -1
+   },
+   "skill": "race.gnurk.skill",
+   "mods_gear": [
+    "R_gnurk_ears"
+   ],
+   "hair": 0
+  }
+ },
+ "classes": {
+  "defender": {
+   "role": "tank",
+   "weapons": [
+    "shield",
+    "hammer"
+   ],
+   "skills": [
+    "Prowokacja",
+    "Mur Tarcz",
+    "Kontra"
+   ],
+   "mods": {
+    "con": 2,
+    "str": 1
+   }
+  },
+  "warrior": {
+   "role": "melee",
+   "weapons": [
+    "sword",
+    "axe",
+    "two_hand"
+   ],
+   "skills": [
+    "Szarża",
+    "Wir Ostrzy",
+    "Okrzyk Bojowy"
+   ],
+   "mods": {
+    "str": 2,
+    "con": 1
+   }
+  },
+  "mage": {
+   "role": "aoe",
+   "weapons": [
+    "staff",
+    "wand",
+    "tome"
+   ],
+   "skills": [
+    "Kula Ognia",
+    "Lodowa Pułapka",
+    "Teleport"
+   ],
+   "mods": {
+    "int": 3
+   }
+  },
+  "archer": {
+   "role": "ranged",
+   "weapons": [
+    "bow",
+    "crossbow"
+   ],
+   "skills": [
+    "Celny Strzał",
+    "Deszcz Strzał",
+    "Odskok"
+   ],
+   "mods": {
+    "dex": 2,
+    "per": 1
+   }
+  },
+  "rogue": {
+   "role": "assassin",
+   "weapons": [
+    "dagger"
+   ],
+   "skills": [
+    "Skradanie",
+    "Cios w Plecy",
+    "Trucizna"
+   ],
+   "mods": {
+    "dex": 2,
+    "luck": 1
+   }
+  },
+  "hunter": {
+   "role": "trapper",
+   "weapons": [
+    "spear",
+    "short_bow"
+   ],
+   "skills": [
+    "Sidła",
+    "Trop",
+    "Rozkaz dla Bestii"
+   ],
+   "mods": {
+    "per": 2,
+    "dex": 1
+   }
+  },
+  "guardian": {
+   "role": "healer",
+   "weapons": [
+    "staff",
+    "amulet"
+   ],
+   "skills": [
+    "Uleczenie",
+    "Błogosławieństwo",
+    "Bariera"
+   ],
+   "mods": {
+    "int": 1,
+    "cha": 1,
+    "con": 1
+   }
+  }
+ },
+ "beasts": {
+  "predator": {
+   "axis": "aggr",
+   "starter": "beast.predator.species"
+  },
+  "guardian": {
+   "axis": "def",
+   "starter": "beast.guardian.species"
+  },
+  "scout": {
+   "axis": "curious_far",
+   "starter": "beast.scout.species"
+  },
+  "trickster": {
+   "axis": "fast_self",
+   "starter": "beast.trickster.species"
+  },
+  "healer": {
+   "axis": "help_careful",
+   "starter": "beast.healer.species"
+  },
+  "seeker": {
+   "axis": "curious_slow",
+   "starter": "beast.seeker.species"
+  }
+ },
+ "axes": [
+  "combat",
+  "heart",
+  "curiosity",
+  "tempo"
+ ],
+ "rarity": {
+  "common": 60,
+  "rare": 30,
+  "epic": 9,
+  "legendary": 1
+ },
+ "palettes": {
+  "skin": {
+   "human": [
+    {
+     "id": "sk_human0",
+     "ramp": [
+      [
+       69,
+       38,
+       49
+      ],
+      [
+       108,
+       60,
+       58
+      ],
+      [
+       160,
+       90,
+       70
+      ],
+      [
+       188,
+       130,
+       100
+      ],
+      [
+       212,
+       172,
+       144
+      ]
+     ]
+    },
+    {
+     "id": "sk_human1",
+     "ramp": [
+      [
+       78,
+       47,
+       55
+      ],
+      [
+       126,
+       78,
+       70
+      ],
+      [
+       190,
+       120,
+       90
+      ],
+      [
+       210,
+       152,
+       114
+      ],
+      [
+       226,
+       186,
+       153
+      ]
+     ]
+    },
+    {
+     "id": "sk_human2",
+     "ramp": [
+      [
+       57,
+       32,
+       44
+      ],
+      [
+       84,
+       48,
+       47
+      ],
+      [
+       120,
+       70,
+       52
+      ],
+      [
+       160,
+       116,
+       87
+      ],
+      [
+       194,
+       164,
+       136
+      ]
+     ]
+    },
+    {
+     "id": "sk_human3",
+     "ramp": [
+      [
+       49,
+       27,
+       41
+      ],
+      [
+       67,
+       38,
+       41
+      ],
+      [
+       92,
+       52,
+       42
+      ],
+      [
+       141,
+       104,
+       80
+      ],
+      [
+       182,
+       155,
+       132
+      ]
+     ]
+    }
+   ],
+   "elar": [
+    {
+     "id": "sk_elar0",
+     "ramp": [
+      [
+       78,
+       56,
+       64
+      ],
+      [
+       126,
+       96,
+       88
+      ],
+      [
+       190,
+       150,
+       120
+      ],
+      [
+       210,
+       172,
+       135
+      ],
+      [
+       226,
+       200,
+       167
+      ]
+     ]
+    },
+    {
+     "id": "sk_elar1",
+     "ramp": [
+      [
+       72,
+       56,
+       70
+      ],
+      [
+       114,
+       96,
+       100
+      ],
+      [
+       170,
+       150,
+       140
+      ],
+      [
+       196,
+       172,
+       149
+      ],
+      [
+       217,
+       200,
+       176
+      ]
+     ]
+    },
+    {
+     "id": "sk_elar2",
+     "ramp": [
+      [
+       66,
+       47,
+       58
+      ],
+      [
+       102,
+       78,
+       76
+      ],
+      [
+       150,
+       120,
+       100
+      ],
+      [
+       182,
+       152,
+       121
+      ],
+      [
+       208,
+       186,
+       158
+      ]
+     ]
+    },
+    {
+     "id": "sk_elar3",
+     "ramp": [
+      [
+       74,
+       62,
+       73
+      ],
+      [
+       118,
+       108,
+       106
+      ],
+      [
+       176,
+       170,
+       150
+      ],
+      [
+       200,
+       186,
+       156
+      ],
+      [
+       219,
+       208,
+       180
+      ]
+     ]
+    }
+   ],
+   "durg": [
+    {
+     "id": "sk_durg0",
+     "ramp": [
+      [
+       72,
+       40,
+       49
+      ],
+      [
+       114,
+       64,
+       58
+      ],
+      [
+       170,
+       96,
+       70
+      ],
+      [
+       196,
+       135,
+       100
+      ],
+      [
+       217,
+       175,
+       144
+      ]
+     ]
+    },
+    {
+     "id": "sk_durg1",
+     "ramp": [
+      [
+       63,
+       36,
+       46
+      ],
+      [
+       96,
+       57,
+       52
+      ],
+      [
+       140,
+       84,
+       60
+      ],
+      [
+       174,
+       126,
+       93
+      ],
+      [
+       203,
+       170,
+       140
+      ]
+     ]
+    },
+    {
+     "id": "sk_durg2",
+     "ramp": [
+      [
+       51,
+       30,
+       44
+      ],
+      [
+       72,
+       45,
+       47
+      ],
+      [
+       100,
+       64,
+       52
+      ],
+      [
+       146,
+       112,
+       87
+      ],
+      [
+       185,
+       161,
+       136
+      ]
+     ]
+    },
+    {
+     "id": "sk_durg3",
+     "ramp": [
+      [
+       78,
+       44,
+       52
+      ],
+      [
+       126,
+       72,
+       64
+      ],
+      [
+       190,
+       110,
+       80
+      ],
+      [
+       210,
+       144,
+       107
+      ],
+      [
+       226,
+       182,
+       149
+      ]
+     ]
+    }
+   ],
+   "mirri": [
+    {
+     "id": "sk_mirri0",
+     "ramp": [
+      [
+       81,
+       50,
+       57
+      ],
+      [
+       132,
+       84,
+       74
+      ],
+      [
+       200,
+       130,
+       96
+      ],
+      [
+       216,
+       158,
+       118
+      ],
+      [
+       230,
+       190,
+       156
+      ]
+     ]
+    },
+    {
+     "id": "sk_mirri1",
+     "ramp": [
+      [
+       74,
+       44,
+       52
+      ],
+      [
+       118,
+       72,
+       64
+      ],
+      [
+       176,
+       110,
+       80
+      ],
+      [
+       200,
+       144,
+       107
+      ],
+      [
+       219,
+       182,
+       149
+      ]
+     ]
+    },
+    {
+     "id": "sk_mirri2",
+     "ramp": [
+      [
+       84,
+       56,
+       63
+      ],
+      [
+       138,
+       96,
+       86
+      ],
+      [
+       210,
+       150,
+       116
+      ],
+      [
+       224,
+       172,
+       132
+      ],
+      [
+       235,
+       200,
+       165
+      ]
+     ]
+    },
+    {
+     "id": "sk_mirri3",
+     "ramp": [
+      [
+       63,
+       37,
+       46
+      ],
+      [
+       96,
+       58,
+       52
+      ],
+      [
+       140,
+       86,
+       60
+      ],
+      [
+       174,
+       128,
+       93
+      ],
+      [
+       203,
+       171,
+       140
+      ]
+     ]
+    }
+   ],
+   "gharn": [
+    {
+     "id": "sk_gharn0",
+     "ramp": [
+      [
+       50,
+       50,
+       49
+      ],
+      [
+       70,
+       84,
+       58
+      ],
+      [
+       96,
+       130,
+       70
+      ],
+      [
+       144,
+       158,
+       100
+      ],
+      [
+       183,
+       190,
+       144
+      ]
+     ]
+    },
+    {
+     "id": "sk_gharn1",
+     "ramp": [
+      [
+       54,
+       53,
+       56
+      ],
+      [
+       78,
+       90,
+       71
+      ],
+      [
+       110,
+       140,
+       92
+      ],
+      [
+       154,
+       166,
+       115
+      ],
+      [
+       190,
+       195,
+       154
+      ]
+     ]
+    },
+    {
+     "id": "sk_gharn2",
+     "ramp": [
+      [
+       46,
+       44,
+       54
+      ],
+      [
+       62,
+       72,
+       68
+      ],
+      [
+       84,
+       110,
+       86
+      ],
+      [
+       135,
+       144,
+       111
+      ],
+      [
+       178,
+       182,
+       151
+      ]
+     ]
+    },
+    {
+     "id": "sk_gharn3",
+     "ramp": [
+      [
+       42,
+       40,
+       47
+      ],
+      [
+       54,
+       64,
+       54
+      ],
+      [
+       70,
+       96,
+       64
+      ],
+      [
+       126,
+       135,
+       96
+      ],
+      [
+       172,
+       175,
+       142
+      ]
+     ]
+    }
+   ],
+   "gnurk": [
+    {
+     "id": "sk_gnurk0",
+     "ramp": [
+      [
+       57,
+       56,
+       46
+      ],
+      [
+       84,
+       96,
+       52
+      ],
+      [
+       120,
+       150,
+       60
+      ],
+      [
+       160,
+       172,
+       93
+      ],
+      [
+       194,
+       200,
+       140
+      ]
+     ]
+    },
+    {
+     "id": "sk_gnurk1",
+     "ramp": [
+      [
+       63,
+       59,
+       52
+      ],
+      [
+       96,
+       102,
+       64
+      ],
+      [
+       140,
+       160,
+       80
+      ],
+      [
+       174,
+       180,
+       107
+      ],
+      [
+       203,
+       204,
+       149
+      ]
+     ]
+    },
+    {
+     "id": "sk_gnurk2",
+     "ramp": [
+      [
+       51,
+       50,
+       49
+      ],
+      [
+       72,
+       84,
+       58
+      ],
+      [
+       100,
+       130,
+       70
+      ],
+      [
+       146,
+       158,
+       100
+      ],
+      [
+       185,
+       190,
+       144
+      ]
+     ]
+    },
+    {
+     "id": "sk_gnurk3",
+     "ramp": [
+      [
+       66,
+       53,
+       49
+      ],
+      [
+       102,
+       90,
+       58
+      ],
+      [
+       150,
+       140,
+       70
+      ],
+      [
+       182,
+       166,
+       100
+      ],
+      [
+       208,
+       195,
+       144
+      ]
+     ]
+    }
+   ]
+  },
+  "hair": [
+   {
+    "id": "hr_raven",
+    "ramp": [
+     [
+      22,
+      14,
+      28
+     ],
+     [
+      31,
+      22,
+      36
+     ],
+     [
+      41,
+      30,
+      44
+     ],
+     [
+      52,
+      38,
+      52
+     ],
+     [
+      97,
+      79,
+      78
+     ]
+    ]
+   },
+   {
+    "id": "hr_brown",
+    "ramp": [
+     [
+      36,
+      23,
+      30
+     ],
+     [
+      63,
+      41,
+      41
+     ],
+     [
+      92,
+      61,
+      52
+     ],
+     [
+      122,
+      82,
+      64
+     ],
+     [
+      151,
+      113,
+      87
+     ]
+    ]
+   },
+   {
+    "id": "hr_chestnut",
+    "ramp": [
+     [
+      41,
+      24,
+      28
+     ],
+     [
+      75,
+      43,
+      35
+     ],
+     [
+      112,
+      64,
+      42
+     ],
+     [
+      150,
+      86,
+      50
+     ],
+     [
+      173,
+      117,
+      76
+     ]
+    ]
+   },
+   {
+    "id": "hr_blond",
+    "ramp": [
+     [
+      54,
+      42,
+      38
+     ],
+     [
+      104,
+      85,
+      59
+     ],
+     [
+      158,
+      132,
+      81
+     ],
+     [
+      214,
+      180,
+      104
+     ],
+     [
+      223,
+      190,
+      119
+     ]
+    ]
+   },
+   {
+    "id": "hr_ash",
+    "ramp": [
+     [
+      45,
+      40,
+      50
+     ],
+     [
+      84,
+      79,
+      84
+     ],
+     [
+      126,
+      122,
+      121
+     ],
+     [
+      170,
+      166,
+      160
+     ],
+     [
+      189,
+      179,
+      162
+     ]
+    ]
+   },
+   {
+    "id": "hr_white",
+    "ramp": [
+     [
+      56,
+      51,
+      60
+     ],
+     [
+      109,
+      104,
+      108
+     ],
+     [
+      167,
+      162,
+      160
+     ],
+     [
+      226,
+      222,
+      214
+     ],
+     [
+      232,
+      223,
+      204
+     ]
+    ]
+   },
+   {
+    "id": "hr_red",
+    "ramp": [
+     [
+      45,
+      19,
+      26
+     ],
+     [
+      84,
+      33,
+      30
+     ],
+     [
+      126,
+      48,
+      35
+     ],
+     [
+      170,
+      64,
+      40
+     ],
+     [
+      189,
+      99,
+      69
+     ]
+    ]
+   },
+   {
+    "id": "hr_steel",
+    "ramp": [
+     [
+      30,
+      28,
+      44
+     ],
+     [
+      49,
+      53,
+      72
+     ],
+     [
+      70,
+      80,
+      101
+     ],
+     [
+      92,
+      108,
+      132
+     ],
+     [
+      128,
+      134,
+      140
+     ]
+    ]
+   }
+  ],
+  "shirt": [
+   "linen",
+   "gamb",
+   "nightcloth",
+   "moss",
+   "crimson",
+   "leather2"
+  ],
+  "pants": [
+   "e_pants",
+   "darkpants",
+   "nightcloth",
+   "leather2"
+  ]
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "opts": [
+    {
+     "predator": 2
+    },
+    {
+     "healer": 2,
+     "guardian": 1
+    },
+    {
+     "guardian": 2
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "opts": [
+    {
+     "seeker": 2
+    },
+    {
+     "scout": 2
+    },
+    {
+     "predator": 1,
+     "trickster": 1
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "opts": [
+    {
+     "seeker": 1,
+     "trickster": 1
+    },
+    {
+     "guardian": 1,
+     "healer": 1
+    },
+    {
+     "trickster": 2
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "opts": [
+    {
+     "predator": 2
+    },
+    {
+     "healer": 1,
+     "scout": 1
+    },
+    {
+     "trickster": 1,
+     "scout": 1
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "opts": [
+    {
+     "predator": 1,
+     "guardian": 1
+    },
+    {
+     "seeker": 2
+    },
+    {
+     "scout": 2
+    }
+   ]
+  }
+ ],
+ "weapons": [
+  {
+   "id": "katana",
+   "cls": "warrior",
+   "items": [
+    "worn_katana"
+   ],
+   "wtype": "sword"
+  },
+  {
+   "id": "short_sword",
+   "cls": "warrior",
+   "items": [
+    "short_sword"
+   ],
+   "wtype": "sword"
+  },
+  {
+   "id": "club",
+   "cls": "defender",
+   "items": [
+    "oak_club",
+    "wooden_shield"
+   ],
+   "wtype": "mace"
+  },
+  {
+   "id": "knife",
+   "cls": "rogue",
+   "items": [
+    "hunting_knife"
+   ],
+   "wtype": "dagger"
+  },
+  {
+   "id": "spear",
+   "cls": "hunter",
+   "items": [
+    "hunting_spear"
+   ],
+   "wtype": "spear"
+  },
+  {
+   "id": "staff",
+   "cls": "mage",
+   "items": [],
+   "wtype": "staff"
+  },
+  {
+   "id": "bow",
+   "cls": "archer",
+   "items": [],
+   "wtype": "bow"
+  },
+  {
+   "id": "amulet",
+   "cls": "guardian",
+   "items": [],
+   "wtype": "staff"
+  }
+ ],
+ "poses": {
+  "sword": "guard",
+  "mace": "guard",
+  "spear": "guard",
+  "dagger": "crouch"
+ }
+}

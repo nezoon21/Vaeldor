@@ -31,18 +31,54 @@ export class Hud {
     this.cache = {};
     this.messageTimer = 0;
     this.debugOn = false;
+    this.initLocPanel();
+  }
+
+  // Panel lokacji: nie zasłania świata na stałe. Pełny pokazuje się przy zmianie lokacji (i na starcie), po kilku sekundach
+  // zwija się, a rozwija po najechaniu myszką. Tryb: ?lok=A (tytuł lokacji na środku + mały pasek z czasem) albo ?lok=B (sam medalion kompasu).
+  initLocPanel() {
+    const mode = (new URLSearchParams(location.search).get('lok') || localStorage.getItem('vaeldor.locMode') || 'B').toUpperCase();
+    this.locMode = mode === 'A' ? 'A' : 'B';
+    document.body.classList.add(`loc-${this.locMode}`);
+    this.top = document.getElementById('hud-top');
+    this.mini = document.createElement('div'); this.mini.id = 'hud-mini'; this.top.appendChild(this.mini);
+    this.topTimer = 6; this.hover = false;
+    this.top.addEventListener('mouseenter', () => { this.hover = true; this.syncTop(); });
+    this.top.addEventListener('mouseleave', () => { this.hover = false; this.syncTop(); });
+    this.banner = document.createElement('div');
+    this.banner.id = 'hud-banner';
+    this.banner.innerHTML = '<div class="bn-rule"></div><div class="bn-title"></div><div class="bn-rule"></div>';
+    document.getElementById('hud').appendChild(this.banner);
+    this.syncTop();
+  }
+
+  syncTop() { this.top.classList.toggle('open', this.hover || this.topTimer > 0); }
+
+  announce(name, banner) {
+    this.topTimer = this.locMode === 'B' ? 6 : 5;
+    this.syncTop();
+    if (banner) {      // duży napis tylko przy wejściu do nazwanego obszaru na zewnątrz (miasto, las, droga), nigdy do budynku
+      this.banner.querySelector('.bn-title').textContent = name;
+      this.banner.classList.remove('show'); void this.banner.offsetWidth; this.banner.classList.add('show');
+    }
   }
 
   set(key, text) {
     if (this.cache[key] === text) return;
     this.cache[key] = text;
     this.el[key].textContent = text;
+    if (key === 'time' && this.mini) this.mini.textContent = text;
   }
 
   // Teksty stałe (po zmianie języka)
   setStatic() { this.set('help', t('ui.help')); }
 
-  setLocation(name) { this.set('location', name); }
+  // outdoor = lokacja na zewnątrz; napis pokazuje się tylko gdy to INNY nazwany obszar niż ostatnio odwiedzony na zewnątrz (powrót z budynku do tego samego miasta go nie wywołuje)
+  setLocation(name, outdoor = false) {
+    if (this.cache.location !== name) this.announce(name, outdoor && this.cache.location !== undefined && name !== this.lastOutdoor);
+    if (outdoor) this.lastOutdoor = name;
+    this.set('location', name);
+  }
   setTime(label) { this.set('time', label); }
   // Data i opis dnia: święto (złoto), targ (czerwień) albo pora roku i pogoda
   setDate(date, sub, kind) {
@@ -99,6 +135,7 @@ export class Hud {
   setDebug(text) { if (this.debugOn) this.set('debug', text); }
 
   update(dt) {
+    if (this.topTimer > 0) { this.topTimer -= dt; if (this.topTimer <= 0) this.syncTop(); }
     if (this.messageTimer > 0) {
       this.messageTimer -= dt;
       if (this.messageTimer <= 0) this.el.message.classList.add('hidden');

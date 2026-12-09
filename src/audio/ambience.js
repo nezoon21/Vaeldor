@@ -182,7 +182,7 @@ export class Ambience {
     const out = s.indoor ? 0 : 1;
     const isTavern = s.mapId === 'tavern_interior';
     const isForge = s.mapId === 'forge_interior';
-    const isRoom = s.mapId === 'tavern_room';
+    const isRoom = s.mapId.startsWith('tavern_room') || s.mapId === 'tavern_hall';
     const night = s.dark;
     const wind = clamp(w.strength, 0, 1.6), rain = clamp(w.rain), snow = clamp(w.snow);
 

@@ -1,0 +1,118 @@
+{
+ "id": "fence_cellar",
+ "w": 14,
+ "h": 9,
+ "floor": "guard",
+ "legend": {
+  "#": "wall",
+  ".": "floor"
+ },
+ "ground": [
+  "##############",
+  "##############",
+  "##############",
+  "#............#",
+  "#............#",
+  "#............#",
+  "#............#",
+  "#............#",
+  "##############"
+ ],
+ "indoor": {
+  "ambient": 0.3,
+  "lights": [
+   [
+    112,
+    70,
+    70,
+    0.4
+   ],
+   [
+    40,
+    64,
+    36,
+    0.2
+   ],
+   [
+    196,
+    64,
+    36,
+    0.18
+   ]
+  ]
+ },
+ "regions": [],
+ "defaultRegion": "region.cellar",
+ "spawn": [
+  100,
+  106
+ ],
+ "exits": [
+  {
+   "rect": [
+    88,
+    132,
+    32,
+    12
+   ],
+   "to": "tavern_interior",
+   "at": [
+    30,
+    190
+   ],
+   "facing": "down"
+  }
+ ],
+ "objects": [
+  {
+   "sprite": "barrel_stack",
+   "at": [
+    40,
+    100
+   ],
+   "name": "obj.fence_barrels",
+   "text": "text.fence_barrels"
+  },
+  {
+   "sprite": "crate",
+   "at": [
+    190,
+    104
+   ],
+   "name": "obj.fence_crate",
+   "text": "text.fence_crate"
+  },
+  {
+   "sprite": "sack",
+   "at": [
+    210,
+    120
+   ]
+  },
+  {
+   "sprite": "barrel",
+   "at": [
+    22,
+    128
+   ]
+  },
+  {
+   "sprite": "table0",
+   "at": [
+    150,
+    96
+   ],
+   "name": "obj.fence_table",
+   "text": "text.fence_table"
+  }
+ ],
+ "decor": [
+  {
+   "sprite": "rug",
+   "at": [
+    96,
+    118
+   ]
+  }
+ ]
+}

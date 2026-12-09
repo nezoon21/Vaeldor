@@ -2,6 +2,9 @@
 
 Gra: single-player RPG fantasy, widok 3/4 z góry (podłoga z kwadratów, obiekty widoczne od frontu, jak Stardew Valley / Dimraeth). Klimat: **epicki, z historią, lekko mroczny**, nie przedszkolny. Referencje: Dimraeth, Sea of Stars. Bogata faktura (właściciel lubi detal i gęstą teksturę), ale czytelne sylwetki.
 
+## Zasada nr 0: research
+Przed narysowaniem każdego nowego modelu zrób research w wyszukiwarce („pixel art” + nazwa modelu), obejrzyj dobre przykłady (proporcje, światłocień, detale) i zainspiruj się nimi, rysując własną wersję. Wymaganie Anthony'ego (9.12.2026).
+
 ## Twarde zasady
 1. **Siatka:** kafelek 16×16 px. Budynki i obiekty mogą być większe, ale wyrównane do siatki u podstawy.
 2. **Paleta:** wyłącznie rampy ze słownika `E` w `tools/art/epic.py` (import: `from epic import E`). Nie modyfikuj `epic.py` ani `lib.py`. Jeśli brakuje materiału, zdefiniuj nową rampę w SWOIM module z przesunięciem barwy: cienie w stronę fioletu/granatu/turkusu, światła w stronę żółci; 4–7 kolorów.

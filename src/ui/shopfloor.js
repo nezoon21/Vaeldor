@@ -58,7 +58,7 @@ export class ShopFloor {
     const loot = { ...s.pocket };
     for (const [id, n] of Object.entries(s.items)) loot[id] = (loot[id] || 0) + n;
     for (const [id, n] of Object.entries(loot)) addItem(inv, id, n);        // towar z kosza i z kieszeni wynosisz ze sobą
-    if (Object.keys(loot).length) { if (s.sold.day !== this.day) s.sold = { day: this.day, items: {} }; for (const [id, n] of Object.entries(loot)) s.sold.items[id] = (s.sold.items[id] || 0) + n; }
+    for (const [id, n] of Object.entries(loot)) K.markSold(s, id, n, this.day);
     if (s.basket) { s.basket = false; }
     K.clearBasket(flags); s.pocket = {}; this.refresh();
     if (!Object.keys(loot).length) return;
@@ -299,11 +299,21 @@ export class ShopFloor {
       const ids = Object.values(def.stations).flat().filter((id) => { const it = this.items[id]; return !it.season || it.season[dateOf(this.day).season] !== 'out'; });
       const id = K.dealOf(this.day, ids);
       const of = K.offer(this.items, id, def, rel, this.day, flags);
-      ctx.drawImage(icon(id, 1), bx + 5, by + 5);
+      // [ikona]  stara cena (przekreślona ukośnie)  ›  nowa cena (złota), iskierka przy ikonie
       const old = Math.max(of.price + 1, Math.round(of.price / 0.75));
-      this.num(ctx, bx + 18, by + 8, old, '#8a8a78'); ctx.fillStyle = '#c8c0a4'; ctx.fillRect(bx + 17, by + 10, 4 + String(old).length * 4, 1);
-      this.num(ctx, bx + 18 + 8 + String(old).length * 4, by + 8, of.price, '#f0d890');
-      ctx.fillStyle = '#e8c860'; ctx.fillRect(bx + bw - 9, by + 4, 1, 1); ctx.fillRect(bx + bw - 8, by + 5, 1, 1); ctx.fillRect(bx + bw - 10, by + 5, 1, 1); ctx.fillRect(bx + bw - 9, by + 6, 1, 1);
+      const ow = 4 * String(old).length - 1;
+      const ty = by + Math.floor((bh - 5) / 2) + 1;
+      ctx.drawImage(icon(id, 1), bx + 4, by + Math.floor((bh - 10) / 2) + 1);
+      let cx = bx + 18;
+      this.num(ctx, cx, ty, old, '#7e8a84');
+      ctx.fillStyle = '#c8c0a4';
+      for (let i = 0; i <= ow; i++) ctx.fillRect(cx - 1 + i, ty + 4 - Math.round(i * 4 / ow), 1, 1);   // ukośna kreska
+      cx += ow + 3;
+      ctx.fillStyle = '#c8803c'; ctx.fillRect(cx, ty + 1, 1, 1); ctx.fillRect(cx + 1, ty + 2, 1, 1); ctx.fillRect(cx, ty + 3, 1, 1);        // strzałka ›
+      cx += 4;
+      this.num(ctx, cx, ty, of.price, '#f6d466');
+      ctx.fillStyle = '#e8c860'; const sx = bx + 14, sy = by + 3;                                         // iskierka przy ikonie
+      ctx.fillRect(sx, sy, 1, 3); ctx.fillRect(sx - 1, sy + 1, 3, 1);
     }
     // dzwonek nad drzwiami
     const bf = this.assets.sprites.door_bell.frames;
@@ -316,11 +326,21 @@ export class ShopFloor {
     ctx.fillStyle = '#c8803c'; ctx.fillRect(x, y, 18, 1); ctx.fillStyle = '#1c2830'; ctx.fillRect(x + 1, y + 1, 16, 7);
   }
 
-  // cena na „kredzie”: moneta + cyfry (3x5); deal = złota gwiazdka
+  // cena na kredowej tafli: moneta + cyfry (3x5), całość wyśrodkowana; deal = złote cyfry. Bez monety, gdy 3 cyfry się nie mieszczą
   chalk(ctx, x, y, w, h, price, deal) {
-    ctx.fillStyle = '#d89a30'; ctx.fillRect(x + 1, y + 2, 3, 3); ctx.fillStyle = '#f6d466'; ctx.fillRect(x + 1, y + 2, 1, 1);
-    if (price == null) { ctx.fillStyle = '#8a9a98'; ctx.fillRect(x + 6, y + 3, 4, 1); return; }
-    this.num(ctx, x + 6, y + 1, price, deal ? '#f6d466' : '#e6dcc0');
+    const coin = (cx, cy) => {
+      ctx.fillStyle = '#7a5418'; ctx.fillRect(cx, cy + 1, 3, 3); ctx.fillRect(cx + 1, cy, 1, 5);
+      ctx.fillStyle = '#d89a30'; ctx.fillRect(cx, cy + 1, 3, 3); ctx.fillRect(cx + 1, cy, 1, 1); ctx.fillRect(cx + 1, cy + 4, 1, 1);
+      ctx.fillStyle = '#f6d466'; ctx.fillRect(cx, cy + 1, 1, 1);
+    };
+    const ty = y + Math.floor((h - 5) / 2);
+    if (price == null) {   // wyprzedane: kreska zamiast ceny
+      const x0 = x + Math.floor((w - 9) / 2); coin(x0, ty); ctx.fillStyle = '#8a9a98'; ctx.fillRect(x0 + 5, ty + 2, 4, 1); return;
+    }
+    const nw = 4 * String(price).length - 1, withCoin = nw + 4 <= w;
+    const x0 = x + Math.floor((w - nw - (withCoin ? 4 : 0)) / 2);
+    if (withCoin) coin(x0, ty);
+    this.num(ctx, x0 + (withCoin ? 4 : 0), ty, price, deal ? '#f6d466' : '#e6dcc0');
   }
 
   num(ctx, x, y, n, color) {

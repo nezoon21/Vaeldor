@@ -33,7 +33,7 @@
   "light":   { "durMul": 0.85, "staMul": 0.8, "dmgMul": 0.9, "poiseMul": 0.8 },
   "heavy":   { "durMul": 1.25, "staMul": 1.3, "dmgMul": 1.25, "poiseMul": 1.5 }
  },
- "kindStance": { "fist": "default", "knife": "light", "sword": "default", "club": "heavy" },
+ "kindStance": { "fist": "default", "knife": "light", "sword": "default", "club": "heavy", "katana": "default", "axe": "heavy" },
  "weaponMods": {
   "fist":  { "whirl": { "dmg": 0.8 }, "dash": { "cd": 0.8 } },
   "knife": { "dash": { "cd": 0.7, "reach": 8 }, "smash": { "dmg": 0.85 } },

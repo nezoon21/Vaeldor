@@ -5,6 +5,7 @@ import { icon, money } from './icons.js';
 import { play } from './sfx.js';
 import { ensureInv, count, addItem, removeItem, buyPrice, sellPrice, drift, CURRENCY } from '../world/economy.js';
 import { npcState, changeRelation, levelOf } from '../world/relations.js';
+import { soldNow, markSold } from '../world/shopkeep.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -44,6 +45,7 @@ export class Shop {
     this.mode = npc ? (this.sellOnly ? 'sell' : 'buy') : 'inv';
     this.cursor = 0;
     this.msg = '';
+    this._fresh = true;
     this.open = true;
     this.el.classList.remove('hidden', 'closing');
     void this.el.offsetWidth;
@@ -57,7 +59,7 @@ export class Shop {
     this.flags = flags; this.time = time; this.npc = null; this.onTrade = null; this.ctx = ctx;
     this.inv = ensureInv(flags);
     this.inventoryOnly = false; this.sellOnly = false;
-    this.mode = 'ctx'; this.cursor = 0; this.msg = '';
+    this.mode = 'ctx'; this.cursor = 0; this.msg = ''; this._fresh = true;
     this.open = true;
     this.el.classList.remove('hidden', 'closing');
     void this.el.offsetWidth;
@@ -82,11 +84,26 @@ export class Shop {
     if (this.ctx) return this.ctx.rows();
     const def = this.npc && this.npc.def.shop;
     if (this.mode === 'buy') {
-      return def.stock.map((id) => ({ id, price: buyPrice(this.items[id], id, this.rel, this.time.day), own: count(this.inv, id) }));
+      return def.stock.map((id) => ({ id, price: buyPrice(this.items[id], id, this.rel, this.time.day), own: count(this.inv, id), left: this.leftOf(id) }));
     }
     const ids = Object.keys(this.inv.items).filter((id) => this.items[id]);
+    if (def && def.fence && this.mode !== 'inv') {          // paser: skupuje WYŁĄCZNIE kradzione, za mniej
+      return ids.filter((id) => this.stolenOf && this.stolenOf(id) > 0)
+        .map((id) => ({ id, price: Math.max(1, Math.round(sellPrice(this.items[id], id, this.rel, this.time.day) * (def.sellMul ?? 0.8))), own: this.stolenOf(id) }));
+    }
     if (this.mode === 'inv') return ids.map((id) => ({ id, own: count(this.inv, id) }));
-    return ids.filter((id) => this.sellable(id)).map((id) => ({ id, price: sellPrice(this.items[id], id, this.rel, this.time.day), own: count(this.inv, id) }));
+    // kradzione przedmioty (world/crime.js) uczciwi kupcy odrzucają: pokazujemy tylko własne sztuki
+    return ids.filter((id) => this.sellable(id) && count(this.inv, id) - (this.stolenOf ? this.stolenOf(id) : 0) > 0)
+      .map((id) => ({ id, price: sellPrice(this.items[id], id, this.rel, this.time.day), own: count(this.inv, id) - (this.stolenOf ? this.stolenOf(id) : 0) }));
+  }
+
+  // zapasy kupca: dostawa dzienna minus wykupione, wracają po 1 szt./dzień (wspólne z world/shopkeep.js)
+  vendor() { const v = this.flags.vendors = this.flags.vendors || {}; const s = v[this.npc.id] = v[this.npc.id] || {}; s.sold = s.sold && s.sold.day ? s.sold : { day: 0, items: {} }; return s; }
+  leftOf(id) {
+    const it = this.items[id], day = this.time.day;
+    let h = 0; for (const ch of id + day) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    const qty = (it.stock ?? (it.cat === 'food' ? 7 : 4)) + h % 3;
+    return Math.max(0, qty - soldNow(this.vendor(), id, day));
   }
 
   sellable(id) {
@@ -116,15 +133,18 @@ export class Shop {
     }
     const name = t(`item.${row.id}`);
     if (this.mode === 'buy') {
-      const n = Math.min(qty, Math.floor(this.inv.gold / row.price));
+      if (row.left < 1) { this.msg = t('shop.soldout'); play('error'); this.draw(); return; }
+      const n = Math.min(qty, row.left, Math.floor(this.inv.gold / row.price));
       if (n < 1) { this.msg = t('shop.poor'); play('error'); this.draw(); return; }
       this.inv.gold -= n * row.price;
       addItem(this.inv, row.id, n);
+      markSold(this.vendor(), row.id, n, this.time.day);
       this.msg = t('shop.bought', { n, name, sum: n * row.price });
     } else {
       const n = Math.min(qty, row.own);
       this.inv.gold += n * row.price;
       removeItem(this.inv, row.id, n);
+      if (this.npc.def.shop.fence && this.onFenceSale) this.onFenceSale(row.id, n);
       this.msg = t('shop.sold', { n, name, sum: n * row.price });
     }
     play('coin');
@@ -182,6 +202,8 @@ export class Shop {
     if (this.npc && this.mode !== 'inv') {
       mod.textContent = this.mode === 'buy' ? t('shop.mod_buy', { p: this.relPercent() }) : t('shop.mod_sell', { p: this.sellPercent() });
     } else mod.textContent = '';
+    this.list.classList.toggle('still', !this._fresh);
+    this._fresh = false;
     this.list.innerHTML = '';
     const rows = this.rows();
     rows.forEach((r, i) => {
@@ -189,7 +211,7 @@ export class Shop {
       const nm = document.createElement('span');
       nm.textContent = t(`item.${r.id}`);
       const own = document.createElement('small');
-      own.textContent = this.mode === 'buy' ? (r.own ? ` ×${r.own}` : '') : ` ×${r.own}`;
+      own.textContent = this.mode === 'buy' ? (r.left === 0 ? ` ${t('shop.soldout_tag')}` : (r.own ? ` ×${r.own}` : '')) : ` ×${r.own}`;
       li.append(icon(r.id, 2), nm, own);
       if (r.price != null) {
         const pr = document.createElement('kbd');
@@ -215,6 +237,8 @@ export class Shop {
     gold.textContent = '';
     gold.append(t('shop.gold'), money(this.inv.gold, 3));
     $('shop-mod').textContent = c.mod ? c.mod() : '';
+    this.list.classList.toggle('still', !this._fresh);
+    this._fresh = false;
     this.list.innerHTML = '';
     const rows = this.rows();
     rows.forEach((r, i) => {

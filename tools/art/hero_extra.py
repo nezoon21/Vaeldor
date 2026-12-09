@@ -17,6 +17,7 @@ HR.MAT['cord'] = (HR.GLD, 1, 3)
 FRAMES = {
     # nazwa: (czas klatki, pętla)
     'crouch': 0.5, 'crouch_walk': 0.2, 'jump': 0.1, 'wave': 0.16, 'bow': 0.22, 'shrug': 0.26, 'dance': 0.2,
+    'salute': 0.3, 'clap': 0.14, 'cheer': 0.18, 'laugh': 0.16, 'toast': 0.3, 'threat': 0.12, 'touched': 0.4, 'point': 0.3, 'finger': 0.14,
     'drink': 0.3, 'warm': 0.45, 'shake': 0.07, 'stretch': 0.4, 'yawn': 0.4, 'cloak': 0.35, 'scratch': 0.2, 'kick': 0.25, 'pouch': 0.4, 'lean': 0.9,
 }
 
@@ -143,6 +144,125 @@ def dance_front(k):
     ups[2] = (21.4, 11)
     lift = ((0, 3), (3, 0), (0, 3), (3, 0))[k]
     return front((0, 1, 0, 1)[k], 0, 0, legs=((8, lift[0]), (12, lift[1])), arm_pos=ups[k], arm_pos_l=upl[k], sheath=True)
+
+
+# ---------------------------------------------------------------- emotki społeczne: salut, oklaski, okrzyk, śmiech, toast kuflem, groźba, wzruszenie, wskazanie
+HR.MAT['foam'] = (ramp('#8a7a5a', '#b8a67a', '#dccb96', '#f0e4b8', '#fff6d8'), 1, 4)
+
+
+def mug(c, C, z=6.6):
+    """Drewniany kufel ze złotą obręczą i pianą; C = środek korpusu."""
+    m, v = capsule(C[0], C[1] - 1.6, C[0], C[1] + 1.8, 2.3, 2.1)
+    c.draw(m, 'flask', v, z)
+    m, v = capsule(C[0] - 2.2, C[1] - 1.0, C[0] + 2.2, C[1] - 1.0, .45)
+    c.draw(m, 'cord', v, z + .02)
+    m, v = ellipsoid(C[0], C[1] - 2.6, 2.3, 1.2)
+    c.draw(m, 'foam', v, z + .03)
+    m, v = capsule(C[0] + 2.1, C[1] - .6, C[0] + 3.1, C[1] + .6, .55)
+    c.draw(m, 'cord', v, z - .01)
+
+
+def salute_side(k):
+    hand = ((17.4, 15.0), (17.2, 11.2), (17.4, 11.0), (17.6, 17.0))[k]
+    return side(0, None, lean_px=(0, 0, 0, 0)[k], arm=arm_to(hand), sheath=True)
+
+
+def salute_front(k):
+    pos = ((17.0, 15.0), (15.6, 9.2), (15.8, 9.0), (18.5, 17.0))[k]
+    return front(0, 0, 0, arm_pos=pos, sheath=True)
+
+
+def clap_side(k):
+    hand = ((17.4, 18.6), (19.2, 17.8), (17.4, 18.6), (19.4, 18.0))[k]
+    return side(0, None, arm=arm_to(hand), sheath=True)
+
+
+def clap_front(k):
+    o = (0, 1, 0, 1)[k]
+    return front(0, 0, 0, arm_pos=(14.6 + o * 3, 19.5), arm_pos_l=(9.4 - o * 3, 19.5), sheath=True)
+
+
+def cheer_side(k):
+    return side((0, 1, 0, 1)[k], None, lean_px=(0, -1, 0, -1)[k], stance=(-2.0, 2.2), lifts=((0, 0), (2, 3), (0, 0), (2, 3))[k],
+                arm=((-70, 8.4), (-95, 8.8), (-70, 8.4), (-100, 8.8))[k], sheath=True)
+
+
+def cheer_front(k):
+    up = (11, 7.5, 11, 8)[k]
+    lift = ((0, 0), (2, 3), (0, 0), (3, 2))[k]
+    return front((0, 1, 0, 1)[k], 0, 0, legs=((8, lift[0]), (12, lift[1])), arm_pos=(21.2, up), arm_pos_l=(2.8, up + (k % 2)), sheath=True)
+
+
+def laugh_side(k):
+    return side((0, 1, 0, 1)[k], None, lean_px=(-1, -1, 0, -1)[k], arm=arm_to((16.4, 21.2 - (k % 2) * .6)), sheath=True)
+
+
+def laugh_front(k):
+    b = (0, 1, 0, 1)[k]
+    return front(b, 0, 0, arm_pos=(15.0, 21.0 + b), arm_pos_l=(9.0, 21.0 + b), sheath=True)
+
+
+TS = [(17.6, 17.2), (18.4, 8.6), (19.0, 8.4), (16.6, 12.6), (17.6, 17.6)]
+
+
+def toast_side(k):
+    C = TS[k]
+    return side(0, None, arm=arm_to((C[0] - .3, C[1] + 1.2)), sheath=True, post=lambda c: mug(c, C))
+
+
+TF = [(16.4, 21.0), (19.6, 11.0), (20.2, 10.4), (15.0, 15.0), (16.4, 21.0)]
+
+
+def toast_front(k):
+    C = TF[k]
+    return front(0, 0, 0, arm_pos=(C[0] + .4, C[1] + 1.4), sheath=True, post=lambda c: mug(c, C, 4.6))
+
+
+def threat_side(k):
+    hand = ((18.8, 12.6), (19.4, 11.2), (18.8, 12.8), (19.4, 11.4))[k]
+    return side(0, None, lean_px=1, arm=arm_to(hand), sheath=True)
+
+
+def threat_front(k):
+    j = (0, 1, 0, 1)[k]
+    return front(0, 0, 0, arm_pos=(20.4 + j * .8, 11.5 - j * 1.4), arm_pos_l=(8.6, 25), sheath=True)
+
+
+def touched_side(k):
+    hand = ((16.4, 19.6), (16.6, 13.4), (16.4, 19.6), (16.9, 12.4))[k]
+    return side((0, 1, 0, 1)[k], None, lean_px=(0, 1, 0, 1)[k], arm=arm_to(hand), sheath=True)
+
+
+def touched_front(k):
+    b = (0, 1, 0, 1)[k]
+    pos = ((14.6, 19.4), (14.4, 11.8), (14.6, 19.4), (13.8, 11.2))[k]
+    return front(b, 0, 0, arm_pos=pos, sheath=True)
+
+
+def point_side(k):
+    return side(0, None, lean_px=(0, 1, 1)[k], arm=arm_to((20.6 + (0, 1.2, .6)[k], 16.4 - (0, .4, 0)[k])), sheath=True)
+
+
+def point_front(k):
+    return front(0, 0, 0, arm_pos=(22.0 + (0, 1, .5)[k], 17.0), sheath=True)
+
+
+
+def finger(c, H, dx, dy, z=7.0):
+    """Wyprostowany środkowy palec nad dłonią H (dx, dy = kierunek palca)."""
+    m, v = capsule(H[0], H[1], H[0] + dx, H[1] + dy, 1.0, .85)
+    c.draw(m, 'hand', v, z)
+
+
+def finger_side(k):
+    hand = ((19.0, 12.6), (19.4, 11.6), (19.0, 12.6), (19.6, 11.8))[k]
+    return side(0, None, lean_px=1, arm=arm_to(hand), sheath=True, post=lambda c: finger(c, (hand[0] + .6, hand[1] - .6), .4, -3.2))
+
+
+def finger_front(k):
+    j = (0, 1, 0, 1)[k]
+    pos = (20.8, 13.2 - j * 1.2)
+    return front(0, 0, 0, arm_pos=pos, arm_pos_l=(8.6, 25), sheath=True, post=lambda c: finger(c, (pos[0], pos[1] - 1.4), 0, -3.4))
 
 
 # ---------------------------------------------------------------- bukłak: 0 chwyt, 1 uniesienie, 2 do ust, 3 łyk, 4 do ust, 5 opuszczenie
@@ -293,6 +413,9 @@ def frames():
     both('bow', [bow_side(k) for k in range(6)], [bow_front(k) for k in range(7)])
     both('shrug', [shrug_side(k) for k in range(3)], [shrug_front(k) for k in range(3)])
     both('dance', [dance_side(k) for k in range(4)], [dance_front(k) for k in range(4)])
+    for nm, fs, ff, n in (('salute', salute_side, salute_front, 4), ('clap', clap_side, clap_front, 4), ('cheer', cheer_side, cheer_front, 4), ('laugh', laugh_side, laugh_front, 4),
+                          ('toast', toast_side, toast_front, 5), ('threat', threat_side, threat_front, 4), ('touched', touched_side, touched_front, 4), ('point', point_side, point_front, 3), ('finger', finger_side, finger_front, 4)):
+        both(nm, [fs(k) for k in range(n)], [ff(k) for k in range(n)])
     both('drink', [drink_side(k) for k in range(6)], [drink_front(k) for k in range(6)])
     both('warm', [warm_side(k) for k in range(2)], [warm_front(k) for k in range(2)], [warm_front(k, True) for k in range(2)])
     both('shake', [shake_side(k) for k in range(2)], [shake_front(k) for k in range(2)], [shake_front(k, True) for k in range(2)])
@@ -390,7 +513,7 @@ if __name__ == '__main__':
     from PIL import Image
     fr = frames()
     rows = []
-    for name in ('crouch', 'crouch_walk', 'jump', 'wave', 'bow', 'shrug', 'dance', 'drink', 'warm', 'shake'):
+    for name in ('finger', 'salute', 'clap', 'cheer', 'laugh', 'toast', 'threat', 'touched', 'point', 'wave'):
         for d in ('down', 'up', 'right'):
             if (d, name) in fr:
                 rows.append((f'{name} {d}', fr[(d, name)]))

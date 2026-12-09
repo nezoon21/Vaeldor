@@ -1,0 +1,330 @@
+{
+ "id": "tavern_hall",
+ "w": 22,
+ "h": 13,
+ "legend": {
+  "#": "wall",
+  ".": "floor"
+ },
+ "indoor": {
+  "ambient": 0.6,
+  "lights": [
+   [
+    182,
+    30,
+    36,
+    0.5
+   ],
+   [
+    182,
+    26,
+    40,
+    0.6
+   ],
+   [
+    296,
+    118,
+    50,
+    0.8
+   ],
+   [
+    70,
+    130,
+    50,
+    0.7
+   ],
+   [
+    70,
+    180,
+    44,
+    0.6
+   ],
+   [
+    56,
+    36,
+    30,
+    0.5
+   ],
+   [
+    104,
+    36,
+    30,
+    0.5
+   ],
+   [
+    152,
+    36,
+    30,
+    0.5
+   ]
+  ]
+ },
+ "ground": [
+  "######################",
+  "######################",
+  "######################",
+  "#....................#",
+  "#....................#",
+  "#....................#",
+  "#....................#",
+  "#....................#",
+  "#....................#",
+  "#....................#",
+  "#....................#",
+  "#....................#",
+  "######################"
+ ],
+ "regions": [],
+ "defaultRegion": "region.tavern",
+ "spawn": [
+  262,
+  160
+ ],
+ "exits": [
+  {
+   "rect": [
+    292,
+    172,
+    32,
+    14
+   ],
+   "to": "tavern_interior",
+   "at": [
+    36,
+    162
+   ],
+   "facing": "down"
+  }
+ ],
+ "objects": [
+  {
+   "sprite": "hall_wall",
+   "at": [
+    176,
+    48
+   ]
+  },
+  {
+   "sprite": "door_side1",
+   "at": [
+    56,
+    50
+   ],
+   "name": "obj.hall_door1",
+   "text": "text.hall_door1",
+   "enter": {
+    "to": "tavern_room",
+    "at": [
+     80,
+     102
+    ],
+    "facing": "up"
+   },
+   "gate": "room1"
+  },
+  {
+   "sprite": "door_side2",
+   "at": [
+    104,
+    50
+   ],
+   "name": "obj.hall_door2",
+   "text": "text.hall_door2",
+   "enter": {
+    "to": "tavern_room2",
+    "at": [
+     80,
+     102
+    ],
+    "facing": "up"
+   },
+   "gate": "room2"
+  },
+  {
+   "sprite": "door_side3",
+   "at": [
+    152,
+    50
+   ],
+   "name": "obj.hall_door3",
+   "text": "text.hall_door3",
+   "enter": {
+    "to": "tavern_room3",
+    "at": [
+     80,
+     102
+    ],
+    "facing": "up"
+   },
+   "gate": "room3"
+  },
+  {
+   "sprite": "fireplace",
+   "at": [
+    232,
+    48
+   ],
+   "name": "obj.fireplace",
+   "text": "text.fireplace"
+  },
+  {
+   "sprite": "armchair",
+   "at": [
+    196,
+    94
+   ],
+   "name": "obj.armchair",
+   "text": "text.armchair"
+  },
+  {
+   "sprite": "armchair",
+   "at": [
+    268,
+    94
+   ],
+   "name": "obj.armchair",
+   "text": "text.armchair"
+  },
+  {
+   "sprite": "bookcase",
+   "at": [
+    286,
+    52
+   ],
+   "name": "obj.bookcase",
+   "text": "text.bookcase"
+  },
+  {
+   "sprite": "bookcase",
+   "at": [
+    318,
+    52
+   ],
+   "name": "obj.bookcase",
+   "text": "text.bookcase"
+  },
+  {
+   "sprite": "table0",
+   "at": [
+    296,
+    122
+   ]
+  },
+  {
+   "sprite": "armchair",
+   "at": [
+    296,
+    144
+   ],
+   "name": "obj.armchair",
+   "text": "text.armchair"
+  },
+  {
+   "sprite": "stool",
+   "at": [
+    324,
+    130
+   ]
+  },
+  {
+   "sprite": "plant_pot",
+   "at": [
+    328,
+    152
+   ]
+  },
+  {
+   "sprite": "plant_pot",
+   "at": [
+    24,
+    66
+   ]
+  },
+  {
+   "sprite": "plant_pot",
+   "at": [
+    22,
+    176
+   ]
+  },
+  {
+   "sprite": "candelabra",
+   "at": [
+    150,
+    160
+   ]
+  },
+  {
+   "sprite": "candelabra",
+   "at": [
+    200,
+    188
+   ]
+  },
+  {
+   "sprite": "table1",
+   "at": [
+    70,
+    134
+   ]
+  },
+  {
+   "sprite": "stool",
+   "at": [
+    50,
+    140
+   ]
+  },
+  {
+   "sprite": "stool",
+   "at": [
+    92,
+    140
+   ]
+  },
+  {
+   "sprite": "table0",
+   "at": [
+    70,
+    184
+   ]
+  },
+  {
+   "sprite": "stool",
+   "at": [
+    50,
+    190
+   ]
+  },
+  {
+   "sprite": "stool",
+   "at": [
+    92,
+    190
+   ]
+  }
+ ],
+ "decor": [
+  {
+   "sprite": "big_rug",
+   "at": [
+    232,
+    116
+   ]
+  },
+  {
+   "sprite": "rug",
+   "at": [
+    70,
+    150
+   ]
+  },
+  {
+   "sprite": "stair_hole",
+   "at": [
+    308,
+    192
+   ]
+  }
+ ]
+}

@@ -137,6 +137,15 @@
      "npc.innkeeper.crowns3"
     ],
     "gain": 2
+   },
+   {
+    "id": "animals",
+    "label": "npc.innkeeper.t.animals",
+    "text": [
+     "npc.innkeeper.animals1"
+    ],
+    "gain": 2,
+    "again": "npc.innkeeper.animals_again"
    }
   ],
   "room": {
@@ -426,6 +435,15 @@
     ],
     "gain": 3,
     "minLevel": "rel.friend"
+   },
+   {
+    "id": "animals",
+    "label": "npc.smith.t.animals",
+    "text": [
+     "npc.smith.animals1"
+    ],
+    "gain": 2,
+    "again": "npc.smith.animals_again"
    }
   ],
   "absent": {
@@ -448,7 +466,8 @@
     "wooden_shield",
     "iron_cap",
     "leather_jerkin",
-    "torch"
+    "torch",
+    "lockpick"
    ],
    "buys": [
     "weapon",
@@ -764,6 +783,15 @@
     ],
     "gain": 1,
     "again": "npc.shopkeeper.shopinfo_again"
+   },
+   {
+    "id": "animals",
+    "label": "npc.shopkeeper.t.animals",
+    "text": [
+     "npc.shopkeeper.animals1"
+    ],
+    "gain": 2,
+    "again": "npc.shopkeeper.animals_again"
    }
   ],
   "absent": {
@@ -1564,6 +1592,16 @@
     "gain": 2,
     "again": "npc.farmer.dog_again",
     "minLevel": "rel.acquaintance"
+   },
+   {
+    "id": "animals",
+    "label": "npc.farmer.t.animals",
+    "text": [
+     "npc.farmer.animals1",
+     "npc.farmer.animals2"
+    ],
+    "gain": 2,
+    "again": "npc.farmer.animals_again"
    }
   ],
   "absent": {
@@ -2016,6 +2054,15 @@
     ],
     "gain": 2,
     "minLevel": "rel.acquaintance"
+   },
+   {
+    "id": "animals",
+    "label": "npc.guard.t.animals",
+    "text": [
+     "npc.guard.animals1"
+    ],
+    "gain": 2,
+    "again": "npc.guard.animals_again"
    }
   ]
  },
@@ -2028,8 +2075,8 @@
   "bg": true,
   "routine": [
    {
-    "from": 17,
-    "to": 2,
+    "from": 18,
+    "to": 1,
     "map": "tavern_interior",
     "at": [
      76,
@@ -2046,7 +2093,8 @@
    "npc.drunk1.bark2",
    "npc.drunk1.bark3",
    "npc.drunk1.bark4"
-  ]
+  ],
+  "attend": 0.8
  },
  "drunk2": {
   "order": 11,
@@ -2057,8 +2105,8 @@
   "bg": true,
   "routine": [
    {
-    "from": 19,
-    "to": 3,
+    "from": 20,
+    "to": 2,
     "map": "tavern_interior",
     "at": [
      225,
@@ -2076,7 +2124,8 @@
    "npc.drunk2.bark2",
    "npc.drunk2.bark3",
    "npc.drunk2.bark4"
-  ]
+  ],
+  "attend": 0.75
  },
  "beggar": {
   "order": 12,
@@ -2335,6 +2384,226 @@
   "ale": {
    "free": false,
    "price": 5
+  }
+ },
+ "dicer1": {
+  "order": 20,
+  "name": "npc.dicer1.name",
+  "title": "npc.dicer1.title",
+  "sprite": "dicer1",
+  "startRelation": 0,
+  "bg": true,
+  "routine": [
+   {
+    "from": 19,
+    "to": 1,
+    "map": "tavern_interior",
+    "at": [
+     117,
+     142
+    ],
+    "facing": "left",
+    "anim": "sit",
+    "drinks": true,
+    "seat": "s_w2",
+    "hold": 7
+   }
+  ],
+  "bark": [
+   "npc.dicer1.bark1",
+   "npc.dicer1.bark2",
+   "npc.dicer1.bark3",
+   "npc.dicer1.bark4"
+  ],
+  "attend": 0.75
+ },
+ "benchman": {
+  "order": 21,
+  "name": "npc.benchman.name",
+  "title": "npc.benchman.title",
+  "sprite": "dicer2",
+  "startRelation": 0,
+  "bg": true,
+  "routine": [
+   {
+    "from": 19,
+    "to": 0,
+    "map": "tavern_interior",
+    "at": [
+     222,
+     175
+    ],
+    "facing": "down",
+    "anim": "sit",
+    "drinks": true,
+    "seat": "s_b1",
+    "hold": 9
+   }
+  ],
+  "bark": [
+   "npc.benchman.bark1",
+   "npc.benchman.bark2",
+   "npc.benchman.bark3",
+   "npc.benchman.bark4"
+  ],
+  "attend": 0.7
+ },
+ "leaner": {
+  "order": 22,
+  "name": "npc.leaner.name",
+  "title": "npc.leaner.title",
+  "sprite": "leaner",
+  "startRelation": 0,
+  "bg": true,
+  "routine": [
+   {
+    "from": 18,
+    "to": 0,
+    "map": "tavern_interior",
+    "at": [
+     100,
+     100
+    ],
+    "facing": "up",
+    "anim": "idle",
+    "sway": true,
+    "fixed": true
+   }
+  ],
+  "bark": [
+   "npc.leaner.bark1",
+   "npc.leaner.bark2",
+   "npc.leaner.bark3",
+   "npc.leaner.bark4"
+  ],
+  "attend": 0.7
+ },
+ "sleeper": {
+  "order": 23,
+  "name": "npc.sleeper.name",
+  "title": "npc.sleeper.title",
+  "sprite": "sleeper",
+  "startRelation": 0,
+  "bg": true,
+  "routine": [
+   {
+    "from": 22,
+    "to": 7,
+    "map": "tavern_interior",
+    "at": [
+     68,
+     168
+    ],
+    "facing": "down",
+    "anim": "sleep",
+    "fixed": true
+   }
+  ],
+  "bark": [
+   "npc.sleeper.bark1",
+   "npc.sleeper.bark2",
+   "npc.sleeper.bark3",
+   "npc.sleeper.bark4"
+  ],
+  "attend": 0.6
+ },
+ "bard": {
+  "order": 24,
+  "name": "npc.bard.name",
+  "title": "npc.bard.title",
+  "sprite": "bard",
+  "startRelation": 0,
+  "bg": true,
+  "routine": [
+   {
+    "from": 18,
+    "to": 23,
+    "map": "tavern_interior",
+    "at": [
+     196,
+     88
+    ],
+    "facing": "down",
+    "anim": "play",
+    "fixed": true
+   }
+  ],
+  "bark": [
+   "npc.bard.bark1",
+   "npc.bard.bark2",
+   "npc.bard.bark3",
+   "npc.bard.bark4"
+  ],
+  "attend": 0.85
+ },
+ "fence": {
+  "order": 20,
+  "name": "npc.fence.name",
+  "title": "npc.fence.title",
+  "sprite": "traveler",
+  "startRelation": 0,
+  "routine": [
+   {
+    "from": 0,
+    "to": 24,
+    "map": "fence_cellar",
+    "at": [
+     128,
+     104
+    ],
+    "facing": "down",
+    "fixed": true
+   }
+  ],
+  "greetFirst": [
+   "npc.fence.first1",
+   "npc.fence.first2"
+  ],
+  "greet": {
+   "default": "npc.fence.greet"
+  },
+  "farewell": {
+   "default": "npc.fence.bye"
+  },
+  "topics": [
+   {
+    "id": "trade",
+    "label": "npc.fence.t.trade",
+    "action": "shop"
+   },
+   {
+    "id": "job",
+    "label": "npc.fence.t.job",
+    "action": "fence_job"
+   },
+   {
+    "id": "who",
+    "label": "npc.fence.t.who",
+    "text": [
+     "npc.fence.who1",
+     "npc.fence.who2"
+    ],
+    "gain": 2
+   },
+   {
+    "id": "guard",
+    "label": "npc.fence.t.guard",
+    "text": [
+     "npc.fence.guard1"
+    ],
+    "gain": 1
+   }
+  ],
+  "shop": {
+   "fence": true,
+   "sellMul": 0.8,
+   "stock": [
+    "lockpick",
+    "mask",
+    "thief_hood"
+   ],
+   "buys": [],
+   "refuse": "npc.fence.refuse"
   }
  }
 }

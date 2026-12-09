@@ -1,8 +1,9 @@
 // NPC: postać z rutyną dnia (data/npcs.json), kolizją podstawy i obrotem w stronę gracza.
 // Grafika z assets.npcs (tools/art/npc.py), sortowanie po stopach jak gracz i obiekty.
 import { rect } from '../engine/objects.js';
+import { reactOffset } from '../world/emotes.js';
 
-const FRAME_TIME = { idle: 0.7, sit: 1.1, hold: 0.9, drink: 0.32, wipe: 0.22, walk: 0.17, sweep: 0.2, tidy: 0.45, weigh: 0.4, angry: 0.25, hammer: 0.17, bellows: 0.3, quench: 0.45, grind: 0.2, inspect: 0.5, cook: 0.3, repair: 0.17, count: 0.35, maul: 0.2, sharpen: 0.22, thatch: 0.3 };
+const FRAME_TIME = { idle: 0.7, sit: 1.1, hold: 0.9, drink: 0.32, wipe: 0.22, walk: 0.17, sweep: 0.2, tidy: 0.45, weigh: 0.4, angry: 0.25, hammer: 0.17, bellows: 0.3, quench: 0.45, grind: 0.2, inspect: 0.5, cook: 0.3, repair: 0.17, count: 0.35, maul: 0.2, sharpen: 0.22, thatch: 0.3, sleep: 1.5, play: 0.2 };
 const NOTICE_DIST = 44;      // z tej odległości NPC odwraca się do gracza
 
 export class Npc {
@@ -30,15 +31,30 @@ export class Npc {
   }
 
   update(dt, time, worldId, player) {
-    const slot = this.routineAt(time.hour);
+    if (this.emoCd > 0) this.emoCd -= dt;
+    if (this.react) reactOffset(this, dt);
+    // bywalcy tawerny (def.attend 0..1): nie każdego dnia ich widać, więc sala nie jest zawsze pełna
+    const away = this.def.attend !== undefined && ((Math.imul((time.day | 0) * 2654435761 ^ this.def.order * 40503, 2246822519) >>> 0) % 1000) / 1000 > this.def.attend;
+    const slot = away ? null : this.routineAt(time.hour);
     if (slot !== this.slot) {
       this.slot = slot; this.cy = null; this.lift = 0;
       if (slot && slot.at) { this.x = slot.at[0]; this.y = slot.at[1]; this.facing = slot.facing || 'down'; }
       if (slot && slot.walk) { this.x = slot.walk.pts[0][0]; this.y = slot.walk.pts[0][1]; this.seg = 0; this.dir = 1; this.wait = 0; }
     }
     this.mapId = slot ? slot.map : null;
-    this.present = !!slot && slot.map === worldId && !slot.hidden;   // hidden = śpi w łóżku (rysuje go łóżko), nie ma go w świecie
-    if (!this.present) return;
+    this.present = (!!slot && slot.map === worldId && !slot.hidden) || !!(this.chase && this.chase.map === worldId && this.chase.t > 0);   // hidden = śpi w łóżku (rysuje go łóżko), nie ma go w świecie
+    if (!this.present) { this.chase = null; return; }
+    if (this.chase && this.chase.t > 0) {            // pościg (włamania): strażnik biegnie do gracza
+      const c = this.chase, cx = player.x - this.x, cy = player.y - this.y, d = Math.hypot(cx, cy);
+      c.t -= dt; c.dist = d;
+      if (d > 18) { const st = Math.min(d, 104 * dt); this.x += cx / d * st; this.y += cy / d * st; }
+      const f = Math.abs(cx) > Math.abs(cy) * 1.2 ? (cx < 0 ? 'left' : 'right') : (cy < 0 ? 'up' : 'down');
+      const A2 = this.gfx.anims[f], an = d > 18 && A2 && A2.walk ? 'walk' : 'idle';
+      if (an !== this.anim) { this.anim = an; this.animTime = 0; }
+      this.facing = f; this.animTime += dt * 1.7;
+      return;
+    }
+    this.chase = null;
 
     const dx = player.x - this.x, dy = player.y - this.y;
     const near = Math.hypot(dx, dy) < NOTICE_DIST;
@@ -68,7 +84,7 @@ export class Npc {
         facing = Math.abs(ddx) > Math.abs(ddy) * 1.2 ? (ddx < 0 ? 'left' : 'right') : (ddy < 0 ? 'up' : 'down');
       }
     }
-    if (!slot.cycle && (near || this.talking) && slot.anim !== 'sit') {   // siedzący nie wstają i nie odwracają się
+    if (!slot.cycle && (near || this.talking) && slot.anim !== 'sit' && !slot.fixed) {   // siedzący nie wstają i nie odwracają się
       anim = 'idle';
       facing = Math.abs(dx) > Math.abs(dy) * 1.2 ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down');
     }
@@ -84,7 +100,10 @@ export class Npc {
     if (this.react && this.react.t > 0 && A && A[this.react.anim]) { anim = this.react.anim; this.react.t -= dt; }
     if (!A || !A[anim]) anim = 'idle';
     if (anim !== this.anim) { this.anim = anim; this.animTime = 0; }
+    if (this.react && !slot.cycle && !slot.fixed && slot.anim !== 'sit' && slot.anim !== 'sleep' && !slot.walk) { facing = Math.abs(dx) > Math.abs(dy) * 1.2 ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down'); }
     this.facing = facing;
+    this.sway = slot.sway ? Math.round(Math.sin(this.cyc * 0.9 + this.animTime * 0.3) * 1.2) : 0;
+    if (slot.sway) this.cyc += dt;
     this.animTime += dt;
     if (drinkT !== null && anim === 'drink') this.animTime = drinkT;
   }
@@ -154,9 +173,10 @@ export class Npc {
 
   sortables() {
     if (!this.present) return [];
+    const ro = reactOffset(this, 0) || { x: 0, y: 0 };   // reakcja na emotkę gracza (world/emotes.js)
     return [{
       footY: Math.round(this.y), footX: Math.round(this.x), id: 1000 + this.def.order,
-      x: Math.round(this.x) - this.gfx.foot.x, y: Math.round(this.y - this.lift) - this.gfx.foot.y, img: this.frame(),
+      x: Math.round(this.x) - this.gfx.foot.x + (this.sway || 0) + ro.x, y: Math.round(this.y - this.lift) - this.gfx.foot.y + ro.y, img: this.frame(),
     }];
   }
 

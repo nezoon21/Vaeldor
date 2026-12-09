@@ -227,11 +227,11 @@ _fr, _tag = SH.st_fruit()
 _wd, _wl = SH.shop_wall(16, False), SH.shop_wall(16, True)
 add('shop_wall', _wd, (_wd.shape[1] / 2, _wd.shape[0]), [-_wd.shape[1] // 2, -10, _wd.shape[1], 10],
     night=_wl, kind='wall', emissiveAlways=True, lights=lights_of(_wl, 26, .7))
-solid('st_fruit', _fr, 52, 10, {'type': 'ellipse', 'dx': 2, 'dy': 0, 'rx': 28, 'ry': 3}, kind='stall', tag=list(_tag), cx=24)
-solid('st_bread', SH.st_bread(), 38, 10, None, kind='stall')
-solid('st_goods', SH.st_goods(), 46, 10, None, kind='stall')
-solid('st_clothes', SH.st_clothes(), 52, 10, None, kind='stall')
-solid('st_arms', SH.st_arms(), 40, 10, None, kind='stall')
+solid('st_fruit', _fr, 52, 10, {'type': 'ellipse', 'dx': 2, 'dy': 0, 'rx': 28, 'ry': 3}, kind='stall', tag=list(_tag), cx=24)  # cx=24: sprite poszerzony o tabliczke z prawej
+solid('st_bread', SH.st_bread(), 38, 10, None, kind='stall', tag=list(SH.TAGS['st_bread']))
+solid('st_goods', SH.st_goods(), 46, 10, None, kind='stall', tag=list(SH.TAGS['st_goods']))
+solid('st_clothes', SH.st_clothes(), 52, 10, None, kind='stall', tag=list(SH.TAGS['st_clothes']))
+solid('st_arms', SH.st_arms(), 40, 10, None, kind='stall', tag=list(SH.TAGS['st_arms']))
 _kr = SH.kredens()
 add('kredens', _kr, (_kr.shape[1] / 2, _kr.shape[0]), [-10, -48, 20, 48], kind='cupboard')
 _ct = SH.counter()
@@ -446,3 +446,6 @@ with open(os.path.join(OUT, 'manifest.json'), 'w') as f:
 import ui as UI
 UI.build()                     # ramki i ozdoby interfejsu -> assets/ui
 print('ok:', len(manifest['sprites']), 'sprite\'ow ->', OUT)
+# palisada ma osobny eksport (dopisuje pal_* do manifestu); bez tego ponowny eksport usuwa mury z mapy
+import subprocess, sys
+subprocess.run([sys.executable, 'export_palisade.py'], cwd=os.path.dirname(os.path.abspath(__file__)), check=True)

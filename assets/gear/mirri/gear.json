@@ -1,0 +1,895 @@
+{
+ "mats": {
+  "skin": 1,
+  "hair": 2,
+  "shirt": 3,
+  "sleeve": 4,
+  "pants": 5,
+  "boot": 6,
+  "belt": 7,
+  "sheath": 8,
+  "gold": 9,
+  "iron": 10,
+  "hand": 11,
+  "metal": 12,
+  "trim": 13,
+  "cloth": 14,
+  "cloth2": 15,
+  "lacq": 16,
+  "fur": 17,
+  "void": 18
+ },
+ "ramps": {
+  "blacksteel": [
+   [
+    8,
+    7,
+    16
+   ],
+   [
+    22,
+    20,
+    36
+   ],
+   [
+    40,
+    40,
+    62
+   ],
+   [
+    68,
+    70,
+    102
+   ],
+   [
+    116,
+    120,
+    156
+   ]
+  ],
+  "lacqk": [
+   [
+    8,
+    6,
+    12
+   ],
+   [
+    22,
+    14,
+    26
+   ],
+   [
+    44,
+    26,
+    44
+   ],
+   [
+    78,
+    44,
+    64
+   ],
+   [
+    120,
+    70,
+    90
+   ]
+  ],
+  "gamb": [
+   [
+    10,
+    8,
+    16
+   ],
+   [
+    26,
+    20,
+    34
+   ],
+   [
+    46,
+    38,
+    56
+   ],
+   [
+    70,
+    58,
+    78
+   ],
+   [
+    98,
+    84,
+    104
+   ]
+  ],
+  "darkpants": [
+   [
+    8,
+    8,
+    16
+   ],
+   [
+    20,
+    18,
+    32
+   ],
+   [
+    36,
+    34,
+    54
+   ],
+   [
+    56,
+    54,
+    80
+   ]
+  ],
+  "darkboot": [
+   [
+    8,
+    6,
+    12
+   ],
+   [
+    22,
+    16,
+    24
+   ],
+   [
+    44,
+    32,
+    40
+   ],
+   [
+    74,
+    54,
+    58
+   ]
+  ],
+  "steel": [
+   [
+    18,
+    16,
+    24
+   ],
+   [
+    36,
+    34,
+    46
+   ],
+   [
+    62,
+    60,
+    76
+   ],
+   [
+    98,
+    98,
+    116
+   ],
+   [
+    154,
+    154,
+    174
+   ]
+  ],
+  "void": [
+   [
+    8,
+    6,
+    14
+   ],
+   [
+    18,
+    14,
+    26
+   ]
+  ],
+  "crimson": [
+   [
+    30,
+    10,
+    20
+   ],
+   [
+    60,
+    16,
+    32
+   ],
+   [
+    100,
+    24,
+    42
+   ],
+   [
+    142,
+    38,
+    52
+   ],
+   [
+    180,
+    62,
+    64
+   ]
+  ],
+  "nightcloth": [
+   [
+    14,
+    10,
+    22
+   ],
+   [
+    30,
+    22,
+    40
+   ],
+   [
+    52,
+    40,
+    62
+   ],
+   [
+    80,
+    64,
+    90
+   ],
+   [
+    112,
+    92,
+    120
+   ]
+  ],
+  "moss": [
+   [
+    16,
+    20,
+    18
+   ],
+   [
+    34,
+    44,
+    34
+   ],
+   [
+    58,
+    72,
+    48
+   ],
+   [
+    92,
+    106,
+    64
+   ],
+   [
+    132,
+    142,
+    88
+   ]
+  ],
+  "leather2": [
+   [
+    20,
+    12,
+    16
+   ],
+   [
+    46,
+    30,
+    28
+   ],
+   [
+    78,
+    52,
+    40
+   ],
+   [
+    110,
+    76,
+    52
+   ],
+   [
+    146,
+    104,
+    68
+   ]
+  ],
+  "fur": [
+   [
+    50,
+    40,
+    46
+   ],
+   [
+    100,
+    88,
+    86
+   ],
+   [
+    150,
+    138,
+    126
+   ],
+   [
+    196,
+    186,
+    168
+   ],
+   [
+    228,
+    220,
+    200
+   ]
+  ],
+  "brass": [
+   [
+    74,
+    40,
+    16
+   ],
+   [
+    136,
+    82,
+    26
+   ],
+   [
+    200,
+    138,
+    42
+   ],
+   [
+    240,
+    200,
+    88
+   ]
+  ],
+  "e_hair": [
+   [
+    18,
+    12,
+    18
+   ],
+   [
+    36,
+    24,
+    32
+   ],
+   [
+    58,
+    38,
+    40
+   ],
+   [
+    88,
+    58,
+    50
+   ],
+   [
+    122,
+    82,
+    64
+   ]
+  ],
+  "e_skin": [
+   [
+    58,
+    30,
+    38
+   ],
+   [
+    106,
+    52,
+    52
+   ],
+   [
+    160,
+    90,
+    70
+   ],
+   [
+    201,
+    130,
+    100
+   ],
+   [
+    232,
+    174,
+    136
+   ]
+  ],
+  "e_leather": [
+   [
+    22,
+    14,
+    18
+   ],
+   [
+    44,
+    28,
+    30
+   ],
+   [
+    74,
+    48,
+    40
+   ],
+   [
+    108,
+    72,
+    52
+   ],
+   [
+    142,
+    100,
+    68
+   ]
+  ],
+  "e_cloak": [
+   [
+    30,
+    10,
+    20
+   ],
+   [
+    60,
+    16,
+    32
+   ],
+   [
+    100,
+    24,
+    42
+   ],
+   [
+    142,
+    38,
+    52
+   ],
+   [
+    180,
+    62,
+    64
+   ]
+  ],
+  "e_iron": [
+   [
+    18,
+    16,
+    24
+   ],
+   [
+    36,
+    34,
+    46
+   ],
+   [
+    62,
+    60,
+    76
+   ],
+   [
+    98,
+    98,
+    116
+   ],
+   [
+    154,
+    154,
+    174
+   ]
+  ],
+  "e_gold": [
+   [
+    74,
+    40,
+    16
+   ],
+   [
+    136,
+    82,
+    26
+   ],
+   [
+    200,
+    138,
+    42
+   ],
+   [
+    240,
+    200,
+    88
+   ]
+  ],
+  "e_pants": [
+   [
+    18,
+    18,
+    32
+   ],
+   [
+    32,
+    32,
+    58
+   ],
+   [
+    52,
+    52,
+    86
+   ],
+   [
+    76,
+    76,
+    114
+   ]
+  ],
+  "e_wood": [
+   [
+    30,
+    18,
+    24
+   ],
+   [
+    54,
+    31,
+    33
+   ],
+   [
+    85,
+    48,
+    42
+   ],
+   [
+    118,
+    69,
+    52
+   ],
+   [
+    150,
+    94,
+    66
+   ],
+   [
+    181,
+    123,
+    85
+   ]
+  ],
+  "linen": [
+   [
+    40,
+    30,
+    38
+   ],
+   [
+    84,
+    70,
+    80
+   ],
+   [
+    136,
+    118,
+    114
+   ],
+   [
+    184,
+    168,
+    150
+   ],
+   [
+    220,
+    206,
+    180
+   ]
+  ]
+ },
+ "w": 24,
+ "h": 40,
+ "default": {
+  "skin": {
+   "ramp": "e_skin"
+  },
+  "hair": {
+   "ramp": "e_hair"
+  },
+  "shirt": {
+   "ramp": "linen"
+  },
+  "sleeve": {
+   "ramp": "linen"
+  },
+  "pants": {
+   "ramp": "e_pants"
+  },
+  "boot": {
+   "ramp": "e_leather"
+  },
+  "belt": {
+   "ramp": "e_leather"
+  },
+  "sheath": {
+   "ramp": "e_leather"
+  },
+  "gold": {
+   "ramp": "e_gold"
+  },
+  "iron": {
+   "ramp": "e_iron"
+  },
+  "hand": {
+   "ramp": "e_skin"
+  }
+ },
+ "modules": [
+  "A_cloak",
+  "A_helm",
+  "A_katana",
+  "A_plate",
+  "B_bracers",
+  "B_hood",
+  "B_mantle",
+  "B_sword",
+  "B_vest",
+  "C_axe",
+  "C_cap",
+  "C_club",
+  "C_dagger",
+  "C_kettle",
+  "C_mail",
+  "C_mask",
+  "C_round",
+  "C_spear",
+  "R_durg_beard",
+  "R_elf_ears",
+  "R_gharn_tusks",
+  "R_gnurk_ears",
+  "R_mirri_curls"
+ ],
+ "mods": {
+  "A_cloak": {
+   "layer": 1,
+   "weapon": false,
+   "mats": {
+    "metal": "blacksteel",
+    "trim": "crimson",
+    "cloth": "nightcloth",
+    "void": "void",
+    "lacq": "lacqk"
+   }
+  },
+  "A_helm": {
+   "layer": 5,
+   "weapon": false,
+   "mats": {
+    "metal": "blacksteel",
+    "trim": "crimson",
+    "cloth": "nightcloth",
+    "void": "void",
+    "lacq": "lacqk"
+   }
+  },
+  "A_katana": {
+   "layer": 2,
+   "weapon": true,
+   "mats": {
+    "metal": "blacksteel",
+    "trim": "crimson",
+    "cloth": "nightcloth",
+    "void": "void",
+    "lacq": "lacqk"
+   }
+  },
+  "A_plate": {
+   "layer": 3,
+   "weapon": false,
+   "mats": {
+    "metal": "blacksteel",
+    "trim": "crimson",
+    "cloth": "nightcloth",
+    "void": "void",
+    "lacq": "lacqk"
+   }
+  },
+  "B_bracers": {
+   "layer": 4,
+   "weapon": false,
+   "mats": {
+    "metal": "steel",
+    "trim": "crimson",
+    "cloth": "moss",
+    "cloth2": "crimson",
+    "lacq": "leather2",
+    "fur": "fur",
+    "void": "void"
+   }
+  },
+  "B_hood": {
+   "layer": 5,
+   "weapon": false,
+   "mats": {
+    "metal": "steel",
+    "trim": "crimson",
+    "cloth": "moss",
+    "cloth2": "crimson",
+    "lacq": "leather2",
+    "fur": "fur",
+    "void": "void"
+   }
+  },
+  "B_mantle": {
+   "layer": 1,
+   "weapon": false,
+   "mats": {
+    "metal": "steel",
+    "trim": "crimson",
+    "cloth": "moss",
+    "cloth2": "crimson",
+    "lacq": "leather2",
+    "fur": "fur",
+    "void": "void"
+   }
+  },
+  "B_sword": {
+   "layer": 2,
+   "weapon": true,
+   "mats": {
+    "metal": "steel",
+    "trim": "crimson",
+    "cloth": "moss",
+    "cloth2": "crimson",
+    "lacq": "leather2",
+    "fur": "fur",
+    "void": "void"
+   }
+  },
+  "B_vest": {
+   "layer": 3,
+   "weapon": false,
+   "mats": {
+    "metal": "steel",
+    "trim": "crimson",
+    "cloth": "moss",
+    "cloth2": "crimson",
+    "lacq": "leather2",
+    "fur": "fur",
+    "void": "void"
+   }
+  },
+  "C_axe": {
+   "layer": 2,
+   "weapon": true,
+   "mats": {
+    "metal": "steel",
+    "trim": "crimson",
+    "cloth": "moss",
+    "lacq": "leather2",
+    "void": "void"
+   }
+  },
+  "C_cap": {
+   "layer": 5,
+   "weapon": false,
+   "mats": {
+    "metal": "steel",
+    "trim": "crimson",
+    "cloth": "moss",
+    "lacq": "leather2",
+    "void": "void"
+   }
+  },
+  "C_club": {
+   "layer": 2,
+   "weapon": true,
+   "mats": {
+    "metal": "steel",
+    "trim": "crimson",
+    "cloth": "moss",
+    "lacq": "leather2",
+    "void": "void"
+   }
+  },
+  "C_dagger": {
+   "layer": 2,
+   "weapon": true,
+   "mats": {
+    "metal": "steel",
+    "trim": "crimson",
+    "cloth": "moss",
+    "lacq": "leather2",
+    "void": "void"
+   }
+  },
+  "C_kettle": {
+   "layer": 5,
+   "weapon": false,
+   "mats": {
+    "metal": "steel",
+    "trim": "crimson",
+    "cloth": "moss",
+    "lacq": "leather2",
+    "void": "void"
+   }
+  },
+  "C_mail": {
+   "layer": 3,
+   "weapon": false,
+   "mats": {
+    "metal": "steel",
+    "trim": "crimson",
+    "cloth": "moss",
+    "lacq": "leather2",
+    "void": "void"
+   }
+  },
+  "C_mask": {
+   "layer": 4,
+   "weapon": false,
+   "mats": {
+    "metal": "steel",
+    "trim": "crimson",
+    "cloth": "moss",
+    "lacq": "leather2",
+    "void": "void"
+   }
+  },
+  "C_round": {
+   "layer": 4,
+   "weapon": false,
+   "mats": {
+    "metal": "steel",
+    "trim": "crimson",
+    "cloth": "moss",
+    "lacq": "leather2",
+    "void": "void"
+   }
+  },
+  "C_spear": {
+   "layer": 2,
+   "weapon": true,
+   "mats": {
+    "metal": "steel",
+    "trim": "crimson",
+    "cloth": "moss",
+    "lacq": "leather2",
+    "void": "void"
+   }
+  },
+  "R_durg_beard": {
+   "layer": 5,
+   "weapon": false,
+   "mats": {
+    "fur": "fur",
+    "void": "void"
+   }
+  },
+  "R_elf_ears": {
+   "layer": 5,
+   "weapon": false,
+   "mats": {
+    "fur": "fur",
+    "void": "void"
+   }
+  },
+  "R_gharn_tusks": {
+   "layer": 5,
+   "weapon": false,
+   "mats": {
+    "fur": "fur",
+    "void": "void"
+   }
+  },
+  "R_gnurk_ears": {
+   "layer": 5,
+   "weapon": false,
+   "mats": {
+    "fur": "fur",
+    "void": "void"
+   }
+  },
+  "R_mirri_curls": {
+   "layer": 5,
+   "weapon": false,
+   "mats": {
+    "fur": "fur",
+    "void": "void"
+   }
+  }
+ }
+}

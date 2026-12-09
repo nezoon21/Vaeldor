@@ -1,0 +1,139 @@
+{
+ "_info": "style zamka: 1 zapadki (refleks), 2 napięcie (wyczucie), 3 oba po kolei (najtrudniejsze). ?zamek=N wymusza. System włamań i straży. locks: poziom zamka 1-5 wg bramy budynku (gate z mapy) albo skrzyni. Trudność minigry = poziom zamka vs umiejętność otwierania zamków.",
+ "locks": {
+  "forester": {
+   "lvl": 1,
+   "owner": "forester",
+   "style": 1
+  },
+  "farm": {
+   "lvl": 2,
+   "owner": "farmer",
+   "style": 1
+  },
+  "forge": {
+   "lvl": 3,
+   "owner": "smith",
+   "style": 2
+  },
+  "shop": {
+   "lvl": 4,
+   "owner": "shopkeeper",
+   "style": 3
+  },
+  "chest_low": {
+   "lvl": 1,
+   "style": 1
+  },
+  "chest_mid": {
+   "lvl": 3,
+   "style": 2
+  },
+  "cell": {
+   "lvl": 4,
+   "style": 3
+  }
+ },
+ "loot": {
+  "chest_low": [
+   [
+    "bread",
+    1,
+    2
+   ],
+   [
+    "apple",
+    1,
+    2
+   ],
+   [
+    "copper_ore",
+    1,
+    2
+   ],
+   [
+    "lockpick",
+    1,
+    1
+   ],
+   [
+    "_gold",
+    4,
+    12
+   ]
+  ],
+  "chest_mid": [
+   [
+    "cheese",
+    1,
+    2
+   ],
+   [
+    "wolf_hide",
+    1,
+    1
+   ],
+   [
+    "mask",
+    1,
+    1
+   ],
+   [
+    "_gold",
+    15,
+    40
+   ]
+  ]
+ },
+ "sight": {
+  "day": 190,
+  "dusk": 130,
+  "night": 60,
+  "lit": 130,
+  "crouch": 0.6,
+  "masked": 0.8,
+  "inside": 400
+ },
+ "heat": {
+  "seenMasked": 12,
+  "seenKnown": 40,
+  "decayPerDay": 10,
+  "arrestAt": 35
+ },
+ "rep": {
+  "seenMasked": -2,
+  "seenKnown": -10,
+  "arrest": -5
+ },
+ "jail": {
+  "daysPerHeat": 0.03,
+  "minDays": 1,
+  "maxDays": 6,
+  "bailPerDay": 25,
+  "bribeBase": 20,
+  "escapeLvl": 4
+ },
+ "suspicion": {
+  "days": 7,
+  "relPerMeet": -1
+ },
+ "fence": {
+  "jobs": [
+   {
+    "need": 2,
+    "reward": 30,
+    "rep": -2
+   },
+   {
+    "need": 4,
+    "reward": 90,
+    "rep": -20
+   },
+   {
+    "need": 6,
+    "reward": 200,
+    "rep": -40
+   }
+  ]
+ }
+}
