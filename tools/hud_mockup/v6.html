@@ -1,0 +1,19 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Grenze;font-weight:800;src:url(fonts/Grenze-latin-ext.woff2),url(fonts/Grenze-latin.woff2)}
+@font-face{font-family:Grenze;font-weight:800;src:url(fonts/Grenze-latin.woff2);unicode-range:U+0000-00FF}
+html,body{margin:0;width:1280px;height:720px;overflow:hidden;background:#000}
+#bg{position:absolute;inset:0;background:url(bg_town.png)}
+#bg.t{background:url(bg_tavern.png)}
+#p{position:absolute;left:12px;top:8px;width:400px;height:140px}
+#p .shade{position:absolute;left:-10px;top:-4px;width:430px;height:140px;
+ background:radial-gradient(ellipse 60% 55% at 30% 50%,rgba(8,5,10,.55),rgba(8,5,10,0) 70%)}
+#p img{position:absolute;left:0;top:0;width:400px;height:140px;image-rendering:pixelated}
+#p .row{position:absolute;left:112px;top:10px;display:flex;align-items:baseline;gap:12px}
+#p .nm{font:800 26px/1 Grenze;color:#f3e6c8;letter-spacing:.5px;
+ text-shadow:0 2px 0 #0b070b,2px 0 0 #0b070b,-2px 0 0 #0b070b,0 -2px 0 #0b070b,2px 2px 0 #0b070b,0 4px 6px rgba(0,0,0,.6)}
+#p .cl{font:800 15px/1 Grenze;color:#d9a441;letter-spacing:2px;text-transform:uppercase;
+ text-shadow:0 2px 0 #0b070b,2px 0 0 #0b070b,-2px 0 0 #0b070b,0 -2px 0 #0b070b}
+</style></head><body><div id="bg"></div>
+<div id="p"><div class="shade"></div><img id="im" src="out/panel6.png"><div class="row"><div class="nm">Wędrowiec</div><div class="cl">Mag</div></div></div>
+<script>const q=new URLSearchParams(location.search);if(q.get('img'))im.src='out/'+q.get('img');if(q.get('bg')=='t')bg.className='t';</script>
+</body></html>
