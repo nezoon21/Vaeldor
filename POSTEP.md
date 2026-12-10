@@ -4,6 +4,13 @@ Ostatnia aktualizacja: 10.12.2026 (kreator postaci 2: płeć, budowa, postawy z 
 
 ## Zrobione
 
+- Poprawka postaci (10.12.2026): w lewo bohater patrzył w prawo w postawie z bronią i w ataku, a klatki
+  ataku/postawy były ucinane. Przyczyna: src/gfx/gear.js przerysowywał klatki po założeniu sprzętu
+  rozmiarem chodu (24 px) i dokładał odbicie do odbicia zostawionego w kontekście z assets.js
+  (lewo = prawo). Teraz rozmiar z płótna klatki i przekształcenie od zera. Sprawdzone liczbowo
+  wszystkie kierunki (chód, postawa, atak) i ruch WASD przy kamerze 0 / +0,5 / -0,5.
+
+
 - Przenosiny na 2.5D, etapy 6–8 (10.12.2026):
   - 6: dymki (src/ui/bubbles.js), podpowiedź „E” i znacznik stanu bohatera (main.js) liczą pozycję przez
     renderer.toScreen(x, y, wysokość) z kamery 3D; w 2D dalej stary wzór. Zrzut: docs/zrzuty_25d/etap6_dymki.jpg.

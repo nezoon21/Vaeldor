@@ -113,13 +113,15 @@ export class Gear {
       cv.getContext('2d').putImageData(out, 0, 0);
       sheets[s] = cv;
     }
-    const w = this.hero.w, h = this.hero.h;
+    // Rozmiar z płótna klatki (ataki i postawy są szersze niż chód), a przekształcenie zawsze od zera:
+    // odbite klatki (lewo) mają w kontekście zostawione odbicie z assets.js, które znosiło nasze (lewo = prawo)
     for (const cut of this.hero._cuts) {
-      const ctx = cut.cv.getContext('2d');
+      const ctx = cut.cv.getContext('2d'), w = cut.cv.width, h = cut.cv.height;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, w, h);
-      if (cut.mirror) { ctx.save(); ctx.translate(w, 0); ctx.scale(-1, 1); }
+      if (cut.mirror) ctx.setTransform(-1, 0, 0, 1, w, 0);
       ctx.drawImage(sheets[cut.sheet], cut.x, cut.y, w, h, 0, 0, w, h);
-      if (cut.mirror) ctx.restore();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
     }
     if (this.hero.refreshGhost) this.hero.refreshGhost();
   }
