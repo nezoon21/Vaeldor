@@ -46,7 +46,8 @@ export class Gear {
   async need(id) {                                      // nakładki modułu wczytywane na żądanie
     if (this.mods[id]) return this.mods[id];
     const o = {};
-    await Promise.all(SHEETS.map(async (s) => { o[s] = await loadImage(`${this.dir}${id}_${s}.png`).then(pixels).catch(() => null); }));   // brak pliku (np. zbroja w pozie siedzącej) = bez nakładki
+    await Promise.all(SHEETS.map(async (s) => { if (s === 'sit' && !id.startsWith('R_')) { o[s] = null; return; }   // zbroje i bronie nie mają pozy siedzącej (bez zbędnych 404)
+      o[s] = await loadImage(`${this.dir}${id}_${s}.png`).then(pixels).catch(() => null); }));   // brak pliku (np. zbroja w pozie siedzącej) = bez nakładki
     return (this.mods[id] = o);
   }
 
