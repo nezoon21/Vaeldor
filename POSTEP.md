@@ -10,8 +10,9 @@ Ostatnia aktualizacja: 10.12.2026 (kreator postaci 2: płeć, budowa, postawy z 
   - 7: jakość grafiki niska/średnia/wysoka (rozdzielczość 3D, cienie 1024/2048, 4/8/12 świateł, efekty HD-2D):
     ?jakosc=..., F8 przełącza i zapamiętuje, bez wyboru gra sama schodzi o poziom przy < 38 kl./s.
     Na Macu (podgląd) wysoka = 60 kl./s. Windows: nie testowane.
-  - 8: 2.5D jest DOMYŚLNE. ?r=2d uruchamia stary renderer. Usunięcie kodu 2D (engine/renderer.js,
-    depth.js, persp.js) i prototypes/25d czeka na zgodę Anthony'ego.
+  - 8: 2.5D jest JEDYNYM rendererem. Po commicie stanu (14c5ad6) usunięte: src/engine/renderer.js,
+    src/engine/depth.js (pakiet głębi 2D, ?glebia), src/core/persp.js (?persp, rozciąganie ścian
+    w assets.js) i prototypes/25d/. ?r=2d już nie działa. DYN_SHADOW przeniesione do world/map.js.
 
 
 - Przenosiny na 2.5D, etap 5 (10.12.2026): efekty świata z gry (scene.effects: liczby obrażeń, paski

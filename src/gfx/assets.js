@@ -1,17 +1,8 @@
 // Wczytywanie grafiki wygenerowanej przez tools/art/export_game.py (assets/manifest.json + PNG).
 // Z każdego wpisu manifestu powstaje SpriteDef (opis pól: engine/objects.js).
 
-import { PERSP } from '../core/persp.js';
 
 // Ściana pod pasem dachu y1 rozciągnięta k razy przez powielanie rzędów (nie skalowanie), góra bez zmian
-function stretchWall(img, y1, k) {
-  const H = img.height, W = img.width, wallH = H - y1, nh = Math.round(wallH * k);
-  const [out, o] = makeCanvas(W, y1 + nh);
-  o.drawImage(img, 0, 0, W, y1, 0, 0, W, y1);
-  for (let i = 0; i < nh; i++) o.drawImage(img, 0, y1 + Math.min(wallH - 1, Math.floor(i / k)), W, 1, 0, y1 + i, W, 1);
-  return out;
-}
-
 export const TILE = 16;
 
 // Kolory emisyjne z biblii stylu (E['gold'][2] i [3]): silnik traktuje je jako świecące
@@ -105,13 +96,8 @@ export async function loadAssets(base = 'assets/') {
   const sprites = {};
   for (const [name, s0] of Object.entries(m.sprites)) {
     let s = s0;
-    // Perspektywa pod skosem: ściana frontowa budynku wyższa (powielone rzędy pod pasem dachu), stopy zostają na dole
-    const grow = (s.kind === 'building' && s.fade && PERSP.wall > 1) ? { y1: s.fade[1], k: PERSP.wall } : null;
-    const tall = (img) => (grow ? stretchWall(img, grow.y1, grow.k) : img);
-    let frames = s.frames.map((f) => tall(images[f]));
-    const night = s.night ? tall(images[s.night]) : null;
-    const extra = grow ? frames[0].height - images[s.frames[0]].height : 0;
-    if (grow) { s = { ...s, h: s.h + extra, foot: [s.foot[0], s.foot[1] + extra], lights: (s.lights || []).map(([lx, ly, r, st]) => [lx, ly > grow.y1 ? grow.y1 + Math.round((ly - grow.y1) * grow.k) : ly, r, st]) }; }
+    let frames = s.frames.map((f) => images[f]);
+    const night = s.night ? images[s.night] : null;
     const def = {
       name, kind: s.kind || 'object', w: s.w, h: s.h, frames, night,
       foot: { x: s.foot[0], y: s.foot[1] },

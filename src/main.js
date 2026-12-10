@@ -1,4 +1,4 @@
-// Vaeldor: start gry i pętla. Rysowanie: engine/renderer.js, zasady obiektów: engine/objects.js.
+// Vaeldor: start gry i pętla. Rysowanie: r3d/renderer3d.js (2.5D, HD-2D), zasady obiektów: engine/objects.js.
 // Grafika: assets/ (generowana z tools/art/export_game.py), mapa: data/maps, teksty: data/i18n.
 import { loadAssets, TILE } from './gfx/assets.js';
 import { ironJaw } from './gfx/ironjaw.js';
@@ -8,10 +8,9 @@ import { loadTexts, t, nextLanguage } from './core/i18n.js';
 import { GameTime } from './world/time.js';
 import { Input } from './core/input.js';
 import { Camera } from './core/camera.js';
-import { persp } from './core/persp.js';
 import { Player, SIT_DRINK_FRAME } from './entities/player.js';
 import { Hud } from './ui/hud.js';
-import { Renderer } from './engine/renderer.js';
+import { Renderer3D } from './r3d/renderer3d.js';
 import { drawDebug } from './engine/debug.js';
 import { snapshot, saveLocal, loadLocal, exportFile, importFile } from './core/save.js';
 import { Npc } from './entities/npc.js';
@@ -111,9 +110,8 @@ async function start() {
   };
   const input = new Input(canvas);
   const camera = new Camera();
-  // Renderer 2.5D (HD-2D, src/r3d) jest domyślny od etapu 8 planu docs/plan_25d.md; ?r=2d to stary renderer 2D
-  const R3D = new URLSearchParams(location.search).get('r') !== '2d';
-  const renderer = R3D ? new (await import('./r3d/renderer3d.js')).Renderer3D(canvas, TILE, TARGET_TILES_W) : new Renderer(canvas, TILE, TARGET_TILES_W);
+  // Renderer 2.5D (HD-2D, src/r3d, docs/plan_25d.md); stary renderer 2D usunięty 10.12.2026
+  const renderer = new Renderer3D(canvas, TILE, TARGET_TILES_W);
   const player = new Player(world.spawn.x, world.spawn.y, assets.hero);
   // NPC z rutynami (data/npcs.json); ich podstawy blokują ruch na każdej mapie
   const npcs = Object.entries(npcData).filter(([id]) => !id.startsWith('_')).map(([id, d]) => new Npc(id, d, assets.npcs[d.sprite]));
@@ -186,7 +184,7 @@ async function start() {
     worldId = to;
     world = worlds[to];
     WORLD_W = world.w * TILE; WORLD_H = world.h * TILE;
-    camera.resize(renderer.viewW, renderer.viewH / persp(world.indoor));
+    camera.resize(renderer.viewW, renderer.viewH);
     lights = worldLights(world);
     player.seat = null; player.drinkT = -1; player.sleep = null; player.act = null; player.jump = null;
     player.x = at[0]; player.y = at[1]; player.facing = facing || 'down';
@@ -208,7 +206,7 @@ async function start() {
 
   function resize() {
     renderer.resize();
-    camera.resize(renderer.viewW, renderer.viewH / persp(world.indoor));
+    camera.resize(renderer.viewW, renderer.viewH);
   }
   window.addEventListener('resize', resize);
   resize();
@@ -1290,8 +1288,8 @@ async function start() {
     const seatHere = !talkTo && !target && !player.seat && !player.sleep && !dialogue.open && !fadeDir && !player.atk ? seatNear(p.x, p.y) : null;
     hud.setStatic();
     // 2.5D (src/r3d): pozycje nad głową i u stóp rzutowane z kamery 3D
-    const hintAt = renderer.toScreen ? renderer.toScreen(player.x, player.y, 58) : { x: (player.x - camera.x) * renderer.cssScale, y: ((player.y - camera.y) * persp(world.indoor) - 58) * renderer.cssScale };
-    status.anchor(renderer.toScreen ? renderer.toScreen(player.x, player.y, 0) : { x: hintAt.x, y: hintAt.y + 58 * renderer.cssScale }, renderer.cssScale);
+    const hintAt = renderer.toScreen(player.x, player.y, 58);
+    status.anchor(renderer.toScreen(player.x, player.y, 0), renderer.cssScale);
     if (player.seat && !fadeDir && !dialogue.open) hud.setHint(t(hasAle() ? 'seat.hint_drink' : 'seat.hint'), hintAt);
     else if (seatHere) hud.setHint(t('ui.sit'), hintAt);
     else if (talkTo && !fadeDir) hud.setHint(t('ui.talk', { name: t(talkTo.def.name) }), hintAt);
@@ -1377,7 +1375,7 @@ async function start() {
     }
     return emitterCache.get(world.id);
   }
-  const afxInfo = (camX, camY) => ({ world, season: dateOf(time.day).season, darkness: time.darkness(), weather, player, camX, camY, viewW: renderer.viewW, viewH: renderer.viewH / persp(world.indoor), hour: time.hour });
+  const afxInfo = (camX, camY) => ({ world, season: dateOf(time.day).season, darkness: time.darkness(), weather, player, camX, camY, viewW: renderer.viewW, viewH: renderer.viewH, hour: time.hour });
   let fxDt = 0, lastRender = performance.now();
   function render() {
     const nowMs = performance.now();
@@ -1388,12 +1386,12 @@ async function start() {
     emoteReact.update(fxDt);
     bubbles.update(fxDt, camX, camY, !!(dialogue.open || title.open || pause.open || sheet.open || shop.open));
     renderer.render({
-      world, camX, camY, c: persp(world.indoor), hour: time.hour, time: elapsed,
+      world, camX, camY, c: 1, hour: time.hour, time: elapsed,
       // Wnętrza: stały półmrok (światło z kominka i świec), okna jak na zewnątrz
       darkness: world.indoor ? Math.max(world.indoor.ambient, time.darkness()) : Math.max(time.darkness(), weather.dim),
       nightImages: time.darkness(), dusk: world.indoor ? 0 : time.duskGlow(), lights: [...lights, ...fx.lights(), ...forge.lights(), ...farm.lights(), ...homes.flatMap((h) => h.lights())], fade,
       sortables: [...player.sortables(), ...farm.sortables(), ...npcs.flatMap((n) => n.sortables()), ...crowd.sortables(), ...fauna.sortables(worldId), ...enemies.flatMap((e) => e.sortables()), ...jawSortable(), ...arrows.flatMap((a) => a.sortables()), ...javs.flatMap((a) => a.sortables())],
-      underlay: (ctx) => { if (!world.indoor) gfx.draw(ctx, fxDt, world, weather, camX, camY, renderer.viewW, renderer.viewH / persp(world.indoor), time.darkness()); for (const n of npcs) n.drawUnderlay(ctx); crowd.drawUnderlay(ctx); fauna.drawUnderlay(ctx, worldId); fx.drawGround(ctx); for (const e of enemies) e.drawUnderlay(ctx); for (const a of arrows) a.drawGround(ctx); for (const a of javs) a.drawGround(ctx); player.drawUnderlay(ctx); fx.drawCue(ctx); },
+      underlay: (ctx) => { if (!world.indoor) gfx.draw(ctx, fxDt, world, weather, camX, camY, renderer.viewW, renderer.viewH, time.darkness()); for (const n of npcs) n.drawUnderlay(ctx); crowd.drawUnderlay(ctx); fauna.drawUnderlay(ctx, worldId); fx.drawGround(ctx); for (const e of enemies) e.drawUnderlay(ctx); for (const a of arrows) a.drawGround(ctx); for (const a of javs) a.drawGround(ctx); player.drawUnderlay(ctx); fx.drawCue(ctx); },
       wind: world.indoor ? null : { amp: weather.strength * weather.dir * 1.6, t: elapsed },
       effects: (ctx) => {
         fx.drawWorld(ctx);
@@ -1405,7 +1403,7 @@ async function start() {
         for (const h of homes) h.drawWorld(ctx);
         for (const e of enemies) e.drawBar(ctx);
         if (world.indoor) return;
-        wfx.drawSmoke(ctx, fxDt, smokeEmitters(), weather, dateOf(time.day).season, time.darkness(), camX, camY, renderer.viewW, renderer.viewH / persp(world.indoor));
+        wfx.drawSmoke(ctx, fxDt, smokeEmitters(), weather, dateOf(time.day).season, time.darkness(), camX, camY, renderer.viewW, renderer.viewH);
         afx.world(ctx, fxDt, afxInfo(camX, camY));
       },
       post: (ctx, w, h) => {
@@ -1414,7 +1412,7 @@ async function start() {
         if (!world.indoor) wfx.draw(ctx, fxDt, weather, w, h, camX, camY, dateOf(time.day).season, time.darkness());
       },
       debug: debugOn ? (ctx) => drawDebug(ctx, {
-        world, player, view: { x: camX, y: camY, w: renderer.viewW, h: renderer.viewH / persp(world.indoor) }, blink: Math.floor(elapsed * 3) % 2 === 0,
+        world, player, view: { x: camX, y: camY, w: renderer.viewW, h: renderer.viewH }, blink: Math.floor(elapsed * 3) % 2 === 0,
       }) : null,
     });
   }

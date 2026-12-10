@@ -44,7 +44,7 @@ Skala: około 14–19 sesji pracy (wątków), w 8 etapach. Każdy etap kończy s
 5. **Walka i efekty (2–3). ZROBIONE 10.12.2026.** Ciosy, umiejętności Q/R/G, pociski, telegrafy wrogów i trafienia. Test czytelności walki z rozmyciem głębi.
 6. **UI nad światem (1–2). ZROBIONE 10.12.2026.** Dymki, emotki, liczby obrażeń, imiona.
 7. **Wydajność i ustawienia (1–2). ZROBIONE 10.12.2026 (Windows nietestowany).** Jakość niska/średnia/wysoka, test na Macu i Windowsie.
-8. **Przełączenie (1). 2.5D domyślne od 10.12.2026; usunięcie 2D czeka na zgodę.** Renderer 3D jako domyślny, a stary kod 2D usuwamy dopiero po Twojej akceptacji.
+8. **Przełączenie (1). ZROBIONE 10.12.2026: 2.5D jedyne, kod 2D i prototyp usunięte.** Renderer 3D jako domyślny, a stary kod 2D usuwamy dopiero po Twojej akceptacji.
 
 ## Wydajność w przeglądarce
 

@@ -1,5 +1,5 @@
 // Renderer 2.5D (HD-2D), etap 1 przenosin (docs/plan_25d.md).
-// Ma ten sam interfejs co engine/renderer.js (resize, updateFades, render(scene)), więc logika gry
+// Interfejs (resize, updateFades, render(scene)) jak dawny renderer 2D, więc logika gry
 // się nie zmienia: płaska mapa gry (x, y w pikselach) staje się podłogą świata 3D.
 // 1 jednostka = 1 kafelek (16 px). Oś X = x mapy, oś Z = y mapy (południe = +Z).
 //
@@ -596,7 +596,7 @@ export class Renderer3D {
     if (scene.post) { ctx.imageSmoothingEnabled = false; scene.post(ctx, this.viewW, this.viewH); }
   }
 
-  // ---------- post-proces HD-2D (jak w prototypes/25d) ----------
+  // ---------- post-proces HD-2D ----------
   initPost() {
     const rt = this.rt = new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, magFilter: THREE.NearestFilter, minFilter: THREE.LinearFilter });
     rt.depthTexture = new THREE.DepthTexture(2, 2);
