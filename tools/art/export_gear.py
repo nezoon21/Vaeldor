@@ -46,8 +46,8 @@ BODY = ['skin', 'hair', 'shirt', 'sleeve', 'pants', 'boot', 'belt', 'sheath', 'g
 MODMATS = ['metal', 'trim', 'cloth', 'cloth2', 'lacq', 'fur', 'void']
 MATS = BODY + MODMATS
 MID = {n: i + 1 for i, n in enumerate(MATS)}
-import race as RC, hairs as HS
-for _n, _f in {**RC.MODS, **HS.MODS}.items():
+import race as RC, hairs as HS, arms as AR
+for _n, _f in {**RC.MODS, **HS.MODS, **AR.MODS}.items():
     setattr(GR, _n, _f)
 GR.LOOKS['R'] = {'fur': 'fur', 'void': 'void'}
 GR.LOOKS['U'] = {k: GR.LOOKS['B'][k] for k in ('metal', 'trim', 'cloth', 'cloth2', 'lacq', 'fur', 'void')}
@@ -210,9 +210,9 @@ meta = {'mats': MID, 'ramps': ramps, 'w': HR.W, 'h': HR.H,
         'default': {n: {'ramp': {'skin': 'e_skin', 'hair': 'e_hair', 'shirt': 'linen', 'sleeve': 'linen', 'pants': 'e_pants', 'boot': 'e_leather', 'belt': 'e_leather',
                                  'sheath': 'e_leather', 'gold': 'e_gold', 'iron': 'e_iron', 'hand': 'e_skin'}[n]} for n in BODY},
         'modules': sorted(mods)}
-LAYER = {'r_hs': 5, 'r_bd': 5, 'r_sc': 5, 'ears': 5, 'tusks': 5, 'beard': 5, 'curls': 5, 'club': 2, 'dagger': 2, 'axe': 2, 'spear': 2, 'mail': 3, 'round': 4, 'mask': 4, 'kettle': 5, 'cap': 5, 'cloak': 1, 'mantle': 1, 'katana': 2, 'sword': 2, 'plate': 3, 'vest': 3, 'bracers': 4, 'helm': 5, 'hood': 5}
+LAYER = {'r_hs': 5, 'r_bd': 5, 'r_sc': 5, 'ears': 5, 'tusks': 5, 'beard': 5, 'curls': 5, 'club': 2, 'staff': 2, 'bow': 2, 'totem': 2, 'dagger': 2, 'axe': 2, 'spear': 2, 'mail': 3, 'round': 4, 'mask': 4, 'kettle': 5, 'cap': 5, 'cloak': 1, 'mantle': 1, 'katana': 2, 'sword': 2, 'plate': 3, 'vest': 3, 'bracers': 4, 'helm': 5, 'hood': 5}
 meta['mods'] = {mid: {'layer': next((v for k, v in LAYER.items() if k in mid.lower()), 3),
-                      'weapon': any(k in mid.lower() for k in ('katana', 'sword', 'dagger', 'axe', 'spear', 'club')),
+                      'weapon': any(k in mid.lower() for k in ('katana', 'sword', 'dagger', 'axe', 'spear', 'club', 'staff', 'bow', 'totem')),
                       'mats': {k: v for k, v in GR.LOOKS[mid[0]].items() if k in MODMATS}} for mid in sorted(mods)}
 json.dump(meta, open(os.path.join(OUT, 'gear.json'), 'w'), indent=1)
 print('ok')

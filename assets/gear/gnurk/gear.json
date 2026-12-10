@@ -628,6 +628,7 @@
   "B_sword",
   "B_vest",
   "C_axe",
+  "C_bow",
   "C_cap",
   "C_club",
   "C_dagger",
@@ -636,6 +637,8 @@
   "C_mask",
   "C_round",
   "C_spear",
+  "C_staff",
+  "C_totem",
   "R_bd_goatee",
   "R_bd_long",
   "R_bd_mustache",
@@ -646,11 +649,15 @@
   "R_gharn_tusks",
   "R_gnurk_ears",
   "R_hs_bald",
+  "R_hs_bob",
   "R_hs_braid",
   "R_hs_crest",
   "R_hs_knot",
   "R_hs_long",
+  "R_hs_pigtails",
   "R_hs_pony",
+  "R_hs_spiky",
+  "R_hs_undercut",
   "R_mirri_curls",
   "R_sc_brow",
   "R_sc_cheek",
@@ -779,6 +786,17 @@
     "void": "void"
    }
   },
+  "C_bow": {
+   "layer": 2,
+   "weapon": true,
+   "mats": {
+    "metal": "steel",
+    "trim": "crimson",
+    "cloth": "moss",
+    "lacq": "leather2",
+    "void": "void"
+   }
+  },
   "C_cap": {
    "layer": 5,
    "weapon": false,
@@ -857,6 +875,28 @@
    }
   },
   "C_spear": {
+   "layer": 2,
+   "weapon": true,
+   "mats": {
+    "metal": "steel",
+    "trim": "crimson",
+    "cloth": "moss",
+    "lacq": "leather2",
+    "void": "void"
+   }
+  },
+  "C_staff": {
+   "layer": 2,
+   "weapon": true,
+   "mats": {
+    "metal": "steel",
+    "trim": "crimson",
+    "cloth": "moss",
+    "lacq": "leather2",
+    "void": "void"
+   }
+  },
+  "C_totem": {
    "layer": 2,
    "weapon": true,
    "mats": {
@@ -947,6 +987,14 @@
     "void": "void"
    }
   },
+  "R_hs_bob": {
+   "layer": 5,
+   "weapon": false,
+   "mats": {
+    "fur": "fur",
+    "void": "void"
+   }
+  },
   "R_hs_braid": {
    "layer": 5,
    "weapon": false,
@@ -979,7 +1027,31 @@
     "void": "void"
    }
   },
+  "R_hs_pigtails": {
+   "layer": 5,
+   "weapon": false,
+   "mats": {
+    "fur": "fur",
+    "void": "void"
+   }
+  },
   "R_hs_pony": {
+   "layer": 5,
+   "weapon": false,
+   "mats": {
+    "fur": "fur",
+    "void": "void"
+   }
+  },
+  "R_hs_spiky": {
+   "layer": 5,
+   "weapon": false,
+   "mats": {
+    "fur": "fur",
+    "void": "void"
+   }
+  },
+  "R_hs_undercut": {
    "layer": 5,
    "weapon": false,
    "mats": {

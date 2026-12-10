@@ -1340,27 +1340,36 @@
   {
    "id": "staff",
    "cls": "mage",
-   "items": [],
+   "items": [
+    "worn_staff"
+   ],
    "wtype": "staff"
   },
   {
    "id": "bow",
    "cls": "archer",
-   "items": [],
+   "items": [
+    "worn_bow"
+   ],
    "wtype": "bow"
   },
   {
    "id": "amulet",
    "cls": "guardian",
-   "items": [],
-   "wtype": "staff"
+   "items": [
+    "worn_totem"
+   ],
+   "wtype": "totem"
   }
  ],
  "poses": {
   "sword": "guard",
   "mace": "guard",
   "spear": "reach",
-  "dagger": "crouch"
+  "dagger": "crouch",
+  "staff": "guard",
+  "totem": "guard",
+  "bow": "crouch"
  },
  "styles": {
   "cut": [
