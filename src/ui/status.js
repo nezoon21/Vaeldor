@@ -6,7 +6,6 @@ import { icon } from './icons.js';
 import { maxima } from '../world/vitals.js';
 import { xpToNext } from '../world/character.js';
 import { Orb } from './orb.js';
-import { VitArcs } from './vitarcs.js';
 import { calmFrame, HeroFace } from './herocard.js';
 import { attachFrame, medal, compass, RIM, slotNiche, slotMedal, slotBelt } from './hudart.js';
 
@@ -48,13 +47,18 @@ export class Status {
     if (LAYOUT === 2) {    // portret na żywo zamiast emblematu i pasek kondycji pod kartą
       const fc = document.createElement('canvas'); fc.id = 'st-face'; $('vplaque').appendChild(fc);
       this.face = new HeroFace(fc);
-      const sb = document.createElement('div'); sb.id = 'st-sta'; sb.innerHTML = '<i></i>'; $('vitals').appendChild(sb);
-      this.staBar = sb; this.staFill = sb.firstChild;
+      // pod kartą: szuflada z HP i maną (wysuwa się tylko w akcji) i stały pasek kondycji
+      const bar = (k) => `<div class="sbar ${k}" id="sb-${k}"><s></s><i></i></div>`;
+      const dr = document.createElement('div'); dr.id = 'st-drawer'; dr.innerHTML = bar('hp') + bar('mana'); $('vitals').appendChild(dr);
+      const sb = document.createElement('div'); sb.innerHTML = bar('sta'); $('vitals').appendChild(sb.firstChild);
+      this.drawer = dr; this.sb = {};
+      for (const k of ['hp', 'mana', 'sta']) { const el = $(`sb-${k}`); this.sb[k] = { el, fill: el.querySelector('i'), lag: el.querySelector('s') }; }
+      this.act = { hp: 0, mana: 0 }; this.prevF = null;
     }
     this.medalEl = $('st-medal');
     this.clsEl = $('st-cls');
     this.orb = new Orb(document.getElementById('orb'));
-    this.arcs = LAYOUT === 2 ? new VitArcs(this.el.root) : null;
+    this.arcs = null;   // łuki pod bohaterem (vitarcs.js) zastąpione paskami pod kartą (10.12.2026)
     this.feet = null; this.feetScale = 3;
     // Dolna krawędź: pasek szybkich slotów stoi na środku, ale nigdy nie nachodzi na panel gracza ani sakiewkę (każda rozdzielczość)
     const layoutBottom = () => {
@@ -123,10 +127,22 @@ export class Status {
       const hurt = this.cache.hp !== undefined && v.hp < this.cache.hp - 0.5;
       this.cache.hp = v.hp;
       this.face.draw(dt, pl, this.rimKey, hurt);
-      const sp = Math.max(0, Math.min(100, Math.round(v.sta / m.sta * 100)));
-      if (this.cache.sta !== sp) { this.cache.sta = sp; this.staFill.style.width = `${sp}%`; }
-      this.staBar.classList.toggle('tired', !!v.tired);
-      this.staBar.classList.toggle('low', sp < 25);
+      const f = { hp: v.hp / m.hp, mana: v.mana / m.mana, sta: v.sta / m.sta };
+      const p = this.prevF || f;
+      for (const k of ['hp', 'mana']) { if (Math.abs(f[k] - p[k]) > 1e-4) this.act[k] = 3; this.act[k] = Math.max(0, this.act[k] - dt); }
+      this.prevF = f;
+      for (const k of ['hp', 'mana', 'sta']) {
+        const pct = Math.max(0, Math.min(100, Math.round(f[k] * 1000) / 10)), b = this.sb[k];
+        if (this.cache['sb' + k] !== pct) { this.cache['sb' + k] = pct; b.fill.style.width = `${pct}%`; }
+        b.el.classList.toggle('low', f[k] < 0.25);
+      }
+      // ślad świeżej rany: jasny pas cofa się za zdrowiem po krótkiej chwili
+      if (this.lagHp === undefined) { this.lagHp = f.hp; this.lagHold = 0; }
+      if (f.hp < this.lagHp) { this.lagHold += dt; if (this.lagHold > 0.45) this.lagHp = Math.max(f.hp, this.lagHp - dt * 0.4); } else { this.lagHp = f.hp; this.lagHold = 0; }
+      this.sb.hp.lag.style.width = `${Math.round(this.lagHp * 1000) / 10}%`;
+      this.sb.sta.el.classList.toggle('tired', !!v.tired);
+      const open = this.act.hp > 0 || this.act.mana > 0 || f.hp < 0.25 || f.mana < 0.25;
+      this.drawer.classList.toggle('open', open);
     }
     if (this.arcs) this.arcs.update(dt, { hp: v.hp / m.hp, sta: v.sta / m.sta, mana: v.mana / m.mana }, !!v.tired, this.feet, this.feetScale);
     else this.orb.draw(dt, v.hp / m.hp, v.mana / m.mana, v.sta / m.sta, !!v.tired);
