@@ -7,6 +7,7 @@ import { maxima } from '../world/vitals.js';
 import { xpToNext } from '../world/character.js';
 import { Orb } from './orb.js';
 import { VitArcs } from './vitarcs.js';
+import { calmFrame, HeroFace } from './herocard.js';
 import { attachFrame, medal, compass, RIM, slotNiche, slotMedal, slotBelt } from './hudart.js';
 
 export const SLOT_COUNT = 5;
@@ -42,7 +43,14 @@ export class Status {
     this.onUse = onUse;
     const $ = (id) => document.getElementById(id);
     this.el = { root: $('status'), name: $('st-name'), lvl: $('st-lvl'), xp: $('st-xp'), compass: $('hud-compass'), phase: $('hud-phase'), slots: $('hb-items') };
-    this.frame = attachFrame($('vplaque'), 'neutral', { seed: 3 });
+    this.rimKey = 'neutral';
+    this.frame = LAYOUT === 2 ? attachFrame($('vplaque'), 'neutral', { fn: calmFrame(() => this.rimKey) }) : attachFrame($('vplaque'), 'neutral', { seed: 3 });
+    if (LAYOUT === 2) {    // portret na żywo zamiast emblematu i pasek kondycji pod kartą
+      const fc = document.createElement('canvas'); fc.id = 'st-face'; $('vplaque').appendChild(fc);
+      this.face = new HeroFace(fc);
+      const sb = document.createElement('div'); sb.id = 'st-sta'; sb.innerHTML = '<i></i>'; $('vitals').appendChild(sb);
+      this.staBar = sb; this.staFill = sb.firstChild;
+    }
     this.medalEl = $('st-medal');
     this.clsEl = $('st-cls');
     this.orb = new Orb(document.getElementById('orb'));
@@ -92,13 +100,14 @@ export class Status {
     const cls = c.cls || 'neutral';
     if (this.cache.cls !== cls) {   // kolor ramki i emblemat zależą od klasy (przed wyborem: neutralny pierścień Zasłony)
       this.cache.cls = cls;
-      this.frame.setRim(cls);
+      this.rimKey = RIM[cls] ? cls : 'neutral';
+      if (LAYOUT === 2) this.frame.draw(); else this.frame.setRim(cls);
       const g = this.medalEl.getContext('2d'); g.clearRect(0, 0, 19, 19); g.drawImage(medal(cls, RIM[cls] ? cls : 'neutral'), 0, 0);
       document.getElementById('vplaque').dataset.cls = cls;
     }
     this.text('name', this.el.name, c.name || t('ui.name'));
     this.text('lvl', this.el.lvl, t('ui.lvl', { n: c.level }));
-    this.text('cls', this.clsEl, c.cls ? t(`cls.${c.cls}`) : t('sheet.noclass'));
+    this.text('cls', this.clsEl, c.cls ? t(`cls.${c.cls}`) : LAYOUT === 2 ? '' : t('sheet.noclass'));
     const xpPct = c.level >= 10 ? 100 : Math.floor((c.xp / xpToNext(c.level)) * 100);
     if (this.cache.xp !== xpPct) { this.cache.xp = xpPct; this.el.xp.style.width = `${xpPct}%`; }
     let anyLow = false;
@@ -109,6 +118,16 @@ export class Status {
       n.box.classList.toggle('low', low); anyLow = anyLow || low;
     }
     this.alert.classList.toggle('alert', anyLow);
+    if (this.face) {
+      const pl = window.vaeldor && window.vaeldor.player;
+      const hurt = this.cache.hp !== undefined && v.hp < this.cache.hp - 0.5;
+      this.cache.hp = v.hp;
+      this.face.draw(dt, pl, this.rimKey, hurt);
+      const sp = Math.max(0, Math.min(100, Math.round(v.sta / m.sta * 100)));
+      if (this.cache.sta !== sp) { this.cache.sta = sp; this.staFill.style.width = `${sp}%`; }
+      this.staBar.classList.toggle('tired', !!v.tired);
+      this.staBar.classList.toggle('low', sp < 25);
+    }
     if (this.arcs) this.arcs.update(dt, { hp: v.hp / m.hp, sta: v.sta / m.sta, mana: v.mana / m.mana }, !!v.tired, this.feet, this.feetScale);
     else this.orb.draw(dt, v.hp / m.hp, v.mana / m.mana, v.sta / m.sta, !!v.tired);
     this.el.root.classList.toggle('tired', !!v.tired);

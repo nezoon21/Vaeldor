@@ -1,15 +1,15 @@
-// Łuki życia pod bohaterem (układ HUD 2, ?uklad=2): trzy równoległe łuki „na ziemi” pod stopami,
-// od góry zdrowie (czerwień, najszersze), kondycja (zieleń), mana (błękit). Pojawiają się tylko w akcji
+// Łuki życia pod bohaterem (układ HUD 2, ?uklad=2): dwa równoległe łuki „na ziemi” pod stopami,
+// od góry zdrowie (czerwień, szersze) i mana (błękit); kondycja jest paskiem pod kartą gracza. Pojawiają się tylko w akcji
 // (zmiana zdrowia, wydatek kondycji, czar) albo gdy któraś wartość jest niska, i gasną w spokoju.
 // Rysowane pikselami na małej kanwie w skali sceny (1 piksel = 1 piksel świata). Napełnianie od lewego końca do prawego.
 
-const W = 50, H = 22, CX = 25;
+const W = 50, H = 17, CX = 25;
 const SPAN = 1.25;                    // pół rozpiętości łuku w radianach (0 = prosto w dół)
 // a, b: półosie wewnętrznej krawędzi; c: przesunięcie środka w dół; t: grubość
+// Kondycja ma osobny pasek pod kartą gracza (decyzja Anthony'ego 10.12), więc pod bohaterem są dwa łuki.
 const ARCS = [
   { k: 'hp', a: 20, b: 7, c: 0, t: 3 },
-  { k: 'sta', a: 17, b: 6, c: 7, t: 2 },
-  { k: 'mana', a: 14, b: 5, c: 13, t: 2 },
+  { k: 'mana', a: 17, b: 6, c: 7, t: 2 },
 ];
 const hex = (s) => [parseInt(s.slice(1, 3), 16), parseInt(s.slice(3, 5), 16), parseInt(s.slice(5, 7), 16)];
 const COL = {
@@ -68,7 +68,7 @@ export class VitArcs {
     this.m = build();
     this.alpha = 0; this.shown = -1;
     this.prev = null; this.lag = 1;
-    this.act = { hp: 0, sta: 0, mana: 0 };
+    this.act = { hp: 0, mana: 0 };
     this.t = 0;
   }
 
@@ -77,13 +77,11 @@ export class VitArcs {
     this.t += dt;
     const p = this.prev || f;
     if (Math.abs(f.hp - p.hp) > 1e-4) this.act.hp = 3.0;
-    if (f.sta < p.sta - 1e-4) this.act.sta = 2.0;                   // sprint, cios, unik
-    if (f.sta < 0.999) this.act.sta = Math.max(this.act.sta, 1.0);  // regeneracja: widać, aż wróci do pełna
     if (Math.abs(f.mana - p.mana) > 1e-4) this.act.mana = 3.0;
     this.prev = { ...f };
     for (const k in this.act) this.act[k] = Math.max(0, this.act[k] - dt);
-    const low = f.hp < 0.25 || f.sta < 0.25 || f.mana < 0.25 || tired;
-    const on = low || this.act.hp > 0 || this.act.sta > 0 || this.act.mana > 0;
+    const low = f.hp < 0.25 || f.mana < 0.25;
+    const on = low || this.act.hp > 0 || this.act.mana > 0;
     this.alpha += ((on ? 1 : 0) - this.alpha) * Math.min(1, dt * (on ? 9 : 2.5));
     if (f.hp < this.lag) this.lag = Math.max(f.hp, this.lag - dt * 0.35); else this.lag = f.hp;
     const a = Math.round(this.alpha * 4) / 4;                       // krokowe wygaszanie jak reszta pixel artu
