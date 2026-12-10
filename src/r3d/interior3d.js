@@ -183,7 +183,7 @@ const SPEC = {
   farm_stove: { extra: [0, 42], top: [38, 44], front: [42, 66], sink: 0.4, extraZ: 0.55 },
   farm_bed: { extra: [0, 12], top: [10, 34], front: [32, 40], depth: 22, extraZ: 0.95, sink: 0.05 },
   ingots: { top: [0, 6], front: [6, 16] },
-  pantry: { card: true, layers: 2 }, hearth: { card: true, layers: 4, minD: 1.0 },
+  pantry: { card: true, layers: 2 }, hearth: { card: true, layers: 4, minD: 1.0, glow: 0.35 },
 };
 
 // ---------- główna klasa ----------
@@ -504,6 +504,7 @@ export class Interior3D {
         const k = L === 1 ? 0 : i / (L - 1);
         const m = this.sprMat(o, set, { color: new THREE.Color().setScalar(1 - k * 0.45) });
         if (i) { m.emissiveMap = null; m.emissive.set(0); }    // świeci tylko przednia warstwa
+        else if (sp.glow != null) m.emissiveIntensity = sp.glow;
         const pl = this.add(new THREE.PlaneGeometry(W, d.h / T), m, 0, d.h / T / 2 - lift, -D / 2 - k * D * 0.6 + D / 2 - 0.02, G, true);
         if (i) pl.renderOrder = -i;
       }
@@ -764,7 +765,7 @@ export class Interior3D {
     if (this.v === 'A') this.paintMask(day, sky);
     else for (const s of this.shafts) if (s.w.glass) { s.w.glass.material.emissive.setRGB(...sky); s.w.glass.material.emissiveIntensity = 0.12 + day * 0.32; }
     // Ogólne światło: w dzień jaśniej i chłodniej, nocą ciemno i ciepło
-    R.hemi.intensity = L(0.4, 0.75, day); R.hemi.color.setRGB(L(0.9, 1.0, day), L(0.66, 0.84, day), L(0.45, 0.62, day)); R.hemi.groundColor.setRGB(0.22, 0.15, 0.1);
+    R.hemi.intensity = L(0.62, 1.05, day); R.hemi.color.setRGB(L(0.9, 1.0, day), L(0.66, 0.84, day), L(0.45, 0.62, day)); R.hemi.groundColor.setRGB(0.22, 0.15, 0.1);
     R.sun.intensity = 0;
     for (const pl of R.lampPool) pl.intensity = 0;
     const night = 1.35 - day * 0.8;
@@ -779,7 +780,7 @@ export class Interior3D {
     if (this.swing) this.swing.rotation.z = Math.sin(time * 0.7) * 0.025;
     for (const a of this.anim) a.rotation.z = Math.sin(time * 0.8 + a.position.x) * 0.04;
     R.scene.background.setRGB(0.02, 0.015, 0.02);
-    R.scene.fog.color.setRGB(0.09, 0.06, 0.045); R.scene.fog.density = 0.022;
+    R.scene.fog.color.setRGB(0.09, 0.06, 0.045); R.scene.fog.density = 0.012;
     this.haze.material.opacity = L(0.14, 0.1, day);
     this.haze.material.map.offset.set(time * 0.006, time * 0.004);
     // Cząstki
