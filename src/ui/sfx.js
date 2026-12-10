@@ -114,6 +114,7 @@ SOUNDS.swing = () => { noise(0.13, 2800, 0.6, 0.05); tone(520, 0.1, 'sine', 0.02
 SOUNDS.hit = () => { noise(0.09, 900, 1, 0.12); tone(150, 0.1, 'square', 0.08, 0, 0.5); };
 SOUNDS.crit = () => { noise(0.12, 1200, 1, 0.14); tone(130, 0.14, 'square', 0.09, 0, 0.5); tone(1568, 0.16, 'triangle', 0.05, 0.02); tone(2349, 0.2, 'sine', 0.03, 0.04); };
 SOUNDS.hurt = () => { noise(0.14, 700, 0.8, 0.12); tone(190, 0.2, 'sawtooth', 0.07, 0, 0.45); };
+SOUNDS.howl = () => { tone(300, 1.1, 'sine', 0.05, 0, 1.0); tone(420, 0.9, 'triangle', 0.03, 0.15, 0.9); tone(360, 0.8, 'sine', 0.025, 0.4, 0.8); };
 SOUNDS.growl = () => { tone(96, 0.32, 'sawtooth', 0.05, 0, 1.5); tone(104, 0.3, 'square', 0.025, 0.02, 1.4); noise(0.2, 500, 1.5, 0.03, 0.05); };
 SOUNDS.alert = () => { tone(330, 0.12, 'square', 0.04, 0, 1.6); tone(247, 0.14, 'square', 0.03, 0.08, 0.8); };
 SOUNDS.die = () => { tone(220, 0.45, 'sawtooth', 0.06, 0, 0.35); noise(0.3, 400, 0.7, 0.07); };

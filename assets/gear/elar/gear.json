@@ -639,19 +639,29 @@
   "C_spear",
   "C_staff",
   "C_totem",
+  "R_ac_band",
+  "R_ac_circlet",
+  "R_ac_earring",
+  "R_ac_patch",
+  "R_arm_wraps",
   "R_bd_goatee",
   "R_bd_long",
   "R_bd_mustache",
   "R_bd_short",
   "R_bd_stubble",
+  "R_belt_pouches",
+  "R_belt_sash",
   "R_durg_beard",
   "R_elf_ears",
+  "R_eyes",
   "R_gharn_tusks",
   "R_gnurk_ears",
   "R_hs_bald",
   "R_hs_bob",
   "R_hs_braid",
   "R_hs_crest",
+  "R_hs_crown",
+  "R_hs_fringe",
   "R_hs_knot",
   "R_hs_long",
   "R_hs_pigtails",
@@ -659,6 +669,10 @@
   "R_hs_spiky",
   "R_hs_undercut",
   "R_mirri_curls",
+  "R_pt_band",
+  "R_pt_rune",
+  "R_pt_stripes",
+  "R_pt_tears",
   "R_sc_brow",
   "R_sc_cheek",
   "R_sc_claw",
@@ -907,6 +921,46 @@
     "void": "void"
    }
   },
+  "R_ac_band": {
+   "layer": 6,
+   "weapon": false,
+   "mats": {
+    "fur": "fur",
+    "void": "void"
+   }
+  },
+  "R_ac_circlet": {
+   "layer": 6,
+   "weapon": false,
+   "mats": {
+    "fur": "fur",
+    "void": "void"
+   }
+  },
+  "R_ac_earring": {
+   "layer": 6,
+   "weapon": false,
+   "mats": {
+    "fur": "fur",
+    "void": "void"
+   }
+  },
+  "R_ac_patch": {
+   "layer": 6,
+   "weapon": false,
+   "mats": {
+    "fur": "fur",
+    "void": "void"
+   }
+  },
+  "R_arm_wraps": {
+   "layer": 4,
+   "weapon": false,
+   "mats": {
+    "fur": "fur",
+    "void": "void"
+   }
+  },
   "R_bd_goatee": {
    "layer": 5,
    "weapon": false,
@@ -947,6 +1001,22 @@
     "void": "void"
    }
   },
+  "R_belt_pouches": {
+   "layer": 4,
+   "weapon": false,
+   "mats": {
+    "fur": "fur",
+    "void": "void"
+   }
+  },
+  "R_belt_sash": {
+   "layer": 4,
+   "weapon": false,
+   "mats": {
+    "fur": "fur",
+    "void": "void"
+   }
+  },
   "R_durg_beard": {
    "layer": 5,
    "weapon": false,
@@ -957,6 +1027,14 @@
   },
   "R_elf_ears": {
    "layer": 5,
+   "weapon": false,
+   "mats": {
+    "fur": "fur",
+    "void": "void"
+   }
+  },
+  "R_eyes": {
+   "layer": 4,
    "weapon": false,
    "mats": {
     "fur": "fur",
@@ -1004,6 +1082,22 @@
    }
   },
   "R_hs_crest": {
+   "layer": 5,
+   "weapon": false,
+   "mats": {
+    "fur": "fur",
+    "void": "void"
+   }
+  },
+  "R_hs_crown": {
+   "layer": 5,
+   "weapon": false,
+   "mats": {
+    "fur": "fur",
+    "void": "void"
+   }
+  },
+  "R_hs_fringe": {
    "layer": 5,
    "weapon": false,
    "mats": {
@@ -1061,6 +1155,38 @@
   },
   "R_mirri_curls": {
    "layer": 5,
+   "weapon": false,
+   "mats": {
+    "fur": "fur",
+    "void": "void"
+   }
+  },
+  "R_pt_band": {
+   "layer": 4,
+   "weapon": false,
+   "mats": {
+    "fur": "fur",
+    "void": "void"
+   }
+  },
+  "R_pt_rune": {
+   "layer": 4,
+   "weapon": false,
+   "mats": {
+    "fur": "fur",
+    "void": "void"
+   }
+  },
+  "R_pt_stripes": {
+   "layer": 4,
+   "weapon": false,
+   "mats": {
+    "fur": "fur",
+    "void": "void"
+   }
+  },
+  "R_pt_tears": {
+   "layer": 4,
    "weapon": false,
    "mats": {
     "fur": "fur",

@@ -42,6 +42,7 @@ MAT['sleeve'] = (LINEN, 1, 4)
 MAT['hand'] = (SKIN, 2, 4)
 ALIAS = {'tunic': 'shirt', 'cloak': 'sleeve'}
 NAKED = False
+SEX = ['m']    # 'f' = cialo kobiece (wezsze ramiona i rece, talia, szersze biodra, biust, delikatniejsza twarz); ustawia export_gear (SEX=f)
 MODS = []
 LAST = {}      # po render(): 'mat' (nazwa materialu na piksel) i 'idx' (indeks w rampie) ostatniej klatki
 
@@ -159,21 +160,34 @@ def body_front(c, b, arm_l, arm_r, legs, back=False, run=False, arm_pos=None, ar
     for i, (lx, lift) in enumerate(legs):
         leg_down(c, lx, lift, 1 + i * .01)
     # tulow (tunika) z poszerzonym dolem
-    m, v = rect(7.6, 16 + b, 16.4, 28 + b)
-    c.draw(m, 'tunic', folds(v, 4, .05), 3)
-    m, v = poly([(7.4, 25 + b), (16.6, 25 + b), (17.4, 29.5), (6.6, 29.5)])
-    c.draw(m, 'tunic', v - .08, 3.05)
+    fem = SEX[0] == 'f'
+    if fem:     # klepsydra: ramiona 8.1-15.9, talia 8.9-15.1 (y 22-23), biodra 7.1-16.9
+        m, v = poly([(8.1, 16 + b), (15.9, 16 + b), (15.7, 19.5 + b), (14.7, 22.8 + b), (16.4, 25.8 + b), (16.6, 28 + b), (7.4, 28 + b), (7.6, 25.8 + b), (9.3, 22.8 + b), (8.3, 19.5 + b)])
+        c.draw(m, 'tunic', folds(v, 4, .05), 3)
+        m, v = poly([(7.6, 25 + b), (16.4, 25 + b), (17.6, 29.5), (6.4, 29.5)])
+        c.draw(m, 'tunic', v - .08, 3.05)
+        if not back:   # biust: dwie miekkie bryly + cien pod spodem
+            for bx in (10.2, 13.8):
+                m, v = ellipsoid(bx, 19.4 + b, 2.1, 1.7)
+                c.draw(m, 'tunic', v + .16, 3.02)
+            for x in range(9, 16):
+                if c.mat[21 + b, x] == 'tunic': c.val[21 + b, x] = max(0, c.val[21 + b, x] - .45)
+    else:
+        m, v = rect(7.6, 16 + b, 16.4, 28 + b)
+        c.draw(m, 'tunic', folds(v, 4, .05), 3)
+        m, v = poly([(7.4, 25 + b), (16.6, 25 + b), (17.4, 29.5), (6.6, 29.5)])
+        c.draw(m, 'tunic', v - .08, 3.05)
     if not back:
         # dekolt i sznurowanie
-        for y in range(17 + b, 21 + b):
-            w = 21 + b - y
+        for y in range(17 + b, (20 if fem else 21) + b):
+            w = (20 if fem else 21) + b - y
             for x in range(12 - w // 2 - 1, 12 + w // 2 + 1):
                 if 0 <= x < W and abs(x + .5 - 12) <= w / 2:
                     c.mat[y, x] = 'skin'; c.val[y, x] = .35
         c.mat[21 + b, 11] = 'tunic'; c.val[21 + b, 11] = .1
         c.mat[22 + b, 12] = 'tunic'; c.val[22 + b, 12] = .1
     # pas ze sprzaczka
-    m, v = rect(7.6, 24 + b, 16.4, 26 + b)
+    m, v = rect(7.6, 24 + b, 16.4, 26 + b) if not fem else poly([(8.3, 24 + b), (15.7, 24 + b), (16.3, 26 + b), (7.7, 26 + b)])
     c.draw(m, 'belt', v, 3.2)
     if not back:
         m, v = rect(10.5, 23.6 + b, 13.5, 26.4 + b)
@@ -185,16 +199,16 @@ def body_front(c, b, arm_l, arm_r, legs, back=False, run=False, arm_pos=None, ar
         c.draw(m, 'sheath', v, 3.4)
     # rece (rekawy w kolorze peleryny, ktora opada na ramiona) i dlonie
     hpos = []
-    for sx, d, sgn in ((6.6, arm_l, -1), (17.4, arm_r, 1)):
-        hx, hy = sx + sgn * .9, 26 + b + d
+    for sx, d, sgn in (((7.3, arm_l, -1), (16.7, arm_r, 1)) if fem else ((6.6, arm_l, -1), (17.4, arm_r, 1))):
+        hx, hy = sx + sgn * (1.3 if fem else .9), 26 + b + d
         if arm_pos is not None and sgn == 1:
             hx, hy = arm_pos
         if arm_pos_l is not None and sgn == -1:
             hx, hy = arm_pos_l
-        m, v = capsule(sx, 18 + b, hx, hy - 1.5, 1.9, 1.6)
+        m, v = capsule(sx, 18 + b, hx, hy - 1.5, *((1.6, 1.3) if fem else (1.9, 1.6)))
         zc = 2 if back else 4
         c.draw(m, 'cloak', v, zc + (6 if back else 0))
-        m, v = ellipsoid(hx, hy, 1.55, 1.6)
+        m, v = ellipsoid(hx, hy, *((1.35, 1.45) if fem else (1.55, 1.6)))
         c.draw(m, 'hand', v, zc + 6.1 if back else zc + .1)
         hpos.append((hx, hy))
     # naramienniki
@@ -226,7 +240,7 @@ def body_front(c, b, arm_l, arm_r, legs, back=False, run=False, arm_pos=None, ar
         m, v = ellipsoid(19.1, 2.6 + b, 1.2, 1.1)
         c.draw(m, 'gold', v, .6)
     # szyja
-    m, v = rect(10, 13 + b, 14, 17 + b)
+    m, v = rect(10, 13 + b, 14, 17 + b) if not fem else rect(10.4, 13 + b, 13.6, 17 + b)
     c.draw(m, 'skin', v - .3, 2.5 if not back else 7)
     head_front(c, b, back)
     _run_mods(c, dict(view='back' if back else 'front', b=b, hands=hpos, legs=list(legs), run=run, armed=arm_pos is not None))
@@ -236,8 +250,11 @@ def head_front(c, b, back):
     def P(x, y, mat, v):
         x, y = FWD[0](x, y + b)
         c.mat[y, x] = mat; c.val[y, x] = v
+    fem = SEX[0] == 'f'
     if not back:
-        m, v = ellipsoid(12, 10.6 + b, 4.9, 5.1)
+        m, v = ellipsoid(12, 10.6 + b, 4.9, 5.1) if not fem else ellipsoid(12, 10.4 + b, 4.6, 4.9)
+        if fem:   # wezszy podbrodek
+            m &= ~((PY > 13.2 + b) & (np.abs(PX - 12) > 3.6 - (PY - 13.2 - b) * .9))
         c.draw(m, 'skin', v + .12, 8)
         # wlosy: czapa z przedzialkiem na prawo, kosmyki grzywki, boki zakrywaja uszy
         hm, hv = ellipsoid(12, 8.2 + b, 6.1, 5.7)
@@ -250,15 +267,22 @@ def head_front(c, b, back):
         hv2 = folds(hv, 2.2, .16, .4) + .12 * (PY < 6 + b) * (PX < 11)
         c.draw(cap | side, 'hair', hv2, 9)
         # brwi, oczy (bez bialego blysku), nos, usta
-        P(9, 10, 'hair', .15); P(10, 10, 'hair', .05)
-        P(13, 10, 'hair', .05); P(14, 10, 'hair', .1)
+        if fem:   # cienkie, wyzej uniesione brwi, rzesy wychodzace na zewnatrz
+            P(9, 10, 'hair', .3); P(14, 10, 'hair', .3)
+            P(8, 11, 'hair', 0); P(15, 11, 'hair', 0)
+        else:
+            P(9, 10, 'hair', .15); P(10, 10, 'hair', .05)
+            P(13, 10, 'hair', .05); P(14, 10, 'hair', .1)
         for y in (11, 12):
             P(9, y, 'hair', 0); P(14, y, 'hair', 0)
         P(10, 12, 'skin', .45)
         P(13, 12, 'skin', .3)
         P(12, 13, 'skin', .0)           # cien nosa
         P(11, 13, 'skin', .9)           # swiatlo na grzbiecie nosa
-        P(11, 15, 'skin', .0); P(12, 15, 'skin', .05)
+        if fem:   # pelniejsze usta: ciemna linia + jasna dolna warga, rumieniec
+            P(11, 14, 'skin', .1); P(12, 14, 'skin', .15); P(11, 15, 'skin', .6)
+        else:
+            P(11, 15, 'skin', .0); P(12, 15, 'skin', .05)
         P(8, 13, 'skin', .95)           # swiatlo na policzku od lewej
     else:
         m, v = ellipsoid(12, 9.8 + b, 5.6, 5.6)
@@ -299,16 +323,26 @@ def body_side(c, b, ph, run=False, lean_px=None, arm=None, stance=None, flare=0.
     # dalsza reka (za tulowiem)
     a = -s * (.75 if run else .5) if ph is not None else .1
     sx, sy = 11.5 + lean, 18 + b
+    AR0, AR1 = (1.5, 1.25) if SEX[0] == 'f' else (1.8, 1.5)
     if arm:
-        m, v = capsule(sx, sy, sx - 3.2, sy + 7.6, 1.8, 1.5)          # druga reka odchylona do tylu dla rownowagi
+        m, v = capsule(sx, sy, sx - 3.2, sy + 7.6, AR0, AR1)          # druga reka odchylona do tylu dla rownowagi
     else:
-        m, v = capsule(sx, sy, sx + 8.5 * math.sin(-a), sy + 8.5 * math.cos(a), 1.8, 1.5)
+        m, v = capsule(sx, sy, sx + 8.5 * math.sin(-a), sy + 8.5 * math.cos(a), AR0, AR1)
     c.draw(m, 'cloak', v, 1.5, .25)
+    fem = SEX[0] == 'f'
     # tulow
-    m, v = rect(9 + lean, 16 + b, 15 + lean, 28 + b)
-    c.draw(m, 'tunic', v, 3)
-    m, v = poly([(8.8 + lean, 25 + b), (15.2 + lean, 25 + b), (16, 29.5), (8, 29.5)])
-    c.draw(m, 'tunic', v - .08, 3.05)
+    if fem:   # profil: biust z przodu, wcieta talia, wypukle biodra z tylu
+        m, v = poly([(9.4 + lean, 16 + b), (14.4 + lean, 16 + b), (14.5 + lean, 22 + b), (14.2 + lean, 23.5 + b), (15.0 + lean, 28 + b), (8.5 + lean, 28 + b), (8.7 + lean, 25.5 + b), (9.4 + lean, 22.5 + b)])
+        c.draw(m, 'tunic', v, 3)
+        m, v = ellipsoid(14.4 + lean, 19.4 + b, 1.7, 1.7)
+        c.draw(m, 'tunic', v + .06, 3.02)
+        m, v = poly([(8.6 + lean, 25 + b), (15.0 + lean, 25 + b), (15.8, 29.5), (7.8, 29.5)])
+        c.draw(m, 'tunic', v - .08, 3.05)
+    else:
+        m, v = rect(9 + lean, 16 + b, 15 + lean, 28 + b)
+        c.draw(m, 'tunic', v, 3)
+        m, v = poly([(8.8 + lean, 25 + b), (15.2 + lean, 25 + b), (16, 29.5), (8, 29.5)])
+        c.draw(m, 'tunic', v - .08, 3.05)
     m, v = rect(9 + lean, 24 + b, 15 + lean, 26 + b)
     c.draw(m, 'belt', v, 3.2)
     m, v = rect(14.2 + lean, 23.6 + b, 15.8 + lean, 26.4 + b)
@@ -325,9 +359,9 @@ def body_side(c, b, ph, run=False, lean_px=None, arm=None, stance=None, flare=0.
         ang, ln = math.radians(arm[0]), arm[1]
         hx, hy = sx + ln * math.cos(ang), sy + ln * math.sin(ang) * .9
         c.hand = (hx, hy)
-        m, v = capsule(sx, sy, hx - .6 * math.cos(ang), hy - .6 * math.sin(ang), 1.9, 1.6)
+        m, v = capsule(sx, sy, hx - .6 * math.cos(ang), hy - .6 * math.sin(ang), AR0 + .1, AR1 + .1)
     else:
-        m, v = capsule(sx, sy, sx + 8.5 * math.sin(a), sy + 8.5 * math.cos(a) - 1, 1.9, 1.6)
+        m, v = capsule(sx, sy, sx + 8.5 * math.sin(a), sy + 8.5 * math.cos(a) - 1, AR0 + .1, AR1 + .1)
     az = 6
     c.draw(m, 'cloak', v, az)
     if not arm:
@@ -341,9 +375,9 @@ def body_side(c, b, ph, run=False, lean_px=None, arm=None, stance=None, flare=0.
     m, v = rect(10.5 + lean, 13 + b, 14 + lean, 17 + b)
     c.draw(m, 'skin', v - .3, 2.5)
     hx0 = 12.8 + lean
-    m, v = ellipsoid(hx0, 10.6 + b, 4.6, 5.1)
+    m, v = ellipsoid(hx0, 10.6 + b, 4.6, 5.1) if not fem else ellipsoid(hx0, 10.4 + b, 4.4, 4.9)
     c.draw(m, 'skin', v + .12, 8)
-    m, v = ellipsoid(hx0 + 4.2, 12.2 + b, 1.0, 1.1)       # nos
+    m, v = ellipsoid(hx0 + 4.2, 12.2 + b, 1.0, 1.1) if not fem else ellipsoid(hx0 + 4.0, 12.0 + b, .8, .9)       # nos
     c.draw(m, 'skin', v + .1, 8.1)
     hm, hv = ellipsoid(hx0 - 1.0, 8.6 + b, 5.6, 5.5)
     keep = (PY < 6.8 + b) | (PX < hx0 - .3) | ((PY < 8.2 + b) & (PX < hx0 + 3.6))
@@ -356,6 +390,8 @@ def body_side(c, b, ph, run=False, lean_px=None, arm=None, stance=None, flare=0.
     P(15, 9, 'hair', .1); P(16, 9, 'hair', .05)
     P(15, 10, 'hair', 0); P(15, 11, 'hair', 0)
     P(16, 14, 'skin', .0)
+    if fem:
+        P(16, 10, 'hair', 0); P(16, 15, 'skin', .55)    # rzesa, dolna warga
     P(12, 10, 'skin', .25); P(12, 11, 'skin', .1); P(13, 11, 'skin', .35)   # ucho
     P(17, 12, 'skin', .1)
     _run_mods(c, dict(view='side', b=b, lean=lean, hand=(hx, hy), sh=(sx, sy), feet=feet, hx0=hx0, run=run, armed=bool(arm)))

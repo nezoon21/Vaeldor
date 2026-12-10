@@ -1,8 +1,18 @@
 # Vaeldor: stan prac (zapis do wznowienia)
 
-Ostatnia aktualizacja: 9.12.2026 (kreator postaci) (walka 2: rytm, wrogowie z charakterem, umiejętności)
+Ostatnia aktualizacja: 10.12.2026 (kreator postaci 2: płeć, budowa, postawy z bronią, twarz, strój) (kreator postaci) (walka 2: rytm, wrogowie z charakterem, umiejętności)
 
 ## Zrobione
+
+- Przenosiny na 2.5D, etapy 6–8 (10.12.2026):
+  - 6: dymki (src/ui/bubbles.js), podpowiedź „E” i znacznik stanu bohatera (main.js) liczą pozycję przez
+    renderer.toScreen(x, y, wysokość) z kamery 3D; w 2D dalej stary wzór. Zrzut: docs/zrzuty_25d/etap6_dymki.jpg.
+  - 7: jakość grafiki niska/średnia/wysoka (rozdzielczość 3D, cienie 1024/2048, 4/8/12 świateł, efekty HD-2D):
+    ?jakosc=..., F8 przełącza i zapamiętuje, bez wyboru gra sama schodzi o poziom przy < 38 kl./s.
+    Na Macu (podgląd) wysoka = 60 kl./s. Windows: nie testowane.
+  - 8: 2.5D jest DOMYŚLNE. ?r=2d uruchamia stary renderer. Usunięcie kodu 2D (engine/renderer.js,
+    depth.js, persp.js) i prototypes/25d czeka na zgodę Anthony'ego.
+
 
 - Przenosiny na 2.5D, etap 5 (10.12.2026): efekty świata z gry (scene.effects: liczby obrażeń, paski
   życia wrogów, iskry trafień, ikony stanów, świetliki, życie tawerny) rysowane na warstwie #game przez
@@ -744,6 +754,17 @@ Zgłoszenie: gra laguje przy śniegu. Pomiar w przeglądarce wbudowanej (pane be
 - Grafika: tools/art/wolf2.py (bryły z enemies.py + tryby: kuczenie/skok, pazur zamach/cios, zaciśnięcie, wycie, trafienie; 4 kierunki, lewo = lustro), eksport `python3 export_wolves.py` -> assets/npc_wolf{,_black,_white}.png + manifest. Podgląd: `python3 wolf2.py plik.png`. Anim: idle2 walk4 bite2 claw2 clamp2 howl1 hit1. Śmierć nadal przewrót (topple). Wymiar 46x28 (wysokość w kłębie ok. połowa człowieka).
 - Logika (enemy.js): def.moves.bite = szansa na chwyt zamiast pazurów; po trafieniu zębami stan `clamp` (wilk wisi na graczu 1,1 s), main.js: player.jaw = żelazna szczęka (src/gfx/ironjaw.js rysowana na tułowiu) i spowolnienie x0,5 (player.js), po puszczeniu ogon 1,4 s; trafienie wilka przerywa chwyt. Stan `howl` (dźwięk howl w sfx.js). Dane: wolf (hp 26), wolf_black (hp 44, atk 12), wolf_white (hp 70, atk 15), spawny czarnego (470,740) i białego (860,720) na hollowmere (współrzędne niesprawdzone w grze). window.__dbg ma teraz player, enemies, flags.
 - Do zrobienia: test w grze (kolizje spawnów, wygląd szczęki, balans), świecenie run nocą, oswajanie, osobna klatka śmierci, białe wilki tylko zimą.
+
+### Kreator: karty boczne (10.12.2026). Domyślnie koncepcja 1 „Tablica Zasłony” (łupek, kuta rama, kamienie Zasłony, paski statystyk z ikonami). Druga „Księga wędrowca” pod ?karty=2, stara pod ?karty=0 (zapamiętywane w localStorage vaeldor.crcards). Grafika: tools/art/ui_creator.py → assets/ui/cr_*.png, CSS na końcu style.css (#creator.cr-skin1/2). Czeka na ostateczny wybór Anthony'ego.
+
+### Kreator postaci 2 (10.12.2026): płeć, budowa, postawy z bronią, twarz i strój. TESTOWANE headless (tools/test/creator_test.py, stance_game_test.py)
+- Wybory Anthony'ego: osobne ciało kobiece (A), wolny wybór postawy w kreatorze + część postaw odblokowywana czynami, oba pakiety opcji (twarz i sylwetka/strój).
+- Zakładki: Rasa, Wygląd (Ciało: płeć, budowa, skóra, oczy; Włosy; Twarz: blizna, malunek, barwa malunku, ozdoba), Strój (koszula, spodnie, okrycie, barwa okrycia, przedramiona, pas), Dusza, Klasa, Postawa, Imię.
+- Ciało kobiece: hero.py SEX[0]='f' (klepsydra tułowia, biust, węższe ramiona i ręce, szersze biodra, delikatniejsza twarz, rzęsy, usta; profil z biustem). Budowa: bodies.py BUILDS slim/heavy (mnożnik szerokości wierszy). Katalogi ciał: assets/gear/<rasa>[_f][_slim|_heavy]/ (bodies.body_key, eksport jednego: `RACE=elar SEX=f BUILD=heavy python3 export_gear.py`, wszystkich: `zsh tools/art/export_bodies.sh`, ok. 15 min równolegle). Gear: bodyKey(), useBody(); płeć/budowa przychodzą w look (look.sex/look.build), więc main.js woła dalej tylko useRace(rasa).
+- Moduły wyglądu tools/art/looks.py: R_eyes (tęczówka = materiał void, rampa z look.eyes, 9 kolorów w tym świecące fiolet Zasłony i krwawe), malunki R_pt_band/stripes/tears/rune (cloth2 = barwa malunku), ozdoby R_ac_earring/patch/band/circlet, R_arm_wraps, R_belt_sash, R_belt_pouches, fryzury R_hs_crown (korona z warkocza), R_hs_fringe (długie z grzywką). Strój startowy (A_cloak, B_mantle, B_hood, B_bracers) w look.outfit z barwą (cloth) i slotem: znika, gdy w slocie jest prawdziwy przedmiot (lookOf).
+- Postawy z bronią: tools/art/hero_stance.py (low = ostrze ukośnie przy boku, shoulder = na ramieniu, high = garda wysoka, reverse = chwyt odwrócony), klatki idle 2 + walk 4 na kierunek, arkusz assets/hero_stance.png + manifest.hero_stance (export_stance.py, też na końcu export_game.py), nakładki gear w arkuszu 'stance'. Broń rysuje combat_fx.compose(opts.hold {kind, ang, behind}). Wybór: flags.char.look.stance (kreator) lub flags.char.stance (karta postaci, ◀ ▶ pod klasą); character.js STANCE.id (odświeżane w ensureChar) czyta player.js; działa z preferowaną bronią (jak dotąd postawy). Listy na typ broni: creator.json stances. Odblokowanie: STANCE_UNLOCK (high = czyn first_blood, reverse = first_fall).
+- 2.5D (?r=3d): postawa widoczna jako billboard (sprawdzone na stojąco). Uwaga, nie z tego wątku: w ?r=3d bohater znika z kadru przy chodzeniu w tawernie także bez postawy (zrzut porównawczy z base).
+- Do zrobienia: postawy w pozie siedzącej/kucaniu nie dotyczą; spódnice/suknie jako strój; łuk/laska bez postaw (tylko domyślna); arkusze sit nadal z ciałem bez budowy.
 
 ### Commit kreatora i 404 (10.12.2026)
 - Zacommitowane: nakładki kreatora (assets/gear, export_gear.py, creator.json). Emblematy HUD i reszta (wilk v2, ekran tytułowy, main.js, items) zostały niezacommitowane, bo pliki są wspólne z innymi wątkami.

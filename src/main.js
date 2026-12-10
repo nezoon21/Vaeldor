@@ -1,12 +1,14 @@
 // Vaeldor: start gry i pętla. Rysowanie: engine/renderer.js, zasady obiektów: engine/objects.js.
 // Grafika: assets/ (generowana z tools/art/export_game.py), mapa: data/maps, teksty: data/i18n.
 import { loadAssets, TILE } from './gfx/assets.js';
+import { ironJaw } from './gfx/ironjaw.js';
 import { Gear, lookOf } from './gfx/gear.js';
 import { loadMap, buildWorld } from './world/map.js';
 import { loadTexts, t, nextLanguage } from './core/i18n.js';
 import { GameTime } from './world/time.js';
 import { Input } from './core/input.js';
 import { Camera } from './core/camera.js';
+import { persp } from './core/persp.js';
 import { Player, SIT_DRINK_FRAME } from './entities/player.js';
 import { Hud } from './ui/hud.js';
 import { Renderer } from './engine/renderer.js';
@@ -39,6 +41,7 @@ import { AmbientFx } from './gfx/ambient_fx.js';
 import { GroundFx } from './gfx/ground_fx.js';
 import { dateOf } from './world/calendar.js';
 import { Title } from './ui/title.js';
+import { bootProgress, bootDone } from './ui/boot.js';
 import { Creator, loadCreatorData, creatorRamps } from './ui/creator.js';
 import { SAVE_KEY } from './core/save.js';
 import { removeItem, addItem, count as invCount } from './world/economy.js';
@@ -69,13 +72,16 @@ const canvas = document.getElementById('game');
 const hud = new Hud();
 
 async function start() {
+  bootProgress(0.08);
   await loadTexts();
+  bootProgress(0.18);
   hud.setStatic();
   hud.showMessage(t('ui.loading'), 30);
   const MAPS = ['hollowmere', 'tavern_interior', 'tavern_hall', 'tavern_room', 'tavern_room2', 'tavern_room3', 'shop_interior', 'forge_interior', 'farm_interior', 'forester_interior', 'guard_interior', 'guard_jail', 'fence_cellar'];
   const [assets, npcData, enemyData, , ...maps] = await Promise.all([
     loadAssets(), fetch('data/npcs.json').then((r) => r.json()), fetch('data/enemies.json').then((r) => r.json()), loadCombat(), ...MAPS.map((m) => loadMap(`data/maps/${m}.json`)),
   ]);
+  bootProgress(0.6);
   const worlds = {};
   MAPS.forEach((m, i) => { worlds[m] = buildWorld(maps[i], assets, { testBlockedEntrance: params.get('test') === 'wejscie' }); });
   // Start jak w dokumencie świata: w tawernie. ?mapa=hollowmere zaczyna na zewnątrz.
@@ -105,7 +111,9 @@ async function start() {
   };
   const input = new Input(canvas);
   const camera = new Camera();
-  const renderer = new Renderer(canvas, TILE, TARGET_TILES_W);
+  // Renderer 2.5D (HD-2D, src/r3d) jest domyślny od etapu 8 planu docs/plan_25d.md; ?r=2d to stary renderer 2D
+  const R3D = new URLSearchParams(location.search).get('r') !== '2d';
+  const renderer = R3D ? new (await import('./r3d/renderer3d.js')).Renderer3D(canvas, TILE, TARGET_TILES_W) : new Renderer(canvas, TILE, TARGET_TILES_W);
   const player = new Player(world.spawn.x, world.spawn.y, assets.hero);
   // NPC z rutynami (data/npcs.json); ich podstawy blokują ruch na każdej mapie
   const npcs = Object.entries(npcData).filter(([id]) => !id.startsWith('_')).map(([id, d]) => new Npc(id, d, assets.npcs[d.sprite]));
@@ -127,6 +135,7 @@ async function start() {
     return e;
   });
   const dialogue = new Dialogue();
+  bootProgress(0.72);
   const items = await fetch('data/items.json').then((r) => r.json());
   setItemDefs(items);
   const gear = new Gear(assets.hero); gear.load().catch((e) => console.warn('gear', e));
@@ -177,6 +186,7 @@ async function start() {
     worldId = to;
     world = worlds[to];
     WORLD_W = world.w * TILE; WORLD_H = world.h * TILE;
+    camera.resize(renderer.viewW, renderer.viewH / persp(world.indoor));
     lights = worldLights(world);
     player.seat = null; player.drinkT = -1; player.sleep = null; player.act = null; player.jump = null;
     player.x = at[0]; player.y = at[1]; player.facing = facing || 'down';
@@ -198,7 +208,7 @@ async function start() {
 
   function resize() {
     renderer.resize();
-    camera.resize(renderer.viewW, renderer.viewH);
+    camera.resize(renderer.viewW, renderer.viewH / persp(world.indoor));
   }
   window.addEventListener('resize', resize);
   resize();
@@ -210,6 +220,7 @@ async function start() {
   const sys = (key, kind = 'info', vars) => notify.push(t(key, vars), { kind });
 
   // ---- włamania, straż i cela (world/crime.js, ui/lockpick.js, ui/prison.js, dane data/crime.json)
+  bootProgress(0.88);
   const crimeCfg = await fetch('data/crime.json').then((r) => r.json());
   const lockpick = new LockPick();
   const prison = new Prison();
@@ -889,7 +900,14 @@ async function start() {
     play('hurt');
     return 'hit';
   }
-  const enemyStrike = (e) => damagePlayer(e, e.def.atk, e.x, e.y, e.def.knock);
+  const enemyStrike = (e) => damagePlayer(e, e.def.atk * (e.move === 'bite' ? 1.15 : 1), e.x, e.y, e.def.knock);
+  // Zaciśnięcie szczęki wilka: żelazna szczęka na graczu, spowolnienie (player.jaw), ratunek: ranny wilk puszcza
+  function enemyJaw(e) {
+    player.jaw = { src: e, t: e.def.jawT || 2.8, age: 0 }; player.dash = null;
+    fx.number(player.x, player.y - 46, 'ŻELAZNA SZCZĘKA', '#a8b0c8', true); fx.shake(4); play('thock');
+    sys('combat.jaw', 'warn');
+  }
+  function enemyHowl(e) { play('howl'); fx.number(e.x, e.y - e.gfx.h - 2, '♪', '#e8f0ff', true); }
   function enemyShoot(e, ux, uy, ox, oy) { arrows.push(new Arrow(ox, oy, ux, uy, M().arrowSpeed, e.def.atk, e, worldId)); play('twang'); }
   function enemyTell(e) {                                    // wykrzyknik nad wrogiem w chwili zapowiedzi ciosu
     fx.number(e.x, e.y - e.gfx.h - 2, '!', e.ai === 'archer' ? '#ff9a3a' : '#ff4a30', true); play('tell');
@@ -906,8 +924,13 @@ async function start() {
     }
     for (let i = arrows.length - 1; i >= 0; i--) if (arrows[i].dead) arrows.splice(i, 1);
   }
+  function jawSortable() {
+    const j = player.jaw; if (!j) return [];
+    const img = ironJaw(Math.min(1, j.age / 0.12), j.age < 0.08);
+    return [{ footY: Math.round(player.y) + 0.6, footX: Math.round(player.x), id: 1999, x: Math.round(player.x) - 10, y: Math.round(player.y) - 22 + (Math.floor(j.age / 0.09) % 2), img, alpha: 1 }];
+  }
   function enemyAlert(e) {
-    play(e.type === 'wolf' ? 'growl' : 'alert');
+    play(e.type.startsWith('wolf') ? 'growl' : 'alert');
     fx.number(e.x, e.y - e.gfx.h + 4, '!', '#ffd24a', false);
     if (!flags.seenFight) { flags.seenFight = true; say('combat.hint', 8); }
   }
@@ -1013,7 +1036,7 @@ async function start() {
       sys('creator.welcome', 'good', { name: r.name });
     },
   });
-  window.__dbg = { gear, creator };   // podgląd z konsoli
+  window.__dbg = { gear, creator, player, enemies, flags };   // podgląd z konsoli
   if (params.has('kreator') || sessionStorage.getItem('vaeldor.creator')) creator.show();
   else if (!forced && !sessionStorage.getItem('vaeldor.skiptitle')) title.show();
   sessionStorage.removeItem('vaeldor.skiptitle'); sessionStorage.removeItem('vaeldor.creator');
@@ -1196,8 +1219,13 @@ async function start() {
     if (time.day !== lastCrimeDay) { CR.dayTick(flags, crimeCfg, time.day); CR.cleanStolen(flags); lastCrimeDay = time.day; }
     alarmTick(dt); wantedTick(); suspicionTick(dt);
     fx.update(dt);
-    const env = { enemies, player, world, worldId, darkness: time.darkness(), frozen: !!fadeDir || dying, onStrike: enemyStrike, onAlert: enemyAlert, onTell: enemyTell, onShoot: enemyShoot };
+    const env = { enemies, player, world, worldId, darkness: time.darkness(), frozen: !!fadeDir || dying, onStrike: enemyStrike, onAlert: enemyAlert, onTell: enemyTell, onShoot: enemyShoot, onJaw: enemyJaw, onHowl: enemyHowl };
     for (const e of enemies) e.update(dt, env);
+    if (player.jaw) {                                                        // szczęka trzyma, dopóki wilk ją zaciska; po uwolnieniu krótki ogon spowolnienia
+      const j = player.jaw; j.age += dt;
+      if (j.src.state === 'clamp' && j.src.alive) j.t = j.src.def.jawT || 1.4; else j.t -= dt;   // uwolniony: ogon spowolnienia
+      if (j.t <= 0 || player.dead) player.jaw = null;
+    }
     arrowsUpdate(dt); javsUpdate(dt);
     if (!dying && !fadeDir && ensureVit(flags).hp <= 0) die();
 
@@ -1261,7 +1289,9 @@ async function start() {
     const pet = !talkTo && !target && !player.seat && !player.sleep && !dialogue.open && worldId === 'hollowmere' ? fauna.at(p.x, p.y) : null;
     const seatHere = !talkTo && !target && !player.seat && !player.sleep && !dialogue.open && !fadeDir && !player.atk ? seatNear(p.x, p.y) : null;
     hud.setStatic();
-    const hintAt = { x: (player.x - camera.x) * renderer.cssScale, y: (player.y - 58 - camera.y) * renderer.cssScale };
+    // 2.5D (src/r3d): pozycje nad głową i u stóp rzutowane z kamery 3D
+    const hintAt = renderer.toScreen ? renderer.toScreen(player.x, player.y, 58) : { x: (player.x - camera.x) * renderer.cssScale, y: ((player.y - camera.y) * persp(world.indoor) - 58) * renderer.cssScale };
+    status.anchor(renderer.toScreen ? renderer.toScreen(player.x, player.y, 0) : { x: hintAt.x, y: hintAt.y + 58 * renderer.cssScale }, renderer.cssScale);
     if (player.seat && !fadeDir && !dialogue.open) hud.setHint(t(hasAle() ? 'seat.hint_drink' : 'seat.hint'), hintAt);
     else if (seatHere) hud.setHint(t('ui.sit'), hintAt);
     else if (talkTo && !fadeDir) hud.setHint(t('ui.talk', { name: t(talkTo.def.name) }), hintAt);
@@ -1347,7 +1377,7 @@ async function start() {
     }
     return emitterCache.get(world.id);
   }
-  const afxInfo = (camX, camY) => ({ world, season: dateOf(time.day).season, darkness: time.darkness(), weather, player, camX, camY, viewW: renderer.viewW, viewH: renderer.viewH, hour: time.hour });
+  const afxInfo = (camX, camY) => ({ world, season: dateOf(time.day).season, darkness: time.darkness(), weather, player, camX, camY, viewW: renderer.viewW, viewH: renderer.viewH / persp(world.indoor), hour: time.hour });
   let fxDt = 0, lastRender = performance.now();
   function render() {
     const nowMs = performance.now();
@@ -1358,12 +1388,12 @@ async function start() {
     emoteReact.update(fxDt);
     bubbles.update(fxDt, camX, camY, !!(dialogue.open || title.open || pause.open || sheet.open || shop.open));
     renderer.render({
-      world, camX, camY, time: elapsed,
+      world, camX, camY, c: persp(world.indoor), hour: time.hour, time: elapsed,
       // Wnętrza: stały półmrok (światło z kominka i świec), okna jak na zewnątrz
       darkness: world.indoor ? Math.max(world.indoor.ambient, time.darkness()) : Math.max(time.darkness(), weather.dim),
       nightImages: time.darkness(), dusk: world.indoor ? 0 : time.duskGlow(), lights: [...lights, ...fx.lights(), ...forge.lights(), ...farm.lights(), ...homes.flatMap((h) => h.lights())], fade,
-      sortables: [...player.sortables(), ...farm.sortables(), ...npcs.flatMap((n) => n.sortables()), ...crowd.sortables(), ...fauna.sortables(worldId), ...enemies.flatMap((e) => e.sortables()), ...arrows.flatMap((a) => a.sortables()), ...javs.flatMap((a) => a.sortables())],
-      underlay: (ctx) => { if (!world.indoor) gfx.draw(ctx, fxDt, world, weather, camX, camY, renderer.viewW, renderer.viewH, time.darkness()); for (const n of npcs) n.drawUnderlay(ctx); crowd.drawUnderlay(ctx); fauna.drawUnderlay(ctx, worldId); fx.drawGround(ctx); for (const e of enemies) e.drawUnderlay(ctx); for (const a of arrows) a.drawGround(ctx); for (const a of javs) a.drawGround(ctx); player.drawUnderlay(ctx); fx.drawCue(ctx); },
+      sortables: [...player.sortables(), ...farm.sortables(), ...npcs.flatMap((n) => n.sortables()), ...crowd.sortables(), ...fauna.sortables(worldId), ...enemies.flatMap((e) => e.sortables()), ...jawSortable(), ...arrows.flatMap((a) => a.sortables()), ...javs.flatMap((a) => a.sortables())],
+      underlay: (ctx) => { if (!world.indoor) gfx.draw(ctx, fxDt, world, weather, camX, camY, renderer.viewW, renderer.viewH / persp(world.indoor), time.darkness()); for (const n of npcs) n.drawUnderlay(ctx); crowd.drawUnderlay(ctx); fauna.drawUnderlay(ctx, worldId); fx.drawGround(ctx); for (const e of enemies) e.drawUnderlay(ctx); for (const a of arrows) a.drawGround(ctx); for (const a of javs) a.drawGround(ctx); player.drawUnderlay(ctx); fx.drawCue(ctx); },
       wind: world.indoor ? null : { amp: weather.strength * weather.dir * 1.6, t: elapsed },
       effects: (ctx) => {
         fx.drawWorld(ctx);
@@ -1375,7 +1405,7 @@ async function start() {
         for (const h of homes) h.drawWorld(ctx);
         for (const e of enemies) e.drawBar(ctx);
         if (world.indoor) return;
-        wfx.drawSmoke(ctx, fxDt, smokeEmitters(), weather, dateOf(time.day).season, time.darkness(), camX, camY, renderer.viewW, renderer.viewH);
+        wfx.drawSmoke(ctx, fxDt, smokeEmitters(), weather, dateOf(time.day).season, time.darkness(), camX, camY, renderer.viewW, renderer.viewH / persp(world.indoor));
         afx.world(ctx, fxDt, afxInfo(camX, camY));
       },
       post: (ctx, w, h) => {
@@ -1384,7 +1414,7 @@ async function start() {
         if (!world.indoor) wfx.draw(ctx, fxDt, weather, w, h, camX, camY, dateOf(time.day).season, time.darkness());
       },
       debug: debugOn ? (ctx) => drawDebug(ctx, {
-        world, player, view: { x: camX, y: camY, w: renderer.viewW, h: renderer.viewH }, blink: Math.floor(elapsed * 3) % 2 === 0,
+        world, player, view: { x: camX, y: camY, w: renderer.viewW, h: renderer.viewH / persp(world.indoor) }, blink: Math.floor(elapsed * 3) % 2 === 0,
       }) : null,
     });
   }
@@ -1403,6 +1433,7 @@ async function start() {
     render();
     requestAnimationFrame(frame);
   }
+  bootProgress(1); bootDone();
   requestAnimationFrame(frame);
 
   // Do podglądu w konsoli przeglądarki
@@ -1410,6 +1441,6 @@ async function start() {
 }
 
 start().catch((e) => {
-  console.error(e);
+  console.error(e); bootDone();
   hud.showMessage(`Błąd startu: ${e.message}. Uruchom grę przez Live Server (nie z pliku).`, 9999);
 });

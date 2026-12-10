@@ -1,6 +1,17 @@
 // Wczytywanie grafiki wygenerowanej przez tools/art/export_game.py (assets/manifest.json + PNG).
 // Z każdego wpisu manifestu powstaje SpriteDef (opis pól: engine/objects.js).
 
+import { PERSP } from '../core/persp.js';
+
+// Ściana pod pasem dachu y1 rozciągnięta k razy przez powielanie rzędów (nie skalowanie), góra bez zmian
+function stretchWall(img, y1, k) {
+  const H = img.height, W = img.width, wallH = H - y1, nh = Math.round(wallH * k);
+  const [out, o] = makeCanvas(W, y1 + nh);
+  o.drawImage(img, 0, 0, W, y1, 0, 0, W, y1);
+  for (let i = 0; i < nh; i++) o.drawImage(img, 0, y1 + Math.min(wallH - 1, Math.floor(i / k)), W, 1, 0, y1 + i, W, 1);
+  return out;
+}
+
 export const TILE = 16;
 
 // Kolory emisyjne z biblii stylu (E['gold'][2] i [3]): silnik traktuje je jako świecące
@@ -83,7 +94,7 @@ export async function loadAssets(base = 'assets/') {
     const bg = await (await fetch(`${base}bg_manifest.json`)).json();
     m.npcs = { ...(m.npcs || {}), ...bg.npcs };
   } catch (e) { /* brak = gra bez tła */ }
-  const files = new Set([m.tiles.image, m.hero.image, ...(m.hero_attack ? [m.hero_attack.image] : []), ...(m.hero_sit ? [m.hero_sit.image] : []), ...(m.hero_extra ? [m.hero_extra.image, m.hero_sleep.image] : []), ...Object.values(m.npcs || {}).map((n) => n.image)]);
+  const files = new Set([m.tiles.image, m.hero.image, ...(m.hero_attack ? [m.hero_attack.image] : []), ...(m.hero_stance ? [m.hero_stance.image] : []), ...(m.hero_sit ? [m.hero_sit.image] : []), ...(m.hero_extra ? [m.hero_extra.image, m.hero_sleep.image] : []), ...Object.values(m.npcs || {}).map((n) => n.image)]);
   for (const s of Object.values(m.sprites)) {
     s.frames.forEach((f) => files.add(f));
     if (s.night) files.add(s.night);
@@ -92,9 +103,15 @@ export async function loadAssets(base = 'assets/') {
   await Promise.all([...files].map(async (f) => { images[f] = toCanvas(await loadImage(base + f)); }));
 
   const sprites = {};
-  for (const [name, s] of Object.entries(m.sprites)) {
-    const frames = s.frames.map((f) => images[f]);
-    const night = s.night ? images[s.night] : null;
+  for (const [name, s0] of Object.entries(m.sprites)) {
+    let s = s0;
+    // Perspektywa pod skosem: ściana frontowa budynku wyższa (powielone rzędy pod pasem dachu), stopy zostają na dole
+    const grow = (s.kind === 'building' && s.fade && PERSP.wall > 1) ? { y1: s.fade[1], k: PERSP.wall } : null;
+    const tall = (img) => (grow ? stretchWall(img, grow.y1, grow.k) : img);
+    let frames = s.frames.map((f) => tall(images[f]));
+    const night = s.night ? tall(images[s.night]) : null;
+    const extra = grow ? frames[0].height - images[s.frames[0]].height : 0;
+    if (grow) { s = { ...s, h: s.h + extra, foot: [s.foot[0], s.foot[1] + extra], lights: (s.lights || []).map(([lx, ly, r, st]) => [lx, ly > grow.y1 ? grow.y1 + Math.round((ly - grow.y1) * grow.k) : ly, r, st]) }; }
     const def = {
       name, kind: s.kind || 'object', w: s.w, h: s.h, frames, night,
       foot: { x: s.foot[0], y: s.foot[1] },
@@ -236,6 +253,36 @@ export async function loadAssets(base = 'assets/') {
         }
         hero.attack[dir][variant] = list;
         if (dir === 'right') hero.attack.left[variant] = mirror;
+      }
+    }
+  }
+
+  // Postawy z bronią (tools/art/hero_stance.py): stance[kierunek][postawa] = {ang, behind, idle: [{img, hand}], walk: [...]}; lewy = odbicie prawego (kąt -> -kąt)
+  if (m.hero_stance) {
+    const hs = m.hero_stance, sheetS = images[hs.image];
+    hero.stance = { order: hs.order, up: {}, down: {}, right: {}, left: {} };
+    for (const dir of ['right', 'down', 'up']) {
+      for (const [st, d] of Object.entries(hs.rows[dir].st)) {
+        const o = { ang: d.ang, behind: !!d.behind }, om = { ang: -d.ang, behind: !!d.behind };
+        for (const an of ['idle', 'walk']) {
+          const col = d[an]; o[an] = []; om[an] = [];
+          for (let i = 0; i < col.n; i++) {
+            const sx = col.x + i * hs.w, sy = hs.rows[dir].y;
+            const [c, ctx] = makeCanvas(hs.w, hs.h);
+            ctx.drawImage(sheetS, sx, sy, hs.w, hs.h, 0, 0, hs.w, hs.h);
+            hero._cuts.push({ cv: c, sheet: 'stance', x: sx, y: sy });
+            const [hx, hy] = col.hands[i];
+            o[an].push({ img: c, hand: { x: hx, y: hy } });
+            if (dir === 'right') {
+              const [c2, x2] = makeCanvas(hs.w, hs.h);
+              x2.translate(hs.w, 0); x2.scale(-1, 1); x2.drawImage(c, 0, 0);
+              hero._cuts.push({ cv: c2, sheet: 'stance', x: sx, y: sy, mirror: true });
+              om[an].push({ img: c2, hand: { x: hs.w - hx, y: hy } });
+            }
+          }
+        }
+        hero.stance[dir][st] = o;
+        if (dir === 'right') hero.stance.left[st] = om;
       }
     }
   }

@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <div id="boot"><canvas id="boot-canvas"></canvas><div id="boot-tip"></div><div id="boot-bar"><i></i></div></div>
   <canvas id="game"></canvas>
 
   <div id="hud">
@@ -102,8 +103,7 @@
     </div>
     <div id="creator" class="hidden"></div>
     <div id="title" class="hidden">
-      <div id="title-embers"></div>
-      <div id="title-logo">Vaeldor</div>
+      <canvas id="title-canvas"></canvas>
       <div id="title-sub"></div>
       <div id="title-menu" class="frame-md"><ul id="title-list" class="choices"></ul></div>
       <div id="title-foot"></div>
@@ -112,6 +112,7 @@
     <div id="hud-help"></div>
   </div>
 
+  <script type="module" src="src/ui/boot.js"></script>
   <script type="module" src="src/main.js"></script>
 </body>
 </html>

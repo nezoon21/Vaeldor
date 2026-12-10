@@ -113,6 +113,62 @@ function bowSprite() {
   return c;
 }
 EMB.archer = null;
+EMB.defender = [
+  'oCCCCcycddddo',
+  'oCCCCcycddddo',
+  'oCCCCcycddddo',
+  'oyyyyyYyyyyyo',
+  'oCCCCcycddddo',
+  'oCCCCcycddddo',
+  'oCCCCcycddddo',
+  '.oCCCcycdddo.',
+  '..ooCcycdoo..',
+  '....ocyco....',
+  '.....oyo.....',
+  '......o......',
+  '.............'];
+EMB.rogue = [
+  '.o.........o.',
+  'oCo.......oco',
+  '.oCo.....oco.',
+  '..oCo...oco..',
+  '...oCo.oco...',
+  '....oCoco....',
+  '.....oco.....',
+  '....ocoCo....',
+  '...oyo.oyo...',
+  '..oWoyoyowo..',
+  '.oao.o.o.oao.',
+  'oWo.......owo',
+  '.o.........o.'];
+EMB.hunter = [
+  '..........oo.',
+  '.........oCCo',
+  '........oCCco',
+  '........occo.',
+  '.......oroo..',
+  '......oro....',
+  '.....owo.....',
+  '....oWo......',
+  '...owo.......',
+  '..oWo........',
+  '.owo.........',
+  'oWo..........',
+  '.o...........'];
+EMB.guardian = [
+  '.............',
+  '.....oooo....',
+  '....oyyyyo...',
+  '..ooyyyyyyoo.',
+  '.oyyoyyyyoyyo',
+  '.oYYyooooyyyo',
+  '.oYyoyyyooyyo',
+  '..ooyyyyyooo.',
+  '..oyyyyyyyo..',
+  '..oyyyyyyyo..',
+  '...oaaaaao...',
+  '....ooaoo....',
+  '......o......'];
 function ringSprite() {   // neutralny: pierścień Zasłony z przerwą u góry (lore: uśpiony w Zasłonie Próżni)
   const c = document.createElement('canvas'); c.width = 13; c.height = 13;
   const g = c.getContext('2d');
@@ -127,7 +183,6 @@ function ringSprite() {   // neutralny: pierścień Zasłony z przerwą u góry 
   return c;
 }
 export function emblem(cls) {
-  cls = { defender: 'warrior', rogue: 'axe', hunter: 'archer', guardian: 'mage' }[cls] || cls;   // tymczasowo: emblematy nowych klas to aliasy (do narysowania)
   if (cls === 'archer') return bowSprite();
   if (cls === 'neutral') return ringSprite();
   return sprite(EMB[cls === 'axe' ? 'axe' : cls]);

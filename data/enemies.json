@@ -33,7 +33,17 @@
   ],
   "ai": "pack",
   "circleR": 40,
-  "_ai": "pack: okrąża gracza (circleR px), po kolei atakuje (packMax w combat.json)"
+  "_ai": "pack: okrąża gracza (circleR px), po kolei atakuje (packMax w combat.json)",
+  "moves": {
+   "bite": 0.35
+  },
+  "howl": true,
+  "howlR": 260,
+  "howlT": 0.9,
+  "clampT": 1.1,
+  "jawT": 1.4,
+  "rarity": "common",
+  "_moves": "moves.bite = szansa na chwyt szczęką (zamiast pazurów); howl = przywódca wyje przy wykryciu i woła stado w howlR; clampT = czas trzymania, jawT = ogon spowolnienia po puszczeniu"
  },
  "bandit": {
   "name": "enemy.bandit",
@@ -293,6 +303,116 @@
     790,
     740
    ]
+  },
+  {
+   "type": "wolf_black",
+   "map": "hollowmere",
+   "at": [
+    470,
+    740
+   ]
+  },
+  {
+   "type": "wolf_white",
+   "map": "hollowmere",
+   "at": [
+    860,
+    720
+   ]
   }
- ]
+ ],
+ "wolf_black": {
+  "name": "enemy.wolf_black",
+  "sprite": "wolf_black",
+  "hp": 44,
+  "atk": 12,
+  "def": 0,
+  "xp": 52,
+  "speed": 62,
+  "aggro": 96,
+  "leash": 190,
+  "range": 16,
+  "hitRange": 24,
+  "windup": 0.45,
+  "cooldown": 0.95,
+  "dash": 190,
+  "knock": 7,
+  "respawn": 420,
+  "loot": [
+   [
+    "wolf_hide",
+    1,
+    1,
+    1
+   ],
+   [
+    "gold",
+    0.6,
+    2,
+    4
+   ]
+  ],
+  "ai": "pack",
+  "circleR": 34,
+  "_ai": "pack: okrąża gracza (circleR px), po kolei atakuje (packMax w combat.json)",
+  "moves": {
+   "bite": 0.5
+  },
+  "howl": false,
+  "howlR": 260,
+  "howlT": 0.9,
+  "clampT": 1.1,
+  "jawT": 1.4,
+  "rarity": "rare",
+  "_moves": "moves.bite = szansa na chwyt szczęką (zamiast pazurów); howl = przywódca wyje przy wykryciu i woła stado w howlR; clampT = czas trzymania, jawT = ogon spowolnienia po puszczeniu",
+  "tameItem": null,
+  "_tame": "oswojenie: przedmiot do ustalenia (tameItem); odmiany samotne"
+ },
+ "wolf_white": {
+  "name": "enemy.wolf_white",
+  "sprite": "wolf_white",
+  "hp": 70,
+  "atk": 15,
+  "def": 0,
+  "xp": 120,
+  "speed": 58,
+  "aggro": 110,
+  "leash": 190,
+  "range": 16,
+  "hitRange": 24,
+  "windup": 0.4,
+  "cooldown": 0.85,
+  "dash": 190,
+  "knock": 7,
+  "respawn": 900,
+  "loot": [
+   [
+    "wolf_hide",
+    1,
+    1,
+    2
+   ],
+   [
+    "gold",
+    0.8,
+    4,
+    8
+   ]
+  ],
+  "ai": "pack",
+  "circleR": 30,
+  "_ai": "pack: okrąża gracza (circleR px), po kolei atakuje (packMax w combat.json)",
+  "moves": {
+   "bite": 0.55
+  },
+  "howl": false,
+  "howlR": 260,
+  "howlT": 0.9,
+  "clampT": 1.1,
+  "jawT": 1.4,
+  "rarity": "epic",
+  "_moves": "moves.bite = szansa na chwyt szczęką (zamiast pazurów); howl = przywódca wyje przy wykryciu i woła stado w howlR; clampT = czas trzymania, jawT = ogon spowolnienia po puszczeniu",
+  "tameItem": null,
+  "_tame": "oswojenie: przedmiot do ustalenia (tameItem); odmiany samotne"
+ }
 }

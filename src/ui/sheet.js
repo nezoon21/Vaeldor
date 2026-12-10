@@ -3,7 +3,8 @@
 // Klawisze: A/D karta, W/S atrybut, ←/→ (lub +/−) rozdaj punkt, E/Enter zatwierdź, Esc/C zamknij. Myszka: karty, +/−, pieczęć.
 import { t } from '../core/i18n.js';
 import { play } from './sfx.js';
-import { ATTRS, PROFESSIONS, MAX_LEVEL, RACES, SLOTS, ELEMENTS, ensureChar, derived, prefActive, gear, carried, itemWeight, equipItem, unequipSlot, targetSlot, slotsOf, socketGem, unsocketGem, xpToNext, raceXpToNext, profXpToNext } from '../world/character.js';
+import { ATTRS, PROFESSIONS, MAX_LEVEL, RACES, SLOTS, ELEMENTS, ensureChar, derived, prefActive, gear, carried, itemWeight, equipItem, unequipSlot, targetSlot, slotsOf, socketGem, unsocketGem, xpToNext, raceXpToNext, profXpToNext, stanceOpen } from '../world/character.js';
+import { loadCreatorData } from './creator.js';
 import { ensureInv } from '../world/economy.js';
 import { icon } from './icons.js';
 import { Bag } from './bag.js';
@@ -45,8 +46,10 @@ export class Sheet {
       const b = e.target.closest('[data-tab]');
       if (b && this.open) this.setTab(b.dataset.tab);
     });
+    loadCreatorData().then((d) => { this.crData = d; }).catch(() => {});   // listy postaw z bronią (data/creator.json stances)
     this.body.addEventListener('click', (e) => {
       if (!this.open) return;
+      if (e.target.closest('[data-stance]')) { this.cycleStance(+e.target.closest('[data-stance]').dataset.stance); return; }
       const btn = e.target.closest('[data-step]');
       if (btn) { this.cursor = Number(btn.dataset.row); this.step(Number(btn.dataset.step)); return; }
       if (e.target.closest('#sheet-apply')) { this.apply(); return; }
@@ -152,6 +155,15 @@ export class Sheet {
   }
 
   refresh() { if (this.open) this.draw(); }
+  stanceList(c) { return (c.pref && this.crData && this.crData.stances && this.crData.stances[c.pref.wtype]) || []; }
+  stanceCur(c) { return c.stance || (c.look && c.look.stance) || 'base'; }
+  cycleStance(d) {
+    const c = this.char, all = this.stanceList(c), open = all.filter((id) => stanceOpen(c, id));
+    if (open.length < 2) { play('error'); return; }
+    const i = Math.max(0, open.indexOf(this.stanceCur(c)));
+    c.stance = open[(i + d + open.length) % open.length];
+    play('tick'); this.draw();
+  }
 
   draw() {
     const c = this.char;
@@ -200,6 +212,18 @@ export class Sheet {
     const tl = h('div', 'sw-line');
     tl.append(h('span', 'k', t('sheet.titlelbl')), h('b', 'v', c.title ? t(`title.${c.title}`) : t('sheet.notitle')));
     left.appendChild(tl);
+    const sl = this.stanceList(c);
+    if (sl.length > 1) {   // postawa z preferowaną bronią (kreator, zakładka Postawa); zablokowane odblokowują czyny
+      const cur = this.stanceCur(c), poses = this.crData.poses || {};
+      const nm = cur === 'base' ? t('stance.base.' + (poses[c.pref.wtype] || 'guard')) : t('stance.' + cur);
+      const sr = h('div', 'sw-line sw-stance');
+      const lb = h('button', 'step minus', '◀'); lb.dataset.stance = -1;
+      const rb = h('button', 'step plus', '▶'); rb.dataset.stance = 1;
+      sr.append(h('span', 'k', t('creator.tab.stance')), lb, h('b', 'v', nm), rb);
+      left.appendChild(sr);
+      const locked = sl.filter((id) => !stanceOpen(c, id));
+      if (locked.length) left.appendChild(h('div', 'sw-sub', `${t('stance.locked')}: ${locked.map((id) => t('stance.' + id)).join(', ')}`));
+    }
 
     // atrybuty
     right.appendChild(h('div', 'sw-sec first', t('sheet.attrs')));

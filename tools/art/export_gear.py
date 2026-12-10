@@ -22,8 +22,12 @@ from epic import E
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 import bodies as BD
 RACE = os.environ.get('RACE', 'human')          # ciala ras: RACE=durg python3 export_gear.py -> assets/gear/durg/
-BD.set_race(RACE)
-OUT = os.path.join(ROOT, 'assets', 'gear') if RACE == 'human' else os.path.join(ROOT, 'assets', 'gear', RACE)
+SEX = os.environ.get('SEX', 'm')                # cialo kobiece: SEX=f -> assets/gear/<rasa>_f/ (czlowiek: human_f)
+BUILD = os.environ.get('BUILD', '')             # budowa: BUILD=slim|heavy -> sufiks _slim/_heavy
+HR.SEX[0] = SEX
+BD.set_race(RACE, BUILD)
+KEY = BD.body_key(RACE, SEX, BUILD)
+OUT = os.environ.get('GEAR_OUT') or (os.path.join(ROOT, 'assets', 'gear') if KEY == 'human' else os.path.join(ROOT, 'assets', 'gear', KEY))
 os.makedirs(OUT, exist_ok=True)
 
 CAP = []
@@ -40,14 +44,17 @@ HR.render = _cap_render
 HA.render = _cap_render
 import sitting as SIT
 SIT.render = _cap_render
+import hero_stance as HST
 HEX.render = _cap_render
+HST.render = _cap_render
 
 BODY = ['skin', 'hair', 'shirt', 'sleeve', 'pants', 'boot', 'belt', 'sheath', 'gold', 'iron', 'hand']
 MODMATS = ['metal', 'trim', 'cloth', 'cloth2', 'lacq', 'fur', 'void']
 MATS = BODY + MODMATS
 MID = {n: i + 1 for i, n in enumerate(MATS)}
-import race as RC, hairs as HS, arms as AR
-for _n, _f in {**RC.MODS, **HS.MODS, **AR.MODS}.items():
+import race as RC, hairs as HS, arms as AR, looks as LK
+import hero_stance as HST
+for _n, _f in {**RC.MODS, **HS.MODS, **AR.MODS, **LK.MODS}.items():
     setattr(GR, _n, _f)
 GR.LOOKS['R'] = {'fur': 'fur', 'void': 'void'}
 GR.LOOKS['U'] = {k: GR.LOOKS['B'][k] for k in ('metal', 'trim', 'cloth', 'cloth2', 'lacq', 'fur', 'void')}
@@ -56,7 +63,8 @@ GR.LOOKS['U'] = {k: GR.LOOKS['B'][k] for k in ('metal', 'trim', 'cloth', 'cloth2
 def gen_all():
     """Wszystkie klatki w stalej kolejnosci: lista (arkusz, klucz, i, obraz)."""
     out = []
-    for name, d in (('hero', HR.frames()), ('attack', {k: [im for im, _ in v] for k, v in HA.frames().items()}), ('extra', HEX.frames()), ('sit', SIT.frames_for(None))):
+    for name, d in (('hero', HR.frames()), ('attack', {k: [im for im, _ in v] for k, v in HA.frames().items()}), ('extra', HEX.frames()), ('sit', SIT.frames_for(None)),
+                    ('stance', {k: [im for im, _ in v] for k, v in HST.frames().items()})):
         for k in d:
             for i, im in enumerate(d[k]):
                 out.append((name, k, i, im))
@@ -140,6 +148,15 @@ def build_sheet(name, items):
             col = {1: 0, -1: 8, 'guard': 16}[v]
             sh[r * H:(r + 1) * H, (col + i) * W:(col + i + 1) * W] = im
         return sh
+    if name == 'stance':
+        per = sum(HST.ANIMS.values())
+        sh = np.zeros((H * 3, W * per * len(HST.ORDER), 4), np.uint8)
+        for (k, i, im) in items:
+            f, st, a = k
+            r = ('right', 'down', 'up').index(f)
+            col = HST.ORDER.index(st) * per + (0 if a == 'idle' else HST.ANIMS['idle']) + i
+            sh[r * H:(r + 1) * H, col * W:(col + 1) * W] = im
+        return sh
     keys, n = [], 0
     for (k, i, im) in items:
         n += 1
@@ -210,7 +227,7 @@ meta = {'mats': MID, 'ramps': ramps, 'w': HR.W, 'h': HR.H,
         'default': {n: {'ramp': {'skin': 'e_skin', 'hair': 'e_hair', 'shirt': 'linen', 'sleeve': 'linen', 'pants': 'e_pants', 'boot': 'e_leather', 'belt': 'e_leather',
                                  'sheath': 'e_leather', 'gold': 'e_gold', 'iron': 'e_iron', 'hand': 'e_skin'}[n]} for n in BODY},
         'modules': sorted(mods)}
-LAYER = {'r_hs': 5, 'r_bd': 5, 'r_sc': 5, 'ears': 5, 'tusks': 5, 'beard': 5, 'curls': 5, 'club': 2, 'staff': 2, 'bow': 2, 'totem': 2, 'dagger': 2, 'axe': 2, 'spear': 2, 'mail': 3, 'round': 4, 'mask': 4, 'kettle': 5, 'cap': 5, 'cloak': 1, 'mantle': 1, 'katana': 2, 'sword': 2, 'plate': 3, 'vest': 3, 'bracers': 4, 'helm': 5, 'hood': 5}
+LAYER = {'r_ac': 6, 'r_pt': 4, 'r_eyes': 4, 'r_arm': 4, 'r_belt': 4, 'r_hs': 5, 'r_bd': 5, 'r_sc': 5, 'ears': 5, 'tusks': 5, 'beard': 5, 'curls': 5, 'club': 2, 'staff': 2, 'bow': 2, 'totem': 2, 'dagger': 2, 'axe': 2, 'spear': 2, 'mail': 3, 'round': 4, 'mask': 4, 'kettle': 5, 'cap': 5, 'cloak': 1, 'mantle': 1, 'katana': 2, 'sword': 2, 'plate': 3, 'vest': 3, 'bracers': 4, 'helm': 5, 'hood': 5}
 meta['mods'] = {mid: {'layer': next((v for k, v in LAYER.items() if k in mid.lower()), 3),
                       'weapon': any(k in mid.lower() for k in ('katana', 'sword', 'dagger', 'axe', 'spear', 'club', 'staff', 'bow', 'totem')),
                       'mats': {k: v for k, v in GR.LOOKS[mid[0]].items() if k in MODMATS}} for mid in sorted(mods)}

@@ -2,6 +2,7 @@
 // kolizja tylko hitboxem stóp z podstawami obiektów, animacje w 4 kierunkach (stanie, chód, sprint).
 import { rect } from '../engine/objects.js';
 import { compose, tumble, WEAPONS, MARGIN, HIT_P } from '../gfx/combat_fx.js';
+import { STANCE } from '../world/character.js';
 
 export const SIT_DRINK_FRAME = 0.32;   // czas jednej klatki picia (8 klatek, sitting.py)
 
@@ -194,9 +195,12 @@ export class Player {
 
     if (moving) {
       const len = Math.hypot(mx, my);
-      const speed = (running ? RUN_SPEED : WALK_SPEED) * (this.crouch ? 0.5 : 1) * (this.speedMul ?? 1) * dt * (this.atk ? 0.3 : this.guardT >= 0 ? 0.4 : 1);
-      this.tryMove((mx / len) * speed, 0, world);
-      this.tryMove(0, (my / len) * speed, world);
+      const speed = (running ? RUN_SPEED : WALK_SPEED) * (this.crouch ? 0.5 : 1) * (this.speedMul ?? 1) * (this.jaw ? 0.5 : 1) * dt * (this.atk ? 0.3 : this.guardT >= 0 ? 0.4 : 1);
+      // 2.5D (src/r3d): W idzie „od kamery” także przy obróconej kamerze; kierunek sprite'a liczony z klawiszy
+      const yaw = Player.camYaw || 0, cs = Math.cos(yaw), sn = Math.sin(yaw);
+      const wx = mx * cs + my * sn, wy = -mx * sn + my * cs;
+      this.tryMove((wx / len) * speed, 0, world);
+      this.tryMove(0, (wy / len) * speed, world);
       if (this.atk) { /* kierunek zamachu jest zablokowany */ } else if (mx !== 0 && (my === 0 || Math.abs(mx) >= Math.abs(my))) this.facing = mx < 0 ? 'left' : 'right';
       else this.facing = my < 0 ? 'up' : 'down';
     }
@@ -359,6 +363,16 @@ export class Player {
       const list = this.drinkT >= 0 && S.drink ? S.drink : S.sit;
       const i = this.drinkT >= 0 && S.drink ? Math.min(Math.floor(this.drinkT / SIT_DRINK_FRAME), list.length - 1) : Math.floor(this.animTime / 1.1) % list.length;
       out.push({ footY: Math.round(this.y), footX: Math.round(this.x), id: 0, x: p.x, y: p.y, img: list[i] });
+      return out;
+    }
+    // postawa z bronią wybrana w kreatorze (low/shoulder/high/reverse): stanie i chód z bronią w dłoni; bieg, atak i garda jak dotąd
+    const SS = this.hero.stance && STANCE.id && this.stance && this.hero.stance[this.facing] && this.hero.stance[this.facing][STANCE.id];
+    if (SS && WEAPONS[this.guardKind] && WEAPONS[this.guardKind].len && this.anim !== 'run' && !this.atk && this.guardT < 0 && !this.roll && !this.dead && this.stumble <= 0) {
+      const list = this.moving ? SS.walk : SS.idle, fr = list[this.frameIndex() % list.length];
+      const blinkS = this.invuln > 0 && Math.floor(this.invuln / 0.06) % 2 === 0;
+      const img = compose(fr.img, { foot: this.hero.foot, facing: this.facing, hand: fr.hand, hold: { kind: this.guardKind, ang: SS.ang, behind: SS.behind }, tint: this.flash > 0 ? '#ffffff' : null });
+      out.push({ footY: Math.round(this.y), footX: Math.round(this.x), id: 0, x: p.x - MARGIN, y: p.y - MARGIN, img, alpha: blinkS ? 0.55 : 1 });
+      carried();
       return out;
     }
     let frame = this.hero.anims[this.facing][this.anim][this.frameIndex()], hand = null;

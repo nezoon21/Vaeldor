@@ -19,8 +19,23 @@ RACES = {
 _X0, _Y0 = HR.PX.copy(), HR.PY.copy()
 
 
-def set_race(name):
+# budowa ciala: mnoznik szerokosci w wierszach wyjscia (ramiona/tulow mocniej niz glowa i stopy)
+BUILDS = {'slim': [(0, .97), (14, .97), (18, .9), (30, .9), (40, .94)], 'heavy': [(0, 1.02), (14, 1.04), (18, 1.14), (30, 1.12), (40, 1.06)]}
+
+
+def body_key(race, sex='m', build=''):
+    """Nazwa katalogu ciala: human, human_f, durg_slim, elar_f_heavy ..."""
+    return race + ('_f' if sex == 'f' else '') + ('_' + build if build else '')
+
+
+def set_race(name, build=''):
     spec = RACES[name]
+    if build:
+        spec = dict(spec or {'y': [(0, 0), (40, 40)], 'sx': [(0, 1), (40, 1)]})
+        bo, bv = zip(*BUILDS[build])
+        so, sv = zip(*spec['sx'])
+        pts = sorted(set(so) | set(bo))
+        spec['sx'] = [(o, float(np.interp(o, so, sv)) * float(np.interp(o, bo, bv))) for o in pts]
     HR.PX[:], HR.PY[:] = _X0, _Y0
     HR.FWD[0] = lambda x, y: (int(x), int(y))
     if not spec:

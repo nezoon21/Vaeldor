@@ -803,5 +803,60 @@
   "throw": {
    "atk": 6
   }
+ },
+ "worn_staff": {
+  "cat": "weapon",
+  "value": 40,
+  "slot": "weapon",
+  "wtype": "staff",
+  "atk": 3,
+  "sockets": 0,
+  "swing": "club",
+  "look": {
+   "mods": [
+    "C_staff"
+   ],
+   "mats": {
+    "lacq": "e_wood",
+    "void": "void"
+   }
+  },
+  "hands": 1,
+  "w": 1.6
+ },
+ "worn_bow": {
+  "cat": "weapon",
+  "value": 45,
+  "slot": "weapon",
+  "wtype": "bow",
+  "atk": 3,
+  "sockets": 0,
+  "swing": "knife",
+  "look": {
+   "mods": [
+    "C_bow"
+   ],
+   "mats": {
+    "lacq": "e_wood"
+   }
+  },
+  "hands": 1,
+  "w": 1.2
+ },
+ "worn_totem": {
+  "cat": "weapon",
+  "value": 35,
+  "slot": "weapon",
+  "wtype": "totem",
+  "atk": 3,
+  "sockets": 0,
+  "swing": "club",
+  "look": {
+   "mods": [
+    "C_totem"
+   ]
+  },
+  "hands": 1,
+  "w": 1.0
  }
 }

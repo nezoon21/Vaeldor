@@ -2,7 +2,7 @@
 // Generuje tools/art/export_gear.py. Klatki bohatera (canvasy w assets.hero) są przerysowywane w miejscu, więc reszta gry nic nie wie.
 // Wygląd z przedmiotu (data/items.json -> look): { mods: ['A_helm'], mats: { metal: 'blacksteel' }, body: { shirt: 'gamb' } }.
 
-const SHEETS = ['hero', 'attack', 'extra', 'sit'];
+const SHEETS = ['hero', 'attack', 'extra', 'sit', 'stance'];   // stance: postawy z bronią (hero_stance.py)
 
 function loadImage(src) {
   return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error(src)); i.src = src; });
@@ -12,6 +12,8 @@ function pixels(img) {
   const x = c.getContext('2d'); x.drawImage(img, 0, 0);
   return x.getImageData(0, 0, c.width, c.height);
 }
+
+export const bodyKey = (race, sex, build) => (race || 'human') + (sex === 'f' ? '_f' : '') + (build ? '_' + build : '');
 
 export class Gear {
   constructor(hero) { this.hero = hero; this.ready = false; this.sig = null; this.mods = {}; this.last = null; this.extra = {}; }
@@ -28,18 +30,25 @@ export class Gear {
     this.ready = true;
   }
 
-  // ciało rasy: osobny zestaw obrazów (assets/gear/<rasa>/), meta (rampy, moduły) wspólne z korzenia
+  // ciało rasy: osobny zestaw obrazów (assets/gear/<rasa>/), meta (rampy, moduły) wspólne z korzenia.
+  // Płeć i budowa (kreator) to dalsze warianty ciała: <rasa>_f, <rasa>_slim, <rasa>_f_heavy ... (tools/art/bodies.py body_key);
+  // wybiera je look.sex / look.build w set(), więc wywołujący (main.js) woła tylko useRace(rasa).
   async useRace(race) {
     race = race || 'human';
     while (!this.ready) await new Promise((r) => setTimeout(r, 50));
-    if (this.race === race && this.ready) return false;
+    this.race = race;
+    return this.useBody(bodyKey(race, this.sex, this.build));
+  }
+
+  async useBody(key) {
+    if (this.body === key || (!this.body && key === 'human')) { this.body = key; return false; }
     if (!this.root) { this.root = this.dir; this.rootMeta = this.meta; }
-    const dir = race === 'human' ? this.root : `${this.root}${race}/`;
+    const dir = key === 'human' ? this.root : `${this.root}${key}/`;
     const base = {}, map = {};
     try {
       await Promise.all(SHEETS.map(async (sh) => { base[sh] = pixels(await loadImage(`${dir}gearbase_${sh}.png`)); map[sh] = pixels(await loadImage(`${dir}gearmap_${sh}.png`)); }));
-    } catch (e) { console.warn('gear race', race, e); return false; }
-    this.race = race; this.dir = dir; this.base = base; this.map = map; this.mods = {}; this.sig = null;
+    } catch (e) { console.warn('gear body', key, e); return false; }
+    this.body = key; this.dir = dir; this.base = base; this.map = map; this.mods = {}; this.sig = null;
     return true;
   }
 
@@ -54,6 +63,10 @@ export class Gear {
   // look = { body: { mat: ramp }, mods: [{ id, mats: { mat: ramp } }] }
   async set(look) {
     if (!this.ready) return false;
+    if ((look.sex || 'm') !== (this.sex || 'm') || (look.build || '') !== (this.build || '')) {   // inne ciało (płeć, budowa)
+      this.sex = look.sex || 'm'; this.build = look.build || '';
+      await this.useBody(bodyKey(this.race || 'human', this.sex, this.build));
+    }
     look = { ...look, mods: look.mods.filter((m) => this.meta.mods[m.id]) };   // nieznany moduł (np. stary zapis) jest pomijany
     const sig = JSON.stringify(look);
     if (sig === this.sig) return false;
@@ -84,7 +97,7 @@ export class Gear {
         o[i + 3] = 255;
       }
       for (const m of mods) {
-        if (m.weapon && s === 'attack') continue;       // w ataku broń rysuje combat_fx
+        if (m.weapon && (s === 'attack' || s === 'stance')) continue;       // w ataku i w postawie broń rysuje combat_fx
         if (!this.mods[m.id][s]) continue;
         const ov = this.mods[m.id][s].data, rm = {};
         for (const [mat, id] of Object.entries(M)) rm[id] = this.ramp((m.mats && m.mats[mat]) || (this.meta.mods[m.id].mats[mat]) || 'steel');
@@ -120,7 +133,14 @@ export function lookOf(equip, items, app) {
     if (app.hair) look.body.hair = app.hair;
     if (app.shirt) { look.body.shirt = app.shirt; look.body.sleeve = app.shirt; }
     if (app.pants) look.body.pants = app.pants;
-    for (const id of app.mods || []) look.mods.push({ id, mats: { skin: app.skin, hair: app.hair, hand: app.skin, gold: 'e_gold', ...(/^R_(bd_|durg_beard)/.test(id) ? { fur: app.beard || app.hair } : {}) } });   // moduły rasowe (uszy, kły, broda)
+    if (app.sex === 'f') look.sex = 'f';
+    if (app.build) look.build = app.build;
+    for (const id of app.mods || []) look.mods.push({ id, mats: { skin: app.skin, hair: app.hair, hand: app.skin, gold: 'e_gold', lacq: 'leather2', void: app.eyes || 'void', cloth2: app.paint || 'crimson', cloth: app.ocol || 'crimson',
+      ...(/^R_(bd_|durg_beard)/.test(id) ? { fur: app.beard || app.hair } : {}) } });   // moduły wyglądu (uszy, kły, broda, oczy, malunek, ozdoby, owijki, pas)
+    const worn = new Set(Object.keys(equip || {}).filter((k) => equip[k]));
+    for (const o of app.outfit || []) {   // strój startowy z kreatora (okrycie, karwasze): znika, gdy w tym slocie jest prawdziwy przedmiot
+      if (o && o.id && !(o.slot && worn.has(o.slot))) look.mods.push({ id: o.id, mats: o.color ? { cloth: o.color } : null });
+    }
   }
   for (const id of Object.values(equip || {})) {
     const l = id && items[id] && items[id].look;

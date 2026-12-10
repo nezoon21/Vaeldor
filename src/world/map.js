@@ -4,6 +4,7 @@
 // choć jeden kafelek ścieżki, więc krawędzie dróg są miękkie i wchodzą do połowy w trawę.
 // ZAŁOŻENIE: własny prosty format JSON; import z edytora Tiled to osobny krok.
 import { TILE, makeCanvas } from '../gfx/assets.js';
+import { PERSP, DYN_SHADOW } from '../core/persp.js';
 import { WorldObject, rect } from '../engine/objects.js';
 import { CollisionWorld } from '../engine/collision.js';
 import { OccupancyMap, PATH, validateMap } from '../engine/occupancy.js';
@@ -149,6 +150,7 @@ function renderGround(map, assets, kindAt, isPath, isWall, objects, decor) {
   for (const o of objects) {
     const s = o.def.shadow;
     if (!s) continue;
+    if (PERSP.c < 1 && !map.indoor && DYN_SHADOW.has(o.def.kind)) continue;   // rysuje je renderer (src/engine/renderer.js)
     if (s.type === 'building') {
       const x0 = o.x + s.x0, x1 = o.x + s.x1;
       ctx.globalAlpha = 0.5;

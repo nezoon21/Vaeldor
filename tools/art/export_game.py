@@ -441,6 +441,9 @@ for nid, fr, w, h, foot, base, shadow in (
     manifest['npcs'][nid] = {'image': f'npc_{nid}.png', 'w': w, 'h': h, 'foot': list(foot),
                              'base': base, 'anims': anims, 'shadow': shadow}
 
+import export_stance as EXS
+EXS.run(manifest)          # postawy z bronia
+
 with open(os.path.join(OUT, 'manifest.json'), 'w') as f:
     json.dump(manifest, f, ensure_ascii=False, indent=1)
 import ui as UI

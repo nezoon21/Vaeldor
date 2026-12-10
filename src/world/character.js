@@ -38,6 +38,13 @@ export const xpToNext = (level) => 80 * level + 20 * level * level;       // PD 
 export const raceXpToNext = (rank) => 200 * rank;
 export const profXpToNext = (lvl) => 30 + 20 * lvl;
 
+// Postawa z bronią (kreator, zakładka Postawa): wybrana w flags.char.stance; rysuje ją player.js, gdy dzierżysz preferowaną broń.
+// STANCE.id odświeża ensureChar (main.js woła go co klatkę), więc player.js nie musi znać flags.
+// Postawy odblokowywane czynami z Księgi Czynów (STANCE_UNLOCK); reszta dostępna od startu.
+export const STANCE = { id: null };
+export const STANCE_UNLOCK = { high: 'first_blood', reverse: 'first_fall' };
+export const stanceOpen = (c, id) => !STANCE_UNLOCK[id] || (c.feats || []).some((f) => f.id === STANCE_UNLOCK[id]);
+
 export function ensureChar(flags) {
   const c = flags.char = flags.char || {};
   c.level = Number.isInteger(c.level) && c.level > 0 ? c.level : 1;
@@ -61,6 +68,8 @@ export function ensureChar(flags) {
   c.mods = c.mods || {};                  // mods[slot] = { gems: [id|null, ...] } — kamienie wprawione w założony przedmiot
   for (const sl of SLOTS) if (c.equip[sl] && !ITEMS[c.equip[sl]] && Object.keys(ITEMS).length) delete c.equip[sl];
   c.feats = Array.isArray(c.feats) ? c.feats : [];   // Księga Czynów: [{id, day}]
+  const st = c.stance || (c.look && c.look.stance) || null;   // wybór z kreatora (look.stance) albo późniejsza zmiana (c.stance)
+  STANCE.id = st && st !== 'base' && stanceOpen(c, st) ? st : null;
   return c;
 }
 

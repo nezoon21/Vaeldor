@@ -2,6 +2,7 @@
 // Sterowanie jak wszędzie: W/S, E/Enter, 1-9, myszka. Nowa gra przy istniejącym zapisie pyta o potwierdzenie.
 import { t, language } from '../core/i18n.js';
 import { play } from './sfx.js';
+import { TitleBg, menuLineY } from './titlebg.js';
 import { audioItems, adjustVol, activateAudio } from './audiorows.js';
 
 export class Title {
@@ -23,14 +24,9 @@ export class Title {
       const li = e.target.closest('li');
       if (li && this.open) this.activate([...this.list.children].indexOf(li));
     });
-    const embers = document.getElementById('title-embers');
-    for (let i = 0; i < 18; i++) {
-      const s = document.createElement('i');
-      s.style.left = `${(i * 53 + 7) % 100}%`;
-      s.style.animationDelay = `${-((i * 37) % 90) / 10}s`;
-      s.style.animationDuration = `${7 + (i * 13) % 6}s`;
-      embers.appendChild(s);
-    }
+    this.bg = new TitleBg(document.getElementById('title-canvas'));
+    const place = () => this.el.style.setProperty('--tb-menu-y', `${menuLineY()}px`);
+    addEventListener('resize', place); place();
   }
 
   items() {
@@ -50,6 +46,7 @@ export class Title {
     this.view = 'main';
     document.body.classList.add('on-title');
     this.el.classList.remove('hidden');
+    this.bg.start();
     this.draw();
   }
 
@@ -58,7 +55,7 @@ export class Title {
     document.body.classList.remove('on-title');
     this.el.classList.add('closing');
     play('open');
-    setTimeout(() => { this.el.classList.add('hidden'); this.el.classList.remove('closing'); }, 380);
+    setTimeout(() => { this.el.classList.add('hidden'); this.el.classList.remove('closing'); this.bg.stop(); }, 380);
   }
 
   activate(i) {

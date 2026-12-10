@@ -110,10 +110,10 @@ function drawSmear(ctx, kind, facing, p, sign, cx, cy, big) {
 }
 
 // Broń w dłoni: klinga wzdłuż kąta zamachu, jaśniejszy brzeg od strony światła (lewa-góra), jelec i głowica
-function drawWeapon(ctx, kind, facing, p, sign, cx, cy, big) {
+function drawWeapon(ctx, kind, facing, p, sign, cx, cy, big, rel = null) {
   const w = WEAPONS[kind];
-  if (!w.len) return;
-  const th = (FACE[facing] + angleAt(kind, p, sign, big)) * Math.PI / 180;
+  if (!w || !w.len) return;
+  const th = (FACE[facing] + (rel ?? angleAt(kind, p, sign, big))) * Math.PI / 180;
   const dx = Math.cos(th), dy = Math.sin(th) * 0.9, nx = -dy, ny = dx;
   if (w.spear && !big) { const o = thrustOff(p); cx += dx * o; cy += dy * o; }     // normalna do klingi
   const lightSide = (nx + ny) < 0 ? 1 : -1;                                   // po której stronie jest światło
@@ -216,12 +216,15 @@ export function compose(img, opts) {
   const fx = MARGIN + opts.foot.x + lx + (pose ? Math.round(side * pose.shift) : 0), fy = MARGIN + opts.foot.y + ly;
   let hx = fx + side * 3 + Math.round(pose ? side * pose.lean * 0.5 : 0), hy = fy - 21 + (pose ? Math.round(pose.drop) : 0);
   if (opts.hand) { hx = MARGIN + lx + Math.round(opts.hand.x); hy = MARGIN + ly + Math.round(opts.hand.y); }   // broń wychodzi z narysowanej dłoni
+  const hold = !a && opts.hold && WEAPONS[opts.hold.kind] ? opts.hold : null;   // postawa: broń w dłoni pod stałym kątem (hero_stance.py)
+  if (hold && hold.behind) drawWeapon(ctx, hold.kind, opts.facing, 0, 1, hx, hy, false, hold.ang);
   if (a && behind) { drawSmear(ctx, a.kind, opts.facing, a.p, a.sign, hx, hy, a.big); drawWeapon(ctx, a.kind, opts.facing, a.p, a.sign, hx, hy, a.big); }
   const solid = opts.tint && !(opts.tintMix && opts.tintMix < 1);
   const src = solid ? silhouette(body, opts.tint) : body;
   ctx.drawImage(src, 0, 0, src.width, src.height, bx, by, dw, dh);
   if (opts.tint && !solid) { ctx.globalAlpha = opts.tintMix; const sl = silhouette(body, opts.tint); ctx.drawImage(sl, 0, 0, sl.width, sl.height, bx, by, dw, dh); ctx.globalAlpha = 1; }
   if (a && !behind) { drawWeapon(ctx, a.kind, opts.facing, a.p, a.sign, hx, hy, a.big); drawSmear(ctx, a.kind, opts.facing, a.p, a.sign, hx, hy, a.big); }
+  if (hold && !hold.behind) drawWeapon(ctx, hold.kind, opts.facing, 0, 1, hx, hy, false, hold.ang);
   return c;
 }
 

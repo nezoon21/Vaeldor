@@ -1,0 +1,9 @@
+{
+  "_opis": "Bryły budynków dla renderera 2.5D (src/r3d). Prostokąty w pikselach sprite'a [x0, y0, x1, y1]: wall = fasada od okapu do ziemi, roof = próbka dachówki (powtarzana), side = pas ściany bez drzwi (boki, tył, szczyty). depth = mnożnik głębokości podstawy, pitch = spadek dachu.",
+  "tavern":     { "wall": [24, 70, 184, 150], "roof": [20, 33, 56, 66],   "side": [24, 70, 66, 150],  "depth": 1.45, "pitch": 0.62 },
+  "house":      { "wall": [5, 53, 117, 104],  "roof": [12, 17, 86, 50],   "side": [5, 53, 48, 104],   "depth": 1.5,  "pitch": 0.58 },
+  "smithy":     { "wall": [5, 59, 133, 112],  "roof": [8, 24, 80, 56],    "side": [5, 59, 40, 112],   "depth": 1.4,  "pitch": 0.5 },
+  "shop":       { "wall": [5, 51, 117, 106],  "roof": [30, 17, 115, 48],  "side": [96, 51, 117, 106], "depth": 1.45, "pitch": 0.55 },
+  "farmhouse":  { "wall": [5, 57, 117, 102],  "roof": [40, 18, 112, 50],  "side": [5, 57, 40, 102],   "depth": 1.5,  "pitch": 0.7 },
+  "guardhouse": { "wall": [5, 49, 101, 102],  "roof": [8, 18, 80, 46],    "side": [70, 49, 101, 102], "depth": 1.5,  "pitch": 0.5 }
+}

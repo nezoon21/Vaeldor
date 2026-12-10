@@ -206,16 +206,33 @@ export class Enemy {
       }
       case 'strike': {
         const near = Math.hypot(pl.x - this.x, pl.y - this.y) < 9;            // nie wchodzi w gracza
-        const s = near ? 0 : this.def.dash * dt * (this.t < STRIKE_T ? 1 : 0);
+        const s = near ? 0 : this.def.dash * (this.move === 'bite' ? 1.3 : this.move === 'claw' ? 0.6 : 1) * dt * (this.t < STRIKE_T ? 1 : 0);
         this.step(this.sdx * s, this.sdy * s, env.world);
         const ready = this.weapon ? this.t >= STRIKE_T * ((HIT_P - 0.24) / 0.28) : true;
-        if (!this.struck && ready && Math.hypot(pl.x - this.x, pl.y - this.y) <= this.def.hitRange) { this.struck = true; env.onStrike && env.onStrike(this); }
+        if (!this.struck && ready && Math.hypot(pl.x - this.x, pl.y - this.y) <= this.def.hitRange) {
+          this.struck = true;
+          const r = env.onStrike && env.onStrike(this);
+          if (this.move === 'bite' && r === 'hit') { this.enter('clamp'); env.onJaw && env.onJaw(this); break; }
+        }
         if (this.t >= STRIKE_T) this.enter('recover');
         break;
       }
       case 'recover': {
         if (this.ai === 'archer') { this.cd -= dt; if (this.t >= 0.5) this.enter(canSee || dist < aggro * 1.4 ? 'kite' : 'return'); break; }
         if (this.t >= this.def.cooldown * tune.enemyCd) this.enter(canSee ? (this.ai === 'pack' ? 'circle' : 'chase') : 'return');
+        break;
+      }
+      case 'howl': {                                                    // wycie przywódcy stada: przyzywa towarzyszy, chwila bezbronności
+        this.facing = faceOf(dx, dy);
+        if (this.t >= (this.def.howlT || 0.9)) this.enter('chase');
+        break;
+      }
+      case 'clamp': {                                                   // szczęka zaciśnięta na graczu: trzyma się go, szarpie, puszcza po chwili
+        if (pl.dead) { this.enter('recover'); break; }
+        const d = dist || 1, hold = 11;                                  // dociąga się do gracza
+        this.step((dx / d * (d - hold)) * Math.min(1, dt * 10), (dy / d * (d - hold)) * Math.min(1, dt * 10), env.world);
+        this.facing = faceOf(dx, dy);
+        if (this.t >= (this.def.clampT || 1.1)) { this.cd = 0; this.enter('recover'); }
         break;
       }
       case 'stagger': {
@@ -232,8 +249,10 @@ export class Enemy {
   }
 
   alertUp(env) {
-    this.enter('chase'); env.onAlert && env.onAlert(this);
-    if (this.ai === 'pack') for (const o of env.enemies || []) if (o !== this && o.present && o.ai === 'pack' && o.state === 'idle' && Math.hypot(o.x - this.x, o.y - this.y) < 150) o.enter('chase');
+    const callR = this.def.howlR || 150, leader = this.def.howl && this.ai === 'pack';
+    this.enter(leader ? 'howl' : 'chase'); env.onAlert && env.onAlert(this);
+    if (leader) env.onHowl && env.onHowl(this);
+    if (this.ai === 'pack') for (const o of env.enemies || []) if (o !== this && o.present && o.ai === 'pack' && o.state === 'idle' && Math.hypot(o.x - this.x, o.y - this.y) < callR) o.enter('chase');
   }
 
   // Kolejka stada: naraz atakuje packMax wilków (tryb B: tylko gdy gracz jest otwarty albo po długim czekaniu)
@@ -251,7 +270,7 @@ export class Enemy {
     this.state = s; this.t = 0;
     if (s === 'idle') { this.wander = null; this.wanderWait = 2 + Math.random() * 3; }
     if (s === 'circle') this.patience = (0.5 + Math.random() * 1.1) * M().packPatience + (this.n % 3) * 0.35;
-    if (s === 'windup') this.tell = true;
+    if (s === 'windup') { this.tell = true; const mv = this.def.moves; if (mv) this.move = Math.random() < mv.bite ? 'bite' : 'claw'; }
   }
 
   // Zwraca true, gdy cios zabił. from = środek ciosu (kierunek odrzutu)
@@ -280,11 +299,15 @@ export class Enemy {
   frameInfo() {
     const a = this.gfx.anims[this.facing];
     let anim = 'idle', idx = 0, list;
-    if (this.state === 'windup' && a.attack) { anim = 'attack'; idx = 0; }
-    else if (this.state === 'strike' && a.attack) { anim = 'attack'; idx = 1; }
+    const atk = this.def.moves ? (this.move || 'claw') : 'attack';
+    if (this.state === 'windup' && a[atk]) { anim = atk; idx = 0; }
+    else if (this.state === 'strike' && a[atk]) { anim = atk; idx = 1; }
+    else if (this.state === 'clamp' && a.clamp) { anim = 'clamp'; idx = Math.floor(this.t / 0.09) % a.clamp.length; }
+    else if (this.state === 'howl' && a.howl) { anim = 'howl'; idx = 0; }
+    else if ((this.state === 'stagger' || this.state === 'broken') && a.hit) { anim = 'hit'; idx = 0; }
     else if (['chase', 'return', 'circle', 'kite'].includes(this.state) || (this.state === 'idle' && this.wander)) anim = a.walk ? 'walk' : 'idle';
     list = a[anim] || a.idle;
-    if (anim !== 'attack') idx = Math.floor(this.animTime / FRAME[anim]) % list.length;
+    if (anim === 'idle' || anim === 'walk') idx = Math.floor(this.animTime / FRAME[anim]) % list.length;
     return list[idx];
   }
 

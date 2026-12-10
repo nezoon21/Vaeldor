@@ -33,7 +33,10 @@ export class Bubbles {
       b.t -= dt; b.age += dt;
       const o = b.owner;
       if (b.t <= 0 || o.present === false) { b.el.remove(); this.list.splice(this.list.indexOf(b), 1); continue; }
-      const sx = r.left + (o.x - camX) * k, sy = r.top + (o.y - (o.lift || 0) - 46 - (o.slot && o.slot.anim === 'sit' ? 14 : 0) - camY) * k;
+      const up = (o.lift || 0) + 46 + (o.slot && o.slot.anim === 'sit' ? 14 : 0);
+      // 2.5D (src/r3d): punkt nad głową rzutowany z kamery 3D
+      const p3 = this.renderer.toScreen ? this.renderer.toScreen(o.x, o.y, up) : null;
+      const sx = p3 ? p3.x : r.left + (o.x - camX) * k, sy = p3 ? p3.y : r.top + ((o.y - camY) * (this.renderer.c || 1) - up) * k;
       b.el.style.transform = `translate(${Math.round(sx)}px, ${Math.round(sy)}px) translate(-50%, -100%)`;
       b.el.style.opacity = hidden ? 0 : Math.min(1, b.age * 6, b.t * 4);
     }

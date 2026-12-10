@@ -3,6 +3,8 @@
 // znaków (12x12); odnowienie = ciemna zasłona od góry i liczba sekund, brak kondycji = przygaszona ikona, użycie = błysk.
 import { t } from '../core/i18n.js';
 import { attachFrame, slotMedal } from './hudart.js';
+import { slotMedal2 } from './herocard.js';
+import { LAYOUT } from './status.js';
 
 const PAL = { o: '#1a0e14', y: '#f4d878', Y: '#ffffff', g: '#c88a2a', s: '#c4cada', S: '#7a8094', d: '#3a3a4a', r: '#d85a4a', R: '#8a2030', b: '#58c8d8', B: '#1f7f8c', w: '#8a5a2c', W: '#c08a48' };
 const ICONS = {
@@ -40,7 +42,7 @@ export class Skillbar {
       const num = document.createElement('b'); num.className = 'cdn';
       el.innerHTML = '<span class="sk"></span><span class="sc"></span>';
       el.querySelector('.sk').textContent = KEYS[id];
-      attachFrame(el, 'slot', { fn: (cv, w, h) => slotMedal(cv, w, h, 'blood') });
+      attachFrame(el, 'slot', { fn: LAYOUT === 2 ? slotMedal2('blood') : (cv, w, h) => slotMedal(cv, w, h, 'blood') });
       el.append(ico, cd, num);
       this.root.appendChild(el);
       this.slots[id] = { el, cd, num, cost: el.querySelector('.sc') };
@@ -65,6 +67,7 @@ export class Skillbar {
       this.last[id] = sig;
       sl.cd.style.setProperty('--cd', `${Math.round(frac * 360)}deg`);
       sl.num.textContent = txt; sl.el.title = `${t(`skill.${id}`)} · ${t('combat.cost')} ${S.cost}`;
+      if (sl.el.classList.contains('cool') && cd <= 0) { sl.el.classList.remove('ready'); void sl.el.offsetWidth; sl.el.classList.add('ready'); }   // odnowione: błysk pierścienia
       sl.el.classList.toggle('poor', poor); sl.el.classList.toggle('cool', cd > 0);
     }
   }

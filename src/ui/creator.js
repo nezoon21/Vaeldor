@@ -3,12 +3,22 @@
 // Dane: data/creator.json (rasy, klasy, palety, sceny, bronie). Wyjście: flags.char (race, cls, look, beast, axes, name, equip).
 import { t } from '../core/i18n.js';
 import { play } from './sfx.js';
+import { icon } from './icons.js';
 import { lookOf } from '../gfx/gear.js';
-import { ATTRS, BASE_ATTR, derived, ensureChar, itemWeight } from '../world/character.js';
+import { compose, MARGIN } from '../gfx/combat_fx.js';
+import { ATTRS, BASE_ATTR, derived, ensureChar, itemWeight, STANCE_UNLOCK } from '../world/character.js';
 
-const TABS = ['race', 'look', 'soul', 'class', 'name'];
-const ROWS = ['skin', 'hair', 'cut', 'beard', 'bcol', 'scar', 'shirt', 'pants'];
-const STYLE = ['cut', 'beard', 'scar'];
+// Zakładki: Wygląd (ciało, włosy, twarz) i Strój (ubranie startowe), Postawa (jak bohater trzyma broń) po Klasie.
+const TABS = ['race', 'look', 'outfit', 'soul', 'class', 'stance', 'name'];
+const ROWS_BY = {
+  look: ['sex', 'build', 'skin', 'eyes', 'hair', 'cut', 'beard', 'bcol', 'scar', 'paint', 'pcol', 'acc'],
+  outfit: ['shirt', 'pants', 'outfit', 'ocol', 'arms', 'belt'],
+};
+const STYLE = ['cut', 'beard', 'scar', 'paint', 'acc', 'outfit', 'arms', 'belt'];   // wybór z listy modułów (data.styles)
+const TEXTROW = { sex: 'sexes', build: 'builds' };                                      // wybór z listy wartości (data.sexes / data.builds)
+const PAL = { skin: null, eyes: 'eyes', hair: 'hair', bcol: 'hair', pcol: 'paint', ocol: 'outfit', shirt: 'shirt', pants: 'pants' };
+const OUT_SLOT = { A_cloak: 'cloak', B_mantle: 'cloak', B_hood: 'head', B_bracers: 'hands' };
+const SWING = { oak_club: 'club', hunting_knife: 'knife' };
 const DIRS = ['down', 'right', 'up', 'left'];
 const ARCH = ['predator', 'guardian', 'scout', 'trickster', 'healer', 'seeker'];
 
@@ -19,8 +29,10 @@ export function creatorRamps(data) {   // { id: [[r,g,b]...] } do Gear.addRamps
   const m = {};
   for (const list of Object.values(data.palettes.skin)) for (const p of list) m[p.id] = p.ramp;
   for (const p of data.palettes.hair) m[p.id] = p.ramp;
+  for (const k of ['eyes', 'paint', 'outfit']) for (const p of data.palettes[k] || []) m[p.id] = p.ramp;
   return m;
 }
+const k2color = (id, col) => (id === 'B_bracers' ? null : col);   // karwasze: skóra i metal bez barwy tkaniny
 const rgb = (c) => `rgb(${c[0]},${c[1]},${c[2]})`;
 const h = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 
@@ -30,13 +42,19 @@ export class Creator {
     this.el = document.getElementById('creator');
     this.open = false;
     this.races = Object.keys(data.races);
+    // wygląd kart bocznych (koncepcje 10.12.2026): ?karty=1 „Tablica Zasłony”, ?karty=2 „Księga wędrowca”, ?karty=0 stare; zapamiętywane
+    const q = new URLSearchParams(location.search).get('karty');
+    if (q !== null) localStorage.setItem('vaeldor.crcards', q);
+    this.cards = localStorage.getItem('vaeldor.crcards') || '1';
+    if (this.cards !== '0') this.el.classList.add('cr-skin' + this.cards);
     this.reset();
     this.build();
   }
 
   reset() {
     this.tab = 0; this.cursor = 0; this.dir = 0; this.t = 0;
-    this.race = 0; this.sel = { skin: 0, hair: 1, cut: 0, beard: 0, bcol: 1, scar: 0, shirt: 0, pants: 0 }; this.bcolOwn = false;
+    this.race = 0; this.sel = { sex: 0, build: 0, skin: 0, eyes: 0, hair: 1, cut: 0, beard: 0, bcol: 1, scar: 0, paint: 0, pcol: 0, acc: 0, shirt: 0, pants: 0, outfit: 0, ocol: 0, arms: 0, belt: 0 }; this.bcolOwn = false;
+    this.stance = 'base';
     this.answers = []; this.weapon = 1; this.name = ''; this.scene = 0;
   }
 
@@ -72,9 +90,15 @@ export class Creator {
   raceId() { return this.races[this.race]; }
   skinList() { return this.data.palettes.skin[this.raceId()]; }
   appearance() {
-    const p = this.data.palettes;
-    return { skin: this.skinList()[this.sel.skin % this.skinList().length].id, hair: p.hair[this.sel.hair].id, beard: p.hair[this.sel.bcol].id, mods: [...this.data.races[this.raceId()].mods_gear, ...STYLE.map((k) => this.data.styles[k][this.sel[k]]).filter(Boolean)], shirt: p.shirt[this.sel.shirt], pants: p.pants[this.sel.pants] };
+    const p = this.data.palettes, d = this.data, st = d.styles, sel = this.sel;
+    const mods = [...d.races[this.raceId()].mods_gear, 'R_eyes', ...['cut', 'beard', 'scar', 'paint', 'acc', 'belt', 'arms'].map((k) => st[k][sel[k]]).filter((id) => id && id.startsWith('R_'))];
+    const outfit = ['outfit', 'arms'].map((k) => st[k][sel[k]]).filter((id) => id && !id.startsWith('R_')).map((id) => ({ id, slot: OUT_SLOT[id] || null, color: k2color(id, p.outfit[sel.ocol].id) }));
+    return { sex: d.sexes[sel.sex], build: d.builds[sel.build] || '', skin: this.skinList()[sel.skin % this.skinList().length].id, eyes: p.eyes[sel.eyes].id, hair: p.hair[sel.hair].id, beard: p.hair[sel.bcol].id,
+      paint: p.paint[sel.pcol].id, ocol: p.outfit[sel.ocol].id, mods, outfit, shirt: p.shirt[sel.shirt], pants: p.pants[sel.pants], stance: this.stance !== 'base' ? this.stance : null };
   }
+  swingOf() { const it = this.items[this.weaponDef().items[0]]; return !it ? 'fist' : it.swing || SWING[it.id] || SWING[this.weaponDef().items[0]] || 'sword'; }
+  stanceList() { return (this.data.stances[this.weaponDef().wtype] || ['base']); }
+  stanceLocked(id) { return !!STANCE_UNLOCK[id]; }
   weaponDef() { return this.data.weapons[this.weapon]; }
   scores() {
     const sc = Object.fromEntries(ARCH.map((a) => [a, 0]));
@@ -98,29 +122,49 @@ export class Creator {
   refreshLook() { this.gear.useRace(this.raceId()).then(() => this.gear.set(lookOf(this.equipPreview(), this.items, this.appearance()))); }
 
   // ---- sterowanie
-  go(i) { if (i < 0 || i >= TABS.length || i === this.tab) return; if (i > this.tab + 1 && !this.ready(this.tab)) return; this.tab = i; this.cursor = TABS[i] === 'class' ? this.weapon : 0; play('select'); this.draw(); }
+  go(i) { if (i < 0 || i >= TABS.length || i === this.tab) return; if (i > this.tab + 1 && !this.ready(this.tab)) return; this.tab = i; this.cursor = TABS[i] === 'class' ? this.weapon : TABS[i] === 'stance' ? Math.max(0, this.stanceList().indexOf(this.stance)) : 0; play('select'); this.draw(); }
   ready(tab) { return TABS[tab] !== 'soul' || this.answers.length >= 5; }
   turn(d) { this.dir = (this.dir + d + 4) % 4; play('tick'); }
   rows() {
     const k = TABS[this.tab];
     if (k === 'race') return this.races.length;
-    if (k === 'look') return ROWS.length;
+    if (ROWS_BY[k]) return ROWS_BY[k].length;
+    if (k === 'stance') return this.stanceList().length;
     if (k === 'soul') return this.answers.length >= 5 ? 0 : 3;
     if (k === 'class') return this.data.weapons.length;
     return 0;
   }
-  change(d, abs) {   // zmiana wartości w zakładce Wygląd (d = kierunek lub, gdy abs, numer próbki)
-    if (TABS[this.tab] !== 'look') return;
-    const row = ROWS[this.cursor], len = row === 'skin' ? this.skinList().length : STYLE.includes(row) ? this.data.styles[row].length : this.data.palettes[row === 'bcol' ? 'hair' : row].length;
+  rowLen(row) {
+    if (row === 'skin') return this.skinList().length;
+    if (STYLE.includes(row)) return this.data.styles[row].length;
+    if (TEXTROW[row]) return this.data[TEXTROW[row]].length;
+    return this.data.palettes[PAL[row]].length;
+  }
+  change(d, abs) {   // zmiana wartości w zakładkach Wygląd/Strój (d = kierunek lub, gdy abs, numer próbki)
+    const rows = ROWS_BY[TABS[this.tab]];
+    if (!rows) { if (TABS[this.tab] === 'stance') { this.cursor = (this.cursor + d + this.rows()) % this.rows(); this.pickStance(); } return; }
+    const row = rows[this.cursor], len = this.rowLen(row);
     if (row === 'bcol') this.bcolOwn = true;
+    const prev = this.sel[row];
     this.sel[row] = abs ? d : (this.sel[row] + d + len) % len;
     if (row === 'hair' && !this.bcolOwn) this.sel.bcol = this.sel.hair;
+    if (row === 'sex' && this.sel.sex !== prev) {   // kobieta: domyślnie długie włosy i bez brody (można zmienić)
+      const cut = this.data.styles.cut;
+      if (this.data.sexes[this.sel.sex] === 'f') { if (!this.sel.cut) this.sel.cut = Math.max(0, cut.indexOf('R_hs_long')); this.sel.beard = 0; }
+      else if (cut[this.sel.cut] === 'R_hs_long') this.sel.cut = 0;
+    }
     play('tick'); this.refreshLook(); this.draw();
+  }
+  pickStance() {
+    const id = this.stanceList()[this.cursor];
+    if (this.stanceLocked(id)) { play('error'); this.draw(true); return false; }
+    this.stance = id; play('tick'); this.draw(true); return true;
   }
   activate() {
     const k = TABS[this.tab];
     play('select');
     if (k === 'race' || k === 'class') this.next();
+    else if (k === 'stance') { if (this.pickStance()) this.next(); }
     else if (k === 'soul') {
       if (this.answers.length < 5) { this.answers.push(this.cursor); this.cursor = 0; if (this.answers.length >= 5) play('stamp'); this.draw(); }
     } else this.next();
@@ -129,16 +173,20 @@ export class Creator {
     const k = TABS[this.tab];
     if (k === 'name') { if (this.nameOk()) this.finish(); else { play('error'); this.inp?.focus(); } return; }
     if (k === 'race') this.race = this.cursor;
-    if (k === 'class') this.weapon = this.cursor;
+    if (k === 'class') { if (this.weapon !== this.cursor) this.stance = 'base'; this.weapon = this.cursor; }
     if (!this.ready(this.tab)) return;
-    this.tab++; this.cursor = TABS[this.tab] === 'class' ? this.weapon : 0;
+    this.tab++; this.cursor = TABS[this.tab] === 'class' ? this.weapon : TABS[this.tab] === 'stance' ? Math.max(0, this.stanceList().indexOf(this.stance)) : 0;
     if (TABS[this.tab] === 'name') setTimeout(() => this.inp?.focus(), 50);
     play('select'); this.refreshLook(); this.draw();
   }
   nameOk() { const n = this.name.trim(); return n.length >= 2 && n.length <= 16; }
   randomize() {
     const r = () => Math.floor(Math.random() * 1000);
-    this.race = r() % this.races.length; this.sel = { skin: r() % 4, hair: r() % this.data.palettes.hair.length, cut: r() % this.data.styles.cut.length, beard: r() % 3 ? 0 : r() % this.data.styles.beard.length, scar: r() % 3 ? 0 : r() % this.data.styles.scar.length, shirt: r() % this.data.palettes.shirt.length, pants: r() % this.data.palettes.pants.length };
+    const d = this.data, P = d.palettes, S = d.styles, sex = r() % 2;
+    this.race = r() % this.races.length;
+    this.sel = { sex, build: r() % 3 ? 0 : r() % d.builds.length, skin: r() % 4, eyes: r() % 4 ? r() % 5 : r() % P.eyes.length, hair: r() % P.hair.length, cut: r() % S.cut.length, beard: sex || r() % 3 ? 0 : r() % S.beard.length, scar: r() % 3 ? 0 : r() % S.scar.length,
+      paint: r() % 3 ? 0 : r() % S.paint.length, pcol: r() % P.paint.length, acc: r() % 2 ? 0 : r() % S.acc.length, shirt: r() % P.shirt.length, pants: r() % P.pants.length,
+      outfit: r() % S.outfit.length, ocol: r() % P.outfit.length, arms: r() % S.arms.length, belt: r() % S.belt.length };
     this.sel.bcol = this.sel.hair; this.bcolOwn = false;
     play('stamp'); this.refreshLook(); this.draw();
   }
@@ -150,7 +198,7 @@ export class Creator {
     const typing = document.activeElement === this.inp;
     if (typing) {
       if (input.wasPressed('Enter')) this.next();
-      if (input.wasPressed('Escape')) { this.inp.blur(); this.tab = 3; this.cursor = this.weapon; this.draw(); }
+      if (input.wasPressed('Escape')) { this.inp.blur(); this.tab = TABS.indexOf('stance'); this.cursor = Math.max(0, this.stanceList().indexOf(this.stance)); this.draw(); }
       return true;
     }
     const n = this.rows();
@@ -158,7 +206,7 @@ export class Creator {
       if (input.wasPressed('KeyW', 'ArrowUp')) { this.cursor = (this.cursor + n - 1) % n; this.mark(); play('tick'); this.previewCursor(); }
       if (input.wasPressed('KeyS', 'ArrowDown')) { this.cursor = (this.cursor + 1) % n; this.mark(); play('tick'); this.previewCursor(); }
     }
-    if (TABS[this.tab] === 'look') {
+    if (ROWS_BY[TABS[this.tab]]) {
       if (input.wasPressed('KeyA', 'ArrowLeft')) this.change(-1);
       if (input.wasPressed('KeyD', 'ArrowRight')) this.change(1);
     } else {
@@ -169,16 +217,17 @@ export class Creator {
     if (input.wasPressed('KeyQ')) this.go(this.tab - 1);
     if (input.wasPressed('KeyZ')) this.go(this.tab + 1);
     for (let i = 0; i < Math.min(9, n); i++) if (input.wasPressed(`Digit${i + 1}`)) { this.cursor = i; this.activate(); }
-    if (input.wasPressed('KeyE', 'Enter', 'Space')) { if (TABS[this.tab] === 'soul' && this.answers.length >= 5) this.next(); else if (TABS[this.tab] === 'look') this.next(); else this.activate(); }
+    if (input.wasPressed('KeyE', 'Enter', 'Space')) { if (TABS[this.tab] === 'soul' && this.answers.length >= 5) this.next(); else if (ROWS_BY[TABS[this.tab]]) this.next(); else this.activate(); }
     if (input.wasPressed('Escape')) {
       if (TABS[this.tab] === 'soul' && this.answers.length) { this.answers.pop(); this.draw(); }
-      else if (this.tab > 0) { this.tab--; this.cursor = TABS[this.tab] === 'class' ? this.weapon : 0; this.draw(); }
+      else if (this.tab > 0) { this.tab--; this.cursor = TABS[this.tab] === 'class' ? this.weapon : TABS[this.tab] === 'stance' ? Math.max(0, this.stanceList().indexOf(this.stance)) : 0; this.draw(); }
     }
     return true;
   }
   previewCursor() {   // najechanie na broń/rasę pokazuje podgląd od razu
     const k = TABS[this.tab];
-    if (k === 'class') { this.weapon = this.cursor; this.refreshLook(); this.draw(true); }
+    if (k === 'class') { this.weapon = this.cursor; this.stance = 'base'; this.refreshLook(); this.draw(true); }
+    if (k === 'stance') { const id = this.stanceList()[this.cursor]; if (!this.stanceLocked(id)) this.stance = id; this.draw(true); }
     if (k === 'race') { this.race = this.cursor; this.sel.skin = 0; this.sel.hair = this.data.races[this.raceId()].hair ?? this.sel.hair; if (!this.bcolOwn) this.sel.bcol = this.sel.hair; this.sel.beard = this.data.races[this.raceId()].beard ?? 0; this.refreshLook(); this.draw(true); }
   }
 
@@ -198,9 +247,20 @@ export class Creator {
   }
 
   // ---- rysowanie
-  paint() {
-    const sheet = this.hero.anims[DIRS[this.dir]].idle, f = sheet[Math.floor(this.t * 1.6) % sheet.length];
-    const cx = this.canvas.getContext('2d'); cx.clearRect(0, 0, 24, 40); cx.drawImage(f, 0, 0);
+  paint() {   // podgląd: od zakładki Postawa bohater stoi w wybranej postawie z bronią (jak w grze, combat_fx.compose)
+    const dir = DIRS[this.dir], i = Math.floor(this.t * 1.6);
+    const cx = this.canvas.getContext('2d');
+    const showSt = TABS.indexOf('stance') <= this.tab && this.stance !== 'base' && this.hero.stance && this.hero.stance[dir] && this.hero.stance[dir][this.stance];
+    const want = showSt ? 60 : 24, wantH = showSt ? 60 : 40;   // z bronią: kadr 60x60, stopy w (30, 52)
+    if (this.canvas.width !== want) { this.canvas.width = want; this.canvas.height = wantH; this.canvas.classList.toggle('wide', !!showSt); }
+    cx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    if (showSt) {
+      const S = this.hero.stance[dir][this.stance], fr = S.idle[i % S.idle.length];
+      cx.drawImage(compose(fr.img, { foot: this.hero.foot, facing: dir, hand: fr.hand, hold: { kind: this.swingOf(), ang: S.ang, behind: S.behind } }), 30 - MARGIN - this.hero.foot.x, 52 - MARGIN - this.hero.foot.y);
+      return;
+    }
+    const sheet = this.hero.anims[dir].idle, f = sheet[i % sheet.length];
+    cx.drawImage(f, 0, 0);
   }
   mark() {
     this.left.querySelectorAll('[data-i]').forEach((li) => li.classList.toggle('sel', +li.dataset.i === this.cursor));
@@ -219,12 +279,26 @@ export class Creator {
       L.append(h('div', 'cr-h2', t('creator.lore')), h('p', 'cr-p', t(`race.${this.races[this.cursor]}.lore`)));
       const r = this.races[this.cursor], rd = d.races[r];
       R.append(h('div', 'cr-h', t('race.' + r)), h('p', 'cr-p', t(`race.${r}.desc`)), h('div', 'cr-sub', t(rd.skill)), h('div', 'cr-h2', t('creator.bonus')), this.mods(rd.mods), this.statBlock());
-    } else if (k === 'look') {
-      L.appendChild(h('div', 'cr-h', t('creator.tab.look')));
-      ROWS.forEach((row, i) => {
-        const e = li('', i); e.append(h('span', 'cr-lab', t('creator.' + row)), ...this.swatches(row, i)); L.appendChild(e);
+    } else if (ROWS_BY[k]) {
+      L.appendChild(h('div', 'cr-h', t('creator.tab.' + k)));
+      const GROUP = { sex: 'creator.g.body', hair: 'creator.g.hair', scar: 'creator.g.face', shirt: 'creator.g.clothes', outfit: 'creator.g.cover' };
+      ROWS_BY[k].forEach((row, i) => {
+        if (GROUP[row]) L.appendChild(h('div', 'cr-h2 cr-grp', t(GROUP[row])));
+        const e = li('', i, 'cr-row'); e.append(h('span', 'cr-lab', t('creator.' + row)), ...this.swatches(row, i)); L.appendChild(e);
       });
-      R.append(h('div', 'cr-h', t('creator.tab.look')), h('p', 'cr-p', t('creator.rand')), h('p', 'cr-p cr-dim', '◀ ▶ A/D'), this.statBlock());
+      R.append(h('div', 'cr-h', t('creator.tab.' + k)), h('p', 'cr-p', t(k === 'outfit' ? 'creator.outfitnote' : 'creator.rand')), h('p', 'cr-p cr-dim', '◀ ▶ A/D'), this.statBlock());
+    } else if (k === 'stance') {
+      L.appendChild(h('div', 'cr-h', t('creator.tab.stance')));
+      L.appendChild(h('p', 'cr-p cr-dim', t('creator.stancenote')));
+      const wt = this.weaponDef().wtype;
+      this.stanceList().forEach((id, i) => {
+        const lock = this.stanceLocked(id), nm = id === 'base' ? t('stance.base.' + (d.poses[wt] || 'guard')) : t('stance.' + id);
+        L.appendChild(li(`${i + 1}. ${nm}${lock ? ' ' + t('stance.locked') : ''}`, i, `${id === this.stance ? 'cur' : ''}${lock ? ' cr-lock' : ''}`));
+      });
+      const id = this.stanceList()[this.cursor] || 'base', lock = this.stanceLocked(id);
+      R.append(h('div', 'cr-h', id === 'base' ? t('stance.base.' + (d.poses[wt] || 'guard')) : t('stance.' + id)), h('p', 'cr-p', t(id === 'base' ? 'stance.base.desc' : `stance.${id}.desc`)));
+      if (lock) R.appendChild(h('div', 'cr-sub', `${t('stance.unlock')}: ${t('feat.' + STANCE_UNLOCK[id])}`));
+      R.append(h('p', 'cr-p cr-dim', t('creator.stancelater')), this.statBlock());
     } else if (k === 'soul') {
       L.appendChild(h('div', 'cr-h', t('creator.scene', { n: Math.min(this.answers.length + 1, 5) })));
       if (this.answers.length < 5) {
@@ -268,18 +342,23 @@ export class Creator {
     return ensureChar(flags);
   }
   statBlock() {
-    const showPref = ['class', 'name'].includes(TABS[this.tab]);
+    const showPref = ['class', 'stance', 'name'].includes(TABS[this.tab]);
     const box = h('div', 'cr-stats'), c = this.statChar(), w = this.weaponDef(), cd = this.data.classes[w.cls], rd = this.data.races[this.raceId()];
     box.appendChild(h('div', 'cr-h2', t('creator.sheet')));
     const d = derived(c), d0 = derived({ ...c, pref: null });
     for (const a of ATTRS) {
       const r = rd.mods[a] || 0, p = cd.mods[a] || 0, row = h('div', 'cr-st');
-      row.append(h('span', 'cr-sk', t('attr.' + a)), h('b', 'cr-sv', String(c.attrs[a])));
+      const ic = h('span', 'cr-ic'); ic.appendChild(icon(`attr_${a}`, 2));
+      const pips = h('span', 'cr-pips'), base = BASE_ATTR + Math.min(0, r);
+      for (let k = 0; k < 10; k++) pips.appendChild(h('i', k < base ? 'b' : k < c.attrs[a] ? 'r' : (showPref && k < c.attrs[a] + p) ? 'p' : ''));
+      row.append(ic, h('span', 'cr-sk', t('attr.' + a)), pips, h('b', 'cr-sv', String(c.attrs[a])));
       if (r) row.appendChild(h('span', `cr-mod ${r > 0 ? 'up' : 'dn'}`, `${r > 0 ? '+' : ''}${r}`));
       if (p && showPref) row.appendChild(h('span', 'cr-mod pref', `${t('creator.prefbonus')}: +${p}`));
       box.appendChild(row);
     }
-    const hp = h('div', 'cr-st cr-dim'); hp.textContent = `${t('creator.hp')} ${d0.hp} · ${t('creator.mana')} ${d0.mana} · ${t('creator.sta')} ${d0.stamina} · ${t('creator.carry')} ${d0.carry}`; box.appendChild(hp);
+    const hp = h('div', 'cr-st cr-dim cr-ders');
+    [['hp', d0.hp], ['mana', d0.mana], ['sta', d0.stamina], ['carry', d0.carry]].forEach(([k, v], i) => { const e = h('span', 'cr-der cr-der-' + k); e.append(h('em', null, t('creator.' + k)), h('b', null, ' ' + v)); if (i) hp.append(h('span', 'cr-dot', ' · ')); hp.appendChild(e); });
+    box.appendChild(hp);
     return box;
   }
   mods(m) {
@@ -291,8 +370,13 @@ export class Creator {
   }
   swatches(row, i) {
     const p = this.data.palettes;
-    if (STYLE.includes(row)) { const b = h('b', 'cr-opt', `◀ ${t(`style.${row}.${this.sel[row]}`)} ▶`); b.dataset.sw = (this.sel[row] + 1) % this.data.styles[row].length; return [b]; }
-    const list = row === 'skin' ? this.skinList().map((s) => rgb(s.ramp[2])) : (row === 'hair' || row === 'bcol') ? p.hair.map((s) => rgb(s.ramp[2]))
+    if (STYLE.includes(row) || TEXTROW[row]) {
+      const lab = TEXTROW[row] ? t(`creator.${row}.${this.data[TEXTROW[row]][this.sel[row]] || 'normal'}`) : t(`style.${row}.${this.sel[row]}`);
+      const b = h('b', 'cr-opt', `◀ ${lab} ▶`); b.dataset.sw = (this.sel[row] + 1) % this.rowLen(row); return [b];
+    }
+    const pal = PAL[row];
+    const list = row === 'skin' ? this.skinList().map((s) => rgb(s.ramp[2])) : (pal === 'hair' || pal === 'paint' || pal === 'outfit') ? p[pal].map((s) => rgb(s.ramp[2]))
+      : pal === 'eyes' ? p.eyes.map((s) => rgb(s.ramp[1]))
       : p[row].map((id) => rgb((this.gear.meta?.ramps?.[id] || [[120, 120, 120], [120, 120, 120], [120, 120, 120]])[2]));
     return list.map((c, j) => { const s = h('i', `cr-sw${j === this.sel[row] ? ' on' : ''}`); s.style.background = c; s.dataset.sw = j; return s; });
   }
