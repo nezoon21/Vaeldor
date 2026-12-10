@@ -15,11 +15,11 @@ export const SLOT_COUNT = 5;
 const SV = new URLSearchParams(location.search).get('sloty') === '1' ? 1 : 2;
 const SLOT_DARK = SV === 2;
 document.body.classList.add(`sv${SV}`);
-// Układ HUD: ?uklad=2 (portret w lewym górnym rogu, łuki życia pod bohaterem, kompas w prawym górnym), domyślnie stary.
+// Układ HUD: domyślnie 2 (karta gracza w lewym górnym rogu, kompas w prawym górnym), ?uklad=1 to stary układ.
 // Wybór zapamiętuje się w localStorage (vaeldor.layout); ?uklad=1 wraca do starego.
 const LQ = new URLSearchParams(location.search).get('uklad');
 if (LQ === '1' || LQ === '2') localStorage.setItem('vaeldor.layout', LQ);
-export const LAYOUT = (LQ || localStorage.getItem('vaeldor.layout')) === '2' ? 2 : 1;
+export const LAYOUT = (LQ || localStorage.getItem('vaeldor.layout')) === '1' ? 1 : 2;   // domyślnie nowy układ (10.12.2026), stary: ?uklad=1
 document.body.classList.add(`lay${LAYOUT}`);
 const DIR_VEC = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 
