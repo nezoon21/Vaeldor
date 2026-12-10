@@ -3,6 +3,19 @@
 Ostatnia aktualizacja: 9.12.2026 (kreator postaci) (walka 2: rytm, wrogowie z charakterem, umiejętności)
 
 ## Zrobione
+
+- Prototyp 2.5D / HD-2D (10.12.2026), OSOBNO od gry: prototypes/25d/ (index.html + main.js, Three.js
+  0.170 z CDN, nic nie instalowane, kod gry nietknięty). Uruchom: serwer w folderze gry, potem
+  /prototypes/25d/index.html. Prawdziwe 3D: ziemia z kafelków mapy hollowmere, budynki jako bryły
+  (fasada wycięta ze sprite'a, boki i szczyty z pasa ściany, dach dwuspadowy z próbki dachówki,
+  komin, okap, gąsior), okna świecą z wersji *_night. Postacie i rekwizyty = billboardy ze
+  sprite'ów gry (lekko odchylone). Słońce z cieniami, latarnie jako światła punktowe z migotaniem,
+  dym z kominów, mgła. Render w 1/3 rozdzielczości + powiększenie bez wygładzania, potem
+  głębia ostrości, poświata, winieta. Dachy zasłaniające bohatera przezroczystnieją.
+  Klawisze: WASD, Shift, Q/E obrót, kółko zoom, N noc, P efekty, 1/2/3 piksel. Zrzuty: prototypes/25d/zrzuty/.
+  Do decyzji Anthony'ego: czy iść w tę stronę. Znane braki: brak wnętrz, NPC stoją, tawerna bez
+  szczytu frontowego, dachy budynków z przodu bywają duże w kadrze.
+
 - Etap „Hollowmere”: grafika z tools/art w grze, bohater 24x40 (tools/art/hero.py), mapa
   data/maps/hollowmere.json, teksty data/i18n/pl.json i en.json, noc wariant C, walidator.
 - Wnętrze tawerny, krok 1: grafika w tools/art/interior.py (podłoga, mury, tylna ściana z oknami,
@@ -720,3 +733,15 @@ Zgłoszenie: gra laguje przy śniegu. Pomiar w przeglądarce wbudowanej (pane be
 - Anthony: dopracować jeden element do końca. Panel lewy górny: medalion z portretem (żelazna obręcz z nitami i rytami, złota faza, wnęka z tłem Zasłony Próżni), nad nim złamana korona (Noc Dwóch Koron, pęknięcie przez środek), romb poziomu pod spodem; trzy paski wychodzą ze złotych kołnierzy jak ostrza z pochwy: HP (najdłuższy, złota górna faza, ćwiartki z ćwiekami, grot z rubinem, bursztynowy pas świeżej rany, liczby na tabliczce), kondycja (10 segmentów, zieleń), mana (gładki błękit). Imię i klasa tekstem HTML (Grenze).
 - 1 piksel HUD = 1 piksel sceny (makieta w 2x na 1280x720). Czysty pixel art z generatora tools/hud_mockup/panel6.py (python3 panel6.py -> out/), scena: tools/hud_mockup/v6.html (?img=panel6_low.png, ?bg=t), Chrome headless.
 - Pliki: concept/hud/panel6_scena.png, concept/hud/panel6_przed_po.png (przed v5 D, po: miasto, mało HP, tawerna). Odrzucone przez Anthony’ego (10.12): obecny HUD w grze jest lepszy. Nie wdrażać.
+
+### Pakiet głębi 2D (10.12.2026), za przełącznikiem `?glebia=1`, domyślnie WYŁĄCZONY. Kopie sprzed: backup/przed_glebia/
+- Moduł src/engine/depth.js + haki w renderer.js (tylko na zewnątrz). Litery wybierają części: s bryły budynków (boczna ściana i grubość dachu; kierunek zależy od położenia na ekranie, więc przy ruchu kamery budynki „obracają się” jak w perspektywie; bok cienisty chłodny, słoneczny ciepły, kolor brany 4 px w głąb sprite'a), a AO (plamy kontaktowe pod stopami, pas okluzji przed ścianą, ściemnienie dołu ścian), n mapy normalnych z pikseli (odległość od krawędzi + jasność; słońce wg godziny, latarnie oświetlają bok zwrócony do nich), m mgła warstwowa (tylna przy ziemi + przednia z paralaksą x1,45), t tilt-shift (rozmycie dali u góry i pierwszego planu), b bloom okien i płomieni nocą. Np. `?glebia=sa`.
+- Koszt: render ok. 6,3 ms/klatkę zamiast 3,5 (headless). Zrzuty: concept/glebia/glebia_przed_po_{14,19,22}.png, glebia_ruch_kamery.png; skrypt tools/persp/glebia.py.
+- Ograniczenia: bryły to wyciągnięcie sprite'a (komin i dach dublują się na krawędzi), drzewa bez brył, wysokości terenu/schodki NIE zrobione (wymagają zmian mapy i kolizji). Czeka na wybór Anthony'ego vs prototyp 2.5D z drugiego wątku.
+
+### HUD krok 1: układ (10.12.2026), przełącznik `?uklad=2` (zapamiętywany w localStorage `vaeldor.layout`; `?uklad=1` wraca do starego), porównanie: concept/hud/uklad2_przed_po.png, zbliżenie łuków: concept/hud/uklad2_luki_zoom.png, kopie sprzed: backup/przed_uklad2/
+- Anthony: obecny HUD zostaje jako baza, poprawki po kolei (1 układ, 2 detal, 3 animacje), każdy krok do akceptacji. Krok 1 czeka na ocenę; domyślnie gra ma nadal stary układ.
+- Układ 2: panel gracza w lewym górnym rogu, panel świata (kompas, miejsce, czas) lustrzanie w prawym górnym (zwija się do kompasu przy krawędzi), sloty na środku na dole, sakiewka w prawym dolnym; wszędzie margines 16 px (`--edge`). Serce z łukami ukryte.
+- Łuki życia pod bohaterem: src/ui/vitarcs.js (kanwa 50x22 w skali sceny, 3 równoległe łuki HP/kondycja/mana, złote końce, jasny pas świeżej rany na HP, miganie poniżej 25%). Widoczne tylko w akcji: zmiana HP lub many (3 s), wydatek kondycji (2 s) i regeneracja do pełna, oraz zawsze przy niskiej wartości lub zmęczeniu; gasną krokowo. Pozycja ze stóp bohatera: status.anchor() wywoływane w main.js obok hintAt.
+- Pliki: style.css (sekcja „Układ HUD 2” na końcu), status.js (LAYOUT, VitArcs, anchor), main.js (1 linijka). main.js i style.css mają też niezacommitowane zmiany innych wątków, więc commituję tylko vitarcs.js, status.js i obrazki.
+- Test headless (tools/persp/serve.py + Playwright): 0 błędów w konsoli, marginesy zmierzone (wszystkie 16 px).

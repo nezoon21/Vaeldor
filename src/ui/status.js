@@ -6,6 +6,7 @@ import { icon } from './icons.js';
 import { maxima } from '../world/vitals.js';
 import { xpToNext } from '../world/character.js';
 import { Orb } from './orb.js';
+import { VitArcs } from './vitarcs.js';
 import { attachFrame, medal, compass, RIM, slotNiche, slotMedal, slotBelt } from './hudart.js';
 
 export const SLOT_COUNT = 5;
@@ -13,6 +14,12 @@ export const SLOT_COUNT = 5;
 const SV = new URLSearchParams(location.search).get('sloty') === '1' ? 1 : 2;
 const SLOT_DARK = SV === 2;
 document.body.classList.add(`sv${SV}`);
+// Układ HUD: ?uklad=2 (portret w lewym górnym rogu, łuki życia pod bohaterem, kompas w prawym górnym), domyślnie stary.
+// Wybór zapamiętuje się w localStorage (vaeldor.layout); ?uklad=1 wraca do starego.
+const LQ = new URLSearchParams(location.search).get('uklad');
+if (LQ === '1' || LQ === '2') localStorage.setItem('vaeldor.layout', LQ);
+export const LAYOUT = (LQ || localStorage.getItem('vaeldor.layout')) === '2' ? 2 : 1;
+document.body.classList.add(`lay${LAYOUT}`);
 const DIR_VEC = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 
 // Kompas (hudart.js): jasna tarcza, igła wskazuje kierunek patrzenia. Rysunki 4 kierunków robimy raz.
@@ -39,10 +46,12 @@ export class Status {
     this.medalEl = $('st-medal');
     this.clsEl = $('st-cls');
     this.orb = new Orb(document.getElementById('orb'));
+    this.arcs = LAYOUT === 2 ? new VitArcs(this.el.root) : null;
+    this.feet = null; this.feetScale = 3;
     // Dolna krawędź: pasek szybkich slotów stoi na środku, ale nigdy nie nachodzi na panel gracza ani sakiewkę (każda rozdzielczość)
     const layoutBottom = () => {
       const vit = document.getElementById('vitals'), hb = document.getElementById('hotbar'), pu = document.getElementById('purse');
-      const hbW = hb.offsetWidth, vitR = vit.getBoundingClientRect().right + 14, puL = pu.getBoundingClientRect().left - 14, W = window.innerWidth;
+      const hbW = hb.offsetWidth, vitR = LAYOUT === 2 ? 16 : vit.getBoundingClientRect().right + 14, puL = pu.getBoundingClientRect().left - 14, W = window.innerWidth;
       const lo = vitR + hbW / 2, hi = puL - hbW / 2;
       hb.style.left = `${Math.round(hi < lo ? lo : Math.min(Math.max(W / 2, lo), hi))}px`;
     };
@@ -74,6 +83,8 @@ export class Status {
   }
 
   refresh() { this.cache = {}; }
+  // Stopy bohatera na ekranie (px CSS) i skala piksela świata: łuki życia rysują się pod nimi
+  anchor(at, scale) { this.feet = at; this.feetScale = scale; }
   setVisible(on) { this.el.root.classList.toggle('dim', !on); }
 
   update(flags, dt, facing, time) {
@@ -98,7 +109,8 @@ export class Status {
       n.box.classList.toggle('low', low); anyLow = anyLow || low;
     }
     this.alert.classList.toggle('alert', anyLow);
-    this.orb.draw(dt, v.hp / m.hp, v.mana / m.mana, v.sta / m.sta, !!v.tired);
+    if (this.arcs) this.arcs.update(dt, { hp: v.hp / m.hp, sta: v.sta / m.sta, mana: v.mana / m.mana }, !!v.tired, this.feet, this.feetScale);
+    else this.orb.draw(dt, v.hp / m.hp, v.mana / m.mana, v.sta / m.sta, !!v.tired);
     this.el.root.classList.toggle('tired', !!v.tired);
     if (this.cache.facing !== facing) { this.cache.facing = facing; drawCompass(this.el.compass, facing); }
     const night = time.darkness() > 0.5;
