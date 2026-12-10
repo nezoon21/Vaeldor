@@ -4,6 +4,16 @@ Ostatnia aktualizacja: 9.12.2026 (kreator postaci) (walka 2: rytm, wrogowie z ch
 
 ## Zrobione
 
+- Przenosiny na 2.5D, etap 1 (10.12.2026), plan: docs/plan_25d.md (decyzje: obrót kamery ±35°,
+  po przenosinach tylko 2.5D). Three.js 0.170 lokalnie w vendor/three.module.js (src/r3d/three.js).
+  Renderer 3D: src/r3d/renderer3d.js, ten sam interfejs co engine/renderer.js; bryły budynków:
+  data/buildings3d.json. Włączanie: index.html?r=3d (bez parametru gra rysuje się jak dotąd).
+  Działa: świat zewnętrzny, bohater/NPC/obiekty jako billboardy, pora dnia, latarnie (8 najbliższych),
+  przezroczyste bryły nad bohaterem, efekty ekranowe na warstwie #game. Obrót kamery: , i . (/ = powrót).
+  Jeszcze nie: underlay/effects (efekty ziemi i walki), wnętrza z bryłami, dym, sterowanie względem
+  obróconej kamery, pozycje dymków. Zrzut: docs/zrzuty_25d/etap1_gra_dzien_noc.jpg.
+
+
 - Prototyp 2.5D / HD-2D (10.12.2026), OSOBNO od gry: prototypes/25d/ (index.html + main.js, Three.js
   0.170 z CDN, nic nie instalowane, kod gry nietknięty). Uruchom: serwer w folderze gry, potem
   /prototypes/25d/index.html. Prawdziwe 3D: ziemia z kafelków mapy hollowmere, budynki jako bryły
@@ -747,3 +757,4 @@ Zgłoszenie: gra laguje przy śniegu. Pomiar w przeglądarce wbudowanej (pane be
 - Test headless (tools/persp/serve.py + Playwright): 0 błędów w konsoli, marginesy zmierzone (wszystkie 16 px).
 - Karta gracza w układzie 2 (10.12.2026, wybory Anthony'ego: twarz wycięta na żywo, pergamin „B”, kondycja pod kartą), porównanie: concept/hud/karta_gracza_przed_po.png, zrzut: concept/hud/karta_gracza_w_grze.png. src/ui/herocard.js: HeroFace (klatka idle w dół z player.hero.anims, przycięta do koła 25x25 w pierścieniu koloru klasy, czerwony błysk przy ranie; czyta window.vaeldor.player), calmFrame (gładki pergamin, ta sama listwa). „Nie wybrano” ukryte do wyboru klasy, pusty pasek PD ma jasne tło. Kondycja: pasek #st-sta pod kartą (segmenty, pomarańczowy przy zmęczeniu, miga < 25%); łuk kondycji usunięty spod bohatera (zostały HP i mana).
 - Paski pod kartą (10.12.2026, Anthony: bez przerw w zielonym, HP/kondycja/mana pod kartą), porównanie: concept/hud/karta_paski_spokoj_akcja.png. Łuki pod bohaterem wyłączone (vitarcs.js zostaje nieużywany). Pod kartą: szuflada #st-drawer z HP i maną (wysuwa się krokowo na 3 s po zmianie HP/many i zostaje przy < 25%) oraz stały pasek kondycji. Paski .sbar: gładkie cieniowanie walca, jasna górna krawędź i czoło, ślad rany na HP liczony w status.js (lagHp), pomarańczowa kondycja przy zmęczeniu.
+- Paski v2 (10.12.2026, Anthony: lepsze cieniowanie i animacje), porównanie: concept/hud/paski_v2_przed_po.png, animacja: concept/hud/karta_paski_animacja.gif. herocard.js PixBar: kanwa w skali --px, obrys, złote okucia z nitem, rampa 4 tonów, połysk w górnym wierszu, jasne czoło z cieniem za nim. Animacje: rana = biały błysk utraconej części + drgnięcie paska + jasny ślad cofający się po 0,45 s; przyrost (leczenie) = ukośny blask przebiega po pasku; mana mieni się co ~3 s; poniżej 25% podwójne „bicie serca”; kondycja pomarańczowa przy zmęczeniu. Szuflada HP/many otwiera się tylko na ranę/czar/leczenie (nie na powolną regenerację), liczby w karcie tylko po najechaniu.

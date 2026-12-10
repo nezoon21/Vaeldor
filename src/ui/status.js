@@ -6,7 +6,7 @@ import { icon } from './icons.js';
 import { maxima } from '../world/vitals.js';
 import { xpToNext } from '../world/character.js';
 import { Orb } from './orb.js';
-import { calmFrame, HeroFace } from './herocard.js';
+import { calmFrame, HeroFace, PixBar } from './herocard.js';
 import { attachFrame, medal, compass, RIM, slotNiche, slotMedal, slotBelt } from './hudart.js';
 
 export const SLOT_COUNT = 5;
@@ -48,11 +48,11 @@ export class Status {
       const fc = document.createElement('canvas'); fc.id = 'st-face'; $('vplaque').appendChild(fc);
       this.face = new HeroFace(fc);
       // pod kartą: szuflada z HP i maną (wysuwa się tylko w akcji) i stały pasek kondycji
-      const bar = (k) => `<div class="sbar ${k}" id="sb-${k}"><s></s><i></i></div>`;
+      const bar = (k) => `<div class="sbar ${k}" id="sb-${k}"></div>`;
       const dr = document.createElement('div'); dr.id = 'st-drawer'; dr.innerHTML = bar('hp') + bar('mana'); $('vitals').appendChild(dr);
       const sb = document.createElement('div'); sb.innerHTML = bar('sta'); $('vitals').appendChild(sb.firstChild);
       this.drawer = dr; this.sb = {};
-      for (const k of ['hp', 'mana', 'sta']) { const el = $(`sb-${k}`); this.sb[k] = { el, fill: el.querySelector('i'), lag: el.querySelector('s') }; }
+      for (const k of ['hp', 'mana', 'sta']) { const el = $(`sb-${k}`); this.sb[k] = { el, bar: new PixBar(el, k) }; }
       this.act = { hp: 0, mana: 0 }; this.prevF = null;
     }
     this.medalEl = $('st-medal');
@@ -129,18 +129,9 @@ export class Status {
       this.face.draw(dt, pl, this.rimKey, hurt);
       const f = { hp: v.hp / m.hp, mana: v.mana / m.mana, sta: v.sta / m.sta };
       const p = this.prevF || f;
-      for (const k of ['hp', 'mana']) { if (Math.abs(f[k] - p[k]) > 1e-4) this.act[k] = 3; this.act[k] = Math.max(0, this.act[k] - dt); }
+      for (const k of ['hp', 'mana']) { if (f[k] < p[k] - 1e-3 || f[k] > p[k] + 0.02) this.act[k] = 3; this.act[k] = Math.max(0, this.act[k] - dt); }   // rana/czar albo leczenie, nie powolna regeneracja
       this.prevF = f;
-      for (const k of ['hp', 'mana', 'sta']) {
-        const pct = Math.max(0, Math.min(100, Math.round(f[k] * 1000) / 10)), b = this.sb[k];
-        if (this.cache['sb' + k] !== pct) { this.cache['sb' + k] = pct; b.fill.style.width = `${pct}%`; }
-        b.el.classList.toggle('low', f[k] < 0.25);
-      }
-      // ślad świeżej rany: jasny pas cofa się za zdrowiem po krótkiej chwili
-      if (this.lagHp === undefined) { this.lagHp = f.hp; this.lagHold = 0; }
-      if (f.hp < this.lagHp) { this.lagHold += dt; if (this.lagHold > 0.45) this.lagHp = Math.max(f.hp, this.lagHp - dt * 0.4); } else { this.lagHp = f.hp; this.lagHold = 0; }
-      this.sb.hp.lag.style.width = `${Math.round(this.lagHp * 1000) / 10}%`;
-      this.sb.sta.el.classList.toggle('tired', !!v.tired);
+      for (const k of ['hp', 'mana', 'sta']) this.sb[k].bar.update(dt, Math.max(0, Math.min(1, f[k])), { tired: k === 'sta' && !!v.tired, low: f[k] < 0.25 });
       const open = this.act.hp > 0 || this.act.mana > 0 || f.hp < 0.25 || f.mana < 0.25;
       this.drawer.classList.toggle('open', open);
     }

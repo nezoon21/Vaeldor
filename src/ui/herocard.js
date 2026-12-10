@@ -108,3 +108,82 @@ export class HeroFace {
     return top;
   }
 }
+
+// ---------- Paski pod kartą jako pixel art (kanwa w skali --px): obrys, złote okucia na końcach, rampa 4 tonów,
+// połysk w górnym wierszu, jasne czoło (menisk) z cieniem za nim, ślad rany, przebiegający blask, bicie przy niskiej wartości.
+const RAMPS = {
+  hp:    ['#ffb49c', '#f0604c', '#c42c2a', '#7c1420', '#4a0a14'],
+  mana:  ['#c8e6ff', '#6eaef2', '#3474d0', '#1c3e8e', '#101e52'],
+  sta:   ['#e4fab0', '#9cd864', '#5ea23a', '#30601e', '#1a3612'],
+  tired: ['#fff0b8', '#f8c060', '#d08a28', '#8a5414', '#4a2c0a'],
+};
+const LAG = ['#fff4d8', '#f0d8a4', '#d8b878', '#a8865a'];
+const TRACK = ['#0c0605', '#1e120c', '#24160e', '#2c1c12'];
+const INK = '#1a0e08', CAP = ['#fff0a0', '#e0a838', '#a8701c', '#5a3410'];
+
+export class PixBar {
+  constructor(host, kind) {
+    this.host = host; this.kind = kind;
+    this.cv = document.createElement('canvas'); host.appendChild(this.cv);
+    this.g = this.cv.getContext('2d');
+    this.v = 1; this.lag = 1; this.hold = 0; this.flash = 0; this.shake = 0; this.sweep = -1; this.t = Math.random() * 3; this.w = 0;
+  }
+  px() { return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--px')) || 3; }
+
+  update(dt, v, opts = {}) {
+    this.t += dt;
+    const prev = this.v;
+    if (v < prev - 0.002) { this.flash = 0.12; this.shake = 0.22; this.flashFrom = prev; }
+    if (v > prev + 0.01 && this.sweep < 0) this.sweep = 0;             // przyrost (leczenie, regeneracja skokowa): blask przebiega po pasku
+    if (this.kind === 'mana' && this.sweep < 0 && (this.t % 3.2) < dt) this.sweep = 0;   // mana mieni się sama co kilka sekund
+    this.v = v;
+    if (v < this.lag) { this.hold += dt; if (this.hold > 0.45) this.lag = Math.max(v, this.lag - dt * 0.45); } else { this.lag = v; this.hold = 0; }
+    this.flash = Math.max(0, this.flash - dt); this.shake = Math.max(0, this.shake - dt);
+    if (this.sweep >= 0) { this.sweep += dt / 0.6; if (this.sweep > 1.25) this.sweep = -1; }
+    this.host.style.transform = this.shake > 0 ? `translateX(${Math.round(Math.sin(this.t * 90) * 1) * this.px()}px)` : '';
+    this.draw(opts);
+  }
+
+  draw({ tired = false, low = false }) {
+    const s = this.px(), W = Math.max(12, Math.round(this.host.offsetWidth / s)), H = 6;
+    if (this.cv.width !== W) { this.cv.width = W; this.cv.height = H; }
+    const g = this.g, P = (x, y, c) => { g.fillStyle = c; g.fillRect(x, y, 1, 1); };
+    const R = RAMPS[this.kind === 'sta' && tired ? 'tired' : this.kind];
+    g.clearRect(0, 0, W, H);
+    g.fillStyle = INK; g.fillRect(1, 0, W - 2, H); g.fillRect(0, 1, 1, H - 2); g.fillRect(W - 1, 1, 1, H - 2);
+    const x0 = 3, x1 = W - 4, n = x1 - x0 + 1;            // wnętrze między okuciami
+    const fe = x0 + Math.round(n * this.v) - 1, le = x0 + Math.round(n * this.lag) - 1;
+    const fl = this.flash > 0 ? x0 + Math.round(n * this.flashFrom) - 1 : -1;
+    // bicie serca przy niskiej wartości: dwa uderzenia co 1.1 s
+    const ph = this.t % 1.1, beat = low && (ph < 0.08 || (ph > 0.18 && ph < 0.26));
+    for (let x = x0; x <= x1; x++) {
+      for (let y = 1; y <= 4; y++) {
+        let c;
+        if (x <= fe) {
+          c = R[y - 1 + (y >= 3 ? 1 : 0)];                  // wiersze: światło, jasny, (pominięty środek dla kontrastu) ciemny, cień
+          if (y === 2) c = R[1];
+          if (y === 3) c = R[2];
+          if (y === 4) c = R[3];
+          if (y === 1) c = ((x - x0) > n * 0.06 && (x - x0) < Math.max(4, (fe - x0) * 0.5)) ? R[0] : R[1];   // połysk na górze
+          if (beat && y <= 2) c = R[0];
+          if (x === fe && fe < x1) c = y <= 2 ? R[0] : R[1];          // jasne czoło
+        } else if (x <= fl) c = y <= 2 ? '#ffffff' : '#ffe8e0';
+        else if (this.kind === 'hp' && x <= le) c = LAG[y - 1];
+        else c = TRACK[y - 1];
+        if (x === fe + 1 && x <= x1 && x > le) c = TRACK[0];           // cień tuż za czołem
+        P(x, y, c);
+      }
+    }
+    // przebiegający blask: ukośny pas 2 px po wypełnionej części
+    if (this.sweep >= 0) {
+      const sx = x0 + Math.round((fe - x0 + 6) * this.sweep) - 3;
+      for (let y = 1; y <= 4; y++) for (const dx of [0, 1]) {
+        const x = sx + dx - y; if (x >= x0 && x <= fe) P(x, y, dx ? R[0] : '#ffffff');
+      }
+    }
+    // złote okucia na końcach (2 px), z nitem
+    for (const cx of [1, W - 3]) {
+      for (let y = 1; y <= 4; y++) { P(cx, y, y === 1 ? CAP[0] : y === 4 ? CAP[3] : CAP[1]); P(cx + 1, y, y === 1 ? CAP[1] : y === 4 ? CAP[3] : CAP[2]); }
+    }
+  }
+}
