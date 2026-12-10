@@ -657,3 +657,37 @@ Zgłoszenie: gra laguje przy śniegu. Pomiar w przeglądarce wbudowanej (pane be
 - Kreator: poses.spear = 'reach' (unikalna postawa niskiej gotowości, tylko gdy trzymasz włócznię), premia łowcy już działa przez prefActive.
 - Research pixel art (wyszukiwarka): czytelna smukła sylwetka, grot liściasty, oszczep z piórami lotek odróżniony od włóczni. Do zrobienia: test w grze (ewentualny balans liczb w combat.json), moduł wyglądu dla boar_spear, rzut animowany osobną klatką.
 - Korekta kierunku (Anthony, 9.12): włócznia to broń dalekiego zasięgu, dźgasz i możesz nią rzucić. Zasięg dźgnięcia 38+8 (grot 32), rzut: koszt 7, odnowienie 1,2 s, zasięg 230, dmg x1,55; koniec drzewca x1,3 od 55% zasięgu; domyślny tryb rzutu = 2 (własna włócznia), ?rzut=1 = oszczepy (6 na start łowcy, 65% przeżywa). Nadal nietestowane w grze.
+
+### Siedzenie, kolor brody, więcej fryzur, emblematy, bronie startowe (9.12.2026)
+- Poza siedząca (hero_sit) jest w systemie sprzętu: arkusz 'sit' w gearbase/gearmap (export_gear.py, SIT.render przechwycony), a nakładki R_* (rasa, fryzura, broda, blizna) mają _sit.png; zbroje i bronie w pozie siedzącej nadal nie są rysowane. Gear.need() toleruje brak pliku. Sen (hero_sleep) nadal ma domyślną głowę z poduszką.
+- Broda ma własny kolor (materiał 'fur' w modułach R_bd_* i R_durg_beard, ramp z look.beard), w kreatorze wiersz „Kolor brody” (domyślnie jak włosy, dopóki gracz go nie ruszy). Fryzur jest 11: dodano pazie, wygolone boki, kolce i dwa kucyki.
+- Emblematy HUD 13x13 dla obrońcy (tarcza), łotra (skrzyżowane sztylety), łowcy (włócznia) i opiekuna (łapa), bez aliasów w hudart.js.
+- Bronie startowe: worn_staff (mag, C_staff), worn_bow (łucznik, C_bow), worn_totem (opiekun, wtype totem, C_totem), tools/art/arms.py, ikony w icons.js. Zamach: laska i totem jak maczuga, łuk jak nóż. Łuk NIE strzela jeszcze (to wymaga mechaniki strzału gracza) i laska nie ma czarów.
+
+- Ekran tytułowy, szkice koncepcji (10.12.2026): wzorzec jakości = grafika startowa Duskhelm (tylko jako poziom, nie kopia). Research: warstwowe panoramy parallax (niebo, księżyc, góry, zamek, sosny, mgła).
+  - generator: tools/art/title_scene.py (480x270, zrzut x3; python3 title_scene.py <katalog>), warstwy rysowane osobno, gotowe do rozbicia na paralaksę.
+  - tytul_A_zmierzch.png (zmierzch nad Hollowmere: księżyc, zamek, wioska, sosny, świetliki) i tytul_B_zaslona.png (Zasłona Próżni: zorze, dwie korony, bohater na klifie, łuk).
+  - Logo VAELDOR: gradient biało-pomarańczowo-miedziany, kontur, cień, sierpowe ozdoby po bokach, linia z rombem. Czeka na wybór A/B; potem: warstwy do PNG, animowany canvas (chmury, mgła, gwiazdy, okna, mysz), pasek wczytywania z podpowiedzią PL, podmiana w src/ui/title.js.
+
+- Ekran tytułowy, wersja A dopracowana (10.12.2026): tools/art/title_a2.py (python3 title_a2.py <katalog>) -> concept/tytul/tytul_{noc,zachod}_logo{1,2}.png. Dodana śnieżna góra w oddali (snow_peak, do użycia później w grze), kaplica w wiosce, lampiony, rzeka, 3-tonowe sosny.
+  Logo 1 = font + sierpy; logo 2 = D jako łuk z cięciwą i skórzanym chwytem, O jako medalion z uchem i gwiazdą. Czeka na wybór wariantu; potem animacja (paralaksa, mgła, mysz) i ekran wczytywania.
+
+- Ekran tytułowy w grze (10.12.2026): wybrane NOC + logo1 (sierpy). Zrzut: tytul_w_grze.jpg.
+  - assets/title/*.png (warstwy RGBA) + title.json (gwiazdy, okna, kolory) generuje `cd tools/art && python3 title_a2.py export ../../assets/title`.
+  - src/ui/titlebg.js: canvas 480x270, paralaksa (mysz + dryf), chmury płyną w pętli, 3 pasma mgły (kafel okresowy), migotanie gwiazd i okien, świetliki, błysk na logo co 7 s, winieta. Animacja zależy tylko od czasu, więc boot i tytuł zgrywają się.
+  - src/ui/boot.js + tips.js + #boot w index.html: ekran wczytywania (to samo tło, pasek, losowa wskazówka PL/EN); main.js woła bootProgress/bootDone (też w catch).
+  - title.js używa TitleBg (#title-canvas), menu pod logo (--tb-menu-y); usunięte iskry i logo tekstowe; #title-sub ukryty.
+  - Śnieżna góra: funkcja snow_peak w title_a2.py (do ponownego użycia w grze). Wersje zachód/logo2 (łuk+medalion) w concept/tytul/ jako alternatywa.
+- Logo z medalionem w miejsce O (10.12.2026, test): logo_v2(bow=False) w title_a2.py -> assets/title/logo_med.png; titlebg.js używa go domyślnie, `?logo=1` wraca do napisu z sierpami (assets/title/logo.png). Wersja z łukiem jako D: logo_v2() (bow=True), tylko w concept/tytul.
+- Logo nr 2 zapisane w grze (10.12.2026): D jako łuk + O jako medalion = assets/title/logo_bow.png, przełącznik `?logo=2` (`?logo=1` napis z sierpami, domyślnie medalion). Anthony niezdecydowany między medalionem a łukiem+medalionem, decyzja otwarta.
+- Zmiana (10.12.2026): domyślne logo = łuk + medalion (logo_bow). ?logo=1 napis z sierpami, ?logo=3 sam medalion (poprzednio błędnie ustawiony jako domyślny).
+
+### Wilk v2 (10.12.2026): 3 odmiany, pazury, szczęka, wycie. NIEPRZETESTOWANE w przeglądarce (serwer lokalny odrzucony przez uprawnienia); przetestowane logiką w node (tools/test/wolf_test.mjs: OK) i podglądem sprite'ów
+- Decyzje Anthony'ego: odmiany różnią się rzadkością. Szary = podstawa, chodzi w stadach (przywódca wyje i woła stado w 260 px). Czarny i biały = samotne, rzadkie, z opcją oswojenia przedmiotem (przedmiot jeszcze nie wybrany: pole tameItem w enemies.json). Lekka magia: runy/pioruny na sierści w kolorze oczu (szary słabe niebieskie, czarny żółte, biały czerwone).
+- Grafika: tools/art/wolf2.py (bryły z enemies.py + tryby: kuczenie/skok, pazur zamach/cios, zaciśnięcie, wycie, trafienie; 4 kierunki, lewo = lustro), eksport `python3 export_wolves.py` -> assets/npc_wolf{,_black,_white}.png + manifest. Podgląd: `python3 wolf2.py plik.png`. Anim: idle2 walk4 bite2 claw2 clamp2 howl1 hit1. Śmierć nadal przewrót (topple). Wymiar 46x28 (wysokość w kłębie ok. połowa człowieka).
+- Logika (enemy.js): def.moves.bite = szansa na chwyt zamiast pazurów; po trafieniu zębami stan `clamp` (wilk wisi na graczu 1,1 s), main.js: player.jaw = żelazna szczęka (src/gfx/ironjaw.js rysowana na tułowiu) i spowolnienie x0,5 (player.js), po puszczeniu ogon 1,4 s; trafienie wilka przerywa chwyt. Stan `howl` (dźwięk howl w sfx.js). Dane: wolf (hp 26), wolf_black (hp 44, atk 12), wolf_white (hp 70, atk 15), spawny czarnego (470,740) i białego (860,720) na hollowmere (współrzędne niesprawdzone w grze). window.__dbg ma teraz player, enemies, flags.
+- Do zrobienia: test w grze (kolizje spawnów, wygląd szczęki, balans), świecenie run nocą, oswajanie, osobna klatka śmierci, białe wilki tylko zimą.
+
+### Commit kreatora i 404 (10.12.2026)
+- Zacommitowane: nakładki kreatora (assets/gear, export_gear.py, creator.json). Emblematy HUD i reszta (wilk v2, ekran tytułowy, main.js, items) zostały niezacommitowane, bo pliki są wspólne z innymi wątkami.
+- 404 w konsoli: Gear.need() prosił o arkusz `_sit` dla zbroi i broni, których nie ma z założenia. Teraz `sit` ładuje się tylko dla modułów R_* (rasa/fryzura/broda/blizna); brakuje nic innego (sprawdzone skryptem po gear.json we wszystkich 6 katalogach). NIEPRZETESTOWANE w przeglądarce: system uprawnień odrzucił start lokalnego serwera.
