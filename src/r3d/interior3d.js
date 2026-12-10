@@ -168,6 +168,24 @@ function cutaway(mat, U, mode) {
   return mat;
 }
 
+// Podział grafik mebli na bryły: front/top/extra = rzędy pikseli sprite'a [od, do]; depth = głębokość w px
+// (domyślnie z podstawy kolizji). Sprite'y bez wpisu stają się „kartą” (warstwy w głąb).
+const SPEC = {
+  farm_counter: { extra: [0, 17], top: [15, 23], front: [23, 46] },
+  forge_counter: { extra: [0, 20], top: [18, 27], front: [27, 48] },
+  shop_counter: { extra: [0, 16], top: [14, 22], front: [22, 46] },
+  farm_bench: { top: [0, 9], front: [9, 28] },
+  grain_bin: { top: [0, 9], front: [9, 30] },
+  coal_bin: { top: [0, 8], front: [8, 24] },
+  quench_tub: { top: [0, 9], front: [9, 28] },
+  chest: { top: [0, 7], front: [7, 18] },
+  harvest_crate: { extra: [0, 15], front: [12, 35], sink: 0.35 },
+  farm_stove: { extra: [0, 42], top: [38, 44], front: [42, 66], sink: 0.4, extraZ: 0.55 },
+  farm_bed: { extra: [0, 12], top: [10, 34], front: [32, 40], depth: 22, extraZ: 0.95, sink: 0.05 },
+  ingots: { top: [0, 6], front: [6, 16] },
+  pantry: { card: true, layers: 2 }, hearth: { card: true, layers: 4, minD: 1.0 },
+};
+
 // ---------- główna klasa ----------
 export class Interior3D {
   constructor(R, world, variant) {
@@ -175,7 +193,7 @@ export class Interior3D {
     this.root = new THREE.Group(); this.scene.add(this.root);
     this.U = { hero: { value: new THREE.Vector2(-999, -999) }, r: { value: 100 }, hz: { value: 0 }, cap: { value: new THREE.Color(0x0d0a0a) }, on: { value: 1 }, pts: { value: Array.from({ length: 16 }, () => new THREE.Vector4()) }, n: { value: 0 } };
     this.H = 3;                          // wysokość ścian (grafika ściany gry ma 48 px = 3 kafelki)
-    this.lights = []; this.flames = []; this.owned = new Set(); this.anim = [];
+    this.lights = []; this.flames = []; this.owned = new Set(); this.anim = []; this.selfLit = new Set(); this.sprAnim = [];
     this.wallObj = world.objects.find((o) => o.def.kind === 'wall');
     this.backZ = this.wallObj ? this.wallObj.y / T : 3;
     // Wymiary sali: pierwsza/ostatnia kolumna i ostatni rząd podłogi
@@ -196,7 +214,7 @@ export class Interior3D {
     for (const o of world.objects) this.prop(o);
     // Światła pozostałych obiektów (piece, kandelabry, pochodnie): najsilniejsze jako światła punktowe
     const ls = [];
-    for (const o of world.objects) if (!this.owned.has(o)) for (const l of o.lights || []) ls.push({ o, l });
+    for (const o of world.objects) if (!this.selfLit.has(o)) for (const l of o.lights || []) ls.push({ o, l });
     ls.sort((a, b) => (b.l.strength * b.l.r) - (a.l.strength * a.l.r));
     for (const { o, l } of ls.slice(0, 8)) {
       const fire = /stove|hearth|forge|candel|torch|brazier/.test(o.def.name || '') || o.def.kind === 'fireplace';
@@ -437,11 +455,81 @@ export class Interior3D {
       this.add(cylGeo(0.07, 0.07, 0.05, 6), M.dark, 0, 0.64, 0, G);
     } else if (d.kind === 'fireplace') { this.fireplace(G, o, bw, bd); }
     else if (d.kind === 'stairs') { this.stairs(G, o); }
+    else if (SPEC[n] || this.cardable(o)) this.spriteProp(G, o, SPEC[n] || { card: true });
     else ok = false;
     if (!ok) return;
+    if (G.userData.selfLit !== false && (d.kind === 'wall' || d.kind === 'fireplace' || /^(table0|table1|bar_counter)$/.test(n))) this.selfLit.add(o);
     this.owned.add(o);
     this.root.add(G);
   }
+  // Meble z grafik gry „ubrane” na bryły: przód = dolne rzędy sprite'a, wierzch = rzędy blatu leżące poziomo,
+  // rzeczy stojące na blacie = wycinek górnych rzędów stojący na wierzchu. Reszta jako „karta”: 3 warstwy
+  // sprite'a rozłożone w głąb (grubość z sylwetki), ciemniejsze z tyłu. Klatki animacji podmieniane w update().
+  cardable(o) {
+    const d = o.def, n = d.name || '';
+    if (d.flat || !d.frames || !d.base) return false;
+    if (/sleep|^door_|^dog|^cat/.test(n)) return false;     // zwierzęta i drzwi zostają billboardami
+    return true;
+  }
+  cropSet(o, y0, y1, glow) {
+    return o.def.frames.map((img) => {
+      const c = canvas(img.width, y1 - y0); const g = c.getContext('2d'); g.drawImage(img, 0, y0, img.width, y1 - y0, 0, 0, img.width, y1 - y0);
+      let emis = null;
+      if (glow) {   // piksele ognia i świec świecą
+        const e = canvas(c.width, c.height), eg = e.getContext('2d'), id = g.getImageData(0, 0, c.width, c.height), p = id.data;
+        let any = false;
+        for (let i = 0; i < p.length; i += 4) { const hot = p[i + 3] > 0 && p[i] > 200 && p[i + 1] > 80 && p[i + 2] < 110 && p[i] - p[i + 2] > 110; if (!hot) { p[i] = p[i + 1] = p[i + 2] = 0; } else any = true; p[i + 3] = 255; }
+        eg.putImageData(id, 0, 0); if (any) emis = tex(e, false);
+      }
+      return { map: tex(c, false), emis, w: c.width, h: c.height };
+    });
+  }
+  sprMat(o, set, opt = {}) {
+    const m = lam({ map: set[0].map, alphaTest: 0.5, side: THREE.DoubleSide, color: opt.color ?? 0xffffff });
+    if (set[0].emis) { m.emissiveMap = set[0].emis; m.emissive.set(0xffb060); m.emissiveIntensity = 0.85; }
+    if (set.length > 1) { let a = this.sprAnim.find((x) => x.o === o); if (!a) { a = { o, k: 0, mats: [] }; this.sprAnim.push(a); } a.mats.push([m, set]); }
+    return m;
+  }
+  spriteProp(G, o, sp) {
+    const d = o.def, b = d.base, W = d.w / T;
+    const glow = /stove|hearth|candel|torch|brazier|lamp|lantern/.test(d.name || '') || !!(d.lights && d.lights.length);
+    const D = Math.max(sp.minD ?? 0.3, (sp.depth ?? b.h) / T);
+    // środek sprite'a względem stóp, front bryły na linii stóp (dół podstawy)
+    G.position.set((o.x - d.foot.x + d.w / 2) / T, 0, (o.y + b.y + b.h) / T);
+    const lift = Math.max(0, d.h - d.foot.y) / T;      // sprite kończy się nad stopami (np. ława ze stopami niżej)
+    if (sp.card) {
+      const set = this.cropSet(o, 0, d.h, glow);
+      const L = sp.layers ?? 3;
+      for (let i = 0; i < L; i++) {
+        const k = L === 1 ? 0 : i / (L - 1);
+        const m = this.sprMat(o, set, { color: new THREE.Color().setScalar(1 - k * 0.45) });
+        if (i) { m.emissiveMap = null; m.emissive.set(0); }    // świeci tylko przednia warstwa
+        const pl = this.add(new THREE.PlaneGeometry(W, d.h / T), m, 0, d.h / T / 2 - lift, -D / 2 - k * D * 0.6 + D / 2 - 0.02, G, true);
+        if (i) pl.renderOrder = -i;
+      }
+      return;
+    }
+    const [f0, f1] = sp.front, fh = (f1 - f0) / T;
+    const fset = this.cropSet(o, f0, f1, glow);
+    // bryła: przód z grafiki, boki i tył z ciemniejszej kolumny przodu
+    const col = canvas(2, f1 - f0); col.getContext('2d').drawImage(d.frames[0], Math.floor(d.w / 2), f0, 2, f1 - f0, 0, 0, 2, f1 - f0);
+    const sideM = lam({ map: tex(col, false), color: 0x9a8a80 });
+    const front = this.sprMat(o, fset);
+    const topSet = sp.top ? this.cropSet(o, sp.top[0], sp.top[1], glow) : null;
+    const inW = W * (sp.inset ?? 0.94);
+    this.add(new THREE.BoxGeometry(inW, fh, D - 0.04), [sideM, sideM, sideM, sideM, sideM, sideM], 0, fh / 2 - lift, -D / 2, G, true);
+    this.add(new THREE.PlaneGeometry(W, fh), front, 0, fh / 2 - lift, 0.005, G, true);
+    if (topSet) {
+      const top = this.add(new THREE.PlaneGeometry(W, D), this.sprMat(o, topSet), 0, fh - lift + 0.004, -D / 2, G, false);
+      top.rotation.x = -Math.PI / 2;
+    }
+    if (sp.extra) {   // rzeczy na blacie: pionowa karta na środku głębokości
+      const [e0, e1] = sp.extra, eh = (e1 - e0) / T;
+      const eset = this.cropSet(o, e0, e1, glow);
+      this.add(new THREE.PlaneGeometry(W, eh), this.sprMat(o, eset), 0, fh - lift + eh / 2 - (sp.sink ?? 0.06), -D * (sp.extraZ ?? 0.5), G, true);
+    }
+  }
+
   barrel(G, x, y, z, lying, R = 0.38) {
     const H = lying ? 0.9 : 1.05, pts = [];
     for (let i = 0; i <= 6; i++) { const t = i / 6; pts.push(new THREE.Vector2(R * (0.84 + 0.16 * Math.sin(Math.PI * t)), t * H - H / 2)); }
@@ -686,6 +774,7 @@ export class Interior3D {
     }
     if (this.fireLight) this.fireLight.intensity *= 1 + Math.sin(time * 5.3) * 0.08 + Math.sin(time * 13.1) * 0.06;
     for (let i = 0; i < this.flames.length; i++) { const f = this.flames[i]; f.scale.y = 1 + Math.sin(time * 11 + i * 1.7) * 0.25; f.scale.x = 1 + Math.sin(time * 7 + i) * 0.15; }
+    for (const a of this.sprAnim) { const k = a.o.frameIndex(time); if (k !== a.k) { a.k = k; for (const [m, set] of a.mats) { m.map = set[k].map; if (set[k].emis && m.emissiveMap) m.emissiveMap = set[k].emis; } } }
     if (this.fire) { const k = this.fire.o.frameIndex(time); if (this.fire.mat.map !== this.fire.frames[k]) this.fire.mat.map = this.fire.frames[k]; this.fire.mesh.lookAt(cam.position.x, this.fire.mesh.getWorldPosition(new THREE.Vector3()).y, cam.position.z); }
     if (this.swing) this.swing.rotation.z = Math.sin(time * 0.7) * 0.025;
     for (const a of this.anim) a.rotation.z = Math.sin(time * 0.8 + a.position.x) * 0.04;
