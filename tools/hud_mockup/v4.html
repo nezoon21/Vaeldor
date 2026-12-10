@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8"><title>Makieta HUD v4 Vaeldor</title>
+<link rel="stylesheet" href="../../fonts/fonts.css">
+<style>body{margin:0;background:#000}canvas{display:block;image-rendering:pixelated}</style></head>
+<body><canvas id="f" width="1281" height="720"></canvas>
+<script>
+// Makieta HUD v4 (10.12.2026). ?s=A  "Żelazna Straż" (prostokątne kute ramy, lewy górny róg)
+//                               ?s=B  "Astrolabium" (okręgi i mosiądz, orb w lewym dolnym rogu, tarcza w prawym górnym)
+// Render: playwright, file:// (bez serwera). Sztuka w 427x240, skala 3x, tekst rysowany na końcu w pełnej rozdzielczości.
+const S = new URLSearchParams(location.search).get('s') || 'A';
+const K = 3, W = 427, H = 240;
+const art = document.createElement('canvas'); art.width = W; art.height = H;
+const g = art.getContext('2d');
+const R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x | 0, y | 0, w | 0, h | 0); };
+const P = (x, y, c) => { g.fillStyle = c; g.fillRect(x | 0, y | 0, 1, 1); };
+const texts = [];
+const T = (s, x, y, sz, c, al = 'left', wt = 600, sh = '#000') => texts.push({ s, x, y, sz, c, al, wt, sh });
+const rng = (seed) => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const disc = (cx, cy, r, fn) => { for (let y = -r - 1; y <= r + 1; y++) for (let x = -r - 1; x <= r + 1; x++) { const d = Math.hypot(x + .0, y + .0); if (d <= r + .35) { const c = fn(x, y, d, Math.atan2(y, x)); if (c) P(cx + x, cy + y, c); } } };
+const dia = (cx, cy, r, fn) => { for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) if (Math.abs(x) + Math.abs(y) <= r) { const c = fn(x, y, Math.abs(x) + Math.abs(y)); if (c) P(cx + x, cy + y, c); } };
+const lerp = (a, b, t) => a + (b - a) * t;
+
+let GLOW = null;
+// ---------- palety ----------
+const FE = { k: '#0a0706', a: '#17110e', b: '#241b15', c: '#352920', d: '#4c3c2e', e: '#6c5844' };
+const GO = { a: '#5a3a10', b: '#a8742a', c: '#dca644', d: '#ffe08a', e: '#fff6c8' };
+const HP = { a: '#3e0a10', b: '#8c1c28', c: '#d23c48', d: '#ff7a80', e: '#ffc8c8' };
+const ST = { a: '#10301a', b: '#2a7a34', c: '#58b84a', d: '#a8ec78', e: '#e0ffc0' };
+const MN = { a: '#101a44', b: '#2a4eb0', c: '#4c8cf0', d: '#98c8ff', e: '#e0f0ff' };
+const IN = { k: '#07060e', a: '#100c1c', b: '#1c1630', c: '#2c2348', d: '#443866', e: '#6a5c92' };
+const BR = { a: '#4a3010', b: '#8e6424', c: '#c8923c', d: '#f0c870', e: '#fff0b8' };
+
+// ---------- silnik kształtów: dowolna sylwetka -> obrys, złota listwa, faktura, rowek, wnętrze (transformata odległości) ----------
+function shape(x0, y0, w, h, inside, pal, seed, opt = {}) {
+  const m = new Int16Array(w * h).fill(-1), rnd = rng(seed || 1);
+  const ins = (x, y) => x >= 0 && y >= 0 && x < w && y < h && inside(x, y);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (ins(x, y)) m[y * w + x] = 99;
+  for (let pass = 0; pass < 2; pass++) { // dwuprzebiegowa transformata (szachownicowa)
+    const ys = pass ? [...Array(h).keys()].reverse() : [...Array(h).keys()], xs = pass ? [...Array(w).keys()].reverse() : [...Array(w).keys()];
+    for (const y of ys) for (const x of xs) { const i = y * w + x; if (m[i] < 0) continue; let d = 99; for (const [a, b] of pass ? [[1, 0], [0, 1], [1, 1], [-1, 1]] : [[-1, 0], [0, -1], [-1, -1], [1, -1]]) { const nx = x + a, ny = y + b; const v = (nx < 0 || ny < 0 || nx >= w || ny >= h || m[ny * w + nx] < 0) ? 0 : m[ny * w + nx]; d = Math.min(d, v + 1); } m[i] = Math.min(m[i], d); }
+  }
+  const D = (x, y) => (x < 0 || y < 0 || x >= w || y >= h) ? 0 : Math.max(0, m[y * w + x]);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const d = D(x, y); if (d <= 0) continue;
+    const lit = D(x - 1, y - 1) < d || D(x, y - 1) < d || D(x - 1, y) < d, shade = D(x + 1, y + 1) < d || D(x, y + 1) < d;
+    let c;
+    if (d === 1) c = pal.k;
+    else if (d === 2) c = lit ? pal.g3 : (shade ? pal.g1 : pal.g2);
+    else if (d === 3) c = lit ? pal.m3 : (shade ? pal.m1 : pal.m2);
+    else if (d === 4) c = rnd() < .22 ? pal.m1 : pal.m2;
+    else if (d === 5) c = lit ? pal.g1 : pal.k;                // wpuszczony złoty drucik
+    else if (d === 6) c = pal.k;
+    else c = rnd() < .08 ? pal.sp : pal.in;
+    if (opt.thin && d > 3) c = (d === 4) ? pal.k : (rnd() < .08 ? pal.sp : pal.in);
+    P(x0 + x, y0 + y, c);
+  }
+  return D;
+}
+const IRON = { k: FE.k, g1: GO.b, g2: GO.c, g3: GO.d, m1: FE.c, m2: FE.d, m3: FE.e, in: FE.a, sp: FE.b };
+const BRASS = { k: IN.k, g1: BR.b, g2: BR.c, g3: BR.e, m1: IN.c, m2: IN.d, m3: IN.e, in: IN.a, sp: IN.b };
+function curl(x, y, sx, sy, r0, col, turns = 1.7) {            // spirala (zakręt filigranu), sx/sy = kierunek
+  let px = -1, py = -1;
+  for (let t = 0; t < turns * 2 * Math.PI; t += 0.12) { const r = r0 * (1 - t / (turns * 2 * Math.PI) * .85); const X = Math.round(x + sx * (r * Math.cos(t) - r0)), Y = Math.round(y + sy * r * Math.sin(t)); if (X !== px || Y !== py) { P(X, Y, col); px = X; py = Y; } }
+}
+function leafline(x, y, len, dir, col, col2) {                 // gałązka z listkami
+  for (let i = 0; i < len; i++) { P(x + i * dir, y + Math.round(Math.sin(i * .5) * 1.2), col); if (i % 3 === 2) { P(x + i * dir, y - 2, col2); P(x + i * dir + dir, y - 3, col2); } }
+}
+function gem(cx, cy, r, C) { dia(cx, cy, r, (a, b, d) => d >= r ? IN.k : (a + b < -r / 2 ? C.e : (a + b > r / 2 ? C.a : (d <= 1 ? C.d : C.c)))); }
+function rivet(x, y, p) { P(x, y, p.b); P(x + 1, y, p.d); P(x, y + 1, p.a); }
+function wings(cx, cy, dir, col, col2) {                        // pióra skrzydła (dekoracja przy portrecie)
+  for (let i = 0; i < 5; i++) { const L = 9 - i; for (let k = 0; k < L; k++) P(cx + dir * k, cy + i * 2 - Math.floor(k * .35), k < L - 1 ? col : col2); }
+}
+function barA(x, y, w, h, frac, C, ticks) {
+  R(x - 1, y - 1, w + 2, h + 2, FE.k); R(x, y, w, h, '#0e0a08');
+  const fw = Math.round(w * frac);
+  R(x, y, fw, h, C.b); R(x, y, fw, 1, C.d); R(x, y + 1, fw, 1, C.c); R(x, y + h - 1, fw, 1, C.a);
+  for (let yy = 0; yy < h; yy += 2) for (let xx = (yy / 2) % 2; xx < fw; xx += 2) P(x + xx, y + yy, 'rgba(255,255,255,.06)');
+  if (fw > 3) R(x + 2, y + 1, Math.min(7, fw - 3), 1, C.e);
+  for (let t = 1; t < ticks; t++) R(x + Math.round(w * t / ticks), y, 1, h, 'rgba(0,0,0,.55)');
+  R(x + fw - 1, y, 1, h, C.e);
+}
+function icon(id, x, y) {
+  const f = (c, ...r) => r.forEach(([a, b, w, h]) => R(x + a, y + b, w, h, c));
+  if (id === 'potato') { f('#2a1a0c', [3, 5, 10, 8], [4, 4, 8, 1], [4, 13, 8, 1]); f('#a8763a', [4, 5, 8, 7], [5, 4, 6, 1], [5, 12, 6, 1]); f('#d8a860', [5, 5, 5, 3], [6, 4, 3, 1]); f('#6a4420', [10, 9, 2, 2], [6, 10, 2, 1]); P(x + 7, y + 7, '#4a2c12'); P(x + 5, y + 9, '#4a2c12'); }
+  if (id === 'apple') { f('#2a0a0c', [3, 6, 10, 7], [4, 5, 8, 1], [5, 13, 6, 1]); f('#c42c34', [4, 6, 8, 6], [5, 5, 6, 1], [5, 12, 6, 1]); f('#ff6a6a', [5, 6, 3, 3]); f('#7a1018', [10, 9, 2, 3], [6, 12, 4, 1]); f('#5a3a14', [8, 3, 1, 3]); f('#58b84a', [9, 3, 3, 2]); P(x + 11, y + 3, '#a8ec78'); }
+  if (id === 'sword') { f('#0a0706', [7, 1, 3, 11], [4, 10, 9, 2], [7, 12, 3, 3]); f('#c8d0e0', [8, 1, 1, 9]); f('#8a94aa', [9, 2, 1, 8]); f('#dca644', [5, 10, 7, 1]); f('#a8742a', [8, 12, 1, 2]); }
+  if (id === 'swirl') { disc(x + 8, y + 8, 6, (a, b, d) => d > 4.2 ? '#0a0706' : d > 3 ? '#4c8cf0' : d > 1.8 ? '#98c8ff' : '#2a4eb0'); R(x + 8, y + 2, 1, 4, '#e0f0ff'); }
+  if (id === 'dash') { f('#0a0706', [2, 6, 12, 5]); f('#c8d0e0', [3, 7, 10, 1]); f('#8a94aa', [5, 9, 8, 1]); f('#58b84a', [2, 12, 5, 1]); f('#a8ec78', [3, 4, 6, 1]); }
+}
+const ITEMS = ['potato', 'apple', null, null, null], SKILLS = ['sword', 'swirl', 'dash'];
+function face(px, py, S) {          // portret maga w kapturze, S = rozmiar pola (kwadrat)
+  const c = S / 2;
+  for (let y = 0; y < S; y++) R(px, py + y, S, 1, `rgb(${24 + y * 1.2 | 0},${18 + y * .9 | 0},${44 + y * 1.1 | 0})`);
+  for (let i = 0; i < 6; i++) P(px + 3 + i * 5 % S, py + 2 + i * 3 % 8, '#a8a0e0');
+  disc(px + c | 0, py + S - 2, S * .55 | 0, (x, y, d) => y < 0 ? null : (x < -S * .15 ? '#7a1a26' : '#a82a36'));                              // ramiona
+  R(px + c - 4, py + S - 8, 8, 5, '#d4a47c'); R(px + c + 1, py + S - 8, 3, 5, '#b88860');                                                 // szyja
+  disc(px + c | 0, py + c - 1 | 0, S * .42 | 0, (x, y, d) => d > S * .36 ? '#2a0e18' : (x > S * .2 ? '#5a1c2c' : '#7a2a3c'));             // kaptur
+  disc(px + c | 0, py + c + 1 | 0, S * .27 | 0, (x, y, d) => y < -S * .12 ? '#1a0a10' : (x > S * .1 ? '#b88860' : (x > -S * .1 ? '#e0b894' : '#d4a47c'))); // twarz + cień z kaptura
+  R(px + c - 5, py + c + 1, 3, 2, '#98c8ff'); R(px + c + 2, py + c + 1, 3, 2, '#98c8ff'); P(px + c - 4, py + c + 1, '#fff'); P(px + c + 3, py + c + 1, '#fff'); // świecące oczy
+  R(px + c - 1, py + c + 4, 2, 2, '#b88860'); R(px + c - 3, py + c + 8, 7, 1, '#7a3a30');
+  R(px + c - 2, py + S - 5, 5, 3, GO.c); P(px + c, py + S - 4, '#e02a3a');                                                                  // spinka
+}
+
+// =====================================================================================
+// A: „Żelazna Straż” v2 - sylwetki nieprostokątne, filigran, skrzydła przy portrecie
+// =====================================================================================
+function sceneA() {
+  // ---- panel gracza: portret-sześciokąt + „ostrze” pasków, jedna sylwetka ----
+  const UX = 3, UY = 3, UW = 160, UH = 60;
+  shape(UX, UY, UW, UH, (x, y) => {
+    const hex = Math.abs(x - 24) + Math.abs(y - 31) * .62 < 25 && Math.abs(x - 24) < 24;               // portret
+    const xr = 157 - Math.abs(y - 22) * 1.0;                                                         // ostrze z grotem
+    const blade = x > 30 && x < xr && y > 6 && y < 44;
+    const low = x > 30 && x < 125 - (y - 44) * 1.5 && y >= 44 && y < 56;                             // dolny język (PD, klasa)
+    return hex || blade || low;
+  }, IRON, 11);
+  // portret
+  const PX = UX + 10, PY = UY + 17, PS = 28;
+  face(PX, PY, PS);
+  R(PX, PY, PS, 1, 'rgba(0,0,0,.6)'); R(PX, PY + PS - 1, PS, 1, 'rgba(0,0,0,.6)'); R(PX, PY, 1, PS, 'rgba(0,0,0,.6)'); R(PX + PS - 1, PY, 1, PS, 'rgba(0,0,0,.6)');
+  R(PX - 1, PY - 1, PS + 2, 1, GO.c); R(PX - 1, PY + PS, PS + 2, 1, GO.a); R(PX - 1, PY, 1, PS, GO.b); R(PX + PS, PY, 1, PS, GO.a);
+  // skrzydełka i korona nad portretem
+  wings(UX + 9, UY + 12, -1, GO.c, GO.e); wings(UX + 39, UY + 12, 1, GO.c, GO.e);
+  dia(UX + 24, UY + 9, 5, (x, y, d) => d > 4 ? IN.k : d > 2 ? GO.c : MN.d); P(UX + 24, UY + 7, '#fff');
+  // klejnot poziomu
+  gem(UX + 37, UY + 48, 6, GO); T('1', (UX + 37) * K, (UY + 50.6) * K, 8.5, '#2a1808', 'center', 800, 'rgba(255,230,160,.6)');
+  // imię
+  T('Wędrowiec', 49 * K, 19 * K, 11.5, '#f6e2a8', 'left', 800);
+  T('Mag · Poz. 1', 150 * K, 18.6 * K, 6.5, '#b8a47c', 'right', 600);
+  // paski
+  barA(48, 22, 98, 9, 0.82, HP, 9);
+  barA(48, 33, 80, 5, 0.64, ST, 7);
+  barA(48, 40, 62, 5, 0.9, MN, 5);
+  T('92/112', 143 * K, 29.6 * K, 6.5, '#fff', 'right', 800);
+  // PD i klasa na dolnym języku
+  R(48, 48, 56, 3, FE.k); R(49, 49, 56 * 0.35, 1, GO.d); R(49, 50, 56 * 0.35, 1, GO.b);
+  T('PD 35/100', 108 * K, 52 * K, 5.6, '#a89874', 'left', 600);
+  // filigran na końcu ostrza
+  curl(151, 35, -1, 1, 5, GO.c); curl(151, 10, -1, -1, 4, GO.b, 1.3);
+  rivet(46, 12, GO); rivet(46, 46, GO);
+  // ---- linijka zadania: wąski sztandar z wcięciem ----
+  const QX = 6, QY = 66, QW = 138, QH = 12;
+  shape(QX, QY, QW, QH, (x, y) => { const e = Math.abs(y - 5.5) * 1.1; return x > e * .5 && x < QW - 1 - e * .9 + (y > 5 ? 0 : 0); }, IRON, 31, { thin: true });
+  gem(QX + 8, QY + 6, 3, GO);
+  T('ZADANIE', (QX + 15) * K, (QY + 8) * K, 5, '#c8923c', 'left', 800);
+  T('Zejdź do sali tawerny', (QX + 38) * K, (QY + 8.2) * K, 6.6, '#f1e6c8', 'left', 600);
+  // ---- kompas liniowy (łuk) + zawieszona tabliczka miejsca: jedna sylwetka ----
+  const cx = 224, TW = 176, TH = 60, tx0 = cx - TW / 2;
+  shape(tx0, 2, TW, 17, (x, y) => { const u = Math.abs((x - TW / 2) / (TW / 2)); return u < 1 && !(u > .94 && (y < 2 || y > 14)) && !(u > .97); }, IRON, 9, { thin: true });
+  shape(cx - 66, 17, 132, 45, (x, y) => { const hw = 66 - Math.max(0, y - 28) * 1.6; return Math.abs(x - 66) < hw && !(y > 38 && Math.abs(x - 66) < (y - 38) * 1.7); }, IRON, 10);
+  const face_ = 20;
+  for (let d = -60; d <= 60; d += 5) {
+    const a = face_ + d, X = cx + d * 1.2, big = ((a % 45) + 45) % 45 === 0, mid = ((a % 15) + 15) % 15 === 0, fade = 1 - Math.abs(d) / 70;
+    if ((a % 5) !== 0) continue;
+    if (big) R(X, 6, 1, 5, GO.d); else if (mid) R(X, 6, 1, 4, `rgba(220,166,68,${fade})`); else R(X, 6, 1, 2, `rgba(168,152,116,${fade * .8})`);
+  }
+  const letters = { 0: 'N', 90: 'E', 180: 'S', 270: 'W', 45: 'NE', 315: 'NW', 135: 'SE', 225: 'SW' };
+  for (const a in letters) { const d = ((a - face_ + 540) % 360) - 180; if (Math.abs(d) < 60) T(letters[a], (cx + d * 1.2 + .5) * K, 16.2 * K, letters[a] === 'N' ? 6.8 : 5.8, letters[a] === 'N' ? '#ff7a80' : '#e8d8b0', 'center', 800); }
+  dia(cx, 17, 3, (x, y, d) => y > 0 ? null : GO.d); R(cx, 17, 1, 3, GO.d);
+  // zdobienia tabliczki
+  curl(cx - 52, 34, 1, 1, 5, GO.c); curl(cx + 52, 34, -1, 1, 5, GO.c);
+  dia(cx, 24, 3, (x, y, d) => d > 2 ? IN.k : d > 1 ? GO.c : GO.e);
+  T('Hollowmere', cx * K, 38 * K, 14, '#f6dc96', 'center', 800);
+  R(cx - 44, 41, 88, 1, GO.a); R(cx - 44, 42, 88, 1, '#000'); dia(cx, 41, 2, () => GO.d);
+  disc(cx - 40, 51, 4, (x, y, d) => d > 2.6 ? GO.b : GO.d); for (let a = 0; a < 8; a++) P(cx - 40 + Math.round(Math.cos(a * .785) * 6), 51 + Math.round(Math.sin(a * .785) * 6), GO.c);
+  T('09:05', (cx - 30) * K, 54.4 * K, 8.5, '#fff0c0', 'left', 800);
+  T('8 Żniwiarz · Jesień', (cx + 46) * K, 54.4 * K, 6.2, '#b8a47c', 'right', 600);
+  // ---- dolny pasek: szeroki łuk z koroną nad aktywnym slotem ----
+  const n = 8, sw = 22, gp = 2, BW = n * sw + (n - 1) * gp + 28 + 8, bx = Math.round(cx - BW / 2), by = 207, BH = 31;
+  shape(bx, by - 4, BW, BH + 4, (x, y) => {
+    const e = Math.min(x, BW - 1 - x), crest = y < 4 && x > 98 && x < 98 + 70;                                  // wypukłość nad drugim slotem
+    const body = y >= 4 && !(e < 8 && y < 4 + (8 - e) * .9) ;
+    return body || (crest && y >= 4 - Math.min(4, (x - 98) * .5, (98 + 70 - x) * .5) + 0);
+  }, IRON, 33);
+  for (const sd of [-1, 1]) { const ex = sd < 0 ? bx : bx + BW - 1; for (let i = 0; i < 9; i++) { R(ex + sd * (-2 - i) * -1 + (sd > 0 ? -1 : 0) * 0, by + 11 - i, 1, 1 + i * 2, i < 8 ? GO.c : GO.e); } }
+  curl(bx + 12, by + 3, 1, 1, 3.5, GO.b, 1.2); curl(bx + BW - 12, by + 3, -1, 1, 3.5, GO.b, 1.2);
+  let sx = bx + 14;
+  const actI = 1;
+  for (let i = 0; i < n; i++) {
+    const skill = i >= 5, act = i === actI, yy = by + 3 + (act ? -2 : 0);
+    if (i === 5) { sx += 6; R(sx - 5, by + 6, 1, 18, GO.a); R(sx - 4, by + 6, 1, 18, GO.c); gem(sx - 4, by + 15, 2, GO); }
+    R(sx - 1, yy - 1, sw + 2, sw + 2, act ? GO.c : FE.k); R(sx, yy, sw, sw, FE.k); R(sx + 1, yy + 1, sw - 2, sw - 2, act ? '#4a3418' : FE.a);
+    R(sx + 1, yy + 1, sw - 2, 1, act ? GO.d : FE.c); R(sx + 1, yy + sw - 2, sw - 2, 1, '#000');
+    for (let k = 0; k < 6; k++) P(sx + 2 + k * 3, yy + sw - 3, act ? GO.b : FE.b);
+    const id = skill ? SKILLS[i - 5] : ITEMS[i]; if (id) icon(id, sx + 3, yy + 3);
+    if (act) GLOW = [(sx + 11) * K, (yy + 11) * K];
+    if (act) { for (const [ax, ay, ddx, ddy] of [[0, 0, 1, 1], [sw - 1, 0, -1, 1], [0, sw - 1, 1, -1], [sw - 1, sw - 1, -1, -1]]) { R(sx + ax + (ddx < 0 ? -4 : 0), yy + ay + (ddy < 0 ? 0 : -1) , 5, 1, GO.e); R(sx + ax + (ddx < 0 ? 0 : -1), yy + ay + (ddy < 0 ? -4 : 0), 1, 5, GO.e); } }
+    if (skill && i === 6) { R(sx + 1, yy + 1, sw - 2, 9, 'rgba(0,0,0,.62)'); T('3', (sx + 11) * K, (yy + 14.4) * K, 7, '#fff', 'center', 800); }
+    T(skill ? ['Q', 'R', 'G'][i - 5] : String(i + 1), (sx + 3) * K, (yy + 7) * K, 5.4, act ? '#ffe08a' : '#a89874', 'left', 800);
+    if (i === 0) T('2', (sx + 19) * K, (yy + 19.5) * K, 5.2, '#fff', 'right', 800); if (i === 1) T('1', (sx + 19) * K, (yy + 19.5) * K, 5.2, '#fff', 'right', 800);
+    sx += sw + gp;
+  }
+  // ---- sakiewka: tarcza ----
+  shape(352, 211, 70, 24, (x, y) => !(y > 18 && Math.abs(x - 35) < (y - 18) * 0) && !(x < 3 && y < 3 - x) && !(x > 66 && y < x - 66), IRON, 17);
+  disc(364, 223, 4, (x, y, d) => d > 3 ? GO.a : d > 1.6 ? GO.d : GO.b); T('12', 372 * K, 225.8 * K, 8, '#ffe08a', 'left', 800);
+  disc(397, 223, 4, (x, y, d) => d > 3 ? '#4a566c' : d > 1.6 ? '#e4ecf8' : '#a8b6cc'); T('40', 405 * K, 225.8 * K, 8, '#e4ecf8', 'left', 800);
+}
+
+// =====================================================================================
+// B: „Astrolabium” v2
+// =====================================================================================
+function arcStat(cx, cy, r, a0, a1, frac, C) {
+  for (let t = 0; t <= 1; t += 0.003) { const a = lerp(a0, a1, t); for (let k = 0; k < 4; k++) { const rr = r - k; P(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr, t <= frac ? [C.d, C.c, C.b, C.a][k] : '#0c0a12'); } }
+}
+function sceneB() {
+  const cx = 38, cy = 200, r = 25;
+  // skrzydła mosiężne za orbem
+  for (const sd of [-1, 1]) for (let i = 0; i < 6; i++) { const L = 18 - i * 3; for (let k = 0; k < L; k++) { const X = cx + sd * (r + 8 + k), Y = cy - 8 + i * 3 - Math.floor(k * .45); P(X, Y, k < L - 2 ? BR.c : BR.e); P(X, Y + 1, BR.a); }; }
+  disc(cx, cy, r + 8, (x, y, d) => d > r + 6 ? '#0a0810' : null);
+  arcStat(cx, cy, r + 7, Math.PI * 0.62, Math.PI * 1.38, 0.66, ST);
+  arcStat(cx, cy, r + 7, -Math.PI * 0.38, Math.PI * 0.38, 0.9, MN);
+  disc(cx, cy, r + 1, (x, y, d, a) => d > r - 4 ? (d > r ? IN.k : ((Math.round(a * 12 / Math.PI) % 2 === 0 && d > r - 1.6) ? BR.a : [BR.e, BR.d, BR.c, BR.b][Math.min(3, Math.floor((d - (r - 4)) / 1.1))])) : null);
+  const lvl = 0.78, top = cy + r - 5 - (2 * (r - 5)) * lvl;
+  disc(cx, cy, r - 5, (x, y, d) => { const yy = cy + y, wave = Math.sin((x + 3) * .7) * .8; if (yy > top + wave) { const t = (yy - top) / (2 * (r - 5)); return d > r - 7 ? HP.b : (yy - top - wave < 1.4 ? HP.e : t < .3 ? HP.d : t < .6 ? HP.c : HP.b); } return d > r - 7 ? IN.c : (y < -8 && x < -2 ? IN.d : IN.a); });
+  [[-8, 6], [4, 9], [9, 2], [-3, 12]].forEach(([x, y]) => P(cx + x, cy + y, HP.e)); R(cx - 14, cy - 12, 5, 1, 'rgba(255,255,255,.55)'); R(cx - 15, cy - 11, 1, 3, 'rgba(255,255,255,.45)');
+  ['.XX.XX.', 'XXXXXXX', 'XXXXXXX', '.XXXXX.', '..XXX..', '...X...'].forEach((row, j) => [...row].forEach((c, i) => { if (c === 'X') P(cx - 3 + i, cy - 3 + j, j < 2 && i < 3 ? 'rgba(255,200,200,.8)' : 'rgba(255,255,255,.25)'); }));
+  [[0, -r - 1], [r + 1, 0], [0, r + 1], [-r - 1, 0]].forEach(([x, y], i) => gem(cx + x, cy + y, 3, i % 2 ? MN : (i === 0 ? HP : GO)));
+  T('92', cx * K, (cy + 16) * K, 7, '#fff', 'center', 800);
+  // kameo portretu
+  const qx = cx + 23, qy = cy + 21;
+  disc(qx, qy, 12, (x, y, d) => d > 10.6 ? IN.k : d > 8.2 ? [BR.e, BR.d, BR.c, BR.c, BR.b][Math.min(4, Math.floor((d - 8.2) / .6))] : d > 7.6 ? BR.a : null);
+  { const o = document.createElement('canvas'); o.width = o.height = 15; const og = o.getContext('2d'); const sv = g; // portret rysujemy w tymczasowym płótnie przez ten sam kontekst
+    face(qx - 7, qy - 7, 15); disc(qx, qy, 12, (x, y, d) => d > 7.6 && d <= 8.2 ? BR.a : null); disc(qx, qy, 12, (x, y, d) => d > 7.6 ? (d > 10.6 ? IN.k : d > 8.2 ? [BR.e, BR.d, BR.c, BR.c, BR.b][Math.min(4, Math.floor((d - 8.2) / .6))] : BR.a) : null); }
+  gem(qx + 9, qy + 9, 5, MN); T('1', (qx + 9) * K, (qy + 11.2) * K, 6.6, '#fff', 'center', 800);
+  // wstęga imienia (zwój z zawiniętymi końcami)
+  const nx = qx + 13, ny = cy + 10, nw = 70;
+  shape(nx, ny, nw, 16, (x, y) => { const e = Math.min(x, nw - 1 - x); return !(e < 5 && (y < 5 - e || y > 10 + e)); }, BRASS, 44, { thin: true });
+  R(nx + 4, ny + 12, nw - 8, 1, IN.k); R(nx + 4, ny + 12, (nw - 8) * 0.35, 1, GO.d);
+  T('Wędrowiec', (nx + 6) * K, (ny + 9) * K, 8.8, '#f4dc9a', 'left', 800); T('Mag', (nx + nw - 6) * K, (ny + 9) * K, 5.6, '#9a8cc0', 'right', 600);
+  // tarcza czasu
+  const dx = 398, dy = 33, dr = 24;
+  // pióra/skrzydła za tarczą
+  for (const sd of [-1, 1]) for (let i = 0; i < 5; i++) { if (sd > 0) continue; }
+  disc(dx, dy, dr + 1, (x, y, d) => d > dr ? IN.k : null);
+  const fc = 20 * Math.PI / 180;
+  disc(dx, dy, dr, (x, y, d, a) => { if (d > dr - 6) { const ang = a + fc, k = ((Math.round(ang / (Math.PI / 16)) % 16) + 16) % 16; const onTick = Math.abs(ang / (Math.PI / 16) - Math.round(ang / (Math.PI / 16))) < 0.18; if (d > dr - 1.5) return BR.e; if (d < dr - 5.2) return BR.a; if (onTick && d < dr - 2.5) return k % 4 === 0 ? IN.k : BR.a; return [BR.d, BR.c, BR.c, BR.b][Math.floor(d) % 4]; } return null; });
+  [['N', 0], ['E', 90], ['S', 180], ['W', 270]].forEach(([l, deg]) => { const a = (deg * Math.PI / 180) - Math.PI / 2 - fc; T(l, (dx + Math.cos(a) * (dr - 3.4) + .3) * K, (dy + Math.sin(a) * (dr - 3.4) + 2.2) * K, l === 'N' ? 7 : 5.4, l === 'N' ? '#ff6a6a' : '#2a1808', 'center', 800, 'rgba(255,230,160,.5)'); });
+  const r2 = dr - 7, rr = rng(77);
+  disc(dx, dy, r2, (x, y, d) => { if (d > r2 - 1.2) return BR.b; if (y < 0.6) { const t = (y + r2) / r2; return t < .5 ? '#3a6ac0' : t < .8 ? '#6aa0e0' : '#e8b868'; } return rr() < .06 ? '#c8c0ff' : (y > 6 ? IN.k : IN.a); });
+  R(dx - r2 + 1, dy, 2 * r2 - 1, 1, BR.c);
+  disc(dx - 6, dy - 9, 3, (x, y, d) => d > 2 ? '#e08a28' : d > 1 ? '#ffd860' : '#fff6c0');
+  for (let i = 0; i < 8; i++) P(dx - 6 + Math.round(Math.cos(i * .785) * 5), dy - 9 + Math.round(Math.sin(i * .785) * 5), '#ffd860');
+  [[6, 8], [-5, 8], [9, 5]].forEach(([x, y]) => P(dx + x, dy + y, '#fff'));
+  R(dx - 1, dy - dr - 4, 3, 1, GO.e); R(dx - 2, dy - dr - 3, 5, 1, GO.d); R(dx - 1, dy - dr - 2, 3, 1, GO.c); P(dx, dy - dr - 1, GO.b);
+  disc(dx, dy, 2, (x, y, d) => d > 1.2 ? IN.k : '#ff8a8e');
+  T('09:05', dx * K, (dy + 13.4) * K, 7, '#fff0c0', 'center', 800);
+  // tabliczka miejsca: rozwinięty pergamin z zawiniętymi końcami, zawieszony na łańcuszkach
+  const bx = 270, by = 9, bw = 98, bh = 36;
+  shape(bx, by, bw, bh, (x, y) => { const e = Math.min(x, bw - 1 - x); return !(e < 7 && (y < 7 - e || y > bh - 8 + e)); }, BRASS, 5);
+  curl(bx + 12, by + 10, 1, 1, 4, BR.d, 1.4); curl(bx + bw - 12, by + 10, -1, 1, 4, BR.d, 1.4);
+  for (const x of [bx + 20, bx + bw - 21]) for (let y = 0; y < 8; y++) if (y % 2 === 0) P(x, by - 1 - y, BR.c);
+  R(bx + 14, by + 5, bw - 28, 1, BR.a);
+  T('Hollowmere', (bx + bw / 2) * K, (by + 17.6) * K, 13.5, '#f6dc96', 'center', 800);
+  R(bx + 14, by + 21, bw - 28, 1, BR.b); R(bx + 14, by + 22, bw - 28, 1, '#000'); gem(bx + bw / 2, by + 21, 2, GO);
+  T('Księżycowy, 8 Żniwiarz', (bx + bw / 2) * K, (by + 28.6) * K, 6, '#c8b88c', 'center', 600);
+  T('Jesień · wietrznie', (bx + bw / 2) * K, (by + 33) * K, 4.8, '#9a8cc0', 'center', 600);
+  for (let i = 0; i < 9; i++) R(bx + bw + i, by + 15 + ((i % 2) ? 0 : 0), 1, 5, i < 8 ? BR.c : BR.e);                // oś do tarczy
+  R(bx + bw, by + 15, 9, 1, BR.e); R(bx + bw, by + 19, 9, 1, BR.a);
+  // zadanie: tabliczka na łańcuszku, zakończona wstążką
+  const zx = 310, zy = 55, zw = 112;
+  shape(zx, zy, zw, 14, (x, y) => { const e = x > zw - 8 ? (x - (zw - 8)) * .9 : 0; return x > (y < 7 ? 0 : 0) && !(y < e || y > 13 - e) ; }, BRASS, 8, { thin: true });
+  gem(zx + 9, zy + 7, 3, GO);
+  T('Zejdź do sali tawerny', (zx + 16) * K, (zy + 9.6) * K, 7, '#efe4cc', 'left', 600);
+  // diamentowe sloty
+  const n = 5, step = 28, hx0 = 150, hy = 219, act = 1;
+  for (let x = hx0 - 12; x < hx0 + 4 * step + 32 + 3 * 26 - 2; x += 3) P(x, hy + 1, (x / 3 | 0) % 2 ? BR.b : BR.d);
+  for (let i = 0; i < n; i++) {
+    const x = hx0 + i * step, up = i === act ? 6 : 0, y = hy - up, rd = i === act ? 14 : 12;
+    shape(x - rd, y - rd, rd * 2 + 1, rd * 2 + 1, (a, b) => Math.abs(a - rd) + Math.abs(b - rd) <= rd, BRASS, 60 + i, { thin: true });
+    if (i === act) { dia(x, y, rd - 3, (a, b, d) => d > rd - 5 ? BR.e : null); }
+    if (i === act) GLOW = [x * K, y * K];
+    const id = ITEMS[i]; if (id) icon(id, x - 8, y - 8);
+    T(String(i + 1), x * K, (y - rd + 7.4) * K, 5.4, i === act ? '#fff0b8' : '#8c7ea8', 'center', 800);
+    if (i === 0) T('2', (x + 8) * K, (y + 9) * K, 5.2, '#fff', 'right', 800); if (i === 1) T('1', (x + 8) * K, (y + 9) * K, 5.2, '#fff', 'right', 800);
+    gem(x, y - rd - 1, 2, i === act ? GO : MN); gem(x, y + rd + 1, 2, i === act ? GO : MN);
+  }
+  const mx0 = hx0 + 4 * step + 34;
+  gem(mx0 - 17, hy, 2, GO);
+  SKILLS.forEach((id, i) => {
+    const x = mx0 + i * 26, y = hy, rr2 = 11;
+    disc(x, y, rr2 + 1, (a, b, d) => d > rr2 ? IN.k : d > rr2 - 2 ? [BR.e, BR.c, BR.b][Math.min(2, Math.floor((d - rr2 + 2) * 1.4))] : (d > rr2 - 3 ? IN.k : IN.a));
+    icon(id, x - 8, y - 8); if (i === 1) disc(x, y, rr2 - 3, (a, b, d) => b > -2 ? 'rgba(0,0,0,.62)' : null);
+    T(['Q', 'R', 'G'][i], x * K, (y - 6) * K, 5.2, '#c8b8ec', 'center', 800); if (i === 1) T('3', x * K, (y + 3.2) * K, 7.5, '#fff', 'center', 800);
+  });
+  const sx = 372, sy = 209;
+  disc(sx + 4, sy + 14, 6, (x, y, d) => d > 5 ? '#2a1a0c' : y < -2 ? '#9a6a30' : (x < 0 ? '#c8923c' : '#a8742a')); R(sx + 1, sy + 7, 6, 2, '#5a3a14'); R(sx + 2, sy + 6, 4, 1, BR.d);
+  shape(sx + 11, sy + 7, 36, 14, (x, y) => !(x < 2 && y % 13 < 2), BRASS, 12, { thin: true });
+  disc(sx + 18, sy + 14, 3, (x, y, d) => d > 2 ? GO.a : GO.d); T('12', (sx + 23) * K, (sy + 16.6) * K, 7, '#ffe08a', 'left', 800);
+  disc(sx + 34, sy + 14, 3, (x, y, d) => d > 2 ? '#4a566c' : '#e4ecf8'); T('40', (sx + 38) * K, (sy + 16.6) * K, 7, '#e4ecf8', 'left', 800);
+}
+
+// ---------- render ----------
+(async () => {
+  await Promise.all(['600 20px Grenze', '800 20px Grenze'].map((f) => document.fonts.load(f)));
+  const bg = new Image(); bg.src = 'bg_town.png'; await bg.decode();
+  const f = document.getElementById('f'), c = f.getContext('2d');
+  c.drawImage(bg, 0, 0, 1281, 720);
+  (S === 'A' ? sceneA : sceneB)();
+  c.imageSmoothingEnabled = false;
+  c.save(); c.globalAlpha = .5; c.filter = 'blur(5px) brightness(0)'; c.drawImage(art, 0, 5, 1281, 720); c.restore();
+  if (GLOW) { const [x, y] = GLOW, gr = c.createRadialGradient(x, y, 6, x, y, 80); gr.addColorStop(0, 'rgba(255,214,110,.5)'); gr.addColorStop(1, 'rgba(255,214,110,0)'); c.fillStyle = gr; c.fillRect(x - 90, y - 90, 180, 180); }
+  c.drawImage(art, 0, 0, 1281, 720);
+  c.textBaseline = 'alphabetic';
+  for (const t of texts) {
+    if (t.sz < 1) continue;
+    c.font = `${t.wt} ${t.sz * K}px Grenze, serif`; c.textAlign = t.al; c.lineJoin = 'round';
+    c.lineWidth = 3; c.strokeStyle = t.sh === '#000' ? 'rgba(0,0,0,.85)' : t.sh; c.strokeText(t.s, t.x, t.y);
+    c.fillStyle = t.c; c.fillText(t.s, t.x, t.y);
+  }
+  document.title = 'ready';
+})();
+</script></body></html>
