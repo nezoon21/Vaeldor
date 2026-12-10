@@ -240,6 +240,7 @@ export class AmbientFx {
   tavern(ctx, dt, o) {
     const { world, darkness, hour, camX, camY } = o;
     if (world.id !== 'tavern_interior') return;
+    if (window.vaeldor && window.vaeldor.renderer && window.vaeldor.renderer.inter) return;   // wnętrze 3D (?wnetrze=A|B) ma własne smugi, kurz i iskry
     const sx = (x) => x - camX, sy = (y) => y - camY;
     const day = darkness < 0.55 && hour >= 6.5 && hour < 19;
     const shafts = [[124, 50], [156, 50]];   // początek smugi na ścianie (okna)

@@ -12,6 +12,7 @@
 // pogody, dymu, pełnej pory dnia.
 import * as THREE from './three.js';
 import { Player } from '../entities/player.js';
+import { Interior3D, interiorVariant } from './interior3d.js';
 
 const T = 16;
 const YAW_MAX = 35 * Math.PI / 180;   // decyzja Anthony'ego: obrót kamery ograniczony do ±35°
@@ -221,22 +222,25 @@ export class Renderer3D {
     // Ziemia: gotowy canvas terenu z gry (kafelki, płaskie dekoracje)
     const W = world.w, H = world.h;
     // Na zewnątrz ziemia składana od nowa z kafelków (canvas gry ma namalowane cienie 2D, w 3D rzuca je słońce)
+    // Wnętrza 3D (koncepcje ?wnetrze=A|B): własna podłoga, mury, meble i światło
+    this.inter = world.indoor && interiorVariant() ? new Interior3D(this, world, interiorVariant()) : null;
     const groundImg = world.indoor ? world.ground : this.tileGround(world);
     this.groundMat = new THREE.MeshLambertMaterial({ map: pixTex(groundImg) });
     const ground = new THREE.Mesh(new THREE.PlaneGeometry(W, H), this.groundMat);
     ground.rotation.x = -Math.PI / 2; ground.position.set(W / 2, 0, H / 2); ground.receiveShadow = true;
-    scene.add(ground);
+    if (!this.inter) scene.add(ground);
     if (!world.indoor) {
       const outer = new THREE.Mesh(new THREE.PlaneGeometry(300, 300), new THREE.MeshLambertMaterial({ color: 0x3c5a2c }));
       outer.rotation.x = -Math.PI / 2; outer.position.set(W / 2, -0.03, H / 2); outer.receiveShadow = true;
       scene.add(outer);
     }
-    if (world.indoor) this.buildWalls(world);
+    if (world.indoor && !this.inter) this.buildWalls(world);
     // Linia tylnej ściany wnętrza: meble przy niej stoją frontem do sali, nie obracają się z kamerą
     this.backY = Math.max(-1e9, ...world.objects.filter((o) => o.def.kind === 'wall').map((o) => o.y));
     // Trawa, kwiaty, grzyby: w 2D płaskie na ziemi, tu małe billboardy
     if (!world.indoor) for (const o of world.decor || []) this.addStatic(o);
     for (const o of world.objects) {
+      if (this.inter && this.inter.owns(o)) continue;
       const cfg = this.cfg && this.cfg[o.def.name];
       if (cfg && o.def.kind === 'building') this.addBuilding(o, cfg);
       else this.addStatic(o);
@@ -566,6 +570,7 @@ export class Renderer3D {
       pl.intensity = lit * (world.indoor ? 8 : 12) * Math.min(1.2, s) * (1 + Math.sin(time * 7.3 + i) * 0.05);
     });
 
+    if (this.inter) this.inter.update(scene, look, dark, time, hour);
     this.post.uniforms.focus.value = dist;
     this.post.uniforms.fx.value = QUALITY[this.q].fx;
     this.watchFps();
