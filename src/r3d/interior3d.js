@@ -11,8 +11,9 @@ import * as THREE from './three.js';
 
 const T = 16;
 export function interiorVariant() {
-  const v = (new URLSearchParams(location.search).get('wnetrze') || '').toUpperCase();
-  return v === 'A' || v === 'B' ? v : null;
+  // Wybór Anthony'ego (10.12.2026): A domyślnie; ?wnetrze=B druga koncepcja, ?wnetrze=0 dawne wnętrza
+  const v = (new URLSearchParams(location.search).get('wnetrze') || 'A').toUpperCase();
+  return v === 'B' ? 'B' : v === '0' ? null : 'A';
 }
 
 // ---------- pomocniki pikseli ----------
@@ -173,10 +174,30 @@ export class Interior3D {
     this.lights = []; this.flames = []; this.owned = new Set(); this.anim = [];
     this.wallObj = world.objects.find((o) => o.def.kind === 'wall');
     this.backZ = this.wallObj ? this.wallObj.y / T : 3;
+    // Wymiary sali: pierwsza/ostatnia kolumna i ostatni rząd podłogi
+    let fx0 = 1e9, fx1 = 0, fz1 = 0;
+    for (let y = 0; y < world.h; y++) for (let x = 0; x < world.w; x++) if (world.kindAt(x, y) !== 'wall') { fx0 = Math.min(fx0, x); fx1 = Math.max(fx1, x + 1); fz1 = Math.max(fz1, y + 1); }
+    this.rx0 = fx0; this.rx1 = fx1; this.rz1 = fz1; this.cx = (fx0 + fx1) / 2;
+    // Kamienna podłoga i mury w kuźni, strażnicy i piwnicy, reszta drewniana
+    this.stoneFloor = /^(forge|guard|fence_cellar)/.test(world.id || '');
+    // Grafika tylnej ściany: lewa krawędź w pikselach świata, okna (światła o dużym promieniu) i świece
+    if (this.wallObj) {
+      const d = this.wallObj.def; this.wallLeft = this.wallObj.x - d.foot.x; this.wallW = d.w;
+      this.winPx = (d.lights || []).filter((l) => l[2] >= 40).map((l) => [l[0] - 9, l[0] + 9]);
+      this.sconcePx = (d.lights || []).filter((l) => l[2] < 40).map((l) => [l[0], l[1]]);
+    } else { this.winPx = []; this.sconcePx = []; }
     this.mats();
     this.floor();
     this.walls();
     for (const o of world.objects) this.prop(o);
+    // Światła pozostałych obiektów (piece, kandelabry, pochodnie): najsilniejsze jako światła punktowe
+    const ls = [];
+    for (const o of world.objects) if (!this.owned.has(o)) for (const l of o.lights || []) ls.push({ o, l });
+    ls.sort((a, b) => (b.l.strength * b.l.r) - (a.l.strength * a.l.r));
+    for (const { o, l } of ls.slice(0, 8)) {
+      const fire = /stove|hearth|forge|candel|torch|brazier/.test(o.def.name || '') || o.def.kind === 'fireplace';
+      this.light(l.x / T, THREE.MathUtils.clamp((o.y - l.y) / T, 0.4, 2.4), o.y / T + 0.25, fire ? 0xff9a4a : 0xffb868, Math.min(1.4, l.strength) * (fire ? 5 : 3), Math.max(3, l.r / T * 1.8), null, false);
+    }
     if (variant === 'A') this.timber(); else this.ribs();
     this.windows();
     this.particles();
@@ -201,12 +222,12 @@ export class Interior3D {
   // Podłoga: deski (A) albo płyty (B), plus dywan i wycieraczka z gry
   floor() {
     const W = this.world.w, H = this.world.h, P = new Pix(W * T, H * T);
-    if (this.v === 'A') planks(P, 0, 0, W * T, H * T, OAK, 5, 5);
+    if (this.v === 'A' && !this.stoneFloor) planks(P, 0, 0, W * T, H * T, OAK, 5, 5);
     else stones(P, 0, 0, W * T, H * T, FLAG, 6, { rowH: [9, 14], bw: [10, 20], mortar: '#15110e', moss: true });
     // ciemniejsze pasy pod ścianami (brud, kurz w kątach)
     for (let y = 0; y < H * T; y++) for (let x = 0; x < W * T; x++) {
       const tx = x / T, ty = y / T;
-      const dw = Math.min(tx - 1, 17 - tx, ty - this.backZ);
+      const dw = Math.min(tx - this.rx0, this.rx1 - tx, ty - this.backZ);
       if (dw < 0.7) P.shade(x, y, 0.72 + 0.28 * Math.max(0, dw) / 0.7);
     }
     const c = P.done(), g = c.getContext('2d');
@@ -229,19 +250,28 @@ export class Interior3D {
       uvs[gi].push(u0, v0, u1, v0, u1, v1, u0, v0, u1, v1, u0, v1);
     };
     const bz = this.backZ;
+    // Mur od kamery (pod ostatnim rzędem podłogi) w płytkich salach niższy, żeby nie zasłaniał mebli
+    const depth = lastFloor + 1 - bz, Hf = this.Hf = THREE.MathUtils.clamp(depth * 0.38, 1.4, H);
+    const hOf = (x, y) => (x < 0 || y < 0 || x >= W || y >= Hm ? 0 : !isWall(x, y) ? 0 : y > lastFloor ? Hf : H);
+    const uB = (x) => (x * T - (this.wallLeft ?? T)) / (this.wallW || 256);
     for (let y = 0; y < Hm; y++) for (let x = 0; x < W; x++) {
-      if (!isWall(x, y)) continue;
-      quad(3, [x, H, y + 1], [x + 1, H, y + 1], [x + 1, H, y], [x, H, y], 0, 1, 0, 1);
-      const inRoom = (nx, ny) => !isWall(nx, ny) && nx >= 0 && ny >= 0 && nx < W && ny < Hm;
-      // południe
-      if (y + 1 < Hm && !isWall(x, y + 1)) quad(Math.abs(y + 1 - bz) < 0.01 ? 0 : 1, [x, 0, y + 1], [x + 1, 0, y + 1], [x + 1, H, y + 1], [x, H, y + 1], (x - 1) / 16, x / 16, 0, 1);
-      else if (y + 1 >= Hm) quad(2, [x, 0, y + 1], [x + 1, 0, y + 1], [x + 1, H, y + 1], [x, H, y + 1], x / 2, (x + 1) / 2, 0, H / 2);
-      // północ, wschód, zachód
-      if (y > 0 && !isWall(x, y - 1)) quad(1, [x + 1, 0, y], [x, 0, y], [x, H, y], [x + 1, H, y], 0, 1, 0, 1);
-      if (inRoom(x + 1, y)) quad(1, [x + 1, 0, y + 1], [x + 1, 0, y], [x + 1, H, y], [x + 1, H, y + 1], 0, 1, 0, 1);
-      if (inRoom(x - 1, y)) quad(1, [x, 0, y], [x, 0, y + 1], [x, H, y + 1], [x, H, y], 0, 1, 0, 1);
-      if (x === W - 1) quad(2, [x + 1, 0, y + 1], [x + 1, 0, y], [x + 1, H, y], [x + 1, H, y + 1], y / 2, (y + 1) / 2, 0, H / 2);
-      if (x === 0) quad(2, [x, 0, y], [x, 0, y + 1], [x, H, y + 1], [x, H, y], y / 2, (y + 1) / 2, 0, H / 2);
+      const h = hOf(x, y); if (!h) continue;
+      quad(3, [x, h, y + 1], [x + 1, h, y + 1], [x + 1, h, y], [x, h, y], 0, 1, 0, 1);
+      const faces = [
+        [0, 1, [x, y + 1], [x + 1, y + 1]],     // południe
+        [0, -1, [x + 1, y], [x, y]],            // północ
+        [1, 0, [x + 1, y + 1], [x + 1, y]],     // wschód
+        [-1, 0, [x, y], [x, y + 1]],            // zachód
+      ];
+      for (const [dx, dy, p0, p1] of faces) {
+        const nx = x + dx, ny = y + dy, nh = hOf(nx, ny);
+        if (nh >= h) continue;
+        const floorN = nx >= 0 && ny >= 0 && nx < W && ny < Hm && !isWall(nx, ny);
+        const gi = floorN ? (dy === 1 && Math.abs(y + 1 - bz) < 0.01 ? 0 : 1) : 2;
+        const [u0, u1] = gi === 0 ? [uB(x), uB(x + 1)] : gi === 1 ? [0, 1] : dx ? [y / 2, (y + 1) / 2] : [x / 2, (x + 1) / 2];
+        const [v0, v1] = gi === 2 ? [nh / 2, h / 2] : [nh / H, h / H];
+        quad(gi, [p0[0], nh, p0[1]], [p1[0], nh, p1[1]], [p1[0], h, p1[1]], [p0[0], h, p0[1]], u0, u1, v0, v1);
+      }
     }
     const pos = [], uv = [];
     const g = new THREE.BufferGeometry();
@@ -253,40 +283,45 @@ export class Interior3D {
     // Materiały
     const wo = this.wallObj;
     let back, side;
-    if (A && wo) {
+    if (wo && this.v === 'A') {
       // Tylna ściana = grafika ściany gry; okna i płomienie świec świecą z maski
       const img = wo.def.frames[0];
       this.backTex = tex(img, false);
       this.glassMask = this.maskOf(img);
-      back = cutaway(lam({ map: this.backTex, emissiveMap: tex(this.glassMask.c, false), emissive: 0xffffff }), this.U, 'A');
+      back = cutaway(lam({ map: this.backTex, emissiveMap: tex(this.glassMask.c, false), emissive: 0xffffff }), this.U, this.v);
       this.backMat = back;
       // Boki: pas tynku z prawego końca grafiki (tynk + boazeria), powtarzany co kafelek
-      const sc = canvas(T, img.height); sc.getContext('2d').drawImage(img, 226, 0, T, img.height, 0, 0, T, img.height);
-      const st = tex(sc); side = cutaway(lam({ map: st }), this.U, 'A');
+      const sc = canvas(T, img.height); sc.getContext('2d').drawImage(img, img.width - 30, 0, T, img.height, 0, 0, T, img.height);
+      const st = tex(sc); side = cutaway(lam({ map: st }), this.U, this.v);
       // u boków liczone 0..1 na kafelek, v 0..1 na wysokość → zgadza się z wycinkiem
     } else {
       const P = new Pix(64, 48);
-      stones(P, 0, 0, 64, 48, STONE, 41, { rowH: [5, 7], bw: [9, 16], mortar: '#1a1512', moss: true });
+      if (A && !this.stoneFloor) {   // sala bez grafiki ściany: tynk nad boazerią, słupy co 4 kafelki
+        noiseFill(P, ['#8a7658', '#968262', '#a08c6a', '#a89474'], 41, 0.6);
+        planks(P, 0, 30, 64, 18, OAK, 42, 6);
+        for (let y = 0; y < 48; y++) for (let x = 0; x < 4; x++) P.set(x, y, hex(x === 0 ? '#4b301c' : '#33200f'));
+        for (let x = 0; x < 64; x++) { P.set(x, 29, hex('#2a1a10')); P.set(x, 30, hex('#6e4729')); P.set(x, 0, hex('#33200f')); P.set(x, 1, hex('#4b301c')); }
+      } else stones(P, 0, 0, 64, 48, STONE, 41, { rowH: [5, 7], bw: [9, 16], mortar: '#1a1512', moss: true });
       // jaśniejszy cokół i ciemny pas pod stropem
-      for (let x = 0; x < 64; x++) for (let y = 0; y < 48; y++) { if (y < 4) P.shade(x, y, 0.6 + y * 0.1); if (y > 41) P.shade(x, y, 0.85); }
+      if (!A || this.stoneFloor) for (let x = 0; x < 64; x++) for (let y = 0; y < 48; y++) { if (y < 4) P.shade(x, y, 0.6 + y * 0.1); if (y > 41) P.shade(x, y, 0.85); }
       const c = P.done();
       const tb = tex(c); tb.repeat.set(4, 1);   // tylna: u 0..1 na całą szerokość (16 kafelków), 64 px = 4 kafelki
       back = cutaway(lam({ map: tb }), this.U, this.v);
       side = cutaway(lam({ map: tex(c) }), this.U, this.v);
       side.map.repeat.set(0.25, 1);
     }
-    const outer = cutaway(lam({ map: A ? this.halfTimber() : stoneTex(43, STONE, { moss: true }), emissive: 0x140e0a }), this.U, this.v);
-    const top = cutaway(lam({ map: A ? woodTex(44, OAK) : stoneTex(45, STONE), emissive: 0x100b08 }), this.U, this.v);
+    const outer = cutaway(lam({ map: A && !this.stoneFloor ? this.halfTimber() : stoneTex(43, STONE, { moss: true }), emissive: 0x140e0a }), this.U, this.v);
+    const top = cutaway(lam({ map: A && !this.stoneFloor ? woodTex(44, OAK) : stoneTex(45, STONE), emissive: 0x100b08 }), this.U, this.v);
     const mesh = new THREE.Mesh(g, [back, side, outer, top]);
     mesh.castShadow = mesh.receiveShadow = true;
     this.root.add(mesh);
     this.cutMats = [back, side, outer, top];
     // Drzwi w murze od kamery: nadproże i ościeżnice
     const door = this.world.exits && this.world.exits[0];
-    if (door) {
+    if (door && this.Hf > 2.4) {
       const rr = door.rect, [dx, dw] = Array.isArray(rr) ? [rr[0], rr[2]] : [rr.x, rr.w], x0 = dx / T, x1 = (dx + dw) / T, zf = lastFloor + 1;
       const mat = A ? this.M.beam : this.M.rib;
-      const lint = new THREE.Mesh(boxGeo(x1 - x0 + 0.5, H - 2.3, 1.1), mat); lint.position.set((x0 + x1) / 2, 2.3 + (H - 2.3) / 2, zf + 0.5); lint.castShadow = true; this.root.add(lint);
+      const lint = new THREE.Mesh(boxGeo(x1 - x0 + 0.5, this.Hf - 2.3, 1.1), mat); lint.position.set((x0 + x1) / 2, 2.3 + (this.Hf - 2.3) / 2, zf + 0.5); lint.castShadow = true; this.root.add(lint);
       for (const x of [x0 - 0.12, x1 + 0.12]) { const p = new THREE.Mesh(boxGeo(0.24, 2.3, 1.1), mat); p.position.set(x, 1.15, zf + 0.5); this.root.add(p); }
     }
   }
@@ -459,18 +494,19 @@ export class Interior3D {
 
   // ---------- architektura koncepcji ----------
   timber() {   // A: słupy na ścianach, wiązania stropu, płatew, zastrzały, żyrandol
-    const M = this.M, H = this.H, z0 = this.backZ, z1 = 11, x0 = 1, x1 = 17;
+    const M = this.M, H = this.H, z0 = this.backZ, z1 = this.rz1, x0 = this.rx0, x1 = this.rx1;
     // Krokwie biegną od tylnej ściany do przedniej (wzdłuż patrzenia kamery), więc nie zasłaniają sali;
     // słupy ze wspornikami na ścianach bocznych i tylnej
-    for (const x of [5.06, 13.0]) {
+    for (const x of this.world.id === 'tavern_interior' ? [5.06, 13.0] : []) {
       this.add(boxGeo(0.26, 0.3, 1.0), M.beam, x, H - 0.15, z0 + 0.5);   // belka stropu wchodząca w mur (koniec krokwi)
       this.add(boxGeo(0.24, H, 0.2), M.beam, x, H / 2, z0 + 0.1);
       const br = this.add(boxGeo(0.12, 0.8, 0.14), M.beam, x, H - 0.4, z0 + 0.38, this.root, false); br.rotation.x = 0.75;
     }
-    for (const z of [5.2]) for (const x of [x0 + 0.1, x1 - 0.1]) {
+    if (!this.stoneFloor) for (const z of [Math.min(z0 + 2.2, (z0 + z1) / 2)]) for (const x of [x0 + 0.1, x1 - 0.1]) {
       this.add(boxGeo(0.2, H, 0.26), M.beam, x, H / 2, z);
       const br = this.add(boxGeo(0.14, 0.8, 0.12), M.beam, x + (x < 9 ? 0.3 : -0.3), H - 0.4, z, this.root, false); br.rotation.z = (x < 9 ? -1 : 1) * 0.75;
     }
+    if (this.world.id !== 'tavern_interior') return;
     // Żyrandol: obręcz z sześcioma świecami na łańcuchach
     const C = new THREE.Group(); C.position.set(9, 2.25, 6.8); this.root.add(C);
     const ring = this.add(new THREE.TorusGeometry(0.55, 0.045, 4, 14), M.iron, 0, 0, 0, C); ring.rotation.x = Math.PI / 2;
@@ -481,10 +517,10 @@ export class Interior3D {
     this.chand = this.light(9, 2.1, 6.8, 0xffbf70, 4.2, 9);
     this.swing = C;
     // Świeczniki z grafiki ściany: światło przy płomieniach
-    for (const sx of [62, 100, 170]) this.light(1 + sx / T, 2.0, z0 + 0.4, 0xffb060, 1.2, 3.5);
+    for (const [sx, sy] of this.sconcePx) this.light((this.wallLeft + sx) / T, H - sy / T, z0 + 0.4, 0xffb060, 1.2, 3.5);
   }
   ribs() {   // B: dwa łuki-żebra nad salą, pilastry, latarnie, zioła, półka z butelkami, tablica
-    const M = this.M, H = this.H, z0 = this.backZ, z1 = 11;
+    const M = this.M, H = this.H, z0 = this.backZ, z1 = this.rz1;
     for (const x of [6, 12]) {
       for (const z of [z0 + 0.15, z1 - 0.15]) this.add(boxGeo(0.62, 2.2, 0.3), M.rib, x, 1.1, z);
       const n = 14, span = z1 - z0, rise = 1.3;
@@ -541,7 +577,7 @@ export class Interior3D {
   // Okna na tylnej ścianie: (B) wnęki w kamieniu z szybą; obie: smugi światła i plamy na podłodze w dzień
   windows() {
     const z0 = this.backZ, H = this.H;
-    const win = [[107, 125], [139, 156]].map(([a, b]) => ({ x0: 1 + a / T, x1: 1 + b / T, y0: H - 24 / T, y1: H - 9 / T }));
+    const win = this.winPx.map(([a, b]) => ({ x0: (this.wallLeft + a) / T, x1: (this.wallLeft + b) / T, y0: H - 24 / T, y1: H - 9 / T }));
     this.win = win;
     if (this.v === 'B') {
       for (const w of win) {
@@ -602,7 +638,7 @@ export class Interior3D {
   particles() {
     const N = 140, E = 26;
     this.dust = []; const r = rng(77);
-    for (let i = 0; i < N; i++) this.dust.push({ p: new THREE.Vector3(2 + r() * 14, 0.2 + r() * 2.6, this.backZ + 0.2 + r() * 4), v: new THREE.Vector3((r() - 0.5) * 0.05, (r() - 0.5) * 0.03, (r() - 0.5) * 0.04), ph: r() * 6 });
+    for (let i = 0; i < N; i++) this.dust.push({ p: new THREE.Vector3(this.rx0 + 1 + r() * (this.rx1 - this.rx0 - 2), 0.2 + r() * 2.6, this.backZ + 0.2 + r() * 4), v: new THREE.Vector3((r() - 0.5) * 0.05, (r() - 0.5) * 0.03, (r() - 0.5) * 0.04), ph: r() * 6 });
     this.embers = []; for (let i = 0; i < E; i++) this.embers.push({ t: r(), x: (r() - 0.5) * 1.2, ph: r() * 6, sp: 0.4 + r() * 0.5 });
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array((N + E) * 3), 3));
@@ -613,7 +649,7 @@ export class Interior3D {
     const P = new Pix(64, 64); const rr = rng(5);
     for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) { const v = 0.5 + 0.5 * Math.sin(x * 0.2 + Math.sin(y * 0.15) * 2) * Math.sin(y * 0.17 + Math.sin(x * 0.11) * 2); const k = Math.round(v * 60 + rr() * 12); P.set(x, y, [k, k * 0.8, k * 0.6]); }
     const ht = tex(P.done()); ht.magFilter = THREE.LinearFilter; ht.repeat.set(3, 2);
-    this.haze = this.add(new THREE.PlaneGeometry(16, 8), new THREE.MeshBasicMaterial({ map: ht, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.35 }), 9, 2.45, 7, this.root, false);
+    this.haze = this.add(new THREE.PlaneGeometry(this.rx1 - this.rx0, this.rz1 - this.backZ), new THREE.MeshBasicMaterial({ map: ht, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.35 }), this.cx, 2.45, (this.backZ + this.rz1) / 2, this.root, false);
     this.haze.rotation.x = -Math.PI / 2;
   }
 
@@ -659,7 +695,7 @@ export class Interior3D {
     const z0 = this.backZ;
     for (const d of this.dust) {
       d.p.addScaledVector(d.v, 0.016); d.p.x += Math.sin(time * 0.5 + d.ph) * 0.0015; d.p.y += Math.sin(time * 0.37 + d.ph * 2) * 0.001;
-      if (d.p.y < 0.1 || d.p.y > 2.8 || d.p.z < z0 + 0.1 || d.p.z > z0 + 5 || d.p.x < 1.5 || d.p.x > 16.5) { d.p.set(7 + Math.random() * 5, 0.3 + Math.random() * 2.2, z0 + 0.3 + Math.random() * 3); }
+      if (d.p.y < 0.1 || d.p.y > 2.8 || d.p.z < z0 + 0.1 || d.p.z > z0 + 5 || d.p.x < this.rx0 + 0.5 || d.p.x > this.rx1 - 0.5) { d.p.set(this.cx - 2.5 + Math.random() * 5, 0.3 + Math.random() * 2.2, z0 + 0.3 + Math.random() * 3); }
       // w smudze? cofnij punkt wzdłuż kierunku do ściany i sprawdź okno
       let lit = 0.04;
       const t = (d.p.z - z0) / dir.z, wx = d.p.x - dir.x * t, wy = d.p.y - dir.y * t;
