@@ -691,3 +691,10 @@ Zgłoszenie: gra laguje przy śniegu. Pomiar w przeglądarce wbudowanej (pane be
 ### Commit kreatora i 404 (10.12.2026)
 - Zacommitowane: nakładki kreatora (assets/gear, export_gear.py, creator.json). Emblematy HUD i reszta (wilk v2, ekran tytułowy, main.js, items) zostały niezacommitowane, bo pliki są wspólne z innymi wątkami.
 - 404 w konsoli: Gear.need() prosił o arkusz `_sit` dla zbroi i broni, których nie ma z założenia. Teraz `sit` ładuje się tylko dla modułów R_* (rasa/fryzura/broda/blizna); brakuje nic innego (sprawdzone skryptem po gear.json we wszystkich 6 katalogach). NIEPRZETESTOWANE w przeglądarce: system uprawnień odrzucił start lokalnego serwera.
+
+### HUD v3: dwie koncepcje makiet (10.12.2026), tylko makiety, bez zmian w grze
+- Cel Anthony'ego: ogólny system designu UI do wielokrotnego użycia, zachować wszystkie elementy (kompas, miejsce, HP, mana, kondycja, godzina, sakiewka, sloty), lepiej ułożyć, unikalnie, bogato.
+- Makiety: concept/hud/hud3_A.png i hud3_B.png; źródło tools/hud_mockup/v3.html (?s=A|B; render bez serwera: Chrome headless --screenshot na file://, --virtual-time-budget=6000).
+- A „Żelazna Straż”: kuta płyta w lewym górnym rogu (portret w ośmiokącie + 3 zwężające się paski HP/kondycja/mana + PD), linijka zadania pod nią, kompas liniowy z tabliczką miejsca/godziny/pory roku na środku góry, jeden dolny pasek 5 przedmiotów + 3 umiejętności ze złotymi narożnikami i blaskiem aktywnego slotu, sakiewka prawy dół.
+- B „Astrolabium”: orb życia w lewym dolnym rogu z łukami kondycji i many, kameo portretu i wstążka imienia; prawy górny róg tarcza kompasu + nieba z godziną (słońce, gwiazdy) i wisząca tabliczka miejsca; zadanie na zwoju; sloty jako diamenty na łańcuchu, aktywny uniesiony i świecący, umiejętności jako medaliony; sakiewka jako woreczek.
+- Czeka na wybór A/B (lub mieszankę), potem wdrożenie do gry (index.html, style.css, hud.js, status.js, hudart.js). Dane do podpięcia: linijka zadania (nie istnieje w grze), kierunek kompasu, pora dnia na tarczy.

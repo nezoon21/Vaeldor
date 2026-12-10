@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8"><title>Makieta HUD v3 Vaeldor</title>
+<link rel="stylesheet" href="../../fonts/fonts.css">
+<style>body{margin:0;background:#000}canvas{display:block;image-rendering:pixelated}</style></head>
+<body><canvas id="f" width="1281" height="720"></canvas>
+<script>
+// Makieta HUD v3 (10.12.2026). ?s=A  "Żelazna Straż" (prostokątne kute ramy, lewy górny róg)
+//                               ?s=B  "Astrolabium" (okręgi i mosiądz, orb w lewym dolnym rogu, tarcza w prawym górnym)
+// Render: playwright, file:// (bez serwera). Sztuka w 427x240, skala 3x, tekst rysowany na końcu w pełnej rozdzielczości.
+const S = new URLSearchParams(location.search).get('s') || 'A';
+const K = 3, W = 427, H = 240;
+const art = document.createElement('canvas'); art.width = W; art.height = H;
+const g = art.getContext('2d');
+const R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x | 0, y | 0, w | 0, h | 0); };
+const P = (x, y, c) => { g.fillStyle = c; g.fillRect(x | 0, y | 0, 1, 1); };
+const texts = [];
+const T = (s, x, y, sz, c, al = 'left', wt = 600, sh = '#000') => texts.push({ s, x, y, sz, c, al, wt, sh });
+const rng = (seed) => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const disc = (cx, cy, r, fn) => { for (let y = -r - 1; y <= r + 1; y++) for (let x = -r - 1; x <= r + 1; x++) { const d = Math.hypot(x + .0, y + .0); if (d <= r + .35) { const c = fn(x, y, d, Math.atan2(y, x)); if (c) P(cx + x, cy + y, c); } } };
+const dia = (cx, cy, r, fn) => { for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) if (Math.abs(x) + Math.abs(y) <= r) { const c = fn(x, y, Math.abs(x) + Math.abs(y)); if (c) P(cx + x, cy + y, c); } };
+const lerp = (a, b, t) => a + (b - a) * t;
+
+// ---------- palety ----------
+const FE = { k: '#0a0706', a: '#17110e', b: '#241b15', c: '#352920', d: '#4c3c2e', e: '#6c5844' };           // żelazo / ciemne drewno
+const GO = { a: '#5a3a10', b: '#a8742a', c: '#dca644', d: '#ffe08a', e: '#fff6c8' };                         // złoto
+const HP = { a: '#3e0a10', b: '#8c1c28', c: '#d23c48', d: '#ff7a80', e: '#ffc8c8' };
+const ST = { a: '#10301a', b: '#2a7a34', c: '#58b84a', d: '#a8ec78', e: '#e0ffc0' };
+const MN = { a: '#101a44', b: '#2a4eb0', c: '#4c8cf0', d: '#98c8ff', e: '#e0f0ff' };
+const IN = { k: '#07060e', a: '#100c1c', b: '#1c1630', c: '#2c2348', d: '#443866', e: '#6a5c92' };           // noc / indygo
+const BR = { a: '#4a3010', b: '#8e6424', c: '#c8923c', d: '#f0c870', e: '#fff0b8' };                         // mosiądz
+
+// ---------- wspólne klocki ----------
+function grain(x, y, w, h, base, speck, seed) { const r = rng(seed); R(x, y, w, h, base); for (let i = 0; i < w * h / 7; i++) P(x + r() * w, y + r() * h, speck); }
+function rivet(x, y, p) { P(x, y, p.b); P(x + 1, y, p.d); P(x, y + 1, p.a); }
+function icon(id, x, y) {    // 16x16 ikony, własne, proste
+  const f = (c, ...r) => r.forEach(([a, b, w, h]) => R(x + a, y + b, w, h, c));
+  if (id === 'potato') { f('#2a1a0c', [3, 5, 10, 8], [4, 4, 8, 1], [4, 13, 8, 1]); f('#a8763a', [4, 5, 8, 7], [5, 4, 6, 1], [5, 12, 6, 1]); f('#d8a860', [5, 5, 5, 3], [6, 4, 3, 1]); f('#6a4420', [10, 9, 2, 2], [6, 10, 2, 1]); P(x + 7, y + 7, '#4a2c12'); P(x + 5, y + 9, '#4a2c12'); }
+  if (id === 'apple') { f('#2a0a0c', [3, 6, 10, 7], [4, 5, 8, 1], [5, 13, 6, 1]); f('#c42c34', [4, 6, 8, 6], [5, 5, 6, 1], [5, 12, 6, 1]); f('#ff6a6a', [5, 6, 3, 3]); f('#7a1018', [10, 9, 2, 3], [6, 12, 4, 1]); f('#5a3a14', [8, 3, 1, 3]); f('#58b84a', [9, 3, 3, 2]); P(x + 11, y + 3, '#a8ec78'); }
+  if (id === 'sword') { f('#0a0706', [7, 1, 3, 11], [4, 10, 9, 2], [7, 12, 3, 3]); f('#c8d0e0', [8, 1, 1, 9]); f('#8a94aa', [9, 2, 1, 8]); f('#dca644', [5, 10, 7, 1]); f('#a8742a', [8, 12, 1, 2]); }
+  if (id === 'swirl') { disc(x + 8, y + 8, 6, (a, b, d) => d > 4.2 ? '#0a0706' : d > 3 ? '#4c8cf0' : d > 1.8 ? '#98c8ff' : '#2a4eb0'); R(x + 8, y + 2, 1, 4, '#e0f0ff'); }
+  if (id === 'shield') { f('#0a0706', [3, 2, 10, 9], [4, 11, 8, 2], [6, 13, 4, 2]); f('#6a8ac0', [4, 3, 8, 7], [5, 10, 6, 2], [7, 12, 2, 1]); f('#a8c4e8', [4, 3, 3, 6]); f('#dca644', [7, 4, 2, 7], [5, 6, 6, 2]); }
+  if (id === 'dash') { f('#0a0706', [2, 6, 12, 5]); f('#c8d0e0', [3, 7, 10, 1]); f('#8a94aa', [5, 9, 8, 1]); f('#58b84a', [2, 12, 5, 1]); f('#a8ec78', [3, 4, 6, 1]); }
+}
+const ITEMS = ['potato', 'apple', null, null, null], SKILLS = ['sword', 'swirl', 'dash'];
+
+// =====================================================================================
+// KONCEPCJA A: „Żelazna Straż”  - kute żelazo, złote okucia, układ prostokątny
+// =====================================================================================
+function plate(x, y, w, h, seed, cut = 2) {                // kuta płyta ze ściętymi rogami, złotą żyłką, nitami
+  R(x, y, w, h, FE.k);
+  grain(x + 1, y + 1, w - 2, h - 2, FE.b, FE.c, seed);
+  R(x + 1, y + 1, w - 2, 1, FE.d); R(x + 1, y + 1, 1, h - 2, FE.c); R(x + 1, y + h - 2, w - 2, 1, FE.a); R(x + w - 2, y + 1, 1, h - 2, FE.a);
+  R(x + 3, y + 3, w - 6, h - 6, FE.k); R(x + 4, y + 4, w - 8, h - 8, FE.a);                                   // wpuszczone pole
+  R(x + 2, y + 2, w - 4, 1, GO.b); R(x + 2, y + h - 3, w - 4, 1, GO.a);                                        // złota żyłka
+  for (let i = 0; i < cut; i++) { R(x + i, y + i, cut - i, 1, '#0000'); }
+  g.clearRect(x, y, 1, 1); g.clearRect(x + w - 1, y, 1, 1); g.clearRect(x, y + h - 1, 1, 1); g.clearRect(x + w - 1, y + h - 1, 1, 1);
+  rivet(x + 2, y + 2, GO); rivet(x + w - 4, y + 2, GO); rivet(x + 2, y + h - 4, GO); rivet(x + w - 4, y + h - 4, GO);
+}
+function barA(x, y, w, h, frac, C, ticks, slant) {         // pasek: rowek, wypełnienie z podświetleniem, ścięty koniec, ryski
+  R(x - 1, y - 1, w + 2, h + 2, FE.k); R(x, y, w, h, '#0e0a08');
+  const fw = Math.round(w * frac);
+  R(x, y, fw, h, C.b); R(x, y, fw, 1, C.d); R(x, y + 1, fw, 1, C.c); R(x, y + h - 1, fw, 1, C.a);
+  if (fw > 3) { R(x + 2, y + 1, Math.min(6, fw - 3), 1, C.e); }
+  for (let t = 1; t < ticks; t++) { const tx = x + Math.round(w * t / ticks); R(tx, y, 1, h, 'rgba(0,0,0,.55)'); }
+  R(x + fw - 1, y, 1, h, C.e);                                                                                   // jasny kant ubytku
+  if (slant) for (let i = 0; i < h; i++) { R(x + w - h + i, y + i, h - i, 1, '#0000'); g.clearRect(x + w - h + i + 1, y + i, h - i, 1); P(x + w - h + i, y + i, FE.k); }
+}
+function emblemA(cx, cy) {          // pierścień Zasłony + laska maga
+  disc(cx, cy, 9, (x, y, d) => d > 7.6 ? GO.a : d > 6.4 ? (y < 0 ? GO.d : GO.c) : d > 5.2 ? GO.b : null);
+  R(cx - 1, cy - 5, 2, 10, '#c8d0e8'); R(cx - 1, cy - 5, 1, 10, '#fff'); disc(cx, cy - 6, 2, (x, y, d) => d > 1.2 ? MN.c : MN.e); R(cx - 3, cy + 3, 6, 1, GO.c);
+}
+function sceneA() {
+  // --- panel gracza ---
+  plate(4, 4, 136, 46, 11);
+  // portret w ośmiokątnej oprawie
+  const px = 9, py = 9;
+  R(px, py, 34, 34, FE.k); g.clearRect(px, py, 3, 1); g.clearRect(px, py, 1, 3); g.clearRect(px + 31, py, 3, 1); g.clearRect(px + 33, py, 1, 3); g.clearRect(px, py + 33, 3, 1); g.clearRect(px, py + 31, 1, 3); g.clearRect(px + 31, py + 33, 3, 1); g.clearRect(px + 33, py + 31, 1, 3);
+  grain(px + 1, py + 1, 32, 32, IN.b, IN.c, 3);
+  for (let y = 0; y < 30; y++) R(px + 2, py + 2 + y, 30, 1, `rgb(${22 + y * 1.5},${18 + y},${38 + y * 1.2})`);         // gradient tła portretu
+  // sylwetka maga (głowa, kaptur, ramiona)
+  disc(px + 17, py + 15, 7, (x, y, d) => d > 5.8 ? '#2a1616' : (y > 1 ? '#c89a78' : '#e0b894'));
+  R(px + 10, py + 9, 14, 5, '#3a1a22'); R(px + 11, py + 8, 12, 2, '#5a2a34'); R(px + 12, py + 15, 2, 2, '#1a1208'); R(px + 20, py + 15, 2, 2, '#1a1208');
+  R(px + 5, py + 24, 24, 9, '#6a1a22'); R(px + 6, py + 24, 22, 2, '#a02a34'); R(px + 14, py + 22, 6, 3, '#c89a78');
+  R(px + 1, py + 1, 32, 1, 'rgba(255,255,255,.12)');
+  // złota oprawa portretu (ramka 1px + narożniki)
+  R(px, py + 3, 1, 28, GO.b); R(px + 33, py + 3, 1, 28, GO.a); R(px + 3, py, 28, 1, GO.c); R(px + 3, py + 33, 28, 1, GO.a);
+  [[0, 3], [3, 0], [30, 0], [33, 3], [0, 30], [3, 33], [33, 30], [30, 33]].forEach(([a, b]) => P(px + a, py + b, GO.d));
+  // klejnot poziomu
+  dia(px + 29, py + 31, 5, (x, y, d) => d > 4 ? FE.k : d > 2 ? GO.c : MN.d);
+  T('1', (px + 29) * K, (py + 33.4) * K, 8, '#fff', 'center', 800);
+  // imię + klasa
+  T('Wędrowiec', 48 * K, 15 * K, 11, '#f6e2a8', 'left', 800);
+  T('Mag · Poz. 1', 136 * K, 15 * K, 7, '#a89874', 'right', 600);
+  // paski: zdrowie (szeroki), kondycja i mana (zwężające się schodkowo)
+  barA(48, 18, 86, 9, 0.82, HP, 8, true);
+  barA(48, 29, 72, 5, 0.64, ST, 6, true);
+  barA(48, 36, 58, 5, 0.9, MN, 5, true);
+  R(48, 43, 86, 2, FE.k); R(49, 44, 84 * 0.35, 1, GO.c);                                                          // pasek PD
+  P(133, 44, GO.d);
+  T('92/112', 129 * K, 25.6 * K, 6.5, '#fff', 'right', 800);
+  // linijka zadania
+  R(6, 54, 134, 11, 'rgba(8,6,5,.62)'); R(6, 54, 134, 1, GO.a); R(6, 64, 134, 1, 'rgba(0,0,0,.5)');
+  for (let i = 0; i < 40; i++) R(100 + i, 54, 1, 11, `rgba(8,6,5,${i / 40 * .7})`);
+  dia(12, 59, 3, (x, y, d) => d > 2 ? GO.a : d > 1 ? GO.c : GO.e);
+  T('ZADANIE', 19 * K, 61.2 * K, 5, '#c8923c', 'left', 800);
+  T('Zejdź do sali tawerny', 42 * K, 61.2 * K, 6.5, '#f1e6c8', 'left', 600);
+  // --- kompas liniowy + miejsce, góra środek ---
+  const cx = 213, tw = 150;
+  R(cx - tw / 2, 4, tw, 11, FE.k); grain(cx - tw / 2 + 1, 5, tw - 2, 9, FE.a, FE.b, 21);
+  R(cx - tw / 2 + 1, 5, tw - 2, 1, FE.c); R(cx - tw / 2, 4, 1, 11, GO.b); R(cx + tw / 2 - 1, 4, 1, 11, GO.a);
+  const face = 20;                                                                                           // kierunek patrzenia w stopniach
+  for (let d = -60; d <= 60; d += 5) {
+    const a = face + d, X = cx + d * 1.15, big = ((a % 45) + 45) % 45 === 0, mid = ((a % 15) + 15) % 15 === 0;
+    const fade = 1 - Math.abs(d) / 66; if (!(a % 5 === 0)) continue;
+    if (big) { R(X, 7, 1, 6, GO.d); } else if (mid) R(X, 8, 1, 4, `rgba(220,166,68,${fade})`); else R(X, 9, 1, 2, `rgba(168,152,116,${fade * .8})`);
+  }
+  const letters = { 0: 'N', 90: 'E', 180: 'S', 270: 'W', 45: 'NE', 315: 'NW', 135: 'SE', 225: 'SW' };
+  for (const a in letters) { let d = ((a - face + 540) % 360) - 180; if (Math.abs(d) < 56) T(letters[a], (cx + d * 1.15 + .5) * K, 12.8 * K, letters[a] === 'N' ? 7.5 : 6.5, letters[a] === 'N' ? '#ff7a80' : '#e8d8b0', 'center', 800); }
+  dia(cx, 17, 3, (x, y, d) => (y < 0 ? null : d > 2 ? FE.k : GO.d)); R(cx, 15, 1, 2, GO.d);
+  // tabliczka miejsca (zawieszona pod kompasem)
+  R(cx - 54, 19, 108, 1, FE.k); const bx = cx - 54, by = 20;
+  for (let y = 0; y < 22; y++) { const w = 108 - Math.max(0, y - 16) * 5; R(cx - w / 2, by + y, w, 1, y === 21 || w < 108 && y > 16 ? GO.b : FE.k); }
+  for (let y = 0; y < 21; y++) { const w = 106 - Math.max(0, y - 16) * 5; if (w > 0) R(cx - w / 2, by + y, w, 1, y < 2 ? FE.d : (y % 2 ? FE.a : '#1d1511')); }
+  R(cx - 53, by, 106, 1, GO.c); rivet(bx + 3, by + 3, GO); rivet(bx + 102, by + 3, GO);
+  T('Hollowmere', cx * K, 31.2 * K, 13, '#f6dc96', 'center', 800);
+  // sunburst ikona pory dnia po lewej, godzina
+  disc(bx + 12, by + 13, 4, (x, y, d) => d > 2.6 ? GO.b : GO.d); for (let a = 0; a < 8; a++) P(bx + 12 + Math.round(Math.cos(a * .785) * 6), by + 13 + Math.round(Math.sin(a * .785) * 6), GO.c);
+  T('09:05', (bx + 21) * K, (by + 18) * K, 7.5, '#fff0c0', 'left', 800);
+  T('Jesień · wietrznie', (bx + 104) * K, (by + 18) * K, 6.2, '#b8a47c', 'right', 600);
+  T('8 Żniwiarz', (cx + 6) * K, (by + 18) * K, 0.1, '#0000');
+  // --- pasek szybkich slotów ---
+  const n = 8, sw = 21, gap = 2, hbw = n * sw + (n - 1) * gap + 6 + 12, hx = Math.round(cx - hbw / 2), hy = 208;
+  R(hx, hy, hbw, 29, FE.k); grain(hx + 1, hy + 1, hbw - 2, 27, FE.b, FE.c, 33);
+  R(hx + 1, hy + 1, hbw - 2, 1, FE.d); R(hx + 1, hy + 27, hbw - 2, 1, FE.a); R(hx + 3, hy + 3, hbw - 6, 23, FE.k);
+  R(hx + 3, hy + 1, hbw - 6, 1, GO.b);
+  // skrzydła na końcach
+  for (const sd of [-1, 1]) { const ex = sd < 0 ? hx : hx + hbw; for (let i = 0; i < 6; i++) { R(ex + sd * (i + 0) - (sd > 0 ? 1 : 0) + (sd < 0 ? -i : i) * 0, hy + 12 - i, 1, 1 + i * 2, i < 5 ? GO.b : GO.d); } rivet(ex - (sd > 0 ? 2 : -1), hy + 12, GO); }
+  let sx = hx + 9;
+  for (let i = 0; i < n; i++) {
+    const skill = i >= 5, act = i === 1;
+    if (i === 5) { sx += 6; R(sx - 5, hy + 7, 1, 15, GO.b); R(sx - 4, hy + 7, 1, 15, FE.a); }
+    const yy = hy + 4 + (act ? -3 : 0);
+    R(sx, yy, sw, sw, FE.k); R(sx + 1, yy + 1, sw - 2, sw - 2, act ? '#3a2a14' : FE.a);
+    R(sx + 1, yy + 1, sw - 2, 1, act ? GO.c : FE.c); R(sx + 1, yy + sw - 2, sw - 2, 1, '#000');
+    const id = skill ? SKILLS[i - 5] : ITEMS[i]; if (id) icon(id, sx + 3, yy + 3);
+    if (act) { // podświetlenie: złote narożniki + blask
+      for (const [ax, ay, dx, dy] of [[0, 0, 1, 1], [sw - 1, 0, -1, 1], [0, sw - 1, 1, -1], [sw - 1, sw - 1, -1, -1]]) { R(sx + ax + (dx < 0 ? -3 : 0), yy + ay, 4, 1, GO.d); R(sx + ax, yy + ay + (dy < 0 ? -3 : 0), 1, 4, GO.d); }
+      R(sx + 2, yy + sw + 1, sw - 4, 2, GO.d);
+    }
+    if (skill && i === 6) { R(sx + 1, yy + 1, sw - 2, 9, 'rgba(0,0,0,.62)'); T('3', (sx + 10.5) * K, (yy + 14) * K, 7, '#fff', 'center', 800); }                  // odnowienie
+    T(skill ? ['Q', 'R', 'G'][i - 5] : String(i + 1), (sx + 3) * K, (yy + 6.8) * K, 5.4, act ? '#ffe08a' : '#a89874', 'left', 800);
+    if (i === 0) T('2', (sx + 18) * K, (yy + 19) * K, 5.2, '#fff', 'right', 800); if (i === 1) T('1', (sx + 18) * K, (yy + 19) * K, 5.2, '#fff', 'right', 800);
+    sx += sw + gap;
+  }
+  // --- sakiewka ---
+  plate(354, 213, 69, 20, 17);
+  disc(364, 223, 4, (x, y, d) => d > 3 ? GO.a : d > 1.6 ? GO.d : GO.b); T('12', 372 * K, 225.6 * K, 8, '#ffe08a', 'left', 800);
+  disc(396, 223, 4, (x, y, d) => d > 3 ? '#4a566c' : d > 1.6 ? '#e4ecf8' : '#a8b6cc'); T('40', 404 * K, 225.6 * K, 8, '#e4ecf8', 'left', 800);
+}
+
+// =====================================================================================
+// KONCEPCJA B: „Astrolabium” - okręgi, mosiądz i noc; orb życia, tarcza czasu, diamentowe sloty
+// =====================================================================================
+function ring(cx, cy, r, w, fn) { disc(cx, cy, r, (x, y, d, a) => d > r - w ? fn(x, y, d, a) : null); }
+function arcStat(cx, cy, r, a0, a1, frac, C) {       // łuk statystyki (a0->a1 w radianach), wypełniony od dołu
+  for (let t = 0; t <= 1; t += 0.004) { const a = lerp(a0, a1, t); for (let k = 0; k < 4; k++) { const rr = r - k; const x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr; P(x, y, t <= frac ? [C.d, C.c, C.b, C.a][k] : '#0c0a12'); } }
+}
+function sceneB() {
+  // --- orb życia (lewy dół) ---
+  const cx = 38, cy = 201, r = 25;
+  // łuki kondycji (lewy) i many (prawy) na zewnątrz
+  disc(cx, cy, r + 8, (x, y, d, a) => d > r + 6 ? '#0a0810' : null);
+  arcStat(cx, cy, r + 7, Math.PI * 0.62, Math.PI * 1.38, 0.66, ST);
+  arcStat(cx, cy, r + 7, -Math.PI * 0.38, Math.PI * 0.38 + 0.0001, 0.9, MN);
+  // mosiężny pierścień z nacięciami
+  disc(cx, cy, r + 1, (x, y, d, a) => d > r - 4 ? (d > r ? IN.k : ((Math.round(a * 12 / Math.PI) % 2 === 0 && d > r - 1.6) ? BR.a : [BR.e, BR.d, BR.c, BR.b][Math.min(3, Math.floor((d - (r - 4)) / 1.1))] )) : null);
+  // szklana kula z sercem-cieczą
+  const lvl = 0.78, top = cy + r - 5 - (2 * (r - 5)) * lvl;
+  disc(cx, cy, r - 5, (x, y, d, a) => {
+    const yy = cy + y, wave = Math.sin((x + 3) * .7) * .8;
+    if (yy > top + wave) { const t = (yy - top) / (2 * (r - 5)); return d > r - 7 ? HP.b : (yy - top - wave < 1.4 ? HP.e : t < .3 ? HP.d : t < .6 ? HP.c : HP.b); }
+    return d > r - 7 ? IN.c : (y < -8 && x < -2 ? IN.d : IN.a);
+  });
+  // bąble i połysk
+  [[-8, 6], [4, 9], [9, 2], [-3, 12]].forEach(([x, y]) => P(cx + x, cy + y, HP.e)); R(cx - 14, cy - 12, 5, 1, 'rgba(255,255,255,.55)'); R(cx - 15, cy - 11, 1, 3, 'rgba(255,255,255,.45)');
+  // serce w środku (cień)
+  const heart = ['.XX.XX.', 'XXXXXXX', 'XXXXXXX', '.XXXXX.', '..XXX..', '...X...'];
+  heart.forEach((row, j) => [...row].forEach((c, i) => { if (c === 'X') P(cx - 3 + i, cy - 3 + j, j < 2 && i < 3 ? 'rgba(255,200,200,.8)' : 'rgba(255,255,255,.25)'); }));
+  // klejnoty na stronach świata
+  [[0, -r - 1], [r + 1, 0], [0, r + 1], [-r - 1, 0]].forEach(([x, y], i) => dia(cx + x, cy + y, 3, (a, b, d) => d > 2 ? IN.k : (i % 2 ? MN.d : (i === 0 ? HP.d : GO.d))));
+  // kameo portretu (zawieszone na pierścieniu)
+  const qx = cx + 22, qy = cy + 21;
+  disc(qx, qy, 11, (x, y, d, a) => d > 9.6 ? IN.k : d > 7.6 ? [BR.e, BR.d, BR.c][Math.min(2, Math.floor((d - 7.6) / .7))] : d > 7 ? BR.a : null);
+  disc(qx, qy, 7, (x, y, d) => y > 3 ? '#6a1a22' : (y > 0 && d < 5 ? '#e0b894' : (y < -1 && d < 6 ? '#3a1a22' : (d < 4.4 ? '#e0b894' : IN.c))));
+  R(qx - 3, qy - 1, 2, 2, '#1a1208'); R(qx + 1, qy - 1, 2, 2, '#1a1208');
+  dia(qx + 9, qy + 8, 4, (x, y, d) => d > 3 ? IN.k : d > 1 ? BR.c : MN.d); T('1', (qx + 9) * K, (qy + 10) * K, 6.6, '#fff', 'center', 800);
+  // wstążka z imieniem
+  const nx = qx + 14, ny = cy + 12;
+  R(nx, ny, 62, 14, IN.k); R(nx + 1, ny + 1, 60, 12, IN.b); R(nx + 1, ny + 1, 60, 1, IN.d);
+  R(nx, ny + 4, 1, 6, BR.b); for (let i = 0; i < 4; i++) { R(nx + 61 + i, ny + 3 + i, 1, 8 - 2 * i, IN.k); R(nx + 60 + i, ny + 4 + i, 1, 6 - 2 * i, IN.c); }
+  R(nx + 3, ny + 11, 56, 1, IN.k); R(nx + 3, ny + 11, 56 * 0.35, 1, GO.c);
+  T('Wędrowiec', (nx + 5) * K, (ny + 8.3) * K, 8.5, '#f4dc9a', 'left', 800); T('Mag', (nx + 58) * K, (ny + 8.3) * K, 5.6, '#9a8cc0', 'right', 600);
+  T('92', (cx) * K, (cy + 16) * K, 7, '#fff', 'center', 800);
+  // --- tarcza czasu i kompasu (prawy górny róg) ---
+  const dx = 396, dy = 33, dr = 24;
+  disc(dx, dy, dr + 1, (x, y, d) => d > dr ? IN.k : null);
+  // zewnętrzny obrotowy pierścień kompasu
+  const face = 20 * Math.PI / 180;
+  disc(dx, dy, dr, (x, y, d, a) => {
+    if (d > dr - 6) {
+      const ang = a + face, k = ((Math.round(ang / (Math.PI / 16)) % 16) + 16) % 16;
+      const onTick = Math.abs(ang / (Math.PI / 16) - Math.round(ang / (Math.PI / 16))) < 0.18;
+      if (d > dr - 1.5) return BR.e; if (d < dr - 5.2) return BR.a;
+      if (onTick && d < dr - 2.5) return k % 4 === 0 ? IN.k : BR.a;
+      return [BR.d, BR.c, BR.c, BR.b][Math.floor(d) % 4];
+    }
+    return null;
+  });
+  // litery N E S W na pierścieniu
+  [['N', 0], ['E', 90], ['S', 180], ['W', 270]].forEach(([l, deg]) => { const a = (deg * Math.PI / 180) - Math.PI / 2 - face; T(l, (dx + Math.cos(a) * (dr - 3.4) + .3) * K, (dy + Math.sin(a) * (dr - 3.4) + 2.2) * K, l === 'N' ? 7 : 5.4, l === 'N' ? '#ff6a70' : '#2a1808', 'center', 800, 'rgba(255,230,160,.5)'); });
+  // wewnętrzna tarcza nieba: dzień (jasny łuk) i noc (gwiazdy), słońce na łuku wg godziny
+  const r2 = dr - 7, tt = (9 + 5 / 60) / 24, sa = -Math.PI / 2 + tt * 2 * Math.PI - Math.PI / 2;
+  const rr = rng(77);
+  disc(dx, dy, r2, (x, y, d, a) => {
+    const ang = Math.atan2(y, x), day = y < 0.6;
+    if (d > r2 - 1.2) return BR.b;
+    if (day) { const t = (y + r2) / r2; return t < .5 ? '#3a6ac0' : t < .8 ? '#6aa0e0' : '#e8b868'; }
+    return rr() < .06 ? '#c8c0ff' : (y > 6 ? IN.k : IN.a);
+  });
+  R(dx - r2 + 1, dy, 2 * r2 - 1, 1, BR.c);                                                                  // horyzont
+  const sunx = dx + Math.cos(sa + Math.PI) * (r2 - 6), suny = dy - Math.abs(Math.sin(sa + Math.PI)) * (r2 - 6);
+  disc(Math.round(dx - 6), Math.round(dy - 9), 3, (x, y, d) => d > 2 ? '#e08a28' : d > 1 ? '#ffd860' : '#fff6c0');
+  for (let i = 0; i < 8; i++) P(dx - 6 + Math.round(Math.cos(i * .785) * 5), dy - 9 + Math.round(Math.sin(i * .785) * 5), '#ffd860');
+  [[6, 8], [-5, 8], [9, 5]].forEach(([x, y]) => P(dx + x, dy + y, '#fff'));
+  // wskaźnik (grot) kierunku patrzenia na górze
+  R(dx - 1, dy - dr - 4, 3, 1, GO.e); R(dx - 2, dy - dr - 3, 5, 1, GO.d); R(dx - 1, dy - dr - 2, 3, 1, GO.c); P(dx, dy - dr - 1, GO.b);
+  // klejnot centralny
+  disc(dx, dy, 2, (x, y, d) => d > 1.2 ? IN.k : '#ff8a8e');
+  T('09:05', dx * K, (dy + 13.4) * K, 7, '#fff0c0', 'center', 800);
+  // wisząca tabliczka miejsca (po lewej tarczy)
+  const bx = 276, by = 12, bw = 92, bh = 31;
+  R(bx, by, bw, bh, IN.k); grain(bx + 1, by + 1, bw - 2, bh - 2, IN.b, IN.c, 5); R(bx + 1, by + 1, bw - 2, 1, IN.d);
+  R(bx + 3, by + 3, bw - 6, bh - 6, IN.k); R(bx + 4, by + 4, bw - 8, bh - 8, IN.a);
+  R(bx + 2, by + 2, bw - 4, 1, BR.b); R(bx + 2, by + bh - 3, bw - 4, 1, BR.a);
+  for (let i = 0; i < 8; i++) { R(bx + bw + i, by + 14 - Math.min(i, 6) + 3, 1, 3 + Math.min(i, 6) * 0, i < 7 ? BR.c : BR.d); }                  // łącznik z tarczą
+  R(bx + bw, by + 13, 4, 5, BR.c); R(bx + bw, by + 13, 4, 1, BR.e); R(bx + bw, by + 17, 4, 1, BR.a);
+  dia(bx + 2, by + bh / 2 | 0, 3, (x, y, d) => d > 2 ? IN.k : BR.d); dia(bx + bw - 2, by + bh / 2 | 0, 3, (x, y, d) => d > 2 ? IN.k : BR.d);
+  T('Hollowmere', (bx + bw / 2) * K, (by + 13.4) * K, 12, '#f6dc96', 'center', 800);
+  R(bx + 12, by + 17, bw - 24, 1, BR.a); R(bx + 12, by + 18, bw - 24, 1, '#000');
+  dia(bx + bw / 2 | 0, by + 17, 2, (x, y, d) => BR.d);
+  T('Księżycowy, 8 Żniwiarz', (bx + bw / 2) * K, (by + 24) * K, 6, '#c8b88c', 'center', 600);
+  T('Jesień · wietrznie', (bx + bw / 2) * K, (by + 29) * K, 5.2, '#8c7ea8', 'center', 600);
+  // zadanie: zwój pod tarczą
+  const zx = 304, zy = 51, zw = 116;
+  R(zx, zy, zw, 14, IN.k); R(zx + 1, zy + 1, zw - 2, 12, '#2a2240'); R(zx + 1, zy + 1, zw - 2, 1, IN.d); R(zx + 1, zy + 12, zw - 2, 1, IN.a);
+  for (const x0 of [zx - 3, zx + zw - 2]) { R(x0, zy - 1, 5, 16, IN.k); R(x0 + 1, zy, 3, 14, BR.c); R(x0 + 1, zy, 1, 14, BR.e); R(x0 + 3, zy, 1, 14, BR.a); }
+  dia(zx + 10, zy + 7, 3, (x, y, d) => d > 2 ? IN.k : d > 1 ? BR.c : BR.e);
+  T('Zejdź do sali tawerny', (zx + 17) * K, (zy + 9.4) * K, 7, '#efe4cc', 'left', 600);
+  // --- diamentowy pasek szybkich slotów ---
+  const n = 5, step = 27, hx0 = 152, hy = 219;
+  // łańcuch łączący
+  for (let x = hx0 - 14; x < hx0 + (n - 1) * step + 34 + 3 * 26 - 2; x += 3) { P(x, hy + 1, (x / 3 | 0) % 2 ? BR.b : BR.d); }
+  R(hx0 - 24, hy + 1, 4, 1, '#0000');
+  const act = 1;
+  for (let i = 0; i < n; i++) {
+    const x = hx0 + i * step + 0, up = i === act ? 5 : 0, y = hy - up, r2 = i === act ? 13 : 12;
+    if (i === act) { const gr = g.createRadialGradient(x, y, 2, x, y, 22); }                                                                 // blask rysowany niżej
+    dia(x, y, r2 + 1, (a, b, d) => d > r2 ? IN.k : null);
+    dia(x, y, r2, (a, b, d) => d > r2 - 2 ? (i === act ? [BR.e, BR.d][d % 2] : (a + b < 0 ? BR.c : BR.b)) : (d > r2 - 3 ? IN.k : (i === act ? '#2c2240' : IN.a)));
+    const id = ITEMS[i]; if (id) icon(id, x - 8, y - 8);
+    T(String(i + 1), x * K, (y - r2 + 7) * K, 5.4, i === act ? '#fff0b8' : '#8c7ea8', 'center', 800);
+    if (i === 0) T('2', (x + 8) * K, (y + 9) * K, 5.2, '#fff', 'right', 800); if (i === 1) T('1', (x + 8) * K, (y + 9) * K, 5.2, '#fff', 'right', 800);
+    [[0, -r2 - 2], [r2 + 2, 0], [0, r2 + 2], [-r2 - 2, 0]].forEach(([a, b]) => { P(x + a, y + b, i === act ? BR.e : BR.c); });
+  }
+  // umiejętności jako okrągłe medaliony po prawej
+  const mx0 = hx0 + (n - 1) * step + 34;
+  dia(mx0 - 17, hy, 2, (a, b, d) => BR.d);
+  SKILLS.forEach((id, i) => {
+    const x = mx0 + i * 26, y = hy - (i === 1 ? 0 : 0), rr = 11;
+    disc(x, y, rr + 1, (a, b, d) => d > rr ? IN.k : d > rr - 2 ? [BR.e, BR.c, BR.b][Math.min(2, Math.floor((d - rr + 2) * 1.4))] : (d > rr - 3 ? IN.k : IN.a));
+    icon(id, x - 8, y - 8);
+    if (i === 1) { disc(x, y, rr - 3, (a, b, d) => b > -2 ? 'rgba(0,0,0,.62)' : null); }
+    T(['Q', 'R', 'G'][i], x * K, (y - 6) * K, 5.2, '#c8b8ec', 'center', 800);
+    if (i === 1) T('3', x * K, (y + 3.2) * K, 7.5, '#fff', 'center', 800);
+  });
+  // sakiewka: woreczek z owalną tabliczką (prawy dół)
+  const sx = 372, sy = 209;
+  disc(sx + 4, sy + 14, 6, (x, y, d) => d > 5 ? '#2a1a0c' : y < -2 ? '#9a6a30' : (x < 0 ? '#c8923c' : '#a8742a')); R(sx + 1, sy + 7, 6, 2, '#5a3a14'); R(sx + 2, sy + 6, 4, 1, BR.d);
+  R(sx + 12, sy + 8, 32, 12, IN.k); R(sx + 13, sy + 9, 30, 10, IN.b); R(sx + 13, sy + 9, 30, 1, IN.d);
+  disc(sx + 18, sy + 14, 3, (x, y, d) => d > 2 ? GO.a : GO.d); T('12', (sx + 23) * K, (sy + 16.6) * K, 7, '#ffe08a', 'left', 800);
+  disc(sx + 34, sy + 14, 3, (x, y, d) => d > 2 ? '#4a566c' : '#e4ecf8'); T('40', (sx + 38) * K, (sy + 16.6) * K, 7, '#e4ecf8', 'left', 800);
+}
+
+// ---------- render ----------
+(async () => {
+  await Promise.all(['600 20px Grenze', '800 20px Grenze'].map((f) => document.fonts.load(f)));
+  const bg = new Image(); bg.src = 'bg_town.png'; await bg.decode();
+  const f = document.getElementById('f'), c = f.getContext('2d');
+  c.drawImage(bg, 0, 0, 1281, 720);
+  (S === 'A' ? sceneA : sceneB)();
+  // cień pod elementami (miękki) + sztuka 3x
+  c.imageSmoothingEnabled = false;
+  c.save(); c.globalAlpha = .45; c.filter = 'blur(6px) brightness(0)'; c.drawImage(art, 0, 4, 1281, 720); c.restore();
+  c.drawImage(art, 0, 0, 1281, 720);
+  if (S === 'A') { const gx = 213 * K - 0, a = (x0, y0) => { const gr = c.createRadialGradient(x0, y0, 4, x0, y0, 60); gr.addColorStop(0, 'rgba(255,214,110,.45)'); gr.addColorStop(1, 'rgba(255,214,110,0)'); c.fillStyle = gr; c.fillRect(x0 - 70, y0 - 70, 140, 140); }; a((213 - 94 + 9 + 23 + 10) * K - 0, 214 * K); }
+  if (S === 'B') { const hx0 = 152, x = (hx0 + 27) * K, y = (219 - 5) * K; const gr = c.createRadialGradient(x, y, 6, x, y, 70); gr.addColorStop(0, 'rgba(255,214,110,.5)'); gr.addColorStop(1, 'rgba(255,214,110,0)'); c.fillStyle = gr; c.fillRect(x - 80, y - 80, 160, 160); c.drawImage(art, 0, 0, 1281, 720); }
+  c.textBaseline = 'alphabetic';
+  for (const t of texts) {
+    if (t.sz < 1) continue;
+    c.font = `${t.wt} ${t.sz * K}px Grenze, serif`; c.textAlign = t.al; c.lineJoin = 'round';
+    c.lineWidth = 3; c.strokeStyle = t.sh === '#000' ? 'rgba(0,0,0,.85)' : t.sh; c.strokeText(t.s, t.x, t.y);
+    c.fillStyle = t.c; c.fillText(t.s, t.x, t.y);
+  }
+  document.title = 'ready';
+})();
+</script></body></html>
