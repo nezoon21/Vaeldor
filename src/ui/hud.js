@@ -26,7 +26,7 @@ export class Hud {
     };
     this.frames = {
       top: LAYOUT === 2 ? attachFrame(document.getElementById('hud-top'), 'village', { fn: calmFrame(() => this.townRim || 'village') }) : attachFrame(document.getElementById('hud-top'), 'village', { seed: 11 }),
-      purse: attachFrame(document.getElementById('purse'), 'bronze', { seed: 9 }),
+      purse: LAYOUT === 2 ? attachFrame(document.getElementById('purse'), 'bronze', { fn: calmFrame(() => tierOf(this.cache && this.cache.goldN || 0)) }) : attachFrame(document.getElementById('purse'), 'bronze', { seed: 9 }),
     };
     this.el.hintKey.getContext('2d').drawImage(keycap('A'), 0, 0);
     this.setTown('village', 'ardenmark');
@@ -100,10 +100,32 @@ export class Hud {
 
   setGold(n) {
     if (this.cache.goldN === n) return;
+    const before = this.cache.goldN;
     this.cache.goldN = n;
-    this.frames.purse.setRim(tierOf(n));
+    if (LAYOUT === 2) {
+      this.frames.purse.draw();
+      // licznik dobiega do nowej kwoty, moneta podskakuje, nad sakiewką unosi się +N / −N
+      if (before !== undefined) {
+        this.goldAnim = { from: this.goldShown ?? before, to: n, t: 0 };
+        const p = document.getElementById('purse');
+        p.classList.remove('gain', 'loss'); void p.offsetWidth; p.classList.add(n > before ? 'gain' : 'loss');
+        const f = document.createElement('div'); f.className = `purse-float ${n > before ? 'gain' : 'loss'}`;
+        f.textContent = `${n > before ? '+' : '−'}${Math.abs(n - before)}`;
+        p.appendChild(f); setTimeout(() => f.remove(), 1300);
+        return;
+      }
+      this.goldShown = n;
+    }
     this.el.gold.textContent = '';
     this.el.gold.appendChild(money(n, 2));
+  }
+
+  tickGold(dt) {
+    const a = this.goldAnim; if (!a) return;
+    a.t = Math.min(1, a.t + dt / 0.6);
+    const v = Math.round(a.from + (a.to - a.from) * (1 - (1 - a.t) ** 3));
+    if (v !== this.goldShown) { this.goldShown = v; this.el.gold.textContent = ''; this.el.gold.appendChild(money(v, 2)); }
+    if (a.t >= 1) this.goldAnim = null;
   }
 
   // Podpowiedź bez ramki: klawisz E (jeśli tekst go zawiera) i opis; anchor = pozycja nad głową gracza w pikselach ekranu
@@ -121,7 +143,9 @@ export class Hud {
 
   showMessage(text, seconds = 5) {
     this.set('message', text);
-    this.el.message.classList.remove('hidden');
+    const m = this.el.message;
+    if (LAYOUT === 2 && (m.classList.contains('hidden') || m.classList.contains('leaving'))) { m.classList.remove('leaving'); m.style.animation = 'none'; void m.offsetWidth; m.style.animation = ''; }
+    m.classList.remove('hidden');
     this.messageTimer = seconds;
   }
 
@@ -138,10 +162,14 @@ export class Hud {
   setDebug(text) { if (this.debugOn) this.set('debug', text); }
 
   update(dt) {
+    this.tickGold(dt);
     if (this.topTimer > 0) { this.topTimer -= dt; if (this.topTimer <= 0) this.syncTop(); }
     if (this.messageTimer > 0) {
       this.messageTimer -= dt;
-      if (this.messageTimer <= 0) this.el.message.classList.add('hidden');
+      if (this.messageTimer <= 0) {
+        if (LAYOUT === 2) { const m = this.el.message; m.classList.add('leaving'); setTimeout(() => { if (this.messageTimer <= 0) m.classList.add('hidden'); m.classList.remove('leaving'); }, 260); }
+        else this.el.message.classList.add('hidden');
+      }
     }
   }
 }

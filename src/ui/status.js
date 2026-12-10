@@ -118,7 +118,14 @@ export class Status {
     this.text('lvl', this.el.lvl, t('ui.lvl', { n: c.level }));
     this.text('cls', this.clsEl, c.cls ? t(`cls.${c.cls}`) : LAYOUT === 2 ? '' : t('sheet.noclass'));
     const xpPct = c.level >= 10 ? 100 : Math.floor((c.xp / xpToNext(c.level)) * 100);
-    if (this.cache.xp !== xpPct) { this.cache.xp = xpPct; this.el.xp.style.width = `${xpPct}%`; }
+    if (LAYOUT === 2) {    // pasek XP w pixel arcie (PixBar 'xp'), przy awansie błysk całej karty
+      if (!this.xpBar) { this.el.xp.parentElement.classList.add('pix'); this.xpBar = new PixBar(this.el.xp.parentElement, 'xp'); this.lvlSeen = c.level; }
+      if (c.level > this.lvlSeen) {
+        this.lvlSeen = c.level; this.xpBar.levelUp();
+        const vp = document.getElementById('vplaque'); vp.classList.remove('lvlup'); void vp.offsetWidth; vp.classList.add('lvlup');
+      }
+      this.xpBar.update(dt, xpPct / 100);
+    } else if (this.cache.xp !== xpPct) { this.cache.xp = xpPct; this.el.xp.style.width = `${xpPct}%`; }
     let anyLow = false;
     for (const k of ['hp', 'mana', 'sta']) {
       const n = this.nums[k], txt = `${Math.round(v[k])}/${Math.round(m[k])}`;

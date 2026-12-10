@@ -115,6 +115,7 @@ const RAMPS = {
   hp:    ['#ffb49c', '#f0604c', '#c42c2a', '#7c1420', '#4a0a14'],
   mana:  ['#c8e6ff', '#6eaef2', '#3474d0', '#1c3e8e', '#101e52'],
   sta:   ['#e4fab0', '#9cd864', '#5ea23a', '#30601e', '#1a3612'],
+  xp:    ['#fff6c8', '#f8d468', '#d89a2a', '#9a6414', '#5a360a'],
   tired: ['#fff0b8', '#f8c060', '#d08a28', '#8a5414', '#4a2c0a'],
 };
 const LAG = ['#fff4d8', '#f0d8a4', '#d8b878', '#a8865a'];
@@ -144,6 +145,7 @@ export class PixBar {
     this.draw(opts);
   }
 
+  levelUp() { this.flash = 0.5; this.flashFrom = 1; this.sweep = 0; this.v = 0; }
   draw({ tired = false, low = false }) {
     const s = this.px(), W = Math.max(12, Math.round(this.host.offsetWidth / s)), H = 6;
     if (this.cv.width !== W) { this.cv.width = W; this.cv.height = H; }
@@ -169,7 +171,8 @@ export class PixBar {
           if (x === fe && fe < x1) c = y <= 2 ? R[0] : R[1];          // jasne czoło
         } else if (x <= fl) c = y <= 2 ? '#ffffff' : '#ffe8e0';
         else if (this.kind === 'hp' && x <= le) c = LAG[y - 1];
-        else c = TRACK[y - 1];
+        else c = (this.kind === 'xp' && [0.25, 0.5, 0.75].some(q => x === x0 + Math.round(n * q))) ? (y === 1 ? '#4a3420' : '#3a2616') : TRACK[y - 1];
+        if (this.kind === 'xp' && x <= fe && [0.25, 0.5, 0.75].some(q => x === x0 + Math.round(n * q)) && x !== fe) c = y === 1 ? R[0] : R[2];
         if (x === fe + 1 && x <= x1 && x > le) c = TRACK[0];           // cień tuż za czołem
         P(x, y, c);
       }
