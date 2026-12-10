@@ -1,6 +1,8 @@
 import { t } from '../core/i18n.js';
 import { money } from './icons.js';
 import { attachFrame, crest, keycap } from './hudart.js';
+import { calmFrame } from './herocard.js';
+import { LAYOUT } from './status.js';
 
 // Sakiewka: ramka zależna od kwoty (w srebrnikach; 100 sr = 1 korona). ZAŁOŻENIE: progi robocze.
 const tierOf = (n) => (n < 100 ? 'bronze' : n < 5000 ? 'silver' : 'gold');
@@ -23,7 +25,7 @@ export class Hud {
       help: document.getElementById('hud-help'),
     };
     this.frames = {
-      top: attachFrame(document.getElementById('hud-top'), 'village', { seed: 11 }),
+      top: LAYOUT === 2 ? attachFrame(document.getElementById('hud-top'), 'village', { fn: calmFrame(() => this.townRim || 'village') }) : attachFrame(document.getElementById('hud-top'), 'village', { seed: 11 }),
       purse: attachFrame(document.getElementById('purse'), 'bronze', { seed: 9 }),
     };
     this.el.hintKey.getContext('2d').drawImage(keycap('A'), 0, 0);
@@ -88,7 +90,8 @@ export class Hud {
   }
   // Panel miasta: size = village | town | city (ramka), cont = klucz godła kontynentu (CONT w hudart.js)
   setTown(size, cont) {
-    this.frames.top.setRim(size);
+    this.townRim = size;
+    if (LAYOUT === 2) this.frames.top.draw(); else this.frames.top.setRim(size);
     const g = this.el.crest.getContext('2d');
     g.clearRect(0, 0, 13, 15);
     g.drawImage(crest(cont, size), 0, 0);

@@ -4,6 +4,22 @@ Ostatnia aktualizacja: 9.12.2026 (kreator postaci) (walka 2: rytm, wrogowie z ch
 
 ## Zrobione
 
+- Przenosiny na 2.5D, etap 3 (10.12.2026): pory dnia jako klatki kluczowe (SKY w src/r3d/renderer3d.js:
+  noc, świt, ranek, południe, złota godzina, zachód, niebieska godzina), słońce wędruje wschód → południe
+  → zachód, nocą księżyc. Pogoda z vaeldor.weather: chmury/deszcz przygaszają słońce i cienie i
+  szarzeją kolory, mgła i deszcz zagęszczają mgłę, mokra ziemia ciemnieje, śnieg ją rozjaśnia,
+  deszcz i śnieg z gry rysują się na warstwie ekranowej. Wiatr kołysze drzewami i krzakami.
+  Zrzut: docs/zrzuty_25d/etap3_pory_dnia.jpg. Następny: etap 4 (wnętrza).
+
+
+- Przenosiny na 2.5D, etap 2 (10.12.2026): ziemia 3D składana z kafelków (bez cieni namalowanych
+  w 2D, cienie rzuca słońce), trawa/kwiaty/grzyby jako małe billboardy, dym z kominów 3D, efekty
+  podłoża gry (scene.underlay: cienie stóp, kurz, kałuże, znaczniki) jako warstwa na ziemi wokół
+  kamery, ruch WASD względem obróconej kamery (Player.camYaw w entities/player.js), przezroczyste
+  dachy/płoty także tuż przed bohaterem, latarnie świecą własnym światłem. Zrzut: docs/zrzuty_25d/etap2_obrot_noc.jpg.
+  Dalej (etap 3+): pora dnia i pogoda w pełni, wnętrza, walka i efekty, dymki/podpowiedzi nad postaciami.
+
+
 - Przenosiny na 2.5D, etap 1 (10.12.2026), plan: docs/plan_25d.md (decyzje: obrót kamery ±35°,
   po przenosinach tylko 2.5D). Three.js 0.170 lokalnie w vendor/three.module.js (src/r3d/three.js).
   Renderer 3D: src/r3d/renderer3d.js, ten sam interfejs co engine/renderer.js; bryły budynków:
@@ -759,3 +775,4 @@ Zgłoszenie: gra laguje przy śniegu. Pomiar w przeglądarce wbudowanej (pane be
 - Paski pod kartą (10.12.2026, Anthony: bez przerw w zielonym, HP/kondycja/mana pod kartą), porównanie: concept/hud/karta_paski_spokoj_akcja.png. Łuki pod bohaterem wyłączone (vitarcs.js zostaje nieużywany). Pod kartą: szuflada #st-drawer z HP i maną (wysuwa się krokowo na 3 s po zmianie HP/many i zostaje przy < 25%) oraz stały pasek kondycji. Paski .sbar: gładkie cieniowanie walca, jasna górna krawędź i czoło, ślad rany na HP liczony w status.js (lagHp), pomarańczowa kondycja przy zmęczeniu.
 - Paski v2 (10.12.2026, Anthony: lepsze cieniowanie i animacje), porównanie: concept/hud/paski_v2_przed_po.png, animacja: concept/hud/karta_paski_animacja.gif. herocard.js PixBar: kanwa w skali --px, obrys, złote okucia z nitem, rampa 4 tonów, połysk w górnym wierszu, jasne czoło z cieniem za nim. Animacje: rana = biały błysk utraconej części + drgnięcie paska + jasny ślad cofający się po 0,45 s; przyrost (leczenie) = ukośny blask przebiega po pasku; mana mieni się co ~3 s; poniżej 25% podwójne „bicie serca”; kondycja pomarańczowa przy zmęczeniu. Szuflada HP/many otwiera się tylko na ranę/czar/leczenie (nie na powolną regenerację), liczby w karcie tylko po najechaniu.
 - 10.12.2026: Anthony zaakceptował kartę gracza z paskami v2 („klasa, podoba mi się”). Układ 2 nadal za ?uklad=2; następne: domyślny układ 2, kolejne elementy HUD tym samym trybem (cieniowanie + animacje).
+- Kompas v2 (10.12.2026), porównanie: concept/hud/kompas_przed_po.png, animacja: concept/hud/kompas_animacja.gif. src/ui/compasslive.js: tarcza z klatek compassart.js bez igły (większość z 4 klatek), igła rysowana co klatkę pod dowolnym kątem na sprężynie (obrót z dobiciem, drżenie w marszu, lekkie kołysanie w spoczynku), słońce i księżyc naprzeciw siebie na obręczy według godziny (12:00 u góry, wschód po prawej, zachód po lewej; słońce migocze promieniami w dzień). Kanwa 41x41 (2 px marginesu), --cw/--ch/--cy ustawia LiveCompass. Panel miejsca w układzie 2 na spokojnym pergaminie (calmFrame, hud.js). Tylko ?uklad=2.

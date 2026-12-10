@@ -7,6 +7,7 @@ import { maxima } from '../world/vitals.js';
 import { xpToNext } from '../world/character.js';
 import { Orb } from './orb.js';
 import { calmFrame, HeroFace, PixBar } from './herocard.js';
+import { LiveCompass } from './compasslive.js';
 import { attachFrame, medal, compass, RIM, slotNiche, slotMedal, slotBelt } from './hudart.js';
 
 export const SLOT_COUNT = 5;
@@ -138,7 +139,11 @@ export class Status {
     if (this.arcs) this.arcs.update(dt, { hp: v.hp / m.hp, sta: v.sta / m.sta, mana: v.mana / m.mana }, !!v.tired, this.feet, this.feetScale);
     else this.orb.draw(dt, v.hp / m.hp, v.mana / m.mana, v.sta / m.sta, !!v.tired);
     this.el.root.classList.toggle('tired', !!v.tired);
-    if (this.cache.facing !== facing) { this.cache.facing = facing; drawCompass(this.el.compass, facing); }
+    if (LAYOUT === 2) {    // igła na sprężynie, słońce i księżyc na obręczy
+      if (!this.live) { drawCompass(this.el.compass, facing); this.live = new LiveCompass(this.el.compass); }
+      const pl = window.vaeldor && window.vaeldor.player;
+      this.live.update(dt, facing, time.hour, !!(pl && pl.moving));
+    } else if (this.cache.facing !== facing) { this.cache.facing = facing; drawCompass(this.el.compass, facing); }
     const night = time.darkness() > 0.5;
     if (this.cache.night !== night) {
       this.cache.night = night;
