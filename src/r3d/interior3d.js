@@ -145,18 +145,22 @@ const lam = (o) => new THREE.MeshLambertMaterial(o);
 function cutaway(mat, U, mode) {
   mat.side = THREE.DoubleSide;
   mat.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, { uHero: U.hero, uR: U.r, uHZ: U.hz, uCap: U.cap, uOn: U.on });
+    Object.assign(sh.uniforms, { uHero: U.hero, uR: U.r, uHZ: U.hz, uCap: U.cap, uOn: U.on, uPts: U.pts, uN: U.n });
     sh.vertexShader = 'varying float vWY;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vWY = (modelMatrix * vec4(transformed, 1.0)).y;');
-    sh.fragmentShader = 'uniform vec2 uHero; uniform float uR, uHZ, uOn; uniform vec3 uCap; varying float vWY;\n' + sh.fragmentShader
+    // Koło wokół punktu (x, y ekranu w pikselach celu, promień, głębia): bohater + ważne postacie i przedmioty
+    const hole = mode === 'A'
+      ? `if (rr < 1.0 && n > smoothstep(0.62, 1.0, rr)) discard;`
+      : `if (rr < 1.0 && vWY > mix(0.55, 3.4, smoothstep(0.78, 1.0, rr))) discard;`;
+    sh.fragmentShader = 'uniform vec2 uHero; uniform float uR, uHZ, uOn, uN; uniform vec4 uPts[16]; uniform vec3 uCap; varying float vWY;\n' + sh.fragmentShader
       .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
-        if (uOn > 0.5 && vViewPosition.z < uHZ - 0.5) {
-          vec2 dd = (gl_FragCoord.xy - uHero) / uR; dd.y *= 0.8;
-          float rr = length(dd);
-          ${mode === 'A'
-            ? `float n = fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(0.06711056, 0.00583715))));
-               if (rr < 1.0 && n > smoothstep(0.62, 1.0, rr)) discard;`
-            : `float cutY = mix(0.55, 3.4, smoothstep(0.78, 1.0, rr));
-               if (rr < 1.0 && vWY > cutY) discard;`}
+        if (uOn > 0.5) {
+          float n = fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(0.06711056, 0.00583715))));
+          if (vViewPosition.z < uHZ - 0.5) { vec2 dd = (gl_FragCoord.xy - uHero) / uR; dd.y *= 0.8; float rr = length(dd); ${hole} }
+          for (int i = 0; i < 16; i++) {
+            if (float(i) >= uN) break;
+            vec4 P = uPts[i];
+            if (vViewPosition.z < P.w - 0.4) { vec2 dd = (gl_FragCoord.xy - P.xy) / P.z; dd.y *= 0.85; float rr = length(dd); ${hole} }
+          }
         }`)
       .replace('#include <dithering_fragment>', '#include <dithering_fragment>\n if (!gl_FrontFacing) gl_FragColor = vec4(uCap, 1.0);');
   };
@@ -169,7 +173,7 @@ export class Interior3D {
   constructor(R, world, variant) {
     this.R = R; this.world = world; this.v = variant; this.scene = R.scene;
     this.root = new THREE.Group(); this.scene.add(this.root);
-    this.U = { hero: { value: new THREE.Vector2(-999, -999) }, r: { value: 100 }, hz: { value: 0 }, cap: { value: new THREE.Color(0x0d0a0a) }, on: { value: 1 } };
+    this.U = { hero: { value: new THREE.Vector2(-999, -999) }, r: { value: 100 }, hz: { value: 0 }, cap: { value: new THREE.Color(0x0d0a0a) }, on: { value: 1 }, pts: { value: Array.from({ length: 16 }, () => new THREE.Vector4()) }, n: { value: 0 } };
     this.H = 3;                          // wysokość ścian (grafika ściany gry ma 48 px = 3 kafelki)
     this.lights = []; this.flames = []; this.owned = new Set(); this.anim = [];
     this.wallObj = world.objects.find((o) => o.def.kind === 'wall');
@@ -721,6 +725,30 @@ export class Interior3D {
       this.U.hero.value.set((q.x + 1) / 2 * R.rt.width, (q.y + 1) / 2 * R.rt.height);
       this.U.hz.value = -v.z;
       this.U.r.value = R.rt.height * (this.v === 'A' ? 0.3 : 0.36);
+    }
+    // Ważne modele nie mogą zniknąć za ścianą: każda postać (NPC, wróg) i każdy przedmiot do użycia
+    // dostaje własne, mniejsze koło. Ściana znika w nim tylko tam, gdzie faktycznie jest przed modelem.
+    if (R.rt) {
+      const pts = [];
+      for (const d of scene.sortables || []) {
+        if (!d || !d.img || d.img.height < 14 || (pl && Math.abs(d.footX - pl.x) < 1 && Math.abs(d.footY - pl.y) < 1)) continue;
+        pts.push([d.footX / T, d.img.height / T, d.footY / T]);
+      }
+      for (const o of this.world.objects) if ((o.name || o.def.enter || o.interact) && o.def.kind !== 'wall') pts.push([o.x / T, Math.max(0.8, o.def.h / T * 0.8), o.y / T - (o.def.base ? o.def.base.h / T / 2 : 0)]);
+      const ok = [];
+      const view = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3();
+      for (const [x, h, z] of pts) {
+        view.set(x, h / 2, z).applyMatrix4(cam.matrixWorldInverse);
+        a.set(x, 0, z).project(cam); b.set(x, h, z).project(cam);
+        if (Math.abs(a.x) > 1.2 || a.y < -1.3 || b.y > 1.3) continue;      // poza kadrem
+        const cy = ((a.y + b.y) / 2 + 1) / 2 * R.rt.height, cx = ((a.x + b.x) / 2 + 1) / 2 * R.rt.width;
+        const rad = Math.max(R.rt.height * 0.07, Math.abs(b.y - a.y) / 2 * R.rt.height * 1.25);
+        ok.push([cx, cy, rad, -view.z]);
+      }
+      ok.sort((p, q) => p[3] - q[3]);   // najbliżej kamery najpierw (te zasłania mur od kamery)
+      const n = Math.min(16, ok.length);
+      for (let i = 0; i < n; i++) this.U.pts.value[i].set(...ok[i]);
+      this.U.n.value = n;
     }
   }
 }
