@@ -33,7 +33,8 @@ def _face(g, front, side, back=None):
 # ---------------------------------------------------------------- oczy (kolor teczowki)
 
 def R_eyes(c, g):
-    _pts(c, _face(g, [(9, 12, 1.0), (14, 12, 1.0)], [(2, 11, 1.0)]), 'void', 1.0, 23)
+    # 10.12.2026: oko 2 px (górny ciemniejszy = źrenica pod powieką, dolny = tęczówka), żeby kolor był widoczny na sprite'cie
+    _pts(c, _face(g, [(9, 11, .0), (9, 12, 1.0), (14, 11, .0), (14, 12, 1.0)], [(2, 11, 1.0), (2, 10, .0)]), 'void', 1.0, 60)   # z 60: oczy nad grzywką (czytelny kolor)
 
 
 # ---------------------------------------------------------------- malunki (barwa: cloth2)

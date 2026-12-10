@@ -1318,3 +1318,9 @@ body.lay2 #hud-message.leaving { animation: msg-out 260ms steps(5) both; }
 #creator.cr-skin1 .cr-hint { color: rgba(185, 172, 208, .65); }
 #creator.cr-skin1 .cr-left, #creator.cr-skin1 .cr-right, #creator.cr-skin1 .cr-mid { top: 182px; }
 #creator.cr-skin1 .cr-row .cr-lab { width: 92px; }
+/* zbliżenie twarzy w kreatorze (zakładki Wygląd i Strój) */
+.cr-facebox { display: none; position: absolute; left: calc(50% + 96px); top: 8px; padding: 0; text-align: center; }
+.cr-facebox.on { display: block; }
+.cr-face { display: block; width: 128px; height: 128px; image-rendering: pixelated; background: radial-gradient(ellipse at 50% 60%, #3a2a5a, #120e1c 75%);
+  border-style: solid; border-width: 12px; border-image: url(assets/ui/cr_frame1.png) 12 repeat; }
+.cr-facelab { display: inline-block; margin-top: 2px; font-size: 13px; color: #c9b8e8; letter-spacing: 1px; text-shadow: 0 1px 0 #000; }

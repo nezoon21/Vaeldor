@@ -1656,5 +1656,6 @@
  "stance.reverse": "Reverse grip",
  "stance.reverse.desc": "Blade along the forearm, behind your back. The style of those who have fallen once already.",
  "stance.locked": "(locked)",
- "stance.unlock": "Unlocked by deed"
+ "stance.unlock": "Unlocked by deed",
+ "creator.face": "Face"
 }

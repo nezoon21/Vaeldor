@@ -72,7 +72,10 @@ export class Creator {
     this.left = h('div', 'cr-left frame-md'); this.mid = h('div', 'cr-mid'); this.right = h('div', 'cr-right frame-md');
     this.canvas = h('canvas', 'cr-canvas'); this.canvas.width = 24; this.canvas.height = 40;
     this.pedestal = h('div', 'cr-ped'); this.hint = h('div', 'cr-hint');
-    this.mid.append(this.canvas, this.pedestal, h('div', 'cr-turn'));
+    // zbliżenie twarzy (zakładki Wygląd/Strój): głowa z bieżącej klatki powiększona, żeby było widać oczy, blizny i malunki
+    this.face = h('canvas', 'cr-face'); this.face.width = 16; this.face.height = 16;
+    this.faceBox = h('div', 'cr-facebox'); this.faceBox.append(this.face, h('span', 'cr-facelab', t('creator.face')));
+    this.mid.append(this.faceBox, this.canvas, this.pedestal, h('div', 'cr-turn'));
     this.foot = h('div', 'cr-foot');
     this.el.append(this.head, this.left, this.mid, this.right, this.foot, this.hint);
     this.left.addEventListener('mousemove', (e) => { const li = e.target.closest('[data-i]'); if (li && this.open && +li.dataset.i !== this.cursor) { this.cursor = +li.dataset.i; this.mark(); play('tick'); } });
@@ -261,6 +264,12 @@ export class Creator {
     }
     const sheet = this.hero.anims[dir].idle, f = sheet[i % sheet.length];
     cx.drawImage(f, 0, 0);
+    const showFace = ['look', 'outfit'].includes(TABS[this.tab]);
+    this.faceBox.classList.toggle('on', showFace);
+    if (showFace) {   // twarz zawsze od przodu (tam widać oczy i blizny), bez kołysania oddechu
+      const fc = this.face.getContext('2d'), ff = this.hero.anims.down.idle[0];
+      fc.clearRect(0, 0, 16, 16); fc.drawImage(ff, 4, 3, 16, 16, 0, 0, 16, 16);
+    }
   }
   mark() {
     this.left.querySelectorAll('[data-i]').forEach((li) => li.classList.toggle('sel', +li.dataset.i === this.cursor));

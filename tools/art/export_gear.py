@@ -227,7 +227,7 @@ meta = {'mats': MID, 'ramps': ramps, 'w': HR.W, 'h': HR.H,
         'default': {n: {'ramp': {'skin': 'e_skin', 'hair': 'e_hair', 'shirt': 'linen', 'sleeve': 'linen', 'pants': 'e_pants', 'boot': 'e_leather', 'belt': 'e_leather',
                                  'sheath': 'e_leather', 'gold': 'e_gold', 'iron': 'e_iron', 'hand': 'e_skin'}[n]} for n in BODY},
         'modules': sorted(mods)}
-LAYER = {'r_ac': 6, 'r_pt': 4, 'r_eyes': 4, 'r_arm': 4, 'r_belt': 4, 'r_hs': 5, 'r_bd': 5, 'r_sc': 5, 'ears': 5, 'tusks': 5, 'beard': 5, 'curls': 5, 'club': 2, 'staff': 2, 'bow': 2, 'totem': 2, 'dagger': 2, 'axe': 2, 'spear': 2, 'mail': 3, 'round': 4, 'mask': 4, 'kettle': 5, 'cap': 5, 'cloak': 1, 'mantle': 1, 'katana': 2, 'sword': 2, 'plate': 3, 'vest': 3, 'bracers': 4, 'helm': 5, 'hood': 5}
+LAYER = {'r_ac': 8, 'r_pt': 4, 'r_eyes': 7, 'r_arm': 4, 'r_belt': 4, 'r_hs': 5, 'r_bd': 5, 'r_sc': 6, 'ears': 5, 'tusks': 5, 'beard': 5, 'curls': 5, 'club': 2, 'staff': 2, 'bow': 2, 'totem': 2, 'dagger': 2, 'axe': 2, 'spear': 2, 'mail': 3, 'round': 4, 'mask': 4, 'kettle': 5, 'cap': 5, 'cloak': 1, 'mantle': 1, 'katana': 2, 'sword': 2, 'plate': 3, 'vest': 3, 'bracers': 4, 'helm': 5, 'hood': 5}
 meta['mods'] = {mid: {'layer': next((v for k, v in LAYER.items() if k in mid.lower()), 3),
                       'weapon': any(k in mid.lower() for k in ('katana', 'sword', 'dagger', 'axe', 'spear', 'club', 'staff', 'bow', 'totem')),
                       'mats': {k: v for k, v in GR.LOOKS[mid[0]].items() if k in MODMATS}} for mid in sorted(mods)}

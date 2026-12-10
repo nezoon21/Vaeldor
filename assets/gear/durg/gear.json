@@ -922,7 +922,7 @@
    }
   },
   "R_ac_band": {
-   "layer": 6,
+   "layer": 8,
    "weapon": false,
    "mats": {
     "fur": "fur",
@@ -930,7 +930,7 @@
    }
   },
   "R_ac_circlet": {
-   "layer": 6,
+   "layer": 8,
    "weapon": false,
    "mats": {
     "fur": "fur",
@@ -938,7 +938,7 @@
    }
   },
   "R_ac_earring": {
-   "layer": 6,
+   "layer": 8,
    "weapon": false,
    "mats": {
     "fur": "fur",
@@ -946,7 +946,7 @@
    }
   },
   "R_ac_patch": {
-   "layer": 6,
+   "layer": 8,
    "weapon": false,
    "mats": {
     "fur": "fur",
@@ -1034,7 +1034,7 @@
    }
   },
   "R_eyes": {
-   "layer": 4,
+   "layer": 7,
    "weapon": false,
    "mats": {
     "fur": "fur",
@@ -1194,7 +1194,7 @@
    }
   },
   "R_sc_brow": {
-   "layer": 5,
+   "layer": 6,
    "weapon": false,
    "mats": {
     "fur": "fur",
@@ -1202,7 +1202,7 @@
    }
   },
   "R_sc_cheek": {
-   "layer": 5,
+   "layer": 6,
    "weapon": false,
    "mats": {
     "fur": "fur",
@@ -1210,7 +1210,7 @@
    }
   },
   "R_sc_claw": {
-   "layer": 5,
+   "layer": 6,
    "weapon": false,
    "mats": {
     "fur": "fur",
@@ -1218,7 +1218,7 @@
    }
   },
   "R_sc_eye": {
-   "layer": 5,
+   "layer": 6,
    "weapon": false,
    "mats": {
     "fur": "fur",
@@ -1226,7 +1226,7 @@
    }
   },
   "R_sc_lip": {
-   "layer": 5,
+   "layer": 6,
    "weapon": false,
    "mats": {
     "fur": "fur",

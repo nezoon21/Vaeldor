@@ -281,10 +281,15 @@ def _scar(c, g, pts_front, pts_side, z=23, v=1.0):
     if view == 'side':
         hx = int(g['hx0'])
         for dx, y in pts_side:
+            pxz(c, hx + dx - 1, y + b, 'skin', .12, z, c.n)
+        for dx, y in pts_side:
             pxz(c, hx + dx, y + b, 'skin', v, z, c.n)
     else:
-        for x, y in pts_front:
-            pxz(c, x, y + b, 'skin', v, z, c.n)
+        # 10.12.2026: blizna czytelna: jasny zrost + ciemna bruzda obok (od strony cienia) i ciemne końce
+        for k, (x, y) in enumerate(pts_front):
+            pxz(c, x + 1, y + b, 'skin', .12, 60 if y >= 10 else z, c.n)
+        for k, (x, y) in enumerate(pts_front):
+            pxz(c, x, y + b, 'skin', v if 0 < k < len(pts_front) - 1 else .55, 60 if y >= 10 else z, c.n)   # poniżej linii grzywki blizna nad włosami
     c.n += 1
 
 
