@@ -6,7 +6,7 @@ import { icon } from './icons.js';
 import { maxima } from '../world/vitals.js';
 import { xpToNext } from '../world/character.js';
 import { Orb } from './orb.js';
-import { calmFrame, HeroFace, PixBar } from './herocard.js';
+import { calmFrame, HeroFace, PixBar, slotMedal2, slotBelt2, keyBadgeURL } from './herocard.js';
 import { LiveCompass } from './compasslive.js';
 import { attachFrame, medal, compass, RIM, slotNiche, slotMedal, slotBelt } from './hudart.js';
 
@@ -72,7 +72,11 @@ export class Status {
     for (const id of ['vitals', 'purse', 'hotbar']) ro.observe(document.getElementById(id));
     window.addEventListener('resize', layoutBottom);
     this.layoutBottom = layoutBottom;
-    if (SV === 2) attachFrame(this.el.slots, 'slot', { fn: slotBelt });
+    if (LAYOUT === 2) {
+      attachFrame(this.el.slots, 'slot', { fn: slotBelt2 });
+      document.documentElement.style.setProperty('--badge', `url(${keyBadgeURL('gold')})`);
+      document.documentElement.style.setProperty('--badge-r', `url(${keyBadgeURL('blood')})`);
+    } else if (SV === 2) attachFrame(this.el.slots, 'slot', { fn: slotBelt });
     this.nums = {};
     for (const k of ['hp', 'mana', 'sta']) this.nums[k] = { txt: $(`txt-${k}`), box: $(`vn-${k}`) };
     this.alert = $('vnums');
@@ -84,7 +88,7 @@ export class Status {
       s.innerHTML = '<span class="sk"></span><span class="sc"></span>';
       s.querySelector('.sk').textContent = String(i + 1);
       s.addEventListener('click', () => this.onUse(i));
-      attachFrame(s, 'slot', { fn: SV === 2 ? slotMedal : slotNiche });
+      s.frame = attachFrame(s, 'slot', { fn: LAYOUT === 2 ? slotMedal2('gold', () => s.classList.contains('empty')) : SV === 2 ? slotMedal : slotNiche });
       this.el.slots.appendChild(s);
       this.slotEls.push(s);
     }
@@ -158,7 +162,9 @@ export class Status {
       this.slotEls.forEach((s, i) => {
         const id = ids[i];
         s.querySelector('canvas:not(.pbg)')?.remove();
+        const was = s.classList.contains('empty');
         s.classList.toggle('empty', !id);
+        if (LAYOUT === 2 && was !== !id) s.frame.draw();
         s.title = id ? t(`item.${id}`) : '';
         s.querySelector('.sc').textContent = id && flags.inv.items[id] > 1 ? `×${flags.inv.items[id]}` : '';
         if (id) s.insertBefore(icon(id, 3), s.querySelector('.sk'));

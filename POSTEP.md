@@ -4,6 +4,24 @@ Ostatnia aktualizacja: 9.12.2026 (kreator postaci) (walka 2: rytm, wrogowie z ch
 
 ## Zrobione
 
+- Przenosiny na 2.5D, etap 5 (10.12.2026): efekty świata z gry (scene.effects: liczby obrażeń, paski
+  życia wrogów, iskry trafień, ikony stanów, świetliki, życie tawerny) rysowane na warstwie #game przez
+  przekształcenie afiniczne podłogi 3D na ekran wokół bohatera; znaczniki ataków i ślady są na warstwie
+  ziemi (etap 2). Dym 2D (wfx.drawSmoke) wyłączany w trybie 3D, bo dym jest w 3D. Kamera 3D patrzy
+  na bohatera (vaeldor.player), nie na środek kamery 2D przyciętej do brzegu mapy; drżenie ekranu
+  z fx.shakeOffset. Sprawdzone: walka z wilkiem i bandytą na trakcie. Zrzut: docs/zrzuty_25d/etap5_walka.jpg.
+  Uwaga: przy teście przeglądarka trzymała stary herocard.js z wątku HUD (błąd importu do odświeżenia Cmd+Shift+R).
+
+
+- Przenosiny na 2.5D, etap 4 (10.12.2026): wnętrza. Kafelki „wall” to bryły muru (3 kafelki wysokości,
+  mur od strony kamery niski 0,45 jak przekrój makiety), tekstura z kafelka ściany, ciemne zwieńczenia.
+  Tylna ściana (sprite kind 'wall') stoi pionowo przed murem. Dywany i wycieraczki (flat) leżą na
+  podłodze. Meble przy tylnej ścianie i długie (lada, łóżka, szer. ≥ 64 px) stoją frontem do sali,
+  reszta obraca się do kamery. Tło wnętrz czarne, światła kominków/świec z mapy (8 najbliższych).
+  Sprawdzone: tawerna, wyjście na zewnątrz, wejście do kuźni. Zrzut: docs/zrzuty_25d/etap4_wnetrza.jpg.
+  Znane: smugi światła z okien (afx.glow) to jeszcze warstwa 2D, więc leżą w przybliżeniu.
+
+
 - Przenosiny na 2.5D, etap 3 (10.12.2026): pory dnia jako klatki kluczowe (SKY w src/r3d/renderer3d.js:
   noc, świt, ranek, południe, złota godzina, zachód, niebieska godzina), słońce wędruje wschód → południe
   → zachód, nocą księżyc. Pogoda z vaeldor.weather: chmury/deszcz przygaszają słońce i cienie i
@@ -776,3 +794,4 @@ Zgłoszenie: gra laguje przy śniegu. Pomiar w przeglądarce wbudowanej (pane be
 - Paski v2 (10.12.2026, Anthony: lepsze cieniowanie i animacje), porównanie: concept/hud/paski_v2_przed_po.png, animacja: concept/hud/karta_paski_animacja.gif. herocard.js PixBar: kanwa w skali --px, obrys, złote okucia z nitem, rampa 4 tonów, połysk w górnym wierszu, jasne czoło z cieniem za nim. Animacje: rana = biały błysk utraconej części + drgnięcie paska + jasny ślad cofający się po 0,45 s; przyrost (leczenie) = ukośny blask przebiega po pasku; mana mieni się co ~3 s; poniżej 25% podwójne „bicie serca”; kondycja pomarańczowa przy zmęczeniu. Szuflada HP/many otwiera się tylko na ranę/czar/leczenie (nie na powolną regenerację), liczby w karcie tylko po najechaniu.
 - 10.12.2026: Anthony zaakceptował kartę gracza z paskami v2 („klasa, podoba mi się”). Układ 2 nadal za ?uklad=2; następne: domyślny układ 2, kolejne elementy HUD tym samym trybem (cieniowanie + animacje).
 - Kompas v2 (10.12.2026), porównanie: concept/hud/kompas_przed_po.png, animacja: concept/hud/kompas_animacja.gif. src/ui/compasslive.js: tarcza z klatek compassart.js bez igły (większość z 4 klatek), igła rysowana co klatkę pod dowolnym kątem na sprężynie (obrót z dobiciem, drżenie w marszu, lekkie kołysanie w spoczynku), słońce i księżyc naprzeciw siebie na obręczy według godziny (12:00 u góry, wschód po prawej, zachód po lewej; słońce migocze promieniami w dzień). Kanwa 41x41 (2 px marginesu), --cw/--ch/--cy ustawia LiveCompass. Panel miejsca w układzie 2 na spokojnym pergaminie (calmFrame, hud.js). Tylko ?uklad=2.
+- Sloty v2 (10.12.2026, tylko ?uklad=2), porównanie concept/hud/sloty_przed_po.png, animacja concept/hud/sloty_animacja.gif. herocard.js: slotMedal2 (pierścień 5 tonów wg kąta światła, faza zewnętrzna jasna, wnęka z cieniem od lewej-góry, pusty slot ciemniejszy pergamin), slotBelt2 (skóra z gradientem i fakturą, przeszycie z cieniem, stalowe nity), keyBadgeURL (plakietki klawiszy 9x9, złote/czerwone). Animacje w style.css: najechanie (uniesienie), użycie (podskok + błysk + blik obiegający pierścień), gotowość umiejętności po odnowieniu (błysk + blik), odmowa (drżenie). skillbar.js dodaje klasę .ready.

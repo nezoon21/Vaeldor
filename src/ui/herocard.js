@@ -187,3 +187,72 @@ export class PixBar {
     }
   }
 }
+
+// ---------- Sloty w układzie 2: medalion z prawdziwym cieniowaniem (pierścień 4 tonów wg kąta światła, blik, wgłębiona
+// wnęka z cieniem od lewej-góry), pas skórzany z fakturą i nitami, plakietka klawisza jako pixel art.
+const MT = {
+  gold:  ['#fff6c0', '#f0c850', '#c89028', '#8a5a14', '#4e300a'],
+  blood: ['#ffd0bc', '#ec6a4c', '#b83a2a', '#7a1e18', '#40100c'],
+};
+export function slotMedal2(tint = 'gold', empty = () => false) {
+  return (cv, w, h) => {
+    cv.width = w; cv.height = h;
+    const g = cv.getContext('2d'), T = MT[tint];
+    const P = (x, y, c) => { g.fillStyle = c; g.fillRect(x, y, 1, 1); };
+    const c = Math.min(w, h) / 2, cx0 = w / 2, cy0 = h / 2, E = empty();
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const dx = x + 0.5 - cx0, dy = y + 0.5 - cy0, d = Math.hypot(dx, dy);
+      if (d > c) continue;
+      const lit = (-dx - dy) / ((d || 1) * 1.414);           // 1 = zwrócone do światła (lewa-góra)
+      if (d > c - 1) P(x, y, '#0a0706');
+      else if (d > c - 4) {                                    // pierścień: wypukły, środek pasa najjaśniejszy
+        const band = (d - (c - 4)) / 3;                       // 0 = wewnątrz, 1 = zewnątrz
+        const edge = band > 0.66 ? 0.12 : band < 0.33 ? -0.1 : 0.04;   // zewnętrzna faza łapie światło, wewnętrzna w cieniu
+        const v = 0.56 + lit * 0.34 + edge;
+        P(x, y, T[v > 0.86 ? 0 : v > 0.6 ? 1 : v > 0.36 ? 2 : v > 0.2 ? 3 : 4]);
+      } else if (d > c - 5) P(x, y, '#0a0706');
+      else {                                                   // wnęka: cień rzucany przez pierścień od lewej-góry
+        const inner = c - 5, rim = d / inner;
+        let col = E ? '#c8b07a' : '#ecdcab';
+        if (rim > 0.72 && lit > 0.15) col = E ? '#a89060' : '#cdb67c';
+        else if (rim > 0.78 && lit < -0.35) col = E ? '#d8c494' : '#f6ead0';
+        else if (!E && (x * 7 + y * 13) % 11 === 0) col = '#e2d0a0';
+        P(x, y, col);
+      }
+    }
+    // nacięcia na pierścieniu w 4 kierunkach i blik
+    const ccx = Math.floor(cx0), ccy = Math.floor(cy0);
+    for (const [x, y] of [[ccx, Math.round(cy0 - c) + 1], [ccx, Math.round(cy0 + c) - 2], [Math.round(cx0 - c) + 1, ccy], [Math.round(cx0 + c) - 2, ccy]]) P(x, y, T[3]);
+    P(Math.round(cx0 - (c - 2.5) * 0.7) - 1, Math.round(cy0 - (c - 2.5) * 0.7) - 1, '#ffffff');
+  };
+}
+export function slotBelt2(cv, w, h) {
+  cv.width = w; cv.height = h;
+  const g = cv.getContext('2d');
+  const P = (x, y, c) => { g.fillStyle = c; g.fillRect(x, y, 1, 1); };
+  const R = (x, y, ww, hh, c) => { g.fillStyle = c; g.fillRect(x, y, ww, hh); };
+  R(0, 0, w, h, '#1a0e08');
+  const rows = ['#e0a868', '#b8783a', '#a06630', '#a06630', '#94592a', '#7a4820', '#5a3416'];
+  for (let y = 1; y < h - 1; y++) R(1, y, w - 2, 1, rows[Math.min(rows.length - 1, Math.round((y - 1) / (h - 3) * (rows.length - 1)))]);
+  let s = 11; const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+  for (let y = 3; y < h - 3; y++) for (let x = 2; x < w - 2; x++) if (rnd() < 0.06) P(x, y, rnd() < 0.5 ? '#8a5226' : '#b07440');   // faktura skóry
+  for (let x = 3; x < w - 3; x += 3) { P(x, 3, '#5a3416'); P(x + 1, 3, '#d09050'); P(x, h - 4, '#5a3416'); P(x + 1, h - 4, '#c08040'); }   // przeszycie z cieniem
+  for (const x of [3, w - 6]) {                                                                             // nity
+    const y = Math.floor(h / 2) - 1;
+    R(x, y, 3, 3, '#a8acb8'); P(x, y, '#ffffff'); P(x + 1, y, '#d8dce4'); P(x, y + 1, '#d8dce4'); P(x + 2, y + 2, '#4a4e5c'); P(x + 1, y + 2, '#6a6e7c'); P(x + 2, y + 1, '#6a6e7c');
+    P(x + 1, y + 3, '#3a2010'); P(x + 2, y + 3, '#3a2010');
+  }
+}
+// Plakietka klawisza 9x9: złoty krążek z fazą; tło dla .sk (data URL, raz)
+export function keyBadgeURL(tint = 'gold') {
+  const c = document.createElement('canvas'); c.width = c.height = 9;
+  const g = c.getContext('2d'), T = MT[tint];
+  for (let y = 0; y < 9; y++) for (let x = 0; x < 9; x++) {
+    const dx = x + 0.5 - 4.5, dy = y + 0.5 - 4.5, d = Math.hypot(dx, dy);
+    if (d > 4.5) continue;
+    const lit = (-dx - dy) / ((d || 1) * 1.414);
+    g.fillStyle = d > 3.6 ? '#0a0706' : d > 2.7 ? (lit > 0.3 ? T[0] : lit > -0.3 ? T[1] : T[3]) : (lit > 0.4 && d > 1.6 ? T[1] : T[2]);
+    g.fillRect(x, y, 1, 1);
+  }
+  return c.toDataURL();
+}
