@@ -11,7 +11,7 @@ with sync_playwright() as p:
     pg.goto(serve.HOST + '/?kreator=1'); pg.wait_for_function('window.__dbg && window.__dbg.creator.open', timeout=60000); pg.wait_for_timeout(1500)
     pg.evaluate("window.__dbg.creator.go(1); window.__dbg.creator.tab=3; window.__dbg.creator.cursor=0; window.__dbg.creator.draw()")
     pg.wait_for_timeout(600); pg.screenshot(path=OUT + '/wiez_1_mgla.png')
-    pg.keyboard.press('d'); pg.keyboard.press('d'); pg.wait_for_timeout(400)
+    pg.keyboard.press('d'); pg.keyboard.press('d'); pg.keyboard.press('c'); pg.wait_for_timeout(400)
     pg.keyboard.down('e'); pg.wait_for_timeout(600); pg.screenshot(path=OUT + '/wiez_2_reka.png')
     pg.wait_for_timeout(700); pg.screenshot(path=OUT + '/wiez_3_odslon.png')
     pg.keyboard.up('e'); pg.wait_for_timeout(1400); pg.screenshot(path=OUT + '/wiez_4_wybrana.png')

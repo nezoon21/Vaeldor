@@ -5,7 +5,7 @@ import { t } from '../core/i18n.js';
 import { play } from './sfx.js';
 import { icon } from './icons.js';
 import { lookOf } from '../gfx/gear.js';
-import { beastArt, BW, BH } from './beasts.js';
+import { beastArt, beastColors, BW, BH, VARIANTS } from './beasts.js';
 import { compose, MARGIN } from '../gfx/combat_fx.js';
 import { ATTRS, BASE_ATTR, derived, ensureChar, itemWeight, STANCE_UNLOCK } from '../world/character.js';
 
@@ -59,7 +59,7 @@ export class Creator {
     this.tab = 0; this.cursor = 0; this.dir = 0; this.t = 0;
     this.race = 0; this.sel = { sex: 0, build: 0, skin: 0, eyes: 0, hair: 1, cut: 0, beard: 0, bcol: 1, scar: 0, paint: 0, pcol: 0, acc: 0, shirt: 0, pants: 0, outfit: 0, ocol: 0, arms: 0, belt: 0 }; this.bcolOwn = false;
     this.stance = 'base';
-    this.bond = -1; this.hold = 0; this.auto = false; this.hx = 160; this.hy = 208; this.reveal = 0; this.flash = 0; this.name = ''; this.weapon = 1;
+    this.bvar = {}; this.bond = -1; this.hold = 0; this.auto = false; this.hx = 160; this.hy = 208; this.reveal = 0; this.flash = 0; this.name = ''; this.weapon = 1;
   }
 
   build() {
@@ -88,6 +88,7 @@ export class Creator {
     this.el.append(this.head, this.left, this.mid, this.right, this.foot, this.hint);
     this.left.addEventListener('mousemove', (e) => { const li = e.target.closest('[data-i]'); if (li && this.open && +li.dataset.i !== this.cursor) { this.cursor = +li.dataset.i; this.mark(); play('tick'); } });
     this.left.addEventListener('click', (e) => {
+      const vv = e.target.closest('[data-var]'); if (vv && this.open) { this.setVar(+vv.dataset.var); return; }
       const li = e.target.closest('[data-i]'); if (!li || !this.open) return;
       const sw = e.target.closest('[data-sw]');
       this.cursor = +li.dataset.i; if (sw) this.change(+sw.dataset.sw, true); else this.activate();
@@ -230,7 +231,8 @@ export class Creator {
       if (input.wasPressed('KeyA', 'ArrowLeft')) this.turn(-1);
       if (input.wasPressed('KeyD', 'ArrowRight')) this.turn(1);
     }
-    if (input.wasPressed('KeyR')) this.randomize();
+    if (TABS[this.tab] === 'soul' && input.wasPressed('KeyC')) this.setVar((this.bvar[ARCH[this.cursor]] || 0) + 1);
+    if (input.wasPressed('KeyR') && TABS[this.tab] !== 'soul') this.randomize();
     if (input.wasPressed('KeyQ')) this.go(this.tab - 1);
     if (input.wasPressed('KeyZ')) this.go(this.tab + 1);
     for (let i = 0; i < Math.min(9, n); i++) if (input.wasPressed(`Digit${i + 1}`)) { this.cursor = i; if (TABS[this.tab] === 'soul') { if (this.bond < 0) { this.hold = 0; this.auto = false; play('tick'); this.draw(); } } else this.activate(); }
@@ -254,7 +256,7 @@ export class Creator {
     for (const a of ATTRS) attrs[a] = BASE_ATTR + (rd.mods[a] || 0);   // premia klasy tylko z preferowaną bronią (c.pref)
     const eq = {}; for (const id of w.items) { const it = this.items[id]; if (it) eq[it.slot === 'offhand' ? 'offhand' : 'weapon'] = id; }
     play('stamp');
-    this.onDone({ name: this.name.trim(), race: r, cls: w.cls, attrs, look: this.appearance(), equip: eq, pref: { wtype: w.wtype, weapon: w.id, mods: { ...cd.mods } }, beast: { arch: this.archetype(), rarity: this.rollRarity() }, axes: this.scores() });
+    this.onDone({ name: this.name.trim(), race: r, cls: w.cls, attrs, look: this.appearance(), equip: eq, pref: { wtype: w.wtype, weapon: w.id, mods: { ...cd.mods } }, beast: { arch: this.archetype(), rarity: this.rollRarity(), color: this.bvar[this.archetype()] || 0 }, axes: this.scores() });
     this.hide();
   }
   rollRarity() {
@@ -264,6 +266,7 @@ export class Creator {
   }
 
   // ---- rysowanie
+  setVar(v) { const id = ARCH[this.cursor], n = (VARIANTS[id] || []).length; if (!n) return; this.bvar[id] = ((v % n) + n) % n; play('tick'); this.draw(); }
   chooseBeast() {
     this.bond = this.cursor; this.hold = 1; this.auto = false; this.flash = 1; this.reveal = 0; play('stamp'); this.draw();
   }
@@ -282,7 +285,7 @@ export class Creator {
     // cień pod bestiami i światło wybranej
     ARCH.forEach((id, i) => {
       const [bx, by] = BEAST_POS[i], sel = i === this.cursor, chosen = this.bond === i, gone = this.bond >= 0 && !chosen;
-      const art = beastArt(id, Math.floor(t * 2.4 + i * 0.9) % 4), blink = !chosen && (t * 0.8 + i * 1.7) % 4.3 < 0.13;
+      const art = beastArt(id, Math.floor(t * 2.4 + i * 0.9) % 4, this.bvar[id] || 0), blink = !chosen && (t * 0.8 + i * 1.7) % 4.3 < 0.13;
       const hop = chosen ? -Math.abs(Math.sin(Math.min(this.reveal, 1) * Math.PI * 2)) * 4 : 0;
       const bob = g(Math.sin(t * 1.7 + i * 1.3) * 0.7 + 0.5);
       cx.globalAlpha = gone ? 0.35 : 1;
@@ -391,6 +394,10 @@ export class Creator {
       L.appendChild(h('div', 'cr-h', t('creator.tab.soul')));
       L.appendChild(h('p', 'cr-p cr-dim', t(got ? 'creator.bonddone' : 'creator.bondhint')));
       ARCH.forEach((id, i) => L.appendChild(li(`${i + 1}. ${got ? (i === this.bond ? t('beast.' + id + '.species') : '···') : t('beast.' + id)}`, i, i === this.bond ? 'cur' : '')));
+      { const cur = this.bvar[a] || 0, row = h('div', 'cr-row');
+        row.append(h('span', 'cr-lab', t('creator.beastcol')));
+        (VARIANTS[a] || []).forEach((vr, j) => { const [c1, c2] = beastColors(a, j), sw = h('i', `cr-sw${j === cur ? ' on' : ''}`); sw.style.background = `linear-gradient(135deg, ${c1} 50%, ${c2} 50%)`; sw.dataset.var = j; sw.title = t(`beast.${a}.v${j}`); row.appendChild(sw); });
+        row.appendChild(h('span', 'cr-dim', ' ' + t(`beast.${a}.v${cur}`) + ' (C)')); L.appendChild(row); }
       L.append(h('p', 'cr-q', t(got ? `beast.${a}.lore` : `beast.${a}.omen`)));
       R.append(h('div', 'cr-h', t('beast.' + a)), h('div', 'cr-sub', got && this.bond === this.cursor ? t(`beast.${a}.species`) : t('creator.bondunknown')), h('p', 'cr-p', t(`beast.${a}.desc`)), this.statBlock());
     } else if (k === 'class') {
