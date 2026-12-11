@@ -440,9 +440,16 @@ export class Renderer3D {
     const so = window.vaeldor && window.vaeldor.fx && window.vaeldor.fx.shakeOffset ? window.vaeldor.fx.shakeOffset() : [0, 0];
     const shake = [so[0] / T * 0.6, so[1] / T * 0.6];
     const look = new THREE.Vector3(this.follow.x + shake[0], 1.1, this.follow.y + shake[1]);
-    const dist = world.indoor ? Math.min(this.dist, 13) : this.dist;
-    this.camera.position.set(look.x + Math.sin(this.yaw) * Math.cos(PITCH) * dist, look.y + Math.sin(PITCH) * dist, look.z + Math.cos(this.yaw) * Math.cos(PITCH) * dist);
+    const UF = this.camFx || null;                       // kamera ultów (src/gfx/ult.js): zbliżenie, przechył, FOV, przesunięcie
+    const dist = (world.indoor ? Math.min(this.dist, 13) : this.dist) * (UF ? UF.zoom : 1);
+    if (UF) look.y += UF.lookY;
+    this.camera.position.set(look.x + Math.sin(this.yaw) * Math.cos(PITCH) * dist, look.y + Math.sin(PITCH) * dist * (UF ? UF.pitchMul : 1), look.z + Math.cos(this.yaw) * Math.cos(PITCH) * dist);
+    this.camera.up.set(Math.sin(UF ? UF.roll : 0), Math.cos(UF ? UF.roll : 0), 0);
     this.camera.lookAt(look);
+    const fovT = UF ? UF.fov : 40;
+    if (this.camera.fov !== fovT) { this.camera.fov = fovT; this.camera.updateProjectionMatrix(); }
+    const pu = this.post.uniforms, UP = UF || { sat: 1, tint: [1, 1, 1, 0], vig: 0, ca: 0, rb: 0 };
+    pu.usat.value = UP.sat; pu.utint.value.set(...UP.tint); pu.uvig.value = UP.vig; pu.uca.value = UP.ca; pu.urb.value = UP.rb;
 
     // Statyczne obiekty: obrót do kamery, klatki animacji, nocne wersje
     for (const hd of this.statics) {
@@ -625,22 +632,38 @@ export class Renderer3D {
       uniforms: {
         tColor: { value: rt.texture }, tDepth: { value: rt.depthTexture }, res: { value: new THREE.Vector2(2, 2) },
         near: { value: this.camera.near }, far: { value: this.camera.far }, focus: { value: 17 }, fx: { value: 1 }, grade: { value: new THREE.Vector3(1, 1, 1) },
+        usat: { value: 1 }, utint: { value: new THREE.Vector4(1, 1, 1, 0) }, uvig: { value: 0 }, uca: { value: 0 }, urb: { value: 0 },
       },
       vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
       fragmentShader: /* glsl */`
         uniform sampler2D tColor; uniform sampler2D tDepth; uniform vec2 res; uniform float near, far, focus, fx; uniform vec3 grade;
+        uniform float usat, uvig, uca, urb; uniform vec4 utint;   // efekty ultimów (src/gfx/ult.js): nasycenie, barwa, winieta, aberracja, rozmycie radialne
         varying vec2 vUv;
         const vec2 P[12] = vec2[12](vec2(-0.326,-0.406), vec2(-0.840,-0.074), vec2(-0.696,0.457), vec2(-0.203,0.621),
           vec2(0.962,-0.195), vec2(0.473,-0.480), vec2(0.519,0.767), vec2(0.185,-0.893), vec2(0.507,0.064),
           vec2(0.896,0.412), vec2(-0.322,-0.933), vec2(-0.792,-0.598));
         float lin(vec2 uv){ float z = texture2D(tDepth, uv).x * 2.0 - 1.0; return 2.0*near*far/(far+near-z*(far-near)); }
         vec3 aces(vec3 x){ return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14), 0.0, 1.0); }
+        vec3 uPre(vec3 col, vec2 uv){
+          vec2 cuv = uv - 0.5;
+          if (uca > 0.001) { col.r = mix(col.r, texture2D(tColor, uv - cuv * uca * 0.03).r, 0.85); col.b = mix(col.b, texture2D(tColor, uv + cuv * uca * 0.03).b, 0.85); }
+          if (urb > 0.001) { vec3 s = col; for (int i = 0; i < 6; i++) s += texture2D(tColor, uv - cuv * urb * 0.045 * float(i + 1)).rgb; col = mix(col, s / 7.0, clamp(urb, 0.0, 1.0)); }
+          return col;
+        }
+        vec3 uPost(vec3 col, vec2 uv){
+          float l = dot(col, vec3(0.299, 0.587, 0.114));
+          col = mix(vec3(l), col, usat);
+          col = mix(col, col * utint.rgb, utint.a);
+          col *= 1.0 - uvig * smoothstep(0.2, 0.85, length((uv - 0.5) * vec2(1.0, 1.2)));
+          return col;
+        }
         void main(){
           vec2 px = 1.0 / res;
           vec3 base = texture2D(tColor, vUv).rgb;
           if (fx < 0.5) {   // niska jakość: bez rozmycia i poświaty
-            vec3 c0 = aces(base * grade * 1.08);
+            vec3 c0 = aces(uPre(base, vUv) * grade * 1.08);
             c0 *= mix(0.6, 1.0, smoothstep(0.78, 0.28, length((vUv - 0.5) * vec2(1.0, 1.25))));
+            c0 = uPost(c0, vUv);
             gl_FragColor = vec4(pow(clamp(c0, 0.0, 1.0), vec3(1.0/2.2)), 1.0); return;
           }
           float d = lin(vUv);
@@ -655,10 +678,11 @@ export class Renderer3D {
             bloom += max(texture2D(tColor, vUv + P[i] * 12.0 * px).rgb - 0.85, 0.0) * 0.4;
           }
           col += bloom / 12.0 * 1.2;
-          col = aces(col * grade * 1.08);
+          col = aces(uPre(col, vUv) * grade * 1.08);
           float l = dot(col, vec3(0.299, 0.587, 0.114));
           col = mix(vec3(l), col, 1.12);
           col *= mix(0.6, 1.0, smoothstep(0.78, 0.28, length((vUv - 0.5) * vec2(1.0, 1.25))));
+          col = uPost(col, vUv);
           gl_FragColor = vec4(pow(clamp(col, 0.0, 1.0), vec3(1.0/2.2)), 1.0);
         }`,
       depthTest: false, depthWrite: false,

@@ -7,7 +7,7 @@ export class Input {
 
     window.addEventListener('keydown', (e) => {
       const k = e.code;
-      if (['F3', 'F5', 'F6', 'F7', 'F9', 'Space'].includes(k) || k.startsWith('Arrow')) e.preventDefault();
+      if (['F3', 'F5', 'F6', 'F7', 'F9', 'F10', 'Space'].includes(k) || k.startsWith('Arrow')) e.preventDefault();
       if (!this.down.has(k)) this.pressed.add(k);
       this.down.add(k);
     });

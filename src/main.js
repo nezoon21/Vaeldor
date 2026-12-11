@@ -57,6 +57,7 @@ import { WEAPONS } from './gfx/combat_fx.js';
 import { loadCombat, M, modeId, toggleMode, skillFor, skills as skillDefs, stanceOf, spearCfg, throwMode } from './world/combat_rules.js';
 import { Arrow, Javelin } from './entities/projectile.js';
 import { Skillbar } from './ui/skillbar.js';
+import { Ult } from './gfx/ult.js';
 import * as CR from './world/crime.js';
 import { LockPick } from './ui/lockpick.js';
 import { Prison } from './ui/prison.js';
@@ -817,6 +818,7 @@ async function start() {
     hitstop = Math.max(hitstop, o.big ? 7 : crit || killed ? 5 : 4);
     fx.shake(o.big ? 4.5 : crit || killed ? 3 : 1.6);
     play(o.big ? 'finish' : crit ? 'crit' : 'hit');
+    ult.onDeal(!!o.big, !!o.perfect, killed);
     if (killed) onKill(e);
     return killed;
   }
@@ -902,7 +904,7 @@ async function start() {
     fx.hit(player.x, player.y - 16, vx / dl, vy / dl, { crit: false });
     fx.number(player.x, player.y - 34, String(dmg), '#ff5a5a', false);
     fx.flashHurt(); fx.shake(3); hitstop = Math.max(hitstop, 3);
-    play('hurt');
+    play('hurt'); ult.onHurt();
     return 'hit';
   }
   const enemyStrike = (e) => damagePlayer(e, e.def.atk * (e.move === 'bite' ? 1.15 : 1), e.x, e.y, e.def.knock);
@@ -1017,6 +1019,13 @@ async function start() {
   }
   const status = new Status(items, useSlot);
   const skills_ui = new Skillbar(skillDefs(), (id, kind) => skillFor(id, kind), () => modeId());
+  // Ult broni (src/gfx/ult.js): osobny moduł, tu tylko podpięcie
+  const NOINPUT = { isDown: () => false, wasPressed: () => false, mouse: {} };
+  const ult = new Ult({
+    player, fx, renderer, enemies: () => enemies, vit: () => ensureVit(flags), say: (m) => hud.showMessage(m, 3), play,
+    weaponOk: () => weaponKind() === 'sword', facingVec: () => FACING[player.facing],
+    hit: (e, mult, cx, cy) => { hitEnemy(e, { cx, cy, big: true, mult, poise: 40, perfect: false, skill: 'ult', stun: 1.2, push: 90 }); hitstop = 0; slowT = 0; },
+  });
   const sheetHooks = {
     items, hero: assets.hero,
     onApply: (n) => { sys('sheet.applied', 'good'); if (!forced) save(false); },
@@ -1194,6 +1203,7 @@ async function start() {
       input.endFrame();
       return;
     }
+    { const us = ult.update(dt); slowT = ult.active ? 0 : slowT; dt *= us; if (ult.active) hitstop = 0; }
     if (hitstop > 0) {          // zatrzymanie gry po trafieniu (3-5 klatek): świat stoi, iskry ledwo drgają
       hitstop--;
       if (input.wasPressed('KeyJ', 'Space') || input.mouse.clicked) atkQueue = 0.2;
@@ -1263,14 +1273,17 @@ async function start() {
       player.guardT = guarding ? (player.guardT < 0 ? 0 : player.guardT + dt) : -1;
       player.guardKind = weaponKind();
       { const c = ensureChar(flags); player.stance = prefActive(c) ? (creatorData.poses[c.pref.wtype] || null) : null; }
-      for (const id of SKILL_ORDER) if (input.wasPressed(skillDefs()[id].key) && !guarding) trySkill(id);
+      if (input.wasPressed('KeyU') && !dying) { if (ult.active) ult.skip(); else ult.tryCast(); }
+      else if (ult.active && input.wasPressed('Space', 'KeyJ')) ult.skip();
+      if (input.wasPressed('F10')) { if (input.isDown('ShiftLeft', 'ShiftRight')) ult.toggleMode(); else ult.toggleStyle(); }
+      for (const id of SKILL_ORDER) if (input.wasPressed(skillDefs()[id].key) && !guarding && !ult.active) trySkill(id);
       if (input.wasPressed('F8')) { const m = toggleMode(); sys('combat.mode', 'info', { mode: m, name: t(`combat.mode.${m}`) }); skills_ui.refresh(); }
       const pressed = input.wasPressed('KeyJ', 'Space') || input.mouse.clicked || atkQueue > 0, fromBuf = !pressed && player.buffer > 0 && !player.atk;
-      if ((pressed || fromBuf) && !dying && !guarding) { atkQueue = 0; if (fromBuf) player.buffer = 0; tryAttack(fromBuf); }
+      if ((pressed || fromBuf) && !dying && !guarding && !ult.active) { atkQueue = 0; if (fromBuf) player.buffer = 0; tryAttack(fromBuf); }
       if (whirl) whirlUpdate(dt);
-      player.update(dt, input, world);
+      player.update(dt, ult.active ? NOINPUT : input, world);
       heroEnv(dt);
-      if (player.consumeHit()) resolveSwing();
+      if (player.consumeHit() && !ult.active) resolveSwing();
       const exit = world.exitAt(player.baseRect());
       if (exit) { if (exit.bell) floor.beforeExit(); finishBreakIn(); travel(exit); }
     }
@@ -1407,6 +1420,7 @@ async function start() {
       wind: world.indoor ? null : { amp: weather.strength * weather.dir * 1.6, t: elapsed },
       effects: (ctx) => {
         fx.drawWorld(ctx);
+        ult.drawGround(ctx);
         tavernLife.draw(ctx, worldId);
         crowd.drawWorld(ctx);
         floor.drawWorld(ctx, world);
@@ -1421,6 +1435,7 @@ async function start() {
       post: (ctx, w, h) => {
         fx.drawPost(ctx, w, h, ensureVit(flags).hp / maxima(flags).hp);
         afx.glow(ctx, fxDt, afxInfo(camX, camY));
+        ult.drawPost(ctx, w, h);
         if (!world.indoor) wfx.draw(ctx, fxDt, weather, w, h, camX, camY, dateOf(time.day).season, time.darkness());
       },
       debug: debugOn ? (ctx) => drawDebug(ctx, {
@@ -1449,7 +1464,7 @@ async function start() {
   requestAnimationFrame(frame);
 
   // Do podglądu w konsoli przeglądarki
-  window.vaeldor = { startAlarm, giveAll, giveMoney, amb, music, farm, forge, weather, wfx, afx, gfx, get world() { return world; }, player, camera, renderer, time, assets, save: () => save(true), state: currentState, npcs, crowd, fauna, companion, bubbles, enemies, fx, dialogue, shop, sheet, calwin, wmap, status, title, notify, pause, giveXp, giveProf, feat, get flags() { return flags; } };
+  window.vaeldor = { ult, startAlarm, giveAll, giveMoney, amb, music, farm, forge, weather, wfx, afx, gfx, get world() { return world; }, player, camera, renderer, time, assets, save: () => save(true), state: currentState, npcs, crowd, fauna, companion, bubbles, enemies, fx, dialogue, shop, sheet, calwin, wmap, status, title, notify, pause, giveXp, giveProf, feat, get flags() { return flags; } };
 }
 
 start().catch((e) => {
