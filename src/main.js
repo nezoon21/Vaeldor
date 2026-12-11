@@ -822,6 +822,7 @@ async function start() {
     ult.onDeal(!!o.big, !!o.perfect, killed);
     if (!killed && !o.noElem) {                                              // żywioł broni: statusy i reakcje
       const L = elemL();
+      if (L.main) { fx.eSpark(ex, ey, L.main, 14); if (L.sub) fx.eSpark(ex, ey, L.sub, 6); fx.boost = Math.max(fx.boost, 0.45); }
       if (L.list.length) elemOnHit(e, { dmg, crit, big: o.big }, L, elemEnv());
     }
     if (killed) onKill(e);
@@ -849,7 +850,7 @@ async function start() {
     if (cds.elem > 0) { play('error'); skills_ui.deny('elem'); return; }
     if (v.mana < ECAST.mana || v.sta < ECAST.sta) { play('error'); skills_ui.deny('elem'); return; }
     v.mana -= ECAST.mana; v.sta -= ECAST.sta; cds.elem = ECAST.cd; skills_ui.used('elem');
-    elemCast = { t: 0, elem: L.main, p: L.pw[L.main] }; play('whoosh');
+    fx.faceDir = player.facing; elemCast = { t: 0, elem: L.main, p: L.pw[L.main] }; play('whoosh');
   }
   function elemCastUpdate(dt) {
     const c = elemCast;
@@ -1279,7 +1280,7 @@ async function start() {
     const env = { enemies, player, world, worldId, darkness: time.darkness(), frozen: !!fadeDir || dying, onStrike: enemyStrike, onAlert: enemyAlert, onTell: enemyTell, onShoot: enemyShoot, onJaw: enemyJaw, onHowl: enemyHowl };
     for (const e of enemies) e.update(dt, env);
     if (!env.frozen) { for (const e of enemies) if (e.st) elemTick(e, dt, elemEnv()); elemCastUpdate(dt); }
-    { const L = elemL(), B = fx.blade; if (L.main && !dying && Math.random() < dt * (B ? 22 : 9)) { const f = Math.random(); if (B) fx.eSpark(B.x0 + (B.x1 - B.x0) * f, B.y0 + (B.y1 - B.y0) * f, Math.random() < 0.3 && L.sub ? L.sub : L.main, 1); else { const sd = player.facing === 'right' ? 1 : player.facing === 'left' ? -1 : 0; fx.eSpark(player.x + sd * 6 + (Math.random() - 0.5) * 5, player.y - 15 + (Math.random() - 0.5) * 8, L.main, 1); } } }
+    { const L = elemL(), B = fx.blade; if (L.main && !dying && Math.random() < dt * (B ? (player.atk ? 70 : 22) : 9)) { const f = Math.random(); if (B) fx.eSpark(B.x0 + (B.x1 - B.x0) * (player.atk ? 0.7 + 0.3 * f : f), B.y0 + (B.y1 - B.y0) * f, Math.random() < 0.3 && L.sub ? L.sub : L.main, 1); else { const sd = player.facing === 'right' ? 1 : player.facing === 'left' ? -1 : 0; fx.eSpark(player.x + sd * 6 + (Math.random() - 0.5) * 5, player.y - 15 + (Math.random() - 0.5) * 8, L.main, 1); } } }
     if (player.jaw) {                                                        // szczęka trzyma, dopóki wilk ją zaciska; po uwolnieniu krótki ogon spowolnienia
       const j = player.jaw; j.age += dt;
       if (j.src.state === 'clamp' && j.src.alive) j.t = j.src.def.jawT || 1.4; else j.t -= dt;   // uwolniony: ogon spowolnienia

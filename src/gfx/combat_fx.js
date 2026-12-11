@@ -367,7 +367,8 @@ export class CombatFx {
   eNova(x, y, elem, R) {
     this.novas.push({ x, y, elem, R, age: 0, life: 0.6 }); this.boost = 1;
     if (this.blade) { x = this.blade.x1; y = this.blade.y1; }                  // fala wychodzi z czubka klingi, bez kół na ziemi
-    for (let i = 0; i < 34; i++) { const a = i * Math.PI * 2 / 34; this.sparks.push({ x: x + Math.cos(a) * 3, y: y + Math.sin(a) * 2, vx: Math.cos(a) * R * 1.6, vy: Math.sin(a) * R * 1.0 - 8, g: elem === 'fire' ? -30 : 10, age: 0, life: rnd(0.25, 0.5), kind: 'e_' + elem, big: i % 3 === 0 }); }
+    const fa = { right: 0, down: Math.PI / 2, left: Math.PI, up: -Math.PI / 2 }[this.faceDir || 'right'];
+    for (let i = 0; i < 46; i++) { const a = fa + (i / 45 - 0.5) * 2.3 + (Math.random() - 0.5) * 0.15; this.sparks.push({ x: x + Math.cos(a) * 3, y: y + Math.sin(a) * 2, vx: Math.cos(a) * R * (1.4 + (i % 3) * 0.5), vy: Math.sin(a) * R * 0.9 - 6, g: elem === 'fire' ? -30 : 10, age: 0, life: rnd(0.25, 0.5), kind: 'e_' + elem, big: i % 3 === 0 }); }
     this.shake(2.5);
   }
   eArc(x1, y1, x2, y2, elem, delay = 0) {
@@ -431,6 +432,7 @@ export class CombatFx {
   // Chwilowe światła od trafień (dla renderera: oświetlają otoczenie w półmroku i nocą)
   lights() {
     const L = this.stars.map((st) => ({ x: st.x, y: st.y, r: st.big ? 74 : 50, strength: (st.big ? 1.5 : 1.05) * (1 - st.age / 0.14) }));
+    if (this.blade) L.push({ x: this.blade.x1, y: this.blade.y1, r: 44 + 30 * this.boost, strength: (0.55 + 0.25 * Math.sin(this.bT * 7) + this.boost) });
     for (const n of this.novas) L.push({ x: n.x, y: n.y - 6, r: n.R * 1.4, strength: 1.3 * (1 - n.age / n.life) });
     for (const a of this.arcs) if (a.age >= 0) { const e = a.a[a.a.length - 1]; L.push({ x: e[0], y: e[1], r: 40, strength: 1.2 * (1 - a.age / a.life) }); }
     return L;
