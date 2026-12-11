@@ -1506,7 +1506,7 @@ async function start() {
   requestAnimationFrame(frame);
 
   // Do podglądu w konsoli przeglądarki
-  window.vaeldor = { ult, startAlarm, giveAll, giveMoney, amb, music, farm, forge, weather, wfx, afx, gfx, get world() { return world; }, player, camera, renderer, time, assets, save: () => save(true), state: currentState, npcs, crowd, fauna, companion, bubbles, enemies, fx, dialogue, shop, sheet, calwin, wmap, status, title, notify, pause, giveXp, giveProf, feat, get flags() { return flags; } };
+  window.vaeldor = { cds, ult, startAlarm, giveAll, giveMoney, amb, music, farm, forge, weather, wfx, afx, gfx, get world() { return world; }, player, camera, renderer, time, assets, save: () => save(true), state: currentState, npcs, crowd, fauna, companion, bubbles, enemies, fx, dialogue, shop, sheet, calwin, wmap, status, title, notify, pause, giveXp, giveProf, feat, get flags() { return flags; } };
 }
 
 start().catch((e) => {
