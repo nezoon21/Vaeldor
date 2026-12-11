@@ -77,9 +77,14 @@ async function start() {
   hud.setStatic();
   hud.showMessage(t('ui.loading'), 30);
   const MAPS = ['hollowmere', 'tavern_interior', 'tavern_hall', 'tavern_room', 'tavern_room2', 'tavern_room3', 'shop_interior', 'forge_interior', 'farm_interior', 'forester_interior', 'guard_interior', 'guard_jail', 'fence_cellar'];
+  const jget = (u) => fetch(u).then((r) => r.json());
+  // Wszystkie małe pliki danych naraz (wcześniej część czekała po kolei dalej w starcie)
+  const early = Promise.all(['data/crowd.json', 'data/items.json', 'data/homes.json', 'data/farm.json', 'data/forge.json', 'data/crime.json'].map(jget));
+  const creatorP = loadCreatorData();
   const [assets, npcData, enemyData, , ...maps] = await Promise.all([
-    loadAssets(), fetch('data/npcs.json').then((r) => r.json()), fetch('data/enemies.json').then((r) => r.json()), loadCombat(), ...MAPS.map((m) => loadMap(`data/maps/${m}.json`)),
+    loadAssets(), jget('data/npcs.json'), jget('data/enemies.json'), loadCombat(), ...MAPS.map((m) => loadMap(`data/maps/${m}.json`)),
   ]);
+  const [crowdCfg, itemsData, homesData, farmData, forgeData, crimeData] = await early;
   bootProgress(0.6);
   const worlds = {};
   MAPS.forEach((m, i) => { worlds[m] = buildWorld(maps[i], assets, { testBlockedEntrance: params.get('test') === 'wejscie' }); });
@@ -119,7 +124,7 @@ async function start() {
   // NPC tła: dymki, tłum na ulicach (data/crowd.json) i życie tawerny (kości, nuty barda, śpiący)
   const bubbles = new Bubbles(renderer);
   const fauna = new Fauna(); fauna.load();      // zwierzęta Hollowmere (assets/animals, entities/animals.js)
-  const crowd = new Crowd({ npcGfx: assets.npcs, cfg: await (await fetch('data/crowd.json')).json(), bubbles, t });
+  const crowd = new Crowd({ npcGfx: assets.npcs, cfg: crowdCfg, bubbles, t });
   const tavernLife = new TavernLife(npcs, bubbles, t);
   // Przeciwnicy z data/enemies.json: miejsce lęgowe przesuwane na wolny teren; blokują ich teren i NPC, ale nie ciało gracza (żeby nie utknąć w nakładających się podstawach)
   const fx = new CombatFx();
@@ -134,10 +139,10 @@ async function start() {
   });
   const dialogue = new Dialogue();
   bootProgress(0.72);
-  const items = await fetch('data/items.json').then((r) => r.json());
+  const items = itemsData;
   setItemDefs(items);
   const gear = new Gear(assets.hero); gear.load().catch((e) => console.warn('gear', e));
-  const creatorData = await loadCreatorData(); gear.addRamps(creatorRamps(creatorData));   // wygląd sprzętu na bohaterze (tools/art/export_gear.py)
+  const creatorData = await creatorP; gear.addRamps(creatorRamps(creatorData));   // wygląd sprzętu na bohaterze (tools/art/export_gear.py)
   let gearT = 0;
   window.__gear = gear;
   const shop = new Shop(items);
@@ -177,9 +182,9 @@ async function start() {
   let forge = null;           // kuźnia Brogana (ui/forgefloor.js)
   let farm = null;            // dom farmera Pella (ui/farmfloor.js)
   let homes = [];             // chata leśnika i strażnica (ui/homefloor.js)
-  const homesCfg = await fetch('data/homes.json').then((r) => r.json());
-  const farmCfg = await fetch('data/farm.json').then((r) => r.json());
-  const forgeCfg = await fetch('data/forge.json').then((r) => r.json());
+  const homesCfg = homesData;
+  const farmCfg = farmData;
+  const forgeCfg = forgeData;
   function enterWorld(to, at, facing) {
     worldId = to;
     world = worlds[to];
@@ -219,7 +224,7 @@ async function start() {
 
   // ---- włamania, straż i cela (world/crime.js, ui/lockpick.js, ui/prison.js, dane data/crime.json)
   bootProgress(0.88);
-  const crimeCfg = await fetch('data/crime.json').then((r) => r.json());
+  const crimeCfg = crimeData;
   const lockpick = new LockPick();
   const prison = new Prison();
   const OWNER_OF_MAP = { forester_interior: 'forester', farm_interior: 'farmer', forge_interior: 'smith', shop_interior: 'shopkeeper' };
@@ -1080,7 +1085,11 @@ async function start() {
   // Dźwięk: otoczenie i muzyka zależą od mapy, pogody i pory dnia (src/audio/)
   const amb = new Ambience(), music = new Music();
   let nightMusic = false;
+  // Dźwięk startuje przy pierwszym geście gracza (i tak wymaga go przeglądarka), więc nie liczymy go podczas wczytywania
+  let audioOn = false;
+  for (const ev of ['keydown', 'pointerdown', 'touchstart']) window.addEventListener(ev, () => { audioOn = true; }, { once: true, capture: true });
   function audioTick(dt) {
+    if (!audioOn) return;
     const dark = time.darkness();
     if (dark > 0.6) nightMusic = true; else if (dark < 0.4) nightMusic = false;   // histereza, żeby motyw nie skakał
     const id = world.id, house = world.indoor && id !== 'tavern_interior';
@@ -1431,6 +1440,8 @@ async function start() {
     render();
     requestAnimationFrame(frame);
   }
+  bootProgress(0.96);
+  await renderer.warm(world);   // shadery kompilowane przy ekranie wczytywania, nie w pierwszej klatce gry
   bootProgress(1); bootDone();
   requestAnimationFrame(frame);
 

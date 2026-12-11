@@ -78,20 +78,42 @@ export function tinted(img, color) {
   return c;
 }
 
+// Atlasy (tools/pack_atlas.py): jedno żądanie zamiast setek małych PNG. Zwraca { get(plik) -> canvas | null }.
+// Brak atlasu albo pliku w nim = null, a wołający wczytuje plik osobno (gra działa też bez atlasu).
+const atlases = {};
+export async function loadAtlas(name, base = 'assets/') {
+  if (atlases[name]) return atlases[name];
+  return (atlases[name] = (async () => {
+    try {
+      const j = await (await fetch(`${base}atlas/${name}.json`)).json();
+      const img = await loadImage(base + j.image);
+      return { files: j.files, img, get(f) {
+        const r = j.files[f]; if (!r) return null;
+        const [c, ctx] = makeCanvas(r[2], r[3]);
+        ctx.drawImage(img, r[0], r[1], r[2], r[3], 0, 0, r[2], r[3]);
+        return c;
+      } };
+    } catch (e) { return { files: {}, img: null, get: () => null }; }
+  })());
+}
+// Obraz z atlasu 'main' po ścieżce względem assets/ (np. 'sprites/house.png'); null gdy go tam nie ma
+export function atlasImage(path) { const a = atlases.main; return a && a.get ? a.get(path) : null; }
+
 export async function loadAssets(base = 'assets/') {
-  const res = await fetch(`${base}manifest.json`);
-  const m = await res.json();
-  try {   // NPC tła (tools/art/export_bg.py): tłum i bywalcy tawerny, osobny manifest
-    const bg = await (await fetch(`${base}bg_manifest.json`)).json();
-    m.npcs = { ...(m.npcs || {}), ...bg.npcs };
-  } catch (e) { /* brak = gra bez tła */ }
+  const [m, atlas, bg] = await Promise.all([
+    fetch(`${base}manifest.json`).then((r) => r.json()),
+    loadAtlas('main', base),
+    fetch(`${base}bg_manifest.json`).then((r) => r.json()).catch(() => null),   // NPC tła (tools/art/export_bg.py): brak = gra bez tła
+  ]);
+  atlases.main = atlas;
+  if (bg) m.npcs = { ...(m.npcs || {}), ...bg.npcs };
   const files = new Set([m.tiles.image, m.hero.image, ...(m.hero_attack ? [m.hero_attack.image] : []), ...(m.hero_stance ? [m.hero_stance.image] : []), ...(m.hero_sit ? [m.hero_sit.image] : []), ...(m.hero_extra ? [m.hero_extra.image, m.hero_sleep.image] : []), ...Object.values(m.npcs || {}).map((n) => n.image)]);
   for (const s of Object.values(m.sprites)) {
     s.frames.forEach((f) => files.add(f));
     if (s.night) files.add(s.night);
   }
   const images = {};
-  await Promise.all([...files].map(async (f) => { images[f] = toCanvas(await loadImage(base + f)); }));
+  await Promise.all([...files].map(async (f) => { images[f] = atlas.get(f) || toCanvas(await loadImage(base + f)); }));
 
   const sprites = {};
   for (const [name, s0] of Object.entries(m.sprites)) {

@@ -13,6 +13,7 @@
 import * as THREE from './three.js';
 import { Player } from '../entities/player.js';
 import { Interior3D, interiorVariant } from './interior3d.js';
+import { atlasImage } from '../gfx/assets.js';
 
 const T = 16;
 const YAW_MAX = 35 * Math.PI / 180;   // decyzja Anthony'ego: obrót kamery ograniczony do ±35°
@@ -118,7 +119,7 @@ export class Renderer3D {
     this.world = null;
     this.cfg = null;
     // Oryginalne grafiki budynków (gra może je rozciągać dla perspektywy 2D, a prostokąty w JSON są z oryginału)
-    const load = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
+    const load = (src) => atlasImage(src.replace(/^assets\//, '')) || new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
     fetch('assets/manifest.json').then((x) => x.json()).then(async (m) => { this.tileSet = m.tiles; this.tileImg = await load('assets/' + m.tiles.image); });
     fetch('data/buildings3d.json').then((x) => x.json()).then(async (j) => {
       for (const [k, v] of Object.entries(j)) {
@@ -600,6 +601,20 @@ export class Renderer3D {
       ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
     }
     if (scene.post) { ctx.imageSmoothingEnabled = false; scene.post(ctx, this.viewW, this.viewH); }
+  }
+
+  // Wstępna kompilacja shaderów podczas ekranu wczytywania: budujemy świat startowy i kompilujemy równolegle
+  // (compileAsync + KHR_parallel_shader_compile), zamiast blokować pierwszą klatkę kompilacją po kolei.
+  async warm(world) {
+    try {
+      for (let i = 0; i < 200 && (!this.cfg || !this.tileImg); i++) await new Promise((r) => setTimeout(r, 25));
+      if (!this.cfg || !this.tileImg) return;
+      if (world !== this.world) this.build(world);
+      const probe = new THREE.Mesh(QUAD, new THREE.MeshLambertMaterial({ alphaTest: 0.5, side: THREE.DoubleSide, transparent: true, map: this.tex(this.tileImg) }));   // jak billboardy postaci
+      this.scene.add(probe);
+      await Promise.all([this.three.compileAsync(this.scene, this.camera), this.three.compileAsync(this.postScene, this.postCam)]);
+      this.scene.remove(probe); probe.material.dispose();
+    } catch (e) { console.warn('warm', e); }
   }
 
   // ---------- post-proces HD-2D ----------

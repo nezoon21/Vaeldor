@@ -2,6 +2,7 @@
 // prowadzi zachowania z entities/animals.js i oddaje sortables/cienie jak Crowd. Zwierzęta NIE blokują
 // ruchu (nie trafiają do collision.dynamic), same omijają podstawy obiektów i trasy przechodniów
 // (ulica, droga północ-południe, studnia, wejście do tawerny), żeby nie wchodzić im w drogę.
+import { loadAtlas } from '../gfx/assets.js';
 import { Animal, spawnGroup } from './animals.js';
 import { t, language } from '../core/i18n.js';
 import { ensureInv, count, addItem, removeItem } from '../world/economy.js';
@@ -73,9 +74,9 @@ export class Fauna {
   constructor() { this.sheets = {}; this.list = []; this.ready = false; this.uid = 0; this.spawned = false; }
 
   async load() {
-    const idx = await (await fetch('data/animals_sheets.json')).json();
+    const [idx, atlas] = await Promise.all([fetch('data/animals_sheets.json').then((r) => r.json()), loadAtlas('animals')]);
     await Promise.all(Object.entries(idx).map(async ([name, d]) => {
-      const img = await loadImg(`assets/animals/${name}.png`);
+      const img = atlas.get(`animals/${name}.png`) || await loadImg(`assets/animals/${name}.png`);
       if (!img) return;
       const frames = { right: [], left: [] };
       for (let k = 0; k < d.frames; k++) {
