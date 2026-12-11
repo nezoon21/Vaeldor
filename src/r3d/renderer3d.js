@@ -425,6 +425,7 @@ export class Renderer3D {
     this.yawT = THREE.MathUtils.clamp(this.yawT, -YAW_MAX, YAW_MAX);
     this.yaw += (this.yawT - this.yaw) * 0.15;
     Player.camYaw = this.yaw;
+    this.yawView = this.yaw + (this.camFx ? this.camFx.yaw : 0);   // orbita kamery ultów (src/gfx/ult.js)
     const dark = THREE.MathUtils.clamp(scene.darkness || 0, 0, 1);
     const night = (scene.nightImages ?? dark) >= 0.35;
     const time = scene.time || 0;
@@ -443,7 +444,7 @@ export class Renderer3D {
     const UF = this.camFx || null;                       // kamera ultów (src/gfx/ult.js): zbliżenie, przechył, FOV, przesunięcie
     const dist = (world.indoor ? Math.min(this.dist, 13) : this.dist) * (UF ? UF.zoom : 1);
     if (UF) look.y += UF.lookY;
-    this.camera.position.set(look.x + Math.sin(this.yaw) * Math.cos(PITCH) * dist, look.y + Math.sin(PITCH) * dist * (UF ? UF.pitchMul : 1), look.z + Math.cos(this.yaw) * Math.cos(PITCH) * dist);
+    this.camera.position.set(look.x + Math.sin(this.yawView) * Math.cos(PITCH) * dist, look.y + Math.sin(PITCH) * dist * (UF ? UF.pitchMul : 1), look.z + Math.cos(this.yawView) * Math.cos(PITCH) * dist);
     this.camera.up.set(Math.sin(UF ? UF.roll : 0), Math.cos(UF ? UF.roll : 0), 0);
     this.camera.lookAt(look);
     const fovT = UF ? UF.fov : 40;
@@ -457,7 +458,7 @@ export class Renderer3D {
       // Wiatr kołysze drzewami i krzakami (od pnia, jak drawSway w 2D)
       if (hd.userData.flat) { /* leży */ } else if (hd.userData.wall) hd.rotation.set(0, 0, 0); else {
       const sway = scene.wind && (obj.def.kind === 'tree' || /^bush/.test(obj.def.name || '')) ? Math.sin(time * 1.7 + obj.id) * scene.wind.amp * 0.035 : 0;
-      hd.rotation.set(LEAN, fixed ? 0 : this.yaw, sway);
+      hd.rotation.set(LEAN, fixed ? 0 : this.yawView, sway);
       }
       const f = obj.frameIndex(time);
       const img = night && obj.def.night ? obj.def.night : obj.def.frames[f];
@@ -491,7 +492,7 @@ export class Renderer3D {
       m.scale.set(img.width / T, img.height / T, 1);
       m.position.set((d.x - d.footX) / T, -(d.y - d.footY) / T, 0);
       hd.position.set(d.footX / T, (d.lift || 0) / T, d.footY / T);
-      hd.rotation.set(LEAN, this.yaw, d.tilt || 0);
+      hd.rotation.set(LEAN, this.yawView, d.tilt || 0);
       hd.scale.set(1, d.sy || 1, 1);
     }
 
@@ -519,7 +520,7 @@ export class Renderer3D {
     // Zasłanianie: bryły i korony między kamerą a środkiem widoku przezroczystnieją
     const hit = new Set();
     // cele: bohater (stopy, pas, głowa) i ziemia 2 i 4 kafelki przed nim od strony kamery
-    const toCam = new THREE.Vector3(Math.sin(this.yaw), 0, Math.cos(this.yaw));
+    const toCam = new THREE.Vector3(Math.sin(this.yawView), 0, Math.cos(this.yawView));
     const targets = [[0, 0.3], [0, 1.3], [0, 2.3], [2, 0.2], [4, 0.2]];
     for (const [ahead, hy] of targets) {
       const p = new THREE.Vector3(look.x, hy, look.z).addScaledVector(toCam, ahead);

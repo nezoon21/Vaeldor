@@ -885,8 +885,9 @@ Zgłoszenie: gra laguje przy śniegu. Pomiar w przeglądarce wbudowanej (pane be
 - Stan 11.12.2026: Anthony odłożył bestie (wygląd mu nie pasuje, kierunek do ustalenia później); klatki ruchu i towarzysz zostają w kodzie bez dalszych prac.
 - STAN BESTII (11.12.2026, odłożone): Anthony zostawił bestie na później, bo „coś w nich nie pasuje”. Obecnie: 6 bestii proceduralnych (src/ui/beasts.js), Więź w kreatorze, warianty barw ze stylami walki (docs/bestie_zywioly.md, zatwierdzone), towarzysz chodzi za bohaterem w grze. Walka NIE czyta `beast.style`. Szkic alternatywnego kierunku „naznaczone Zasłoną” (mroczne, w skali bohatera, młode vs legendarne) leży w concept/wiez/zaslona_*.png; nie wdrożony. Wracając: najpierw ustalić z Anthonym, co nie pasuje (pokemonowość, jaskrawość, skala, brak związku z Zasłoną).
 
-## Ulty broni (prototyp, 11.12.2026)
-- Moduł src/gfx/ult.js (miecz, klawisz U, pominięcie U/Spacja/J). Podpięcie w main.js (hooki onDeal/onHurt, update przed hitstopem, drawGround/drawPost) i renderer3d.js (camFx: zoom, przechył, FOV; uniformy usat/utint/uvig/uca/urb w shaderze post).
-- Klimat: ?ult=A „Rozcięcie Zasłony” (fiolet+złoto, pęknięcia, ściszony świat, ~3,5 s) albo ?ult=B „Stalowy zmierzch” (stop-klatka, kreski, wstrząs, ~2,9 s). F10 przełącza.
-- Ładowanie: ?lad=A Furia (pasek), B ładunki za serię bez trafień, C odnowienie 40 s + 40 many. Shift+F10 przełącza. ?ultfull=1 = start naładowany.
-- Test: tools/test/ult_test.py port katalog [AB]; nagrania i klatki w docs/ult/. Czeka na wybór Anthony'ego (klimat + ładowanie), potem kolejne bronie.
+## Ulty broni (prototyp v2, 11.12.2026)
+- v1 (kreski/napisy/pęknięcia na ekranie) odrzucone jako „street fight”. v2 w stylu Crimson Desert: ciężko, cieleśnie, kamera 3D (orbita, niski kąt, zbliżenie), efekty w świecie.
+- Moduł src/gfx/ult.js (miecz, klawisz U, pominięcie U/Spacja/J); renderer3d.js: camFx (zoom, przechył, FOV, orbita yaw, pitch) + uniformy filtra; main.js: podpięcie + światło ulta.
+- ?ult=A „Uderzenie Kraju” (żar wokół ostrza, niska orbita, skok, trzask, pył, odłamki, pęknięcia gruntu, ~3,4 s); ?ult=B „Wyrok Zasłony” (czas staje, cięcia kamery między ujęciami, 3 cięcia znaczą wrogów, wyrok naraz, ~3,3 s). F10 przełącza.
+- Ładowanie ?lad=A Furia / B ładunki za serię bez trafień / C odnowienie 40 s + 40 many; Shift+F10; ?ultfull=1.
+- Test: tools/test/ult_test.py port katalog [AB]; nagrania i klatki w docs/ult/. Czeka na wybór Anthony'ego, potem kolejne bronie.
