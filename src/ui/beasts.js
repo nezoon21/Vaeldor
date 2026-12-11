@@ -246,7 +246,10 @@ export const VARIANTS = {
     V('void', { b: ['#101018', '#1c1c2c', '#2e2e48', '#505078'], w: ['#0a0a12', '#141420', '#222236', '#383852'], f: ['#40405c', '#7878a0', '#c0c0e0', '#ffffff'], a: ['#505070', '#9898c0', '#dcdcf4', '#ffffff'] }, '#ffffff', ['shadow', 'frost'])],
   trickster: [V('base', {}, null, ['water', 'shadow']),
     V('crimson', { b: ['#3a1420', '#7a2c3c', '#c4586a', '#f0a8b0'], l: ['#8a4a54', '#d08a90', '#f4c8c8', '#fff8f8'], a: ['#7a2808', '#e06818', '#ffb840', '#fff4c0'] }, '#ffe060', ['fire', 'shadow'])],
-  healer: [V('base', {}, null, ['water', 'shadow'])],
+  healer: [V('base', {}, null, ['water', 'shadow']),
+    V('storm', { l: ['#0a0e1c', '#161e3a', '#2c3c74', '#5c74c0'], g: ['#020308', '#080c18', '#121a30', '#243050'], p: ['#243a8c', '#5878e8', '#a0c0ff', '#f0f8ff'], b: ['#060a1c', '#10204a', '#24408c', '#4c7cd8'], a: ['#2040a0', '#70a0ff', '#d8ecff', '#ffffff'] }, '#ffffff', ['storm', 'water']),
+    V('frost', { l: ['#16304c', '#4a7cb0', '#a4d4f4', '#f0fbff'], g: ['#0a1830', '#1c3c68', '#3c78b0', '#88c4ec'], p: ['#2c6c9c', '#68b8e4', '#b8eaff', '#ffffff'], b: ['#0c2444', '#245c94', '#5ca4d8', '#b4e4ff'], a: ['#1c5c9c', '#5cc0f0', '#b8f0ff', '#ffffff'] }, '#e0ffff', ['frost', 'water']),
+    V('abyss', { l: ['#04060c', '#0a1220', '#142c3c', '#245c68'], g: ['#010204', '#04060a', '#0a1018', '#142030'], p: ['#0a4a58', '#14a0a0', '#40e8c8', '#c0fff0'], b: ['#02080e', '#08202c', '#104050', '#1c7480'], a: ['#06505c', '#18b8b0', '#60f0d0', '#e0fff8'] }, '#80ffd8', ['shadow', 'light'])],
   seeker: [V('base', {}, null, ['crystal', 'light']),
     V('sapphire', { b: ['#2a2a40', '#4a4a70', '#7c7ca8', '#b8b8d8'], l: ['#50506c', '#8484a8', '#b8b8d8', '#eef0fa'], c: ['#143a7c', '#2c70d0', '#68b0ff', '#e0f0ff'] }, '#80e0ff', ['crystal', 'frost'])],
 };
