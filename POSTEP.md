@@ -891,3 +891,11 @@ Zgłoszenie: gra laguje przy śniegu. Pomiar w przeglądarce wbudowanej (pane be
 - ?ult=A „Uderzenie Kraju” (żar wokół ostrza, niska orbita, skok, trzask, pył, odłamki, pęknięcia gruntu, ~3,4 s); ?ult=B „Wyrok Zasłony” (czas staje, cięcia kamery między ujęciami, 3 cięcia znaczą wrogów, wyrok naraz, ~3,3 s). F10 przełącza.
 - Ładowanie ?lad=A Furia / B ładunki za serię bez trafień / C odnowienie 40 s + 40 many; Shift+F10; ?ultfull=1.
 - Test: tools/test/ult_test.py port katalog [AB]; nagrania i klatki w docs/ult/. Czeka na wybór Anthony'ego, potem kolejne bronie.
+
+### Włócznia: test i balans w grze (11.12.2026, playwright, 2.5D)
+- Testy: tools/test/spear_game_test.py (zasięg/stożek/seria 3 ciosów/rzut obu trybów, args: port dir tryb broń dx dystanse) i tools/test/spear_bot.py (bot klawiszowy vs wilki, porównanie z mieczem). Arena bez przeszkód w hollowmere: (700,230).
+- BŁĄD stożka: thrustCos 0.82 (±35°) nie trafiał wilka na skosie, a facing jest 4-kierunkowy, więc część kątów była niemożliwa do trafienia. Teraz 0.68 (≥±45°, pełne pokrycie).
+- BŁĄD rzutu 1: cel i trafienie liczone mieszanką wysokości i ziemi (pudło o 11-14 px). Teraz po płaszczyźnie ziemi (stopy wroga), start oszczepu na stopach gracza.
+- BŁĄD rzutu 2: obrażenia liczyły się z pustej ręki (włócznia zdjęta przed trafieniem), ~5 zamiast ~18. Siła z włócznią w dłoni jest zapamiętana przy rzucie (hitEnemy o.base).
+- Balans: koniec drzewca x1.3 -> x1.2 (włócznia dawała serię ~48 vs miecz ~40, bot: 3 wilki 6.7 s/5 HP straty vs miecz 11 s/14 HP), kara przy ciele od 14 -> 20 px (wilki gryzą z ok. 16 px, wcześniej kara nigdy nie działała, a odepchnięcie utrzymuje dystans). Rzut bez zmian: koszt 7, odnowienie 1.2 s, trafia do 230 px za ~17-19 (wilk 26 HP). Oba tryby (?rzut=1/2) działają, podnoszenie działa, brak błędów w konsoli.
+- Nie sprawdzono na oko: wygląd animacji rzutu (nadal brak osobnej klatki), bot nie unika ani nie blokuje, więc liczby względne, nie bezwzględne.

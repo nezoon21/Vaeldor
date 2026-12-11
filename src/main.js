@@ -717,19 +717,19 @@ async function start() {
   function tryThrow(S, st) {
     const c = ensureChar(flags), inv = ensureInv(flags), wid = c.equip.weapon, wi = wid && items[wid];
     if (!wi || wi.wtype !== 'spear') { say('combat.throw_need', 2); play('error'); return false; }
-    let itemId = 'javelin', dmg = items.javelin.throw.atk;
+    let itemId = 'javelin', dmg = items.javelin.throw.atk; const hitBase = derived(c).hit;   // siła z włócznią w dłoni (przed jej zdjęciem)
     if (THROW === 'javelin') { if (!invCount(inv, 'javelin')) { say('combat.nojav', 2); play('error'); return false; } removeItem(inv, 'javelin', 1); }
     else { itemId = wid; dmg = wi.atk; unequipSlot(flags, 'weapon'); removeItem(inv, wid, 1); c.thrown = wid; }
     let ux = FACING[player.facing][0], uy = FACING[player.facing][1], best = null;
     for (const e of enemies) {                                               // lekkie samonaprowadzanie w stożku przed bohaterem
       if (!e.present) continue;
-      const vx = e.x - player.x, vy = e.centerY() - (player.y - 8), d = Math.hypot(vx, vy) || 1;
+      const vx = e.x - player.x, vy = e.y - player.y, d = Math.hypot(vx, vy) || 1;      // cel na płaszczyźnie ziemi (stopy), wysokość to tylko rysunek
       if (d < S.range && (vx * ux + vy * uy) / d > 0.8 && (!best || d < best.d)) best = { vx, vy, d };
     }
     if (best) { ux = best.vx / best.d; uy = best.vy / best.d; } else { const l = Math.hypot(ux, uy) || 1; ux /= l; uy /= l; }
     player.startAttack('spear', false, { force: true, durMul: 0.7, noMove: true, skill: 'throw' });
     if (player.atk) player.atk.hit = true;
-    javs.push(new Javelin(player.x + ux * 8, player.y - 6, ux, uy, S.speed, S.range, worldId, itemId, dmg));
+    const jv = new Javelin(player.x + ux * 8, player.y + uy * 4, ux, uy, S.speed, S.range, worldId, itemId, dmg); jv.hitBase = hitBase; javs.push(jv);
     play('whoosh'); return true;
   }
   function javBack(j, say_) {
@@ -748,9 +748,9 @@ async function start() {
       if (res === 'wall') { fx.burst(j.x, j.gy - 6, 'dust', 4); play('thock'); }
       if (j.state === 'fly') {
         for (const e of enemies) {
-          if (!e.present || Math.hypot(e.x - j.x, e.centerY() - (j.gy - j.h)) > 11) continue;
+          if (!e.present || Math.hypot(e.x - j.x, (e.y - j.gy) * 1.25) > 12) continue;                      // trafienie liczone na ziemi (stopy wroga), z lekką tolerancją na boki
           const mult = skillFor('throw', 'spear').dmg * (1 + 0.02 * j.dmg), S2 = skillFor('throw', 'spear');
-          hitEnemy(e, { cx: j.x - j.ux * 10, cy: j.gy - 8, big: false, mult, poise: S2.poise, skill: 'throw', push: 40 });
+          hitEnemy(e, { cx: j.x - j.ux * 10, cy: j.gy - 8, big: false, mult, poise: S2.poise, skill: 'throw', push: 40, base: j.hitBase });
           if (j.itemId === 'javelin' && Math.random() > SP.recover) { j.dead = true; fx.burst(j.x, j.gy - 6, 'dust', 6); }
           else { j.x = e.x; j.gy = e.y + 2; j.land(); }
           break;
@@ -790,7 +790,7 @@ async function start() {
     const ex = e.x, ey = e.centerY(), vx = ex - o.cx, vy = ey - o.cy, dist = Math.hypot(vx, vy) || 1, ux = vx / dist, uy = vy / dist;
     const open = e.state === 'broken';
     const crit = !!o.riposte || open || Math.random() * 100 < d.crit;
-    const raw = (d.hit || d.atk) * (0.85 + Math.random() * 0.3) * (crit ? 1.6 : 1) * o.mult * (open ? 1.5 : 1);
+    const raw = (o.base || d.hit || d.atk) * (0.85 + Math.random() * 0.3) * (crit ? 1.6 : 1) * o.mult * (open ? 1.5 : 1);
     if (e.shieldBlocks(o.cx, o.cy)) {
       const dmg = Math.max(0, Math.round(raw * (1 - tune.shieldReduce)) - e.def.def);
       e.hp = Math.max(1, e.hp - dmg);
