@@ -1023,7 +1023,7 @@ async function start() {
   const NOINPUT = { isDown: () => false, wasPressed: () => false, mouse: {} };
   const ult = new Ult({
     player, fx, renderer, enemies: () => enemies, vit: () => ensureVit(flags), say: (m) => hud.showMessage(m, 3), play,
-    weaponOk: () => weaponKind() === 'sword', facingVec: () => FACING[player.facing],
+    weaponOk: () => { const it = weaponItem(); return it && it.wtype === 'staff' ? 'staff' : weaponKind() === 'sword' ? 'sword' : null; }, facingVec: () => FACING[player.facing],
     hit: (e, mult, cx, cy) => { hitEnemy(e, { cx, cy, big: true, mult, poise: 40, perfect: false, skill: 'ult', stun: 1.2, push: 90 }); hitstop = 0; slowT = 0; },
   });
   const sheetHooks = {

@@ -2,7 +2,7 @@
 // Dwa klimaty (?ult=A|B): A „Zasłona Próżni” (fiolet+złoto, pęknięcia rzeczywistości), B „Stalowy zmierzch” (brutalne anime: stop-klatka, kreski, wstrząs).
 // Trzy ładowania (?lad=A|B|C): A Furia (pasek), B ładunki za serię bez trafień, C odnowienie + mana. Klawisz U = ult, F10 = klimat, Shift+F10 = ładowanie.
 // Zasady: bez krwi, bez migania (jeden krótki błysk ≤0,5), całość ≤ ok. 3,5 s, pominięcie klawiszem U / Spacja.
-const NAMES = { A: 'UDERZENIE KRATERU', B: 'WYROK ZASŁONY' };
+const NAMES = { A: 'UDERZENIE KRATERU', B: 'WYROK ZASŁONY', S: 'GNIEW BURZY' };
 const LAD = { A: 'Furia', B: 'Ładunki', C: 'Odnowienie' };
 // Wiersze: [t, czas gry, zoom (mnożnik dystansu), przechył, FOV, patrzenie w górę, mnożnik pochylenia, orbita (yaw), nasycenie, tint r g b a, winieta, aberracja, rozmycie radialne]
 const N = [0, 1, 1, 0, 40, 0, 1, 0, 1, 1, 1, 1, 0, 0, 0, 0];
@@ -17,6 +17,17 @@ const KF = {
     [1.44, 0.08, 0.52, 0, 54, 0.05, 0.7, -0.15, 1.05, 1, 0.85, 0.7, 0.12, 0.25, 0.5, 0.5],
     [1.95, 0.25, 0.7, 0, 48, 0.02, 0.95, -0.1, 1, 1, 0.92, 0.8, 0.08, 0.15, 0.3, 0.2],
     [2.7, 0.6, 1.05, 0, 42, 0, 1.02, -0.03, 1, 1, 1, 0.95, 0.03, 0.05, 0.1, 0.05],
+    [3.4, 1, 1, 0, 40, 0, 1, 0, 1, 1, 1, 1, 0, 0, 0, 0],
+  ],
+  // S „Gniew Burzy” (laska): błyskawice zbierają się wokół kostura, niska orbita, pauza, potem pioruny biją w każdego wroga naraz
+  S: [
+    N,
+    [0.3, 0.25, 0.66, 0, 44, 0.1, 0.65, -0.12, 0.8, 0.7, 0.85, 1, 0.3, 0.35, 0, 0],
+    [1.0, 0.15, 0.5, 0, 50, 0.25, 0.55, 0.3, 0.75, 0.6, 0.8, 1, 0.4, 0.45, 0.1, 0.1],
+    [1.42, 0.03, 0.46, 0, 50, 0.25, 0.5, 0.15, 0.75, 0.6, 0.8, 1, 0.4, 0.45, 0.35, 0.2],
+    [1.52, 0.1, 0.7, 0, 52, 0.05, 0.85, -0.1, 1.05, 0.9, 0.95, 1, 0.15, 0.25, 0.6, 0.5],
+    [2.1, 0.25, 0.9, 0, 48, 0.02, 0.95, -0.05, 1, 0.95, 0.98, 1, 0.07, 0.15, 0.3, 0.2],
+    [2.8, 0.6, 1.05, 0, 42, 0, 1.0, 0, 1, 1, 1, 1, 0.03, 0.05, 0.1, 0.05],
     [3.4, 1, 1, 0, 40, 0, 1, 0, 1, 1, 1, 1, 0, 0, 0, 0],
   ],
   // B „Wyrok Zasłony”: czas staje, kamera tnie między ujęciami, trzy cięcia znaczą wrogów, wyrok spada naraz
@@ -35,7 +46,7 @@ const KF = {
     [3.3, 1, 1, 0, 40, 0, 1, 0, 1, 1, 1, 1, 0, 0, 0, 0],
   ],
 };
-const END = { A: 3.4, B: 3.3 }, IMPACT = { A: 1.36, B: 2.0 };
+const END = { A: 3.4, B: 3.3, S: 3.4 }, IMPACT = { A: 1.36, B: 2.0, S: 1.5 };
 const sm = (x) => x * x * (3 - 2 * x);
 function sample(rows, t) {
   if (t <= rows[0][0]) return rows[0].slice(1);
@@ -56,7 +67,7 @@ export class Ult {
     this.mode = pick('lad', 'vaeldor.ultMode', ['A', 'B', 'C']);
     this.meter = 0; this.pips = 0; this.streak = 0; this.cd = 0;
     this.cfg = { furyMax: 100, furyHit: 6, furyBig: 6, furyPerfect: 3, furyKill: 10, furyHurt: 4, hitsPerPip: 4, pipsNeed: 3, mana: 40, cd: 40 };
-    this.cast = null; this.scale = 1; this.cracks = []; this.gashes = []; this.dust = []; this.debris = []; this.motes = []; this.rings = [];
+    this.cast = null; this.scale = 1; this.cracks = []; this.gashes = []; this.dust = []; this.debris = []; this.motes = []; this.rings = []; this.bolts = [];
     this.lastReady = false; this.tt = 0;
     if (q.get('ultfull') === '1') this.fill();
     this.buildDom();
@@ -92,21 +103,22 @@ export class Ult {
   tryCast() {
     if (this.cast) return;
     const h = this.h;
-    if (!h.weaponOk()) { h.say('Ult miecza: załóż miecz (I).'); h.play('error'); return; }
+    const wt = h.weaponOk();
+    if (!wt) { h.say('Ult: załóż miecz albo laskę (I).'); h.play('error'); return; }
     if (!this.ready()) { h.say(this.mode === 'C' && this.cd > 0 ? `Ult odnawia się jeszcze ${Math.ceil(this.cd)} s.` : 'Ult jeszcze niegotowy.'); h.play('error'); return; }
     const c = this.cfg;
     if (this.mode === 'A') this.meter = 0; else if (this.mode === 'B') { this.pips = 0; this.streak = 0; } else { h.vit().mana -= c.mana; this.cd = c.cd; }
     const p = h.player, f = h.facingVec();
     let tx = f[0], ty = f[1], best = 150;
     for (const e of h.enemies()) { if (!e.present) continue; const d = Math.hypot(e.x - p.x, e.y - p.y); if (d < best) { best = d; tx = (e.x - p.x) / (d || 1); ty = (e.y - p.y) / (d || 1); } }
-    this.cast = { t: 0, style: this.style, fired: {}, dx: tx, dy: ty, ox: p.x, oy: p.y };
-    this.cracks = []; this.gashes = []; this.dust = []; this.debris = []; this.motes = []; this.rings = [];
-    p.invuln = Math.max(p.invuln, END[this.style] + 0.3); p.atk = null; p.stumble = 0;
+    this.cast = { t: 0, style: wt === 'staff' ? 'S' : this.style, kind: wt === 'staff' ? 'club' : 'sword', fired: {}, dx: tx, dy: ty, ox: p.x, oy: p.y };
+    this.cracks = []; this.gashes = []; this.dust = []; this.debris = []; this.motes = []; this.rings = []; this.bolts = [];
+    p.invuln = Math.max(p.invuln, END[this.cast.style] + 0.3); p.atk = null; p.stumble = 0;
     h.play('cue'); this.refresh();
   }
   skip() { const c = this.cast; if (c && !c.skipped) { c.skipped = true; c.t = Math.max(c.t, IMPACT[c.style] - 0.12); } }
 
-  strike(big, dur) { const p = this.h.player; p.startAttack('sword', big, { durMul: dur, force: true, noMove: true, skill: 'ult' }); p.lastKind = 'sword'; p.lastBig = big; p.lastSkill = null; p.lastTiming = 'ok'; }
+  strike(big, dur) { const p = this.h.player, k = this.cast ? this.cast.kind : 'sword'; p.startAttack(k, big, { durMul: dur, force: true, noMove: true, skill: 'ult' }); p.lastKind = k; p.lastBig = big; p.lastSkill = null; p.lastTiming = 'ok'; }
   damageAll(radius, mult, cx, cy) {
     for (const e of this.h.enemies()) {
       if (!e.present) continue;
@@ -138,6 +150,25 @@ export class Ult {
         for (let i = 0; i < 11; i++) this.cracks.push({ a: i / 11 * 6.283 + rnd(-0.2, 0.2), len: rnd(38, 74), age: 0 });
         for (let i = 0; i < 24; i++) this.motes.push({ x: p.x + rnd(-6, 6), y: p.y, vx: rnd(-50, 50), vy: -rnd(30, 120), age: 0, life: rnd(0.5, 1.1), c: ['#ffb040', '#ff7020', '#fff0b0'][i % 3] });
         h.fx.flashWhite(0.3); h.fx.shake(9); h.play('shatter');
+      });
+    } else if (st === 'S') {
+      if (t < 1.45 && Math.random() < dt * (30 + 120 * t)) aura(2, ['#bfe8ff', '#ffffff', '#7ab8ff'], 8 + 12 * t, 80);
+      fire('lead', 0.05, () => { h.play('cue'); });
+      fire('raise', 0.9, () => { this.strike(false, 1.1); h.play('swing'); h.fx.shake(2); });
+      fire('boom', 1.5, () => {
+        const near = h.enemies().filter((e) => e.present && Math.hypot(e.x - p.x, e.centerY() - p.y) < 170);
+        const spots = near.map((e) => [e.x, e.centerY() + 4]);
+        while (spots.length < 3) spots.push([p.x + rnd(-60, 60), p.y + rnd(-30, 30)]);
+        this.damageAll(170, 5.0, p.x, p.y - 8);
+        this.strike(true, 1.0);
+        spots.forEach(([x, y], i) => {
+          this.bolts.push({ x, y, seed: Math.random() * 99, age: -i * 0.05 });
+          for (let k = 0; k < 5; k++) this.cracks.push({ x, y, a: rnd(0, 6.283), len: rnd(14, 28), age: 0, blue: true });
+          for (let k = 0; k < 16; k++) this.motes.push({ x, y, vx: rnd(-70, 70), vy: -rnd(20, 110), age: 0, life: rnd(0.4, 0.9), c: ['#bfe8ff', '#ffffff', '#7ab8ff'][k % 3] });
+          for (let k = 0; k < 14; k++) { const a = rnd(0, 6.283), v = rnd(20, 90); this.dust.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.5, age: 0, life: rnd(0.7, 1.4), r: rnd(3, 6) }); }
+        });
+        this.rings.push({ r: 5, v: 280, age: 0, kind: 'storm' }); this.rings.push({ r: 3, v: 170, age: -0.05, kind: 'white' });
+        h.fx.flashWhite(0.3); h.fx.shake(8); h.play('shatter'); h.play('finish');
       });
     } else {
       if (t < 1.95 && Math.random() < dt * 60) aura(1, ['#ffd870', '#c8a0ff', '#fff0c0'], 14, 50);
@@ -173,6 +204,8 @@ export class Ult {
     this.debris = this.debris.filter((d) => d.age < 1.6);
     for (const r of this.rings) { r.age += dt; if (r.age > 0 && r.kind !== 'rune') r.r += r.v * dt * Math.max(0.15, 1 - r.age / 0.9); }
     this.rings = this.rings.filter((r) => (r.kind === 'rune' ? this.cast : r.age < 0.9));
+    for (const b of this.bolts) b.age += dt;
+    this.bolts = this.bolts.filter((b) => b.age < 0.6);
     for (const k of this.cracks) k.age += dt; this.cracks = this.cracks.filter((k) => k.age < 1.8);
     for (const g of this.gashes) { g.age += dt; if (g.boom !== undefined) g.boom += dt; }
     this.gashes = this.gashes.filter((g) => (g.boom === undefined ? !!this.cast : g.boom < 0.6));
@@ -180,7 +213,7 @@ export class Ult {
   lights() {
     const c = this.cast; if (!c) return [];
     const p = this.h.player, t = c.t;
-    if (c.style === 'A') return [{ x: p.x, y: p.y - 6, r: 90, strength: t < 1.34 ? Math.min(1.4, 0.4 + t) : Math.max(0, 1.8 - (t - 1.34) * 2) }];
+    if (c.style === 'A' || c.style === 'S') return [{ x: p.x, y: p.y - 6, r: 90, strength: t < IMPACT[c.style] ? Math.min(1.4, 0.4 + t) : Math.max(0, 1.8 - (t - IMPACT[c.style]) * 2) }];
     return [{ x: p.x, y: p.y - 6, r: 90, strength: t < 2 ? 0.9 : Math.max(0, 1.6 - (t - 2) * 2) }];
   }
 
@@ -195,6 +228,11 @@ export class Ult {
       ring(p.x, p.y, 8 + 14 * k, '#ff9030', 0.7 * k * pul, 40); ring(p.x, p.y, 5 + 8 * k, '#fff0b0', 0.8 * k, 28);
       for (let i = 0; i < 10; i++) { const th = i * 0.628 + this.tt * 2.4, rr = 8 + 14 * k; dot(p.x + Math.cos(th) * rr, p.y + Math.sin(th) * rr * 0.5 - 1, '#ffe0a0', k, 2); }
     }
+    if (c && c.style === 'S' && c.t < 1.45) {                         // krąg burzy: błękitny pierścień i obiegające iskry
+      const k = Math.min(1, c.t / 0.8), rot = this.tt * 3;
+      ring(p.x, p.y, 8 + 16 * k, '#7ab8ff', 0.6 * k, 40); ring(p.x, p.y, 5 + 9 * k, '#ffffff', 0.7 * k, 26);
+      for (let i = 0; i < 6; i++) { const th = rot + i * 1.047, rr = 8 + 16 * k; dot(p.x + Math.cos(th) * rr, p.y + Math.sin(th) * rr * 0.5 - 1, '#dff4ff', k, 2); }
+    }
     for (const r of this.rings) {
       if (r.age < 0) continue;
       if (r.kind === 'rune' && c) {
@@ -203,13 +241,14 @@ export class Ult {
         for (let i = 0; i < 8; i++) { const th = rot + i * Math.PI / 4; dot(p.x + Math.cos(th) * R * 0.81, p.y + Math.sin(th) * R * 0.81 * 0.5, '#fff0b0', 0.9 * k, 2); }
         continue;
       }
-      const a = Math.max(0, 1 - r.age / 0.9), col = r.kind === 'void' ? '#a070f0' : r.kind === 'gold' ? '#ffe090' : '#d8c8a8';
+      const a = Math.max(0, 1 - r.age / 0.9), col = r.kind === 'void' ? '#a070f0' : r.kind === 'gold' ? '#ffe090' : r.kind === 'storm' ? '#7ab8ff' : r.kind === 'white' ? '#ffffff' : '#d8c8a8';
       ring(p.x, p.y, r.r, col, a, 90); ring(p.x, p.y, r.r - 2, '#ffffff', a * 0.5, 80);
     }
     for (const k of this.cracks) {                                    // pęknięcia gruntu: żar gaśnie od środka
       const f = Math.min(1, k.age / 0.12), cool = Math.min(1, k.age / 1.4);
-      line(p.x, p.y, k.a, k.len * f, cool < 0.5 ? '#ffb050' : '#7a3a18', (1 - cool) * 0.95 + 0.05, 1, 3);
-      line(p.x, p.y + 1, k.a, k.len * f * 0.9, '#2a1a10', 0.7 * (1 - cool * 0.6), 1, 3);
+      const kx = k.x ?? p.x, ky = k.y ?? p.y;
+      line(kx, ky, k.a, k.len * f, k.blue ? (cool < 0.5 ? '#cfeaff' : '#4a6a9a') : cool < 0.5 ? '#ffb050' : '#7a3a18', (1 - cool) * 0.95 + 0.05, 1, 3);
+      line(kx, ky + 1, k.a, k.len * f * 0.9, '#2a1a10', 0.7 * (1 - cool * 0.6), 1, 3);
     }
     for (const g of this.gashes) {                                    // cięcia Zasłony: złote kreski z fioletową poświatą
       const f = Math.min(1, g.age / 0.1), boom = g.boom !== undefined ? Math.max(0, 1 - g.boom / 0.6) : 1, a = g.a;
@@ -222,7 +261,15 @@ export class Ult {
   }
   drawPost(ctx, w, h) {
     const c = this.cast; if (!c) return;
-    const t = c.t, st = c.style;
+    const t = c.t, st = c.style, R = this.h.renderer, kx = w / window.innerWidth, ky = h / window.innerHeight;
+    for (const b of this.bolts) {                                     // piorun: poszarpana linia z nieba (rzut na ekran), rdzeń biały, poświata błękitna
+      if (b.age < 0) continue;
+      const a = Math.max(0, 1 - b.age / 0.6), pts = [];
+      for (let i = 0; i <= 14; i++) { const q = R.toScreen(b.x + (i < 14 ? Math.sin(b.seed * 7 + i * 2.3) * 7 : 0), b.y, 190 * (1 - i / 14)); pts.push([q.x * kx + (i < 14 ? Math.cos(b.seed + i * 5.1) * 3 * (i ? 1 : 0) : 0), q.y * ky]); }
+      ctx.lineJoin = 'round';
+      for (const [wd, col, al] of [[6, '#4a78d8', 0.3], [3, '#9ac8ff', 0.6], [1.5, '#ffffff', 1]]) { ctx.globalAlpha = al * a; ctx.strokeStyle = col; ctx.lineWidth = wd; ctx.beginPath(); pts.forEach((q, i) => (i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]))); ctx.stroke(); }
+    }
+    ctx.globalAlpha = 1;
     const inK = Math.min(1, t / 0.3), outK = Math.min(1, Math.max(0, (END[st] - t) / 0.4)), bar = Math.round(h * 0.1 * sm(Math.min(inK, outK)));
     ctx.fillStyle = '#05030a'; ctx.fillRect(0, 0, w, bar); ctx.fillRect(0, h - bar, w, bar);
     const ta = Math.min(1, Math.max(0, (t - 0.25) / 0.3)) * Math.min(1, Math.max(0, (END[st] - 0.5 - t) / 0.3));
