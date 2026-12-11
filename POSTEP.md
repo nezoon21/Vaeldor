@@ -859,3 +859,10 @@ Zgłoszenie: gra laguje przy śniegu. Pomiar w przeglądarce wbudowanej (pane be
 - Wynik: 460 → 155 żądań. Z symulowanym opóźnieniem serwera 8 ms/żądanie (jak Live Server): 6,8 s → 3,3 s. Na szybkim GPU bez opóźnienia: ~1,9 s przed i po (tam wąskim gardłem jest min. 1,1 s ekranu wczytywania). Na GL programowym (bez akceleracji sprzętowej) nadal ~7 s, bo kompilacji shaderów nie da się tam zrównoleglić.
 - PO KAŻDYM tools/art/export_game.py (i po dodaniu sprite'ów/zwierząt): `python3 tools/pack_atlas.py`; po dodaniu pliku .js w src/: `python3 tools/preload_list.py`.
 - Niezrobione: vendor/three.module.js (1,3 MB, bez wersji .min w projekcie), tytułowe warstwy assets/title (11 żądań), pakowanie gear (ładowane na żądanie).
+
+### Prolog: Więź zamiast pytań Duszy (11.12.2026)
+- Anthony: pytania/scenki Duszy słabe, klasę wybiera sam (broń), forma pytań ma zniknąć. Wybrał koncepcję B „Spotkanie w Zasłonie”.
+- Zakładka 4 „Więź” (id `soul` w TABS): scena 208x124 px w mgle, 6 sylwet bestii w łuku, oczy świecą (najechana mocniej). A/D lub mysz wybiera, przytrzymanie E/Spacji/myszy (1 s) = bohater podchodzi i wyciąga dłoń, bestia odsłania się ditheringiem 4x4 z podskokiem i błyskiem; reszta gaśnie. Esc cofa wybór; klik w listę po lewej zaczyna wyciąganie dłoni sam. Przed odsłonięciem widać tylko temperament (np. Zwiadowca) i omen, gatunek (Mgłosowa itd.) dopiero po więzi. Rzadkość nadal losowana w finish().
+- Nowe: src/ui/beasts.js (6 bestii rysowanych z brył 32x26 z rampami i obrysem, tryb sylwety i koloru; research: silna sylweta, futro sugerowane, ostre pasma cienia), scena w creator.js (paintBond, chooseBeast), style.css (.cr-stage), klucze PL/EN `beast.*.omen`, `creator.bond*`. Usunięte: scenki s1-s5 z creator.json i i18n.
+- Narzędzia: tools/bond/sheet.py (arkusz bestii), shot.py (zrzuty), flow.py (test: ready bez wyboru=false, wybór E, finish zapisuje beast). Zrzuty: concept/wiez/ (wiez_przed_po.png).
+- Test headless: 0 błędów. Bestie to pierwsza wersja: nie są jeszcze animowane klatkami (tylko bujanie, odsłonięcie) i nie pojawiają się w grze jako towarzysze (dane `beast` zapisane w flags.char).

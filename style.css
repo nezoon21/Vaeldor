@@ -1324,3 +1324,10 @@ body.lay2 #hud-message.leaving { animation: msg-out 260ms steps(5) both; }
 .cr-face { display: block; width: 128px; height: 128px; image-rendering: pixelated; background: radial-gradient(ellipse at 50% 60%, #3a2a5a, #120e1c 75%);
   border-style: solid; border-width: 12px; border-image: url(assets/ui/cr_frame1.png) 12 repeat; }
 .cr-facelab { display: inline-block; margin-top: 2px; font-size: 13px; color: #c9b8e8; letter-spacing: 1px; text-shadow: 0 1px 0 #000; }
+
+/* Więź: Spotkanie w Zasłonie (prolog kreatora) */
+.cr-stage { display: none; image-rendering: pixelated; width: 100%; aspect-ratio: 208 / 124; cursor: crosshair; filter: drop-shadow(0 0 18px rgba(130, 110, 230, .35)); }
+.cr-mid.bond { width: min(640px, calc(100vw - 2 * min(310px, 28vw) - 90px)); margin-left: calc(min(640px, calc(100vw - 2 * min(310px, 28vw) - 90px)) / -2); cursor: default; }
+.cr-mid.bond .cr-stage { display: block; }
+.cr-mid.bond .cr-canvas, .cr-mid.bond .cr-ped, .cr-mid.bond .cr-turn, .cr-mid.bond .cr-facebox { display: none; }
+.cr-stage { -webkit-mask-image: radial-gradient(ellipse 62% 64% at 50% 54%, #000 50%, transparent 100%); mask-image: radial-gradient(ellipse 62% 64% at 50% 54%, #000 50%, transparent 100%); }

@@ -1,10 +1,11 @@
-// Kreator postaci w Zasłonie Próżni (koncepcja A + scenki zamiast ankiety + broń jako wybór klasy).
-// Zakładki: Rasa, Wygląd, Dusza (5 scenek -> archetyp bestii), Klasa (broń ze stojaka), Imię.
-// Dane: data/creator.json (rasy, klasy, palety, sceny, bronie). Wyjście: flags.char (race, cls, look, beast, axes, name, equip).
+// Kreator postaci w Zasłonie Próżni (koncepcja A + Spotkanie w Zasłonie zamiast ankiety + broń jako wybór klasy).
+// Zakładki: Rasa, Wygląd, Strój, Więź (sylwety bestii we mgle: podejdź i wyciągnij dłoń), Klasa (broń ze stojaka), Postawa, Imię.
+// Dane: data/creator.json (rasy, klasy, palety, bronie). Wyjście: flags.char (race, cls, look, beast, axes, name, equip).
 import { t } from '../core/i18n.js';
 import { play } from './sfx.js';
 import { icon } from './icons.js';
 import { lookOf } from '../gfx/gear.js';
+import { beastArt, BW, BH } from './beasts.js';
 import { compose, MARGIN } from '../gfx/combat_fx.js';
 import { ATTRS, BASE_ATTR, derived, ensureChar, itemWeight, STANCE_UNLOCK } from '../world/character.js';
 
@@ -20,6 +21,9 @@ const PAL = { skin: null, eyes: 'eyes', hair: 'hair', bcol: 'hair', pcol: 'paint
 const OUT_SLOT = { A_cloak: 'cloak', B_mantle: 'cloak', B_hood: 'head', B_bracers: 'hands' };
 const SWING = { oak_club: 'club', hunting_knife: 'knife' };
 const DIRS = ['down', 'right', 'up', 'left'];
+const SW = 208, SH = 124;   // scena Więzi w pikselach sceny
+const BEAST_POS = [[24, 80], [56, 70], [88, 63], [120, 63], [152, 70], [184, 80]];   // stopy bestii (łuk w głąb mgły)
+const BEAST_SCALE = 1;
 const ARCH = ['predator', 'guardian', 'scout', 'trickster', 'healer', 'seeker'];
 
 export async function loadCreatorData() {
@@ -55,7 +59,7 @@ export class Creator {
     this.tab = 0; this.cursor = 0; this.dir = 0; this.t = 0;
     this.race = 0; this.sel = { sex: 0, build: 0, skin: 0, eyes: 0, hair: 1, cut: 0, beard: 0, bcol: 1, scar: 0, paint: 0, pcol: 0, acc: 0, shirt: 0, pants: 0, outfit: 0, ocol: 0, arms: 0, belt: 0 }; this.bcolOwn = false;
     this.stance = 'base';
-    this.answers = []; this.weapon = 1; this.name = ''; this.scene = 0;
+    this.bond = -1; this.hold = 0; this.auto = false; this.hx = 104; this.hy = 116; this.reveal = 0; this.flash = 0; this.name = ''; this.weapon = 1;
   }
 
   build() {
@@ -75,7 +79,11 @@ export class Creator {
     // zbliżenie twarzy (zakładki Wygląd/Strój): głowa z bieżącej klatki powiększona, żeby było widać oczy, blizny i malunki
     this.face = h('canvas', 'cr-face'); this.face.width = 16; this.face.height = 16;
     this.faceBox = h('div', 'cr-facebox'); this.faceBox.append(this.face, h('span', 'cr-facelab', t('creator.face')));
-    this.mid.append(this.faceBox, this.canvas, this.pedestal, h('div', 'cr-turn'));
+    this.stage = h('canvas', 'cr-stage'); this.stage.width = SW; this.stage.height = SH;   // scena Więzi (zakładka 4): mgła, sylwety bestii, bohater
+    this.stage.addEventListener('mousemove', (e) => { if (!this.open || this.bond >= 0) return; const r = this.stage.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * SW; let b = 0, bd = 1e9; BEAST_POS.forEach(([bx], i) => { const d = Math.abs(bx - x); if (d < bd) { bd = d; b = i; } }); if (b !== this.cursor) { this.cursor = b; this.hold = 0; this.auto = false; play('tick'); this.draw(); } });
+    this.stage.addEventListener('mousedown', () => { this.mouseHold = true; });
+    addEventListener('mouseup', () => { this.mouseHold = false; });
+    this.mid.append(this.faceBox, this.canvas, this.pedestal, this.stage, h('div', 'cr-turn'));
     this.foot = h('div', 'cr-foot');
     this.el.append(this.head, this.left, this.mid, this.right, this.foot, this.hint);
     this.left.addEventListener('mousemove', (e) => { const li = e.target.closest('[data-i]'); if (li && this.open && +li.dataset.i !== this.cursor) { this.cursor = +li.dataset.i; this.mark(); play('tick'); } });
@@ -85,7 +93,7 @@ export class Creator {
       this.cursor = +li.dataset.i; if (sw) this.change(+sw.dataset.sw, true); else this.activate();
     });
     this.tabsEl.addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (b) this.go(+b.dataset.tab); });
-    this.mid.addEventListener('click', () => this.turn(1));
+    this.mid.addEventListener('click', () => { if (TABS[this.tab] !== 'soul') this.turn(1); });
     this.foot.addEventListener('click', (e) => { if (e.target.closest('button')) this.next(); });
   }
 
@@ -103,12 +111,8 @@ export class Creator {
   stanceList() { return (this.data.stances[this.weaponDef().wtype] || ['base']); }
   stanceLocked(id) { return !!STANCE_UNLOCK[id]; }
   weaponDef() { return this.data.weapons[this.weapon]; }
-  scores() {
-    const sc = Object.fromEntries(ARCH.map((a) => [a, 0]));
-    this.answers.forEach((a, i) => { const o = this.data.scenes[i].opts[a]; for (const [k, v] of Object.entries(o)) sc[k] += v; });
-    return sc;
-  }
-  archetype() { const sc = this.scores(); let best = ARCH[0]; for (const a of ARCH) if (sc[a] > sc[best]) best = a; return best; }
+  archetype() { return ARCH[Math.max(0, this.bond)]; }
+  scores() { return Object.fromEntries(ARCH.map((a, i) => [a, i === this.bond ? 3 : 0])); }
   equipPreview() {
     const eq = {}; const w = this.weaponDef();
     for (const id of w.items) { const it = this.items[id]; if (it) eq[it.slot === 'offhand' ? 'offhand' : 'weapon'] = id; }
@@ -126,14 +130,14 @@ export class Creator {
 
   // ---- sterowanie
   go(i) { if (i < 0 || i >= TABS.length || i === this.tab) return; if (i > this.tab + 1 && !this.ready(this.tab)) return; this.tab = i; this.cursor = TABS[i] === 'class' ? this.weapon : TABS[i] === 'stance' ? Math.max(0, this.stanceList().indexOf(this.stance)) : 0; play('select'); this.draw(); }
-  ready(tab) { return TABS[tab] !== 'soul' || this.answers.length >= 5; }
+  ready(tab) { return TABS[tab] !== 'soul' || this.bond >= 0; }
   turn(d) { this.dir = (this.dir + d + 4) % 4; play('tick'); }
   rows() {
     const k = TABS[this.tab];
     if (k === 'race') return this.races.length;
     if (ROWS_BY[k]) return ROWS_BY[k].length;
     if (k === 'stance') return this.stanceList().length;
-    if (k === 'soul') return this.answers.length >= 5 ? 0 : 3;
+    if (k === 'soul') return ARCH.length;
     if (k === 'class') return this.data.weapons.length;
     return 0;
   }
@@ -168,9 +172,8 @@ export class Creator {
     play('select');
     if (k === 'race' || k === 'class') this.next();
     else if (k === 'stance') { if (this.pickStance()) this.next(); }
-    else if (k === 'soul') {
-      if (this.answers.length < 5) { this.answers.push(this.cursor); this.cursor = 0; if (this.answers.length >= 5) play('stamp'); this.draw(); }
-    } else this.next();
+    else if (k === 'soul') { if (this.bond < 0) { this.auto = true; this.hold = Math.max(this.hold, 0.02); } else this.next(); }
+    else this.next();
   }
   next() {
     const k = TABS[this.tab];
@@ -196,7 +199,7 @@ export class Creator {
 
   update(input, dt) {
     if (!this.open) return false;
-    this.t += dt;
+    this.t += dt; this.dt = dt;
     this.paint();
     const typing = document.activeElement === this.inp;
     if (typing) {
@@ -209,7 +212,17 @@ export class Creator {
       if (input.wasPressed('KeyW', 'ArrowUp')) { this.cursor = (this.cursor + n - 1) % n; this.mark(); play('tick'); this.previewCursor(); }
       if (input.wasPressed('KeyS', 'ArrowDown')) { this.cursor = (this.cursor + 1) % n; this.mark(); play('tick'); this.previewCursor(); }
     }
-    if (ROWS_BY[TABS[this.tab]]) {
+    if (TABS[this.tab] === 'soul') {
+      const step = (d) => { if (this.bond >= 0) return; this.cursor = (this.cursor + d + ARCH.length) % ARCH.length; this.hold = 0; this.auto = false; play('tick'); this.draw(); };
+      if (input.wasPressed('KeyA', 'ArrowLeft')) step(-1);
+      if (input.wasPressed('KeyD', 'ArrowRight')) step(1);
+      if (this.bond < 0) {   // przytrzymanie E / spacji / myszy: bohater wyciąga dłoń, po sekundzie bestia się odsłania
+        const held = input.isDown('KeyE', 'Space') || this.mouseHold;
+        if (held || this.auto) this.hold = Math.min(1, this.hold + dt / (this.auto && !held ? 1.4 : 1.0));
+        else this.hold = Math.max(0, this.hold - dt * 1.6);
+        if (this.hold >= 1) this.chooseBeast();
+      }
+    } else if (ROWS_BY[TABS[this.tab]]) {
       if (input.wasPressed('KeyA', 'ArrowLeft')) this.change(-1);
       if (input.wasPressed('KeyD', 'ArrowRight')) this.change(1);
     } else {
@@ -219,10 +232,10 @@ export class Creator {
     if (input.wasPressed('KeyR')) this.randomize();
     if (input.wasPressed('KeyQ')) this.go(this.tab - 1);
     if (input.wasPressed('KeyZ')) this.go(this.tab + 1);
-    for (let i = 0; i < Math.min(9, n); i++) if (input.wasPressed(`Digit${i + 1}`)) { this.cursor = i; this.activate(); }
-    if (input.wasPressed('KeyE', 'Enter', 'Space')) { if (TABS[this.tab] === 'soul' && this.answers.length >= 5) this.next(); else if (ROWS_BY[TABS[this.tab]]) this.next(); else this.activate(); }
+    for (let i = 0; i < Math.min(9, n); i++) if (input.wasPressed(`Digit${i + 1}`)) { this.cursor = i; if (TABS[this.tab] === 'soul') { if (this.bond < 0) { this.hold = 0; this.auto = false; play('tick'); this.draw(); } } else this.activate(); }
+    if (input.wasPressed('KeyE', 'Enter', 'Space')) { if (TABS[this.tab] === 'soul') { if (this.bond >= 0) this.next(); } else if (ROWS_BY[TABS[this.tab]]) this.next(); else this.activate(); }
     if (input.wasPressed('Escape')) {
-      if (TABS[this.tab] === 'soul' && this.answers.length) { this.answers.pop(); this.draw(); }
+      if (TABS[this.tab] === 'soul' && this.bond >= 0) { this.bond = -1; this.hold = 0; this.auto = false; this.reveal = 0; this.draw(); }
       else if (this.tab > 0) { this.tab--; this.cursor = TABS[this.tab] === 'class' ? this.weapon : TABS[this.tab] === 'stance' ? Math.max(0, this.stanceList().indexOf(this.stance)) : 0; this.draw(); }
     }
     return true;
@@ -250,7 +263,63 @@ export class Creator {
   }
 
   // ---- rysowanie
+  chooseBeast() {
+    this.bond = this.cursor; this.hold = 1; this.auto = false; this.flash = 1; this.reveal = 0; play('stamp'); this.draw();
+  }
+  paintBond() {
+    const cx = this.stage.getContext('2d'), t = this.t, dt = this.dt || 0.016, g = (v) => Math.round(v);
+    cx.imageSmoothingEnabled = false; cx.clearRect(0, 0, SW, SH);
+    this.reveal = Math.min(1, this.reveal + dt * 1.1); this.flash = Math.max(0, this.flash - dt * 1.4);
+    const fog = (a, y0, k, sp, col) => {   // pasy mgły: bloki 4 px przesuwane powoli, jedna warstwa = jedno przesunięcie
+      cx.fillStyle = col;
+      for (let i = 0; i < 9; i++) { const x = ((i * 53 + t * sp * 6) % (SW + 60)) - 30, y = y0 + Math.sin(t * 0.3 * k + i * 1.7) * 3 + (i % 3) * 5, w = 40 + (i * 17) % 30;
+        cx.globalAlpha = a * (0.7 + 0.3 * Math.sin(t * 0.5 + i)); cx.fillRect(g(x / 2) * 2, g(y / 2) * 2, w, 5); cx.fillRect(g((x + 8) / 2) * 2, g(y / 2) * 2 - 3, w - 16, 3); }
+      cx.globalAlpha = 1;
+    };
+    { const gr = cx.createLinearGradient(0, 40, 0, SH); gr.addColorStop(0, 'rgba(40,30,90,0)'); gr.addColorStop(0.45, 'rgba(40,30,90,.3)'); gr.addColorStop(1, 'rgba(40,30,90,.1)'); cx.fillStyle = gr; cx.fillRect(0, 40, SW, SH - 40); }
+    fog(0.16, 48, 1, 1, '#7d6ad0'); fog(0.14, 62, 1.3, -1.4, '#8f84dc');
+    // cień pod bestiami i światło wybranej
+    ARCH.forEach((id, i) => {
+      const [bx, by] = BEAST_POS[i], sel = i === this.cursor, chosen = this.bond === i, gone = this.bond >= 0 && !chosen;
+      const art = beastArt(id), rev = chosen ? Math.min(1, this.reveal) : sel && this.bond < 0 ? Math.min(0.0, 0) : 0;
+      const hop = chosen ? -Math.abs(Math.sin(Math.min(this.reveal, 1) * Math.PI * 2)) * 4 : 0;
+      const bob = g(Math.sin(t * 1.7 + i * 1.3) * 0.7 + 0.5);
+      cx.globalAlpha = gone ? 0.35 : 1;
+      cx.fillStyle = 'rgba(8,6,24,.55)'; cx.beginPath(); cx.ellipse(bx, by + 1, 13, 3, 0, 0, 7); cx.fill();
+      if (sel && !gone) { cx.fillStyle = `rgba(190,170,255,${chosen ? 0.22 : 0.12 + 0.05 * Math.sin(t * 4)})`; cx.beginPath(); cx.ellipse(bx, by + 1, 17, 4.4, 0, 0, 7); cx.fill(); }
+      const x0 = g(bx - BW / 2), y0 = g(by - BH + 2 + hop - (chosen ? 0 : bob * 0));
+      cx.drawImage(art.sil, x0, y0 + (chosen ? 0 : bob));
+      if (chosen) {   // odsłanianie: ditheringiem 4x4 od światła do koloru
+        const bay = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], tmp = this.bondTmp || (this.bondTmp = document.createElement('canvas'));
+        tmp.width = BW; tmp.height = BH; const tc = tmp.getContext('2d'); tc.drawImage(art.full, 0, 0);
+        const im = tc.getImageData(0, 0, BW, BH), r = this.reveal * 17;
+        for (let y = 0; y < BH; y++) for (let x = 0; x < BW; x++) if (bay[(y & 3) * 4 + (x & 3)] >= r) im.data[(y * BW + x) * 4 + 3] = 0;
+        tc.putImageData(im, 0, 0); cx.drawImage(tmp, x0, y0);
+      }
+      // oczy świecą we mgle: najechana mocniej, wybrana pulsuje, reszta ledwie
+      const eyeA = chosen ? 1 : gone ? 0.15 : sel ? 0.85 + 0.15 * Math.sin(t * 5) : 0.22 + 0.12 * Math.sin(t * 1.3 + i * 2);
+      if (!(chosen && this.reveal > 0.95)) { cx.globalAlpha = eyeA; cx.fillStyle = art.eyeCol; for (const [ex, ey] of art.eyes) cx.fillRect(x0 + ex, y0 + ey + (chosen ? 0 : bob), 1, 1); }
+      else { cx.globalAlpha = 1; cx.fillStyle = art.eyeCol; for (const [ex, ey] of art.eyes) cx.fillRect(x0 + ex, y0 + ey, 1, 1); }
+      cx.globalAlpha = 1;
+    });
+    fog(0.12, 88, 0.8, 1.8, '#a89ae8');
+    // bohater (od tyłu), podchodzi do wybranej bestii proporcjonalnie do przytrzymania
+    const [tx, ty] = BEAST_POS[this.bond >= 0 ? this.bond : this.cursor], k = this.bond >= 0 ? 0.8 : 0.42 + 0.42 * this.hold;
+    const gx = 104 + (tx - 104) * k, gy = 118 + (ty + 27 - 118) * k;
+    const mv = Math.hypot(gx - this.hx, gy - this.hy); this.hx += (gx - this.hx) * Math.min(1, dt * 3.2); this.hy += (gy - this.hy) * Math.min(1, dt * 3.2);
+    const A = this.hero.anims, face = this.hx < tx - 3 ? 'right' : this.hx > tx + 3 ? 'left' : 'up';
+    const an = (A[face] || A.up), sheet = (mv > 0.7 && an.walk) ? an.walk : an.idle, fr = sheet[Math.floor(t * (mv > 0.7 ? 7 : 1.6)) % sheet.length];
+    cx.fillStyle = 'rgba(8,6,24,.5)'; cx.beginPath(); cx.ellipse(this.hx, this.hy, 8, 2.4, 0, 0, 7); cx.fill();
+    cx.drawImage(fr, g(this.hx - fr.width / 2), g(this.hy - fr.height + 3));
+    // pasek wyciągnięcia dłoni
+    if (this.bond < 0 && this.hold > 0) { const w = 36, x = g(this.hx - w / 2), y = g(this.hy + 6); cx.fillStyle = 'rgba(10,8,30,.8)'; cx.fillRect(x - 1, y - 1, w + 2, 5); cx.fillStyle = '#e8c870'; cx.fillRect(x, y, g(w * this.hold), 3); cx.fillStyle = '#fff4c0'; cx.fillRect(x, y, g(w * this.hold), 1); }
+    if (this.flash > 0) { cx.fillStyle = `rgba(255,244,210,${this.flash * 0.5})`; cx.fillRect(0, 0, SW, SH); }
+    fog(0.1, 112, 0.6, -2.2, '#b8acf0');
+  }
   paint() {   // podgląd: od zakładki Postawa bohater stoi w wybranej postawie z bronią (jak w grze, combat_fx.compose)
+    const bond = TABS[this.tab] === 'soul';
+    this.mid.classList.toggle('bond', bond);
+    if (bond) { this.faceBox.classList.remove('on'); this.paintBond(); return; }
     const dir = DIRS[this.dir], i = Math.floor(this.t * 1.6);
     const cx = this.canvas.getContext('2d');
     const showSt = TABS.indexOf('stance') <= this.tab && this.stance !== 'base' && this.hero.stance && this.hero.stance[dir] && this.hero.stance[dir][this.stance];
@@ -309,17 +378,12 @@ export class Creator {
       if (lock) R.appendChild(h('div', 'cr-sub', `${t('stance.unlock')}: ${t('feat.' + STANCE_UNLOCK[id])}`));
       R.append(h('p', 'cr-p cr-dim', t('creator.stancelater')), this.statBlock());
     } else if (k === 'soul') {
-      L.appendChild(h('div', 'cr-h', t('creator.scene', { n: Math.min(this.answers.length + 1, 5) })));
-      if (this.answers.length < 5) {
-        const s = this.answers.length;
-        L.appendChild(h('p', 'cr-q', t(`creator.s${s + 1}.q`)));
-        for (let j = 0; j < 3; j++) L.appendChild(li(`${j + 1}. ${t(`creator.s${s + 1}.o${j}`)}`, j));
-        R.append(h('div', 'cr-h', t('creator.tab.soul')), h('p', 'cr-p cr-dim', this.answers.map((_, i) => '◆').join(' ') + ' ' + '◇ '.repeat(5 - this.answers.length)), this.statBlock());
-      } else {
-        const a = this.archetype();
-        L.append(h('p', 'cr-q', t('creator.verdict')), h('p', 'cr-p', t(`beast.${a}.lore`)));
-        R.append(h('div', 'cr-h', t('beast.' + a)), h('div', 'cr-sub', t(`beast.${a}.species`)), h('p', 'cr-p', t(`beast.${a}.desc`)), this.statBlock());
-      }
+      const a = ARCH[this.cursor], got = this.bond >= 0;
+      L.appendChild(h('div', 'cr-h', t('creator.tab.soul')));
+      L.appendChild(h('p', 'cr-p cr-dim', t(got ? 'creator.bonddone' : 'creator.bondhint')));
+      ARCH.forEach((id, i) => L.appendChild(li(`${i + 1}. ${got ? (i === this.bond ? t('beast.' + id + '.species') : '···') : t('beast.' + id)}`, i, i === this.bond ? 'cur' : '')));
+      L.append(h('p', 'cr-q', t(got ? `beast.${a}.lore` : `beast.${a}.omen`)));
+      R.append(h('div', 'cr-h', t('beast.' + a)), h('div', 'cr-sub', got && this.bond === this.cursor ? t(`beast.${a}.species`) : t('creator.bondunknown')), h('p', 'cr-p', t(`beast.${a}.desc`)), this.statBlock());
     } else if (k === 'class') {
       L.appendChild(h('div', 'cr-h', t('creator.tab.class')));
       L.appendChild(h('p', 'cr-p cr-dim', t('creator.stand')));
