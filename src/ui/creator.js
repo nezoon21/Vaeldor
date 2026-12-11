@@ -281,7 +281,7 @@ export class Creator {
     // cień pod bestiami i światło wybranej
     ARCH.forEach((id, i) => {
       const [bx, by] = BEAST_POS[i], sel = i === this.cursor, chosen = this.bond === i, gone = this.bond >= 0 && !chosen;
-      const art = beastArt(id), rev = chosen ? Math.min(1, this.reveal) : sel && this.bond < 0 ? Math.min(0.0, 0) : 0;
+      const art = beastArt(id, Math.floor(t * 2.4 + i * 0.9) % 4), blink = !chosen && (t * 0.8 + i * 1.7) % 4.3 < 0.13;
       const hop = chosen ? -Math.abs(Math.sin(Math.min(this.reveal, 1) * Math.PI * 2)) * 4 : 0;
       const bob = g(Math.sin(t * 1.7 + i * 1.3) * 0.7 + 0.5);
       cx.globalAlpha = gone ? 0.35 : 1;
@@ -297,7 +297,7 @@ export class Creator {
         tc.putImageData(im, 0, 0); cx.drawImage(tmp, x0, y0);
       }
       // oczy świecą we mgle: najechana mocniej, wybrana pulsuje, reszta ledwie
-      const eyeA = chosen ? 1 : gone ? 0.15 : sel ? 0.85 + 0.15 * Math.sin(t * 5) : 0.22 + 0.12 * Math.sin(t * 1.3 + i * 2);
+      const eyeA = blink ? 0 : chosen ? 1 : gone ? 0.15 : sel ? 0.85 + 0.15 * Math.sin(t * 5) : 0.22 + 0.12 * Math.sin(t * 1.3 + i * 2);
       if (!(chosen && this.reveal > 0.95)) { cx.globalAlpha = eyeA; cx.fillStyle = art.eyeCol; for (const [ex, ey] of art.eyes) cx.fillRect(x0 + ex, y0 + ey + (chosen ? 0 : bob), 1, 1); }
       else { cx.globalAlpha = 1; cx.fillStyle = art.eyeCol; for (const [ex, ey] of art.eyes) cx.fillRect(x0 + ex, y0 + ey, 1, 1); }
       cx.globalAlpha = 1;

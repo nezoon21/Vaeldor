@@ -10,7 +10,7 @@ with sync_playwright() as p:
     pg.route(serve.HOST + '/t.html', lambda r: r.fulfill(body='<body style="margin:0;background:#1a1530"><canvas id=c></canvas>', content_type='text/html'))
     pg.goto(serve.HOST + '/t.html')
     url = pg.evaluate("""async () => {
-      const m = await import('/src/ui/beasts.js'); const ids = Object.keys(m.BEASTS); const S = 8;
+      const m = await import('/src/ui/beasts.js'); const ids = Object.keys(m.BEASTS); const S = 16;
       const c = document.getElementById('c'); c.width = ids.length * m.BW * S / 2 * 1; c.height = m.BH * S * 2; const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
       const w = m.BW * S / 2; c.width = ids.length * w; x.imageSmoothingEnabled = false;
       ids.forEach((id, i) => { const a = m.beastArt(id); x.drawImage(a.full, i*w, 0, w, m.BH*S/2*1); x.drawImage(a.sil, i*w, m.BH*S/2, w, m.BH*S/2); });
