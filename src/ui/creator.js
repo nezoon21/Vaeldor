@@ -21,8 +21,8 @@ const PAL = { skin: null, eyes: 'eyes', hair: 'hair', bcol: 'hair', pcol: 'paint
 const OUT_SLOT = { A_cloak: 'cloak', B_mantle: 'cloak', B_hood: 'head', B_bracers: 'hands' };
 const SWING = { oak_club: 'club', hunting_knife: 'knife' };
 const DIRS = ['down', 'right', 'up', 'left'];
-const SW = 208, SH = 124;   // scena Więzi w pikselach sceny
-const BEAST_POS = [[24, 80], [56, 70], [88, 63], [120, 63], [152, 70], [184, 80]];   // stopy bestii (łuk w głąb mgły)
+const SW = 320, SH = 168;   // scena Więzi w pikselach sceny
+const BEAST_POS = [[35, 122], [85, 112], [135, 106], [185, 106], [235, 112], [285, 122]];   // stopy bestii (łuk w głąb mgły)
 const BEAST_SCALE = 1;
 const ARCH = ['predator', 'guardian', 'scout', 'trickster', 'healer', 'seeker'];
 
@@ -59,7 +59,7 @@ export class Creator {
     this.tab = 0; this.cursor = 0; this.dir = 0; this.t = 0;
     this.race = 0; this.sel = { sex: 0, build: 0, skin: 0, eyes: 0, hair: 1, cut: 0, beard: 0, bcol: 1, scar: 0, paint: 0, pcol: 0, acc: 0, shirt: 0, pants: 0, outfit: 0, ocol: 0, arms: 0, belt: 0 }; this.bcolOwn = false;
     this.stance = 'base';
-    this.bond = -1; this.hold = 0; this.auto = false; this.hx = 104; this.hy = 116; this.reveal = 0; this.flash = 0; this.name = ''; this.weapon = 1;
+    this.bond = -1; this.hold = 0; this.auto = false; this.hx = 160; this.hy = 160; this.reveal = 0; this.flash = 0; this.name = ''; this.weapon = 1;
   }
 
   build() {
@@ -277,7 +277,7 @@ export class Creator {
       cx.globalAlpha = 1;
     };
     { const gr = cx.createLinearGradient(0, 40, 0, SH); gr.addColorStop(0, 'rgba(40,30,90,0)'); gr.addColorStop(0.45, 'rgba(40,30,90,.3)'); gr.addColorStop(1, 'rgba(40,30,90,.1)'); cx.fillStyle = gr; cx.fillRect(0, 40, SW, SH - 40); }
-    fog(0.16, 48, 1, 1, '#7d6ad0'); fog(0.14, 62, 1.3, -1.4, '#8f84dc');
+    fog(0.16, 64, 1, 1, '#7d6ad0'); fog(0.14, 84, 1.3, -1.4, '#8f84dc');
     // cień pod bestiami i światło wybranej
     ARCH.forEach((id, i) => {
       const [bx, by] = BEAST_POS[i], sel = i === this.cursor, chosen = this.bond === i, gone = this.bond >= 0 && !chosen;
@@ -285,9 +285,17 @@ export class Creator {
       const hop = chosen ? -Math.abs(Math.sin(Math.min(this.reveal, 1) * Math.PI * 2)) * 4 : 0;
       const bob = g(Math.sin(t * 1.7 + i * 1.3) * 0.7 + 0.5);
       cx.globalAlpha = gone ? 0.35 : 1;
-      cx.fillStyle = 'rgba(8,6,24,.55)'; cx.beginPath(); cx.ellipse(bx, by + 1, 13, 3, 0, 0, 7); cx.fill();
-      if (sel && !gone) { cx.fillStyle = `rgba(190,170,255,${chosen ? 0.22 : 0.12 + 0.05 * Math.sin(t * 4)})`; cx.beginPath(); cx.ellipse(bx, by + 1, 17, 4.4, 0, 0, 7); cx.fill(); }
-      const x0 = g(bx - BW / 2), y0 = g(by - BH + 2 + hop - (chosen ? 0 : bob * 0));
+      // aura: poświata w kolorze oczu za bestią (słaba we mgle, mocna po najechaniu i po więzi), cień i krąg run pod łapami
+      { const ga = gone ? 0.05 : chosen ? 0.34 : sel ? 0.2 + 0.05 * Math.sin(t * 3) : 0.07, gr = cx.createRadialGradient(bx, by - 18, 2, bx, by - 18, 30);
+        gr.addColorStop(0, art.eyeCol); gr.addColorStop(1, 'rgba(0,0,0,0)'); cx.globalAlpha = ga * (gone ? 1 : 1); cx.fillStyle = gr; cx.fillRect(bx - 32, by - 52, 64, 64); cx.globalAlpha = gone ? 0.35 : 1; }
+      cx.fillStyle = 'rgba(8,6,24,.55)'; cx.beginPath(); cx.ellipse(bx, by + 1, 17, 3.6, 0, 0, 7); cx.fill();
+      if ((sel || chosen) && !gone) {
+        cx.fillStyle = `rgba(190,170,255,${chosen ? 0.2 : 0.1 + 0.04 * Math.sin(t * 4)})`; cx.beginPath(); cx.ellipse(bx, by + 1, 22, 5.2, 0, 0, 7); cx.fill();
+        cx.fillStyle = art.eyeCol; cx.globalAlpha = chosen ? 0.9 : 0.55;
+        for (let r = 0; r < 14; r++) { const an = t * (chosen ? 0.9 : 0.5) + r * 0.449; cx.fillRect(g(bx + Math.cos(an) * 24), g(by + 1 + Math.sin(an) * 5.6), 1, 1); }
+        cx.globalAlpha = gone ? 0.35 : 1;
+      }
+      const x0 = g(bx - 25), y0 = g(by - 38 + hop);
       cx.drawImage(art.sil, x0, y0 + (chosen ? 0 : bob));
       if (chosen) {   // odsłanianie: ditheringiem 4x4 od światła do koloru
         const bay = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], tmp = this.bondTmp || (this.bondTmp = document.createElement('canvas'));
@@ -302,10 +310,10 @@ export class Creator {
       else { cx.globalAlpha = 1; cx.fillStyle = art.eyeCol; for (const [ex, ey] of art.eyes) cx.fillRect(x0 + ex, y0 + ey, 1, 1); }
       cx.globalAlpha = 1;
     });
-    fog(0.12, 88, 0.8, 1.8, '#a89ae8');
+    fog(0.12, 126, 0.8, 1.8, '#a89ae8');
     // bohater (od tyłu), podchodzi do wybranej bestii proporcjonalnie do przytrzymania
     const [tx, ty] = BEAST_POS[this.bond >= 0 ? this.bond : this.cursor], k = this.bond >= 0 ? 0.8 : 0.42 + 0.42 * this.hold;
-    const gx = 104 + (tx - 104) * k, gy = 118 + (ty + 27 - 118) * k;
+    const gx = 160 + (tx - 160) * k, gy = 160 + (ty + 32 - 160) * k;
     const mv = Math.hypot(gx - this.hx, gy - this.hy); this.hx += (gx - this.hx) * Math.min(1, dt * 3.2); this.hy += (gy - this.hy) * Math.min(1, dt * 3.2);
     const A = this.hero.anims, face = this.hx < tx - 3 ? 'right' : this.hx > tx + 3 ? 'left' : 'up';
     const an = (A[face] || A.up), sheet = (mv > 0.7 && an.walk) ? an.walk : an.idle, fr = sheet[Math.floor(t * (mv > 0.7 ? 7 : 1.6)) % sheet.length];
@@ -314,7 +322,7 @@ export class Creator {
     // pasek wyciągnięcia dłoni
     if (this.bond < 0 && this.hold > 0) { const w = 36, x = g(this.hx - w / 2), y = g(this.hy + 6); cx.fillStyle = 'rgba(10,8,30,.8)'; cx.fillRect(x - 1, y - 1, w + 2, 5); cx.fillStyle = '#e8c870'; cx.fillRect(x, y, g(w * this.hold), 3); cx.fillStyle = '#fff4c0'; cx.fillRect(x, y, g(w * this.hold), 1); }
     if (this.flash > 0) { cx.fillStyle = `rgba(255,244,210,${this.flash * 0.5})`; cx.fillRect(0, 0, SW, SH); }
-    fog(0.1, 112, 0.6, -2.2, '#b8acf0');
+    fog(0.1, 154, 0.6, -2.2, '#b8acf0');
   }
   paint() {   // podgląd: od zakładki Postawa bohater stoi w wybranej postawie z bronią (jak w grze, combat_fx.compose)
     const bond = TABS[this.tab] === 'soul';
