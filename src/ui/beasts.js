@@ -235,7 +235,7 @@ export const BEASTS = {
 // Warianty barw: każdy podmienia wybrane rampy (b, l, a, ...) i kolor oczu; wariant 0 to barwa podstawowa. Nazwy w i18n: beast.<id>.v0..v3
 const V = (n, ramps, eye, elems) => ({ n, ramps: Object.fromEntries(Object.entries(ramps).map(([k, a]) => [k, R(a)])), eye, elems });   // elems: dwa żywioły stylu walki
 export const VARIANTS = {
-  predator: [V('base', {}, null, ['fire', 'steel']),
+  predator: [V('base', {}, null, ['fire', 'shadow']),
     V('ice', { b: ['#1e2c44', '#3a5a84', '#74a4d4', '#c4e4ff'], l: ['#3a4c68', '#6a8cb4', '#a8d0f0', '#eaf8ff'], a: ['#0a3a6a', '#1e90d8', '#68e0ff', '#e8ffff'] }, '#9af4ff', ['frost', 'storm']),
     V('void', { b: ['#14101e', '#262040', '#4a3c7a', '#8a78c8'], l: ['#30284c', '#5a4c88', '#8a7ac0', '#c4b8ec'], a: ['#4a1068', '#a028d0', '#e060ff', '#ffd8ff'] }, '#ff7aff', ['shadow', 'fire'])],
   guardian: [V('base', {}, null, ['earth', 'nature']),

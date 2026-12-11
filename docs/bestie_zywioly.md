@@ -19,9 +19,11 @@ Zasada: każda bestia ma 3 żywioły bazowe. Każdy wariant to jeden z nich jako
 | Smok-Koi | Głębia | Woda + Cień | #1c5498 granat | #74d0ec błękit | #8af4ff |
 | Smok-Koi | Burzowy | Burza + Woda | #24408c granat | #f0cc20 piorun | #fff060 |
 | Smok-Koi | Lodowa Toń | Mróz + Woda | #5ca4d8 lód | #b0e4ff biel | #ffffff |
-| Smok-Koi | Otchłań | Cień + Światło | #2e1664 czerń-fiolet | #b050f0 fiolet | #e890ff |
+| Smok-Koi | Otchłań (4., rzadki, do odblokowania) | Cień + Światło | #2e1664 czerń-fiolet | #b050f0 fiolet | #e890ff |
 | Wiewiórka | Ametyst | Kryształ + Światło | #7a5aa8 | #b070ff fiolet | #ffe0ff |
 | Wiewiórka | Szafir | Kryształ + Mróz | #6a7ca8 | #3a90ff błękit | #80e0ff |
 | Wiewiórka | Szmaragd | Kryształ + Natura | #9c9050 złoto-brąz | #20a060 zieleń | #90ffb0 |
 
 Żywioły bazowe: Iskrowilk Ogień/Mróz/Cień. Niedźwiadek Ziemia/Mróz/Ogień. Mgłosowa Światło/Cień/Burza. Lis Woda/Ogień/Natura. Smok Woda/Burza/Mróz (czwarty wariant Otchłań: Cień). Wiewiórka Kryształ (zawsze) + Światło/Mróz/Natura.
+
+Stan: zatwierdzone 11.12.2026. Kod zgodny z tabelą (ostatnia zmiana: Iskrowilk Żar = Ogień + Cień). Otchłań to wariant rzadki spoza trzech żywiołów bazowych smoka; odblokowywanie jeszcze niezaimplementowane (na razie wybieralny jak reszta).
