@@ -21,6 +21,7 @@ import { Notify } from './ui/notify.js';
 import { Bubbles } from './ui/bubbles.js';
 import { Crowd } from './entities/crowd.js';
 import { Fauna } from './entities/fauna.js';
+import { Companion } from './entities/companion.js';
 import { TavernLife } from './ui/tavernlife.js';
 import { PauseMenu } from './ui/pause.js';
 import { toggleSound, play } from './ui/sfx.js';
@@ -123,6 +124,7 @@ async function start() {
   for (const w of Object.values(worlds)) w.collision.dynamic.push(...npcs);
   // NPC tła: dymki, tłum na ulicach (data/crowd.json) i życie tawerny (kości, nuty barda, śpiący)
   const bubbles = new Bubbles(renderer);
+  const companion = new Companion();
   const fauna = new Fauna(); fauna.load();      // zwierzęta Hollowmere (assets/animals, entities/animals.js)
   const crowd = new Crowd({ npcGfx: assets.npcs, cfg: crowdCfg, bubbles, t });
   const tavernLife = new TavernLife(npcs, bubbles, t);
@@ -590,7 +592,7 @@ async function start() {
   }
   // reakcje NPC, przechodniów i zwierząt na emotki (world/emotes.js)
   const emoteReact = new EmoteReactions({
-    npcs, crowd, fauna, bubbles, t, player, worldId: () => worldId, hour: () => time.hour, day: () => time.day,
+    npcs, crowd, fauna, companion, bubbles, t, player, worldId: () => worldId, hour: () => time.hour, day: () => time.day,
     relState: (id) => relState(flags, id, (npcs.find((n) => n.id === id) || { def: {} }).def.startRelation ?? 0), relChange,
   });
   function playEmote(act) {
@@ -1221,6 +1223,7 @@ async function start() {
       crowd.update(dt, { worldId, world, hour: time.hour, season: dd.season, weather, player, npcs, market: dd.market, gameMin: time.day * 1440 + time.minutes });
       tavernLife.update(dt, worldId, player);
       fauna.update(dt, { worldId, world, hour: time.hour, player, bubbles, flags });
+      companion.update(dt, { worldId, world, player, flags });
     }
     for (const h of homes) h.update(dt);
     if (time.day !== lastCrimeDay) { CR.dayTick(flags, crimeCfg, time.day); CR.cleanStolen(flags); lastCrimeDay = time.day; }
@@ -1399,8 +1402,8 @@ async function start() {
       // Wnętrza: stały półmrok (światło z kominka i świec), okna jak na zewnątrz
       darkness: world.indoor ? Math.max(world.indoor.ambient, time.darkness()) : Math.max(time.darkness(), weather.dim),
       nightImages: time.darkness(), dusk: world.indoor ? 0 : time.duskGlow(), lights: [...lights, ...fx.lights(), ...forge.lights(), ...farm.lights(), ...homes.flatMap((h) => h.lights())], fade,
-      sortables: [...player.sortables(), ...farm.sortables(), ...npcs.flatMap((n) => n.sortables()), ...crowd.sortables(), ...fauna.sortables(worldId), ...enemies.flatMap((e) => e.sortables()), ...jawSortable(), ...arrows.flatMap((a) => a.sortables()), ...javs.flatMap((a) => a.sortables())],
-      underlay: (ctx) => { if (!world.indoor) gfx.draw(ctx, fxDt, world, weather, camX, camY, renderer.viewW, renderer.viewH, time.darkness()); for (const n of npcs) n.drawUnderlay(ctx); crowd.drawUnderlay(ctx); fauna.drawUnderlay(ctx, worldId); fx.drawGround(ctx); for (const e of enemies) e.drawUnderlay(ctx); for (const a of arrows) a.drawGround(ctx); for (const a of javs) a.drawGround(ctx); player.drawUnderlay(ctx); fx.drawCue(ctx); },
+      sortables: [...player.sortables(), ...farm.sortables(), ...npcs.flatMap((n) => n.sortables()), ...crowd.sortables(), ...fauna.sortables(worldId), ...companion.sortables(worldId), ...enemies.flatMap((e) => e.sortables()), ...jawSortable(), ...arrows.flatMap((a) => a.sortables()), ...javs.flatMap((a) => a.sortables())],
+      underlay: (ctx) => { if (!world.indoor) gfx.draw(ctx, fxDt, world, weather, camX, camY, renderer.viewW, renderer.viewH, time.darkness()); for (const n of npcs) n.drawUnderlay(ctx); crowd.drawUnderlay(ctx); fauna.drawUnderlay(ctx, worldId); companion.drawUnderlay(ctx, worldId); fx.drawGround(ctx); for (const e of enemies) e.drawUnderlay(ctx); for (const a of arrows) a.drawGround(ctx); for (const a of javs) a.drawGround(ctx); player.drawUnderlay(ctx); fx.drawCue(ctx); },
       wind: world.indoor ? null : { amp: weather.strength * weather.dir * 1.6, t: elapsed },
       effects: (ctx) => {
         fx.drawWorld(ctx);
@@ -1446,7 +1449,7 @@ async function start() {
   requestAnimationFrame(frame);
 
   // Do podglądu w konsoli przeglądarki
-  window.vaeldor = { startAlarm, giveAll, giveMoney, amb, music, farm, forge, weather, wfx, afx, gfx, get world() { return world; }, player, camera, renderer, time, assets, save: () => save(true), state: currentState, npcs, crowd, fauna, bubbles, enemies, fx, dialogue, shop, sheet, calwin, wmap, status, title, notify, pause, giveXp, giveProf, feat, get flags() { return flags; } };
+  window.vaeldor = { startAlarm, giveAll, giveMoney, amb, music, farm, forge, weather, wfx, afx, gfx, get world() { return world; }, player, camera, renderer, time, assets, save: () => save(true), state: currentState, npcs, crowd, fauna, companion, bubbles, enemies, fx, dialogue, shop, sheet, calwin, wmap, status, title, notify, pause, giveXp, giveProf, feat, get flags() { return flags; } };
 }
 
 start().catch((e) => {

@@ -284,7 +284,8 @@ function raster(def, f = 0, pose = null, fxOn = false) {
     const tf = (x, y) => {   // przekształcenie punktu: noga (przesuw + uniesienie stopy), skrzydło (ścinanie: koniec rusza się mocniej), reszta (przesunięcie)
       if (li >= 0) { const [sw, lf] = pose.legs[li], t = Math.max(0, Math.min(1, (y - 15.5) / 9.9)); return [x + sw * t, y - lf * t]; }
       const sh = pose && p.o === 'wing' && pose.shear ? pose.shear * Math.min(1, Math.abs(x - 15) / 14) : 0;
-      return [x + ox + ax, y + oy + ay + sh];
+      const wv = pose && pose.wave ? pose.wave * Math.sin(TAU * pose.wph - y * 0.32) : 0;   // fala pływania wzdłuż ciała smoka
+      return [x + ox + ax + wv, y + oy + ay + sh];
     };
     if (p.k === 'x') { const [qx, qy] = tf(p.x, p.y), x = Math.round(qx * SC) + GX, y = Math.round(qy * SC) + GY; if (x >= 0 && x < BW && y >= 0 && y < BH) g[y * BW + x] = { r: p.r, i: p.i, part: pi, px: 1 }; return; }
     if (p.k === 'e') { const [ex, ey] = tf(p.cx, p.cy); cx = ex * SC + GX; cy = ey * SC + GY; hw = p.rx * SC; hh = p.ry * SC; hit = (x, y) => ((x - cx) / hw) ** 2 + ((y - cy) / hh) ** 2 <= 1; }
@@ -325,9 +326,9 @@ function raster(def, f = 0, pose = null, fxOn = false) {
 
 // ---- Klatki ruchu: chód, bieg, lot, skoki (rysowane z tych samych brył, co spoczynek; zwrócone w prawo, w grze odbijane) ----
 export const ANIM_FRAMES = { idle: 4, walk: 6, run: 6 };
-const KIND = { predator: 'walker', guardian: 'walker', trickster: 'walker', scout: 'fly', seeker: 'hop', healer: 'hop' };
+const KIND = { predator: 'walker', guardian: 'walker', trickster: 'walker', scout: 'fly', seeker: 'hop', healer: 'swim' };
 const TAU = Math.PI * 2;
-const GAIT = { walk: { sw: 2.4, lift: 1.7, bob: 0.55 }, run: { sw: 3.9, lift: 2.9, bob: 1.1 } };
+const GAIT = { walk: { sw: 3.4, lift: 2.2, bob: 0.55 }, run: { sw: 5.2, lift: 3.4, bob: 1.1 } };
 const HOPS = { walk: [0.8, -0.8, -2.6, -3, -1, 0.6], run: [1, -1.6, -4.2, -4.6, -2, 0.8] };
 function poseFor(id, mode, f) {
   const n = ANIM_FRAMES[mode], ph = f / n, s = Math.sin(TAU * ph), c = Math.cos(TAU * ph), run = mode === 'run', kind = KIND[id];
@@ -343,9 +344,12 @@ function poseFor(id, mode, f) {
     pose.off.flame = [run ? -0.6 : 0, Math.sin(2 * TAU * ph) * 0.9 - (run ? 0.9 : 0)];
     pose.off.float = [0, -1 + 1.2 * s]; pose.off.float2 = [0, -1 - 1.2 * s];
   } else if (kind === 'fly') {
-    const amp = run ? 4.4 : 2.8;
+    const amp = run ? 6.4 : 4;
     pose.shear = -amp * s; pose.all = [0, amp * 0.3 * s - (run ? 0.8 : 0)];
     pose.off.head = [run ? 0.4 : 0, -0.15 * amp * s]; pose.off.float = [0, -1 + s]; pose.off.float2 = [0, -1 - s];
+  } else if (kind === 'swim') {
+    pose.wave = run ? 2.6 : 1.7; pose.wph = ph; pose.all = [0, -0.6 * Math.sin(2 * TAU * ph)];
+    pose.off.float = [0, -1 + 1.4 * s]; pose.off.float2 = [0, -1 - 1.4 * s]; pose.off.head = [0, 0.4 * c]; pose.off.tail = [0, 0];
   } else {
     const h = HOPS[mode][f], air = Math.max(0, -h);
     pose.all = [run ? 0.6 : 0.2, h];

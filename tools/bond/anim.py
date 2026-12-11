@@ -4,7 +4,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'persp'))
 import serve
 from playwright.sync_api import sync_playwright
 ids = sys.argv[1:] or ['predator', 'guardian', 'scout', 'trickster', 'seeker']
-OUT = os.path.join(serve.ROOT, 'concept', 'wiez'); S = 2
+OUT = os.path.join(serve.ROOT, 'concept', 'wiez'); S = int(os.environ.get('S', 2))
 with sync_playwright() as p:
     b = p.chromium.launch(); pg = b.new_page(viewport={'width': 800, 'height': 400})
     serve.attach(pg); pg.on('pageerror', lambda e: print('ERR', e)); pg.on('console', lambda m: m.type == 'error' and print('CON', m.text))
