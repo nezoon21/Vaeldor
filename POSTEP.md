@@ -882,3 +882,4 @@ Zgłoszenie: gra laguje przy śniegu. Pomiar w przeglądarce wbudowanej (pane be
 - Lis i Wiewiórka znów mają 3 warianty (11.12.2026): dodany Szmaragd (Lis: natura/burza, Wiewiórka: kryształ/natura).
 - Smok: akcenty wg żywiołu (11.12.2026): Burzowy granat z żółtymi piorunami, Lodowa Toń biała, Otchłań fioletowa.
 - Szkic kierunku „bestie naznaczone Zasłoną” (11.12.2026, tylko koncept, kod gry bez zmian): Iskrowilk i Mgłosowa w skali bohatera (~34x22 px wilk). A: młode, dzikie, pęknięcia z fioletową Próżnią; B: legendarne (większe, rogi z kości, szczeliny z gwiazdami, zniszczone skrzydła) jako nagroda za więź. Pliki: concept/wiez/zaslona_porownanie.png, zaslona_zblizenie.png (tools/bond/zaslona.py, obecne.py).
+- Stan 11.12.2026: Anthony odłożył bestie (wygląd mu nie pasuje, kierunek do ustalenia później); klatki ruchu i towarzysz zostają w kodzie bez dalszych prac.
