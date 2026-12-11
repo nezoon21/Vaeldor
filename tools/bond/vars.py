@@ -12,6 +12,6 @@ with sync_playwright() as p:
     url = pg.evaluate("""async () => {
       const m = await import('/src/ui/beasts.js'); const ids = Object.keys(m.BEASTS), S = 3, w = m.BW * S, h = m.BH * S;
       const c = document.getElementById('c'); c.width = w * 3; c.height = h * ids.length; const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.fillStyle = '#2a2450'; x.fillRect(0, 0, c.width, c.height);
-      ids.forEach((id, r) => { for (let v = 0; v < 3; v++) x.drawImage(m.beastArt(id, 0, v).full, v * w, r * h, w, h); });
+      ids.forEach((id, r) => { for (let v = 0; v < m.VARIANTS[id].length; v++) x.drawImage(m.beastArt(id, 0, v).full, v * w, r * h, w, h); });
       return c.toDataURL(); }""")
     open(os.path.join(OUT, 'warianty.png'), 'wb').write(base64.b64decode(url.split(',')[1])); b.close()

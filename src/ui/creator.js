@@ -5,7 +5,7 @@ import { t } from '../core/i18n.js';
 import { play } from './sfx.js';
 import { icon } from './icons.js';
 import { lookOf } from '../gfx/gear.js';
-import { beastArt, beastColors, BW, BH, VARIANTS } from './beasts.js';
+import { beastArt, beastColors, beastStyle, BW, BH, VARIANTS } from './beasts.js';
 import { compose, MARGIN } from '../gfx/combat_fx.js';
 import { ATTRS, BASE_ATTR, derived, ensureChar, itemWeight, STANCE_UNLOCK } from '../world/character.js';
 
@@ -256,7 +256,7 @@ export class Creator {
     for (const a of ATTRS) attrs[a] = BASE_ATTR + (rd.mods[a] || 0);   // premia klasy tylko z preferowaną bronią (c.pref)
     const eq = {}; for (const id of w.items) { const it = this.items[id]; if (it) eq[it.slot === 'offhand' ? 'offhand' : 'weapon'] = id; }
     play('stamp');
-    this.onDone({ name: this.name.trim(), race: r, cls: w.cls, attrs, look: this.appearance(), equip: eq, pref: { wtype: w.wtype, weapon: w.id, mods: { ...cd.mods } }, beast: { arch: this.archetype(), rarity: this.rollRarity(), color: this.bvar[this.archetype()] || 0 }, axes: this.scores() });
+    this.onDone({ name: this.name.trim(), race: r, cls: w.cls, attrs, look: this.appearance(), equip: eq, pref: { wtype: w.wtype, weapon: w.id, mods: { ...cd.mods } }, beast: { arch: this.archetype(), rarity: this.rollRarity(), color: this.bvar[this.archetype()] || 0, style: beastStyle(this.archetype(), this.bvar[this.archetype()] || 0) }, axes: this.scores() });
     this.hide();
   }
   rollRarity() {
@@ -397,7 +397,8 @@ export class Creator {
       { const cur = this.bvar[a] || 0, row = h('div', 'cr-row');
         row.append(h('span', 'cr-lab', t('creator.beastcol')));
         (VARIANTS[a] || []).forEach((vr, j) => { const [c1, c2] = beastColors(a, j), sw = h('i', `cr-sw${j === cur ? ' on' : ''}`); sw.style.background = `linear-gradient(135deg, ${c1} 50%, ${c2} 50%)`; sw.dataset.var = j; sw.title = t(`beast.${a}.v${j}`); row.appendChild(sw); });
-        row.appendChild(h('span', 'cr-dim', ' ' + t(`beast.${a}.v${cur}`) + ' (C)')); L.appendChild(row); }
+        row.appendChild(h('span', 'cr-dim', ' ' + t(`beast.${a}.v${cur}`) + ((VARIANTS[a] || []).length > 1 ? ' (C)' : ''))); L.appendChild(row);
+        const st = h('div', 'cr-row'); st.append(h('span', 'cr-lab', t('creator.beaststyle'))); beastStyle(a, cur).forEach((el) => st.appendChild(h('span', 'cr-mod up', t('elem.' + el)))); L.appendChild(st); }
       L.append(h('p', 'cr-q', t(got ? `beast.${a}.lore` : `beast.${a}.omen`)));
       R.append(h('div', 'cr-h', t('beast.' + a)), h('div', 'cr-sub', got && this.bond === this.cursor ? t(`beast.${a}.species`) : t('creator.bondunknown')), h('p', 'cr-p', t(`beast.${a}.desc`)), this.statBlock());
     } else if (k === 'class') {

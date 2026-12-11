@@ -201,7 +201,7 @@ export const BEASTS = {
   },
   healer: {   // Smok-Koi Deszczu: wijący się smok-karp ze świętej wody, tęczowe łaty, koralowe poroże, perła w pazurach
     eye: '#8af4ff', eyes: [[27.4, 0.2], [28.8, 0.2]], out: '#0c1a28', glow: 'a', noTex: ['a', 'l'],
-    ramps: { l: R(['#6a7ca0', '#a8b8d8', '#e0e8f8', '#ffffff']), g: R(['#7a2c08', '#d86a18', '#ffac3c', '#ffe8a0']), p: R(['#6a1a38', '#c8406c', '#ff86a4', '#ffd8e4']), b: R(['#124858', '#2c8c98', '#5cd0d0', '#b4f4ec']), a: R(['#0e3c6c', '#2c8cc0', '#74d0ec', '#e0fbff']) },
+    ramps: { l: R(['#0a1226', '#183056', '#3262a8', '#68a4ec']), g: R(['#03050c', '#0a1224', '#182848', '#2e4676']), p: R(['#0a2c66', '#1a5cb8', '#4c9cf4', '#b0d8ff']), b: R(['#05142a', '#0c2c5a', '#1c5498', '#3c8cd8']), a: R(['#0e3c6c', '#2c8cc0', '#74d0ec', '#e0fbff']) },
     parts: [
       ...koiParts(),
       X(4, -6, 'a', 3, 'float'), X(30, -8, 'a', 3, 'float2'), X(-1, 8, 'a', 2, 'float2'), X(34, 12, 'a', 3, 'float'), X(8, 14, 'a', 2, 'float'), X(30, 20, 'a', 2, 'float2'),
@@ -233,26 +233,22 @@ export const BEASTS = {
 };
 
 // Warianty barw: każdy podmienia wybrane rampy (b, l, a, ...) i kolor oczu; wariant 0 to barwa podstawowa. Nazwy w i18n: beast.<id>.v0..v3
-const V = (n, ramps, eye) => ({ n, ramps: Object.fromEntries(Object.entries(ramps).map(([k, a]) => [k, R(a)])), eye });
+const V = (n, ramps, eye, elems) => ({ n, ramps: Object.fromEntries(Object.entries(ramps).map(([k, a]) => [k, R(a)])), eye, elems });   // elems: dwa żywioły stylu walki
 export const VARIANTS = {
-  predator: [null,
-    V('ice', { b: ['#1e2c44', '#3a5a84', '#74a4d4', '#c4e4ff'], l: ['#3a4c68', '#6a8cb4', '#a8d0f0', '#eaf8ff'], a: ['#0a3a6a', '#1e90d8', '#68e0ff', '#e8ffff'] }, '#9af4ff'),
-    V('void', { b: ['#14101e', '#262040', '#4a3c7a', '#8a78c8'], l: ['#30284c', '#5a4c88', '#8a7ac0', '#c4b8ec'], a: ['#4a1068', '#a028d0', '#e060ff', '#ffd8ff'] }, '#ff7aff')],
-  guardian: [null,
-    V('frost', { f: ['#2a3240', '#4a5c78', '#7c94b8', '#b4cce8'], s: ['#202a38', '#3c4c64', '#6a82a4', '#a4bedc'], l: ['#3c4c64', '#6a82a4', '#a4bedc', '#e0f0ff'], a: ['#0c3a58', '#1c8ac0', '#5ce0ff', '#e0ffff'] }, '#a0f0ff'),
-    V('magma', { f: ['#1e1a18', '#3a3030', '#5e4a44', '#8a6c60'], s: ['#140f12', '#2a2028', '#4c3a46', '#7a6270'], l: ['#3a2c2a', '#5e4a44', '#8a6c60', '#b49488'], a: ['#6a1408', '#d84818', '#ff9a30', '#fff0a0'] }, '#ffb040')],
-  scout: [null,
-    V('dusk', { b: ['#2e1e46', '#583a80', '#9a6cc0', '#d8aef0'], w: ['#221638', '#3e2a60', '#6a4a94', '#a07cc8'], f: ['#7a5a98', '#b894d0', '#e8d0f4', '#fff4ff'], a: ['#8a3050', '#d85878', '#ff98a8', '#ffe0e0'] }, '#ff9ad8'),
-    V('void', { b: ['#101018', '#1c1c2c', '#2e2e48', '#505078'], w: ['#0a0a12', '#141420', '#222236', '#383852'], f: ['#40405c', '#7878a0', '#c0c0e0', '#ffffff'], a: ['#505070', '#9898c0', '#dcdcf4', '#ffffff'] }, '#ffffff')],
-  trickster: [null,
-    V('crimson', { b: ['#3a1420', '#7a2c3c', '#c4586a', '#f0a8b0'], l: ['#8a4a54', '#d08a90', '#f4c8c8', '#fff8f8'], a: ['#7a2808', '#e06818', '#ffb840', '#fff4c0'] }, '#ffe060'),
-    V('emerald', { b: ['#143028', '#2a5c4c', '#4a9c80', '#90dcc0'], l: ['#4a6a60', '#80a898', '#c0e0d4', '#f4fff8'], a: ['#0a4a28', '#20b050', '#70f090', '#e0ffe8'] }, '#c0ff60')],
-  healer: [null,
-    V('gold', { l: ['#6a4a1c', '#b88a3c', '#f0cc78', '#fff6d4'], g: ['#6a2400', '#b84c08', '#ff8a1c', '#ffd060'], p: ['#5a2808', '#b0601c', '#f0a040', '#ffe098'], b: ['#5a4a10', '#b09020', '#f0d050', '#fff4a0'], a: ['#7a4a08', '#d8a020', '#ffd860', '#fff8c8'] }, '#ffe888'),
-    V('moon', { l: ['#34406c', '#6c7cb4', '#b8c4ec', '#f4f6ff'], g: ['#2a2a6a', '#5a50b0', '#9a90f0', '#d8d4ff'], p: ['#4a2468', '#8a4cb4', '#c88cf0', '#f0d8ff'], b: ['#1c4a7c', '#3a88d0', '#7cc4ff', '#d8f0ff'], a: ['#2c2c8a', '#5c64e0', '#a0b0ff', '#f0f4ff'] }, '#d0d8ff')],
-  seeker: [null,
-    V('sapphire', { b: ['#2a2a40', '#4a4a70', '#7c7ca8', '#b8b8d8'], l: ['#50506c', '#8484a8', '#b8b8d8', '#eef0fa'], c: ['#143a7c', '#2c70d0', '#68b0ff', '#e0f0ff'] }, '#80e0ff'),
-    V('emerald', { b: ['#30301c', '#5c5430', '#9c9050', '#d4cc88'], l: ['#605c3c', '#988e60', '#ccc490', '#f8f4d0'], c: ['#0c4a30', '#20a060', '#60e8a0', '#e0fff0'] }, '#c0ff80')],
+  predator: [V('base', {}, null, ['fire', 'steel']),
+    V('ice', { b: ['#1e2c44', '#3a5a84', '#74a4d4', '#c4e4ff'], l: ['#3a4c68', '#6a8cb4', '#a8d0f0', '#eaf8ff'], a: ['#0a3a6a', '#1e90d8', '#68e0ff', '#e8ffff'] }, '#9af4ff', ['frost', 'storm']),
+    V('void', { b: ['#14101e', '#262040', '#4a3c7a', '#8a78c8'], l: ['#30284c', '#5a4c88', '#8a7ac0', '#c4b8ec'], a: ['#4a1068', '#a028d0', '#e060ff', '#ffd8ff'] }, '#ff7aff', ['shadow', 'fire'])],
+  guardian: [V('base', {}, null, ['earth', 'nature']),
+    V('frost', { f: ['#2a3240', '#4a5c78', '#7c94b8', '#b4cce8'], s: ['#202a38', '#3c4c64', '#6a82a4', '#a4bedc'], l: ['#3c4c64', '#6a82a4', '#a4bedc', '#e0f0ff'], a: ['#0c3a58', '#1c8ac0', '#5ce0ff', '#e0ffff'] }, '#a0f0ff', ['steel', 'frost']),
+    V('magma', { f: ['#1e1a18', '#3a3030', '#5e4a44', '#8a6c60'], s: ['#140f12', '#2a2028', '#4c3a46', '#7a6270'], l: ['#3a2c2a', '#5e4a44', '#8a6c60', '#b49488'], a: ['#6a1408', '#d84818', '#ff9a30', '#fff0a0'] }, '#ffb040', ['earth', 'fire'])],
+  scout: [V('base', {}, null, ['light', 'storm']),
+    V('dusk', { b: ['#2e1e46', '#583a80', '#9a6cc0', '#d8aef0'], w: ['#221638', '#3e2a60', '#6a4a94', '#a07cc8'], f: ['#7a5a98', '#b894d0', '#e8d0f4', '#fff4ff'], a: ['#8a3050', '#d85878', '#ff98a8', '#ffe0e0'] }, '#ff9ad8', ['shadow', 'light']),
+    V('void', { b: ['#101018', '#1c1c2c', '#2e2e48', '#505078'], w: ['#0a0a12', '#141420', '#222236', '#383852'], f: ['#40405c', '#7878a0', '#c0c0e0', '#ffffff'], a: ['#505070', '#9898c0', '#dcdcf4', '#ffffff'] }, '#ffffff', ['shadow', 'frost'])],
+  trickster: [V('base', {}, null, ['water', 'shadow']),
+    V('crimson', { b: ['#3a1420', '#7a2c3c', '#c4586a', '#f0a8b0'], l: ['#8a4a54', '#d08a90', '#f4c8c8', '#fff8f8'], a: ['#7a2808', '#e06818', '#ffb840', '#fff4c0'] }, '#ffe060', ['fire', 'shadow'])],
+  healer: [V('base', {}, null, ['water', 'shadow'])],
+  seeker: [V('base', {}, null, ['crystal', 'light']),
+    V('sapphire', { b: ['#2a2a40', '#4a4a70', '#7c7ca8', '#b8b8d8'], l: ['#50506c', '#8484a8', '#b8b8d8', '#eef0fa'], c: ['#143a7c', '#2c70d0', '#68b0ff', '#e0f0ff'] }, '#80e0ff', ['crystal', 'frost'])],
 };
 
 const inPoly = (pts, x, y) => {
@@ -397,3 +393,6 @@ export function beastColors(id, v = 0) {
   const body = ramps.b || ramps.f, acc = ramps[base.glow], c = (a) => `rgb(${a[0]},${a[1]},${a[2]})`;
   return [c(body[2]), c(acc[2]), (vr && vr.eye) || base.eye];
 }
+
+// Styl walki wariantu: dwa żywioły (klucze elem.* w i18n).
+export function beastStyle(id, v = 0) { const vr = VARIANTS[id] && VARIANTS[id][v]; return (vr && vr.elems) || []; }
