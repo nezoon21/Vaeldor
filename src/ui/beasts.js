@@ -36,6 +36,36 @@ const gem = (x, y, h, w, lean = 0, o) => [   // fasetowany kryształ: ciało i j
   P([[x - w, y], [x + lean * 0.5 - w * 0.95, y - h * 0.68], [x + lean, y - h], [x + lean * 0.4, y - h * 0.5], [x - 0.1, y]], 'c', { fix: 2, o }),
   P([[x - w * 0.6, y - h * 0.3], [x + lean * 0.4 - w * 0.5, y - h * 0.68], [x + lean * 0.8, y - h * 0.92], [x + lean * 0.3 - w * 0.2, y - h * 0.55]], 'c', { fix: 3, o }),
 ];
+const koiParts = () => {   // Smok-Koi Deszczu: S-kształtny smok-karp z segmentów, łaty koi, płetwy z wody, wstęga spirali
+  const out = [], N = 40, at = (t) => [16 + 10 * Math.sin(t * 7.2 + 0.4), 27 - 25 * t], rad = (t) => 1.4 + 4.4 * Math.sin(Math.PI * Math.min(1, t * 1.1)) ** 0.7 * (1 - 0.25 * t);
+  for (let k = 0; k <= N; k++) {   // korpus: perłowe segmenty z łatami złota, różu i turkusu
+    const t = k / N, [x, y] = at(t), r = rad(t);
+    out.push(E(x, y, r, r * 0.95, 'l', { o: 'body' }));
+  }
+  for (let k = 0; k <= N; k++) {   // łaty koi na wierzchu: zwarte pasy po 5 segmentów
+    const t = k / N, [x, y] = at(t), r = rad(t), q = Math.floor(k / 7) % 3, patch = ['g', 'p', 'b'][q];
+    if (k % 7 < 5 && t > 0.1 && t < 0.9) out.push(E(x - 0.2, y - 0.1, r * 0.88, r * 0.82, patch, { o: 'body' }));
+  }
+  for (let k = 5; k < N - 4; k += 4) {   // płetwa grzbietowa z wody po zewnętrznej stronie zakrętu
+    const t = k / N, [x, y] = at(t), r = rad(t), dir = Math.cos(t * 7.2 + 0.4) > 0 ? -1 : 1;
+    out.push(P([[x + dir * (r - 0.4), y - 1.4], [x + dir * (r + 3.4), y - 3.4], [x + dir * (r + 1.8), y + 0.2], [x + dir * (r - 0.4), y + 1.6]], 'a', { glow: 1, o: k % 4 ? 'float' : 'float2' }));
+  }
+  const [hx, hy] = at(1);
+  out.push(E(hx + 0.6, hy - 0.6, 4.6, 3.8, 'g', { o: 'head' }), E(hx + 5, hy + 0.6, 3.4, 2.1, 'g', { o: 'head' }), E(hx + 4.2, hy + 2.6, 3, 1, 'l', { o: 'head' }),
+    X(hx + 7.8, hy + 0.2, 'g', 0, 'head'), X(hx + 8, hy + 0.6, 'g', 0, 'head'),
+    P([[hx - 1.6, hy - 3], [hx - 4.4, hy - 8.4], [hx - 6.4, hy - 11], [hx - 4.8, hy - 11.6], [hx - 2.4, hy - 8.6], [hx - 2.2, hy - 12.4], [hx - 0.6, hy - 12], [hx - 0.4, hy - 7], [hx + 0.2, hy - 3]], 'p', { glow: 1, o: 'head' }),
+    P([[hx + 1.8, hy - 3.2], [hx + 3.2, hy - 8.6], [hx + 6.6, hy - 11.4], [hx + 8, hy - 10.4], [hx + 4.6, hy - 7.4], [hx + 6.6, hy - 12.6], [hx + 8.2, hy - 12.2], [hx + 6, hy - 6], [hx + 3.4, hy - 3]], 'p', { glow: 1, o: 'head' }),
+    P([[hx - 3.6, hy + 0.4], [hx - 7.4, hy - 0.6], [hx - 5, hy + 2.4]], 'p', { glow: 1, o: 'head' }),
+    ...crack([[hx + 7.6, hy + 0.6], [hx + 10.2, hy + 2.4], [hx + 12.4, hy + 0.6], [hx + 15, hy + 2.2]], 'a', 3, 'float'), ...crack([[hx + 7, hy + 2], [hx + 9, hy + 5], [hx + 12, hy + 4.6], [hx + 13.6, hy + 7]], 'a', 2, 'float2'),
+    E(hx + 10.6, hy + 9, 2.8, 2.8, 'l', { o: 'float' }), ...ring(hx + 10.6, hy + 9, 4.2, 4.2, 'a', 14, 3, 0, 6.28));
+  for (let k = 0; k < 64; k++) {   // spirala wody oplatająca ciało
+    const t = k / 64, [x, y] = at(t * 0.95 + 0.04), off = 8.4 * Math.sin(k * 0.62);
+    out.push(X(x + off, y, 'a', k % 3 ? 2 : 3, k % 2 ? 'float' : 'float2'));
+  }
+  out.push(E(16, 27.6, 11, 2.1, 'a'), ...ring(16, 27.4, 13.5, 3.2, 'a', 26, 2), ...ring(16, 27.4, 16.5, 4, 'a', 30, 1));
+  [[6, -0.5], [9.5, 0.5], [12.5, 1.2], [19.5, 1.2], [22.5, 0.5], [26, -0.5]].forEach(([x, dy]) => out.push(P([[x - 2.2, 28], [x + dy * 0.6, 24.4], [x + 2.2, 28]], 'p', { glow: 1 })));
+  return out;
+};
 export const BEASTS = {
   predator: {   // Iskrowilk: smukły, ogromny wilk ze stali i żaru; płonąca grzywa, ogniste rogi, pęknięcia pełne magmy
     eye: '#ffc84a', eyes: [[28.2, 7.4], [29.6, 7.4]], out: '#14101a', glow: 'a',
@@ -169,27 +199,12 @@ export const BEASTS = {
       X(24, -8, 'a', 3, 'float'), X(18, -4, 'a', 2, 'float2'), X(8, 6, 'a', 2, 'float'),
     ],
   },
-  healer: {   // Źródlana Wydra: wydra-duch źródła, stoi wyprostowana z kulą wody w łapach, wodne poroże, pierścień i wstęgi wody
-    eye: '#8af4ff', eyes: [[19.4, 5.2], [20.8, 5.2]], out: '#0e1c26', glow: 'a',
-    ramps: { b: R(['#1e3238', '#376068', '#5c9498', '#94ccc4']), l: R(['#58665c', '#92a28c', '#c8d2ae', '#f0f4d8']), a: R(['#0e3c6c', '#2c8cc0', '#74d0ec', '#e0fbff']) },
+  healer: {   // Smok-Koi Deszczu: wijący się smok-karp ze świętej wody, tęczowe łaty, koralowe poroże, perła w pazurach
+    eye: '#8af4ff', eyes: [[27.4, 0.2], [28.8, 0.2]], out: '#0c1a28', glow: 'a', noTex: ['a', 'l'],
+    ramps: { l: R(['#6a7ca0', '#a8b8d8', '#e0e8f8', '#ffffff']), g: R(['#7a2c08', '#d86a18', '#ffac3c', '#ffe8a0']), p: R(['#6a1a38', '#c8406c', '#ff86a4', '#ffd8e4']), b: R(['#124858', '#2c8c98', '#5cd0d0', '#b4f4ec']), a: R(['#0e3c6c', '#2c8cc0', '#74d0ec', '#e0fbff']) },
     parts: [
-      ...ring(17, 10, 14, 17, 'a', 52, 2), ...ring(17, 10, 15.2, 18.2, 'a', 56, 1),
-      ...crack([[17, -8.2], [17, -10]], 'a', 3), ...crack([[2.8, 10], [0.6, 10]], 'a', 3), ...crack([[31.2, 10], [33.4, 10]], 'a', 3), ...crack([[17, 28.2], [17, 30]], 'a', 3),
-      ...crack([[4, 24], [8, 20.4], [6, 16], [10, 12.6], [8.4, 8.4], [12.4, 5.4]], 'a', 3, 'float'), ...crack([[30, 22], [27, 18.4], [29, 13.6], [26.4, 9.6], [28.6, 5.4]], 'a', 3, 'float2'),
-      P([[14, 21], [8, 25.4], [1, 25.2], [-4, 21.4], [-6.4, 16], [-3, 17.4], [2, 21.6], [7, 22], [13, 18]], 'b', { o: 'tail' }), P([[-6.4, 16], [-3, 17.4], [-4.4, 19.6], [-6.8, 18.2]], 'a', { o: 'tail', glow: 1 }),
-      P([[12.8, 19], [15.6, 19], [15.4, 24], [16.6, 25.4], [12, 25.4], [12.4, 24]], 'b'), P([[17.6, 19], [20.6, 19], [21, 24], [22.2, 25.4], [17.6, 25.4], [17.4, 24]], 'b'),
-      E(17, 14.6, 5.2, 8, 'b'), E(18.4, 15.8, 3, 6, 'l'), E(17.2, 9.8, 4.6, 3.4, 'b'),
-      ...crack([[14.8, 12.4], [16, 14.2], [15.2, 16.6], [16.4, 19]], 'a', 2), ...crack([[19.6, 11], [20.2, 13]], 'a', 2),
-      // wzniesione łapy trzymają kulę wody
-      P([[19.4, 11.2], [22.6, 12.2], [25, 14.8], [24.2, 17], [21.6, 15.4], [19, 13.6]], 'b'), E(24, 16, 1.8, 1.5, 'l'),
-      E(26, 13.6, 3.4, 3.4, 'a', { o: 'float' }), ...ring(26, 13.6, 5, 5, 'a', 16, 2, 0, 6.28), ...crack([[24.4, 13.6], [25.6, 12.4], [27, 13.4], [27.6, 14.8]], 'l', 3, 'float'),
-      // głowa, poroże z wody
-      P([[16.4, 3], [15.4, -3.4], [11.6, -8.4], [13.2, -9], [16.6, -4.4], [16.8, -10], [18.6, -9.4], [18.2, -2.6], [18, 3]], 'a', { glow: 1, o: 'head' }),
-      P([[19.8, 2.6], [21, -4], [25.6, -8.6], [27, -7.4], [22.8, -3.6], [23.6, -10.2], [25.2, -10.6], [24.2, -3.2], [21.6, 3]], 'a', { glow: 1, o: 'head' }),
-      E(18.8, 6, 5, 4.2, 'b', { o: 'head' }), E(22.4, 7.6, 3.3, 2.3, 'l', { o: 'head' }), X(24.4, 6.8, 'b', 0, 'head'), X(24.8, 7, 'b', 0, 'head'),
-      E(15.6, 3.2, 1.5, 1.5, 'b', { o: 'head' }), E(21, 2.8, 1.5, 1.5, 'b', { o: 'head' }),
-      ...crack([[22, 8.8], [26.4, 8.2]], 'l', 3, 'head'), ...crack([[22, 9.4], [26, 10.2]], 'l', 2, 'head'),
-      X(8, -2, 'a', 3, 'float'), X(29, -3, 'a', 3, 'float2'), X(2, 8, 'a', 2, 'float2'), X(32, 20, 'a', 3, 'float'), X(10, 28, 'a', 2, 'float'), X(26, 27, 'a', 2, 'float2'),
+      ...koiParts(),
+      X(4, -6, 'a', 3, 'float'), X(30, -8, 'a', 3, 'float2'), X(-1, 8, 'a', 2, 'float2'), X(34, 12, 'a', 3, 'float'), X(8, 14, 'a', 2, 'float'), X(30, 20, 'a', 2, 'float2'),
     ],
   },
   seeker: {   // Kryształowa Wiewiórka: siedzi, ogon to korona kryształowego drzewa, w łapach kryształowy żołądź, na głowie korona z kryształów
@@ -233,8 +248,8 @@ export const VARIANTS = {
     V('crimson', { b: ['#3a1420', '#7a2c3c', '#c4586a', '#f0a8b0'], l: ['#8a4a54', '#d08a90', '#f4c8c8', '#fff8f8'], a: ['#7a2808', '#e06818', '#ffb840', '#fff4c0'] }, '#ffe060'),
     V('emerald', { b: ['#143028', '#2a5c4c', '#4a9c80', '#90dcc0'], l: ['#4a6a60', '#80a898', '#c0e0d4', '#f4fff8'], a: ['#0a4a28', '#20b050', '#70f090', '#e0ffe8'] }, '#c0ff60')],
   healer: [null,
-    V('gold', { b: ['#3a2c18', '#6c5430', '#b08c50', '#e8cc90'], l: ['#6a5a40', '#a89870', '#d8cca0', '#fff4d8'], a: ['#7a4a08', '#d8a020', '#ffd860', '#fff8c8'] }, '#ffe888'),
-    V('rose', { b: ['#3a1c2c', '#6c3450', '#b0607c', '#e8a4b8'], l: ['#6a4a54', '#a88290', '#dcbcc4', '#fff0f4'], a: ['#6a1040', '#d0407c', '#ff88b8', '#ffe0f0'] }, '#ffa0d0')],
+    V('gold', { l: ['#6a4a1c', '#b88a3c', '#f0cc78', '#fff6d4'], g: ['#6a2400', '#b84c08', '#ff8a1c', '#ffd060'], p: ['#5a2808', '#b0601c', '#f0a040', '#ffe098'], b: ['#5a4a10', '#b09020', '#f0d050', '#fff4a0'], a: ['#7a4a08', '#d8a020', '#ffd860', '#fff8c8'] }, '#ffe888'),
+    V('moon', { l: ['#34406c', '#6c7cb4', '#b8c4ec', '#f4f6ff'], g: ['#2a2a6a', '#5a50b0', '#9a90f0', '#d8d4ff'], p: ['#4a2468', '#8a4cb4', '#c88cf0', '#f0d8ff'], b: ['#1c4a7c', '#3a88d0', '#7cc4ff', '#d8f0ff'], a: ['#2c2c8a', '#5c64e0', '#a0b0ff', '#f0f4ff'] }, '#d0d8ff')],
   seeker: [null,
     V('sapphire', { b: ['#2a2a40', '#4a4a70', '#7c7ca8', '#b8b8d8'], l: ['#50506c', '#8484a8', '#b8b8d8', '#eef0fa'], c: ['#143a7c', '#2c70d0', '#68b0ff', '#e0f0ff'] }, '#80e0ff'),
     V('emerald', { b: ['#30301c', '#5c5430', '#9c9050', '#d4cc88'], l: ['#605c3c', '#988e60', '#ccc490', '#f8f4d0'], c: ['#0c4a30', '#20a060', '#60e8a0', '#e0fff0'] }, '#c0ff80')],
@@ -251,14 +266,30 @@ const inPoly = (pts, x, y) => {
 
 const OFF = { tail: [[0, 0], [0, -1], [-1, -1], [0, 0]], tail2: [[0, 0], [-1, 0], [-1, 1], [0, 1]], head: [[0, 0], [0, 0], [0, 1], [0, 1]], body: [[0, 0], [0, 0], [0, 0], [0, 0]],
   flame: [[0, 0], [0, -1], [0, 0], [0, 1]], float: [[0, 0], [0, -1], [0, -2], [0, -1]], float2: [[0, -2], [0, -1], [0, 0], [0, -1]], wing: [[0, 0], [0, -1], [0, -2], [0, -1]] };
-function raster(def, f = 0) {
-  const g = new Array(BW * BH).fill(null);
+// Klasyfikacja nóg (tylko chodzące bestie): 0 tylna bliższa, 1 przednia bliższa, 2 tylna dalsza, 3 przednia dalsza; -1 = nie noga
+const legOf = (p) => {
+  if (p.o) return -1;
+  const far = p.far ? 1 : 0; let x, ok;
+  if (p.k === 'p') { const xs = p.pts.map((q) => q[0]), ys = p.pts.map((q) => q[1]); ok = Math.min(...ys) >= 14.5 && Math.max(...ys) >= 22 && Math.max(...xs) - Math.min(...xs) <= 10; x = (Math.min(...xs) + Math.max(...xs)) / 2; }
+  else if (p.k === 'x') { ok = p.y >= 19.5; x = p.x; }
+  else { if (p.cy >= 16 && p.cy <= 17.4 && p.rx <= 4.6 && (p.far || p.cx < 12.6)) return far ? 2 : 0; return -1; }
+  return ok ? (far ? (x < 17 ? 2 : 3) : (x < 17 ? 0 : 1)) : -1;
+};
+const hash = (x, y, q) => { let h = (x * 374761393 + y * 668265263 + q * 2147483647) | 0; h = (h ^ (h >>> 13)) * 1274126177 | 0; return ((h ^ (h >>> 16)) >>> 0) % 100; };
+function raster(def, f = 0, pose = null, fxOn = false) {
+  const g = new Array(BW * BH).fill(null), ft = pose ? pose.ft : f;
   def.parts.forEach((p, pi) => {
-    let cx, cy, hw, hh, hit; const [ox, oy] = p.o ? OFF[p.o][f] : [0, 0];
-    if (p.k === 'x') { const [qx, qy] = p.o ? OFF[p.o][f] : [0, 0], x = Math.round((p.x + qx) * SC) + GX, y = Math.round((p.y + qy) * SC) + GY; if (x >= 0 && x < BW && y >= 0 && y < BH) g[y * BW + x] = { r: p.r, i: p.i, part: pi, px: 1 }; return; }
-    if (p.k === 'e') { cx = (p.cx + ox) * SC + GX; cy = (p.cy + oy) * SC + GY; hw = p.rx * SC; hh = p.ry * SC; hit = (x, y) => ((x - cx) / hw) ** 2 + ((y - cy) / hh) ** 2 <= 1; }
+    let cx, cy, hw, hh, hit;
+    const li = pose && pose.legs ? legOf(p) : -1, [ox, oy] = pose ? (p.o && pose.off[p.o] ? pose.off[p.o] : [0, 0]) : (p.o ? OFF[p.o][f] : [0, 0]), [ax, ay] = pose && li < 0 ? pose.all : [0, 0];
+    const tf = (x, y) => {   // przekształcenie punktu: noga (przesuw + uniesienie stopy), skrzydło (ścinanie: koniec rusza się mocniej), reszta (przesunięcie)
+      if (li >= 0) { const [sw, lf] = pose.legs[li], t = Math.max(0, Math.min(1, (y - 15.5) / 9.9)); return [x + sw * t, y - lf * t]; }
+      const sh = pose && p.o === 'wing' && pose.shear ? pose.shear * Math.min(1, Math.abs(x - 15) / 14) : 0;
+      return [x + ox + ax, y + oy + ay + sh];
+    };
+    if (p.k === 'x') { const [qx, qy] = tf(p.x, p.y), x = Math.round(qx * SC) + GX, y = Math.round(qy * SC) + GY; if (x >= 0 && x < BW && y >= 0 && y < BH) g[y * BW + x] = { r: p.r, i: p.i, part: pi, px: 1 }; return; }
+    if (p.k === 'e') { const [ex, ey] = tf(p.cx, p.cy); cx = ex * SC + GX; cy = ey * SC + GY; hw = p.rx * SC; hh = p.ry * SC; hit = (x, y) => ((x - cx) / hw) ** 2 + ((y - cy) / hh) ** 2 <= 1; }
     else {
-      const pts = p.pts.map(([x, y]) => [(x + ox) * SC + GX, (y + oy) * SC + GY]), xs = pts.map((q) => q[0]), ys = pts.map((q) => q[1]);
+      const pts = p.pts.map(([x, y]) => { const [qx, qy] = tf(x, y); return [qx * SC + GX, qy * SC + GY]; }), xs = pts.map((q) => q[0]), ys = pts.map((q) => q[1]);
       cx = (Math.min(...xs) + Math.max(...xs)) / 2; cy = (Math.min(...ys) + Math.max(...ys)) / 2; hw = (Math.max(...xs) - Math.min(...xs)) / 2 || 1; hh = (Math.max(...ys) - Math.min(...ys)) / 2 || 1;
       hit = (x, y) => inPoly(pts, x, y);
     }
@@ -270,12 +301,12 @@ function raster(def, f = 0) {
       if (p.far) i = Math.max(0, i - 1);
       if (p.fix !== undefined) i = p.fix;
       if (p.glow) { const v2 = (y + 0.5 - cy) / hh; i = v2 < -0.4 ? 3 : v2 < 0.25 ? 2 : 1; }
+      if (fxOn && p.glow) { const q = hash(x, y, ft + 11); if (q < 16) i = Math.max(0, i - 1); else if (q > 88) i = Math.min(3, i + 1); }   // migotanie płomienia
       g[y * BW + x] = { r: p.r, i, part: pi };
     }
   });
   // przebiegi szczegółu: kropki futra/łusek, światło krawędziowe z lewej-góry, ciemniejszy spód
   const at = (x, y) => (x >= 0 && y >= 0 && x < BW && y < BH ? g[y * BW + x] : null);
-  const hash = (x, y, q) => { let h = (x * 374761393 + y * 668265263 + q * 2147483647) | 0; h = (h ^ (h >>> 13)) * 1274126177 | 0; return ((h ^ (h >>> 16)) >>> 0) % 100; };
   const snap = g.slice();
   for (let y = 0; y < BH; y++) for (let x = 0; x < BW; x++) {
     const c = snap[y * BW + x]; if (!c || c.px) continue;
@@ -285,17 +316,52 @@ function raster(def, f = 0) {
     if (!up || (up && up.part !== c.part && up.part > c.part)) i = Math.min(3, i + (c.r === def.glow ? 0 : 1));   // światło górnej krawędzi
     else if (!lf && i < 3) i += 1;
     if (!dn && i > 0) i -= 1;   // spód ciemniejszy
+    if (fxOn && c.r === def.glow && c.i >= 1 && ((x * 0.7 + y - ft * 5) % 30 + 30) % 30 < 2) i = Math.min(3, i + 1);   // przebiegający błysk po świecących częściach
     g[y * BW + x] = { ...c, i: Math.max(0, Math.min(3, i)) };
   }
   return g;
 }
 
+
+// ---- Klatki ruchu: chód, bieg, lot, skoki (rysowane z tych samych brył, co spoczynek; zwrócone w prawo, w grze odbijane) ----
+export const ANIM_FRAMES = { idle: 4, walk: 6, run: 6 };
+const KIND = { predator: 'walker', guardian: 'walker', trickster: 'walker', scout: 'fly', seeker: 'hop', healer: 'hop' };
+const TAU = Math.PI * 2;
+const GAIT = { walk: { sw: 2.4, lift: 1.7, bob: 0.55 }, run: { sw: 3.9, lift: 2.9, bob: 1.1 } };
+const HOPS = { walk: [0.8, -0.8, -2.6, -3, -1, 0.6], run: [1, -1.6, -4.2, -4.6, -2, 0.8] };
+function poseFor(id, mode, f) {
+  const n = ANIM_FRAMES[mode], ph = f / n, s = Math.sin(TAU * ph), c = Math.cos(TAU * ph), run = mode === 'run', kind = KIND[id];
+  const pose = { off: {}, all: [0, 0], legs: null, shear: 0, ft: (run ? 20 : 10) + f };
+  if (kind === 'walker') {
+    const g = GAIT[mode], leg = (p0) => { const a = TAU * (ph + p0); return [g.sw * Math.sin(a), Math.max(0, Math.cos(a)) * g.lift]; };
+    pose.legs = [leg(0), leg(0.5), leg(0.5), leg(0)];
+    pose.all = [0, -g.bob * Math.cos(2 * TAU * ph)];
+    const a2 = TAU * ph + 1;
+    pose.off.tail = [-0.4 - (run ? 1.2 : 0) + 0.5 * Math.cos(a2), (run ? -0.8 : 0) + 0.6 * Math.sin(a2)];
+    pose.off.tail2 = [-0.4 - (run ? 1.2 : 0) - 0.5 * Math.cos(a2), (run ? -0.8 : 0) - 0.6 * Math.sin(a2)];
+    pose.off.head = [run ? 0.5 : 0.1, (run ? 0.5 : 0) + 0.35 * Math.cos(2 * TAU * ph)];
+    pose.off.flame = [run ? -0.6 : 0, Math.sin(2 * TAU * ph) * 0.9 - (run ? 0.9 : 0)];
+    pose.off.float = [0, -1 + 1.2 * s]; pose.off.float2 = [0, -1 - 1.2 * s];
+  } else if (kind === 'fly') {
+    const amp = run ? 4.4 : 2.8;
+    pose.shear = -amp * s; pose.all = [0, amp * 0.3 * s - (run ? 0.8 : 0)];
+    pose.off.head = [run ? 0.4 : 0, -0.15 * amp * s]; pose.off.float = [0, -1 + s]; pose.off.float2 = [0, -1 - s];
+  } else {
+    const h = HOPS[mode][f], air = Math.max(0, -h);
+    pose.all = [run ? 0.6 : 0.2, h];
+    pose.off.tail = [-0.4 - air * 0.35, 0.3 * air]; pose.off.tail2 = [-0.2 - air * 0.25, 0.2 * air];
+    pose.off.head = [air > 2 ? 0.4 : 0, air > 2 ? -0.3 : 0.2];
+    pose.off.float = [0, -1 + s]; pose.off.float2 = [0, -1 - s]; pose.off.flame = [0, s];
+  }
+  return pose;
+}
+
 const hex = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 const cache = {};
 // Zwraca { full, sil, eyes:[[x,y]...], eyeCol, w, h } (kanwy BW x BH).
-export function beastArt(id, f = 0, v = 0) {
-  const key = id + f + '_' + v; if (cache[key]) return cache[key];
-  const base = BEASTS[id], vr = VARIANTS[id] && VARIANTS[id][v], def = vr ? { ...base, ramps: { ...base.ramps, ...vr.ramps }, eye: vr.eye || base.eye } : base, g = raster(def, f), out = hex(def.out);
+export function beastArt(id, f = 0, v = 0, mode = 'idle') {
+  const key = id + mode + f + '_' + v; if (cache[key]) return cache[key];
+  const base = BEASTS[id], vr = VARIANTS[id] && VARIANTS[id][v], def = vr ? { ...base, ramps: { ...base.ramps, ...vr.ramps }, eye: vr.eye || base.eye } : base, pose = mode === 'idle' ? null : poseFor(id, mode, f), g = raster(def, f, pose, true), out = hex(def.out);
   const mk = () => { const c = document.createElement('canvas'); c.width = BW; c.height = BH; return c; };
   const full = mk(), sil = mk(), fx = full.getContext('2d'), sx = sil.getContext('2d');
   const fi = fx.createImageData(BW, BH), si = sx.createImageData(BW, BH);
@@ -318,7 +384,7 @@ export function beastArt(id, f = 0, v = 0) {
     if (front) { const k = (y * BW + x) * 4, d = def.ramps[c.r][0]; fi.data[k] = d[0]; fi.data[k + 1] = d[1]; fi.data[k + 2] = d[2]; }
   }
   fx.putImageData(fi, 0, 0); sx.putImageData(si, 0, 0);
-  return (cache[key] = { full, sil, eyes: def.eyes.map(([x, y]) => [Math.round(x * SC) + GX, Math.round(y * SC) + GY + (def.parts.some((q) => q.o === 'head') ? Math.round(OFF.head[f][1] * SC) : 0)]), eyeSize: 2, eyeCol: def.eye, w: BW, h: BH });
+  return (cache[key] = { full, sil, eyes: def.eyes.map(([x, y]) => { const hd = pose ? [(pose.off.head || [0, 0])[0] + pose.all[0], (pose.off.head || [0, 0])[1] + pose.all[1]] : [0, def.parts.some((q) => q.o === 'head') ? OFF.head[f][1] : 0]; return [Math.round((x + (pose ? hd[0] : 0)) * SC) + GX, Math.round((y + hd[1]) * SC) + GY]; }), eyeSize: 2, eyeCol: def.eye, w: BW, h: BH });
 }
 
 // Trzy kolory podglądu wariantu (korpus, akcent, oczy) do próbników w kreatorze.
