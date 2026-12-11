@@ -31,6 +31,7 @@ import { Sheet } from './ui/sheet.js';
 import { CalendarWin } from './ui/calendar.js';
 import { WorldMap, ensureMap } from './ui/worldmap.js';
 import { equipItem, unequipSlot, setItemDefs, ensureChar, derived, prefActive, carried, gainXp, gainProf, addFeat } from './world/character.js';
+import { loadout, onHit as elemOnHit, tick as elemTick, nova as elemNova, CAST as ECAST } from './world/elements.js';
 import { ensureVit, tickVitals, restoreAll, applyUse, maxima } from './world/vitals.js';
 import { Status } from './ui/status.js';
 import { EmoteWheel } from './ui/emotewheel.js';
@@ -612,7 +613,7 @@ async function start() {
   const FACING = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] };
   let hitstop = 0, dying = false, atkQueue = 0, combo = 0, comboT = 0, slowT = 0, riposteT = 0;
   let sinceSwing = 99, staLock = 0, whirl = null;                       // rytm: czas od końca zamachu; blokada regeneracji kondycji; trwający Wir
-  const arrows = [], javs = [], cds = { dash: 0, whirl: 0, smash: 0, throw: 0 };           // strzały łuczników; odnowienia umiejętności (s)
+  const arrows = [], javs = [], cds = { dash: 0, whirl: 0, smash: 0, throw: 0, elem: 0 };           // strzały łuczników; odnowienia umiejętności (s)
   const weaponKind = () => {
     const id = ensureChar(flags).equip.weapon, it = id && items[id];
     return !it ? 'fist' : it.swing || (id === 'oak_club' ? 'club' : id === 'hunting_knife' ? 'knife' : 'sword');
@@ -819,8 +820,38 @@ async function start() {
     fx.shake(o.big ? 4.5 : crit || killed ? 3 : 1.6);
     play(o.big ? 'finish' : crit ? 'crit' : 'hit');
     ult.onDeal(!!o.big, !!o.perfect, killed);
+    if (!killed && !o.noElem) {                                              // żywioł broni: statusy i reakcje
+      const L = elemL();
+      if (L.list.length) elemOnHit(e, { dmg, crit, big: o.big }, L, elemEnv());
+    }
     if (killed) onKill(e);
     return killed;
+  }
+  // ---- żywioły broni (src/world/elements.js): kamienie w gniazdach -> statusy na trafieniu, cząsteczki na dłoni, umiejętność H
+  let elemLc = null, elemLt = 0, elemCast = null;
+  function elemL() { if (!elemLc || performance.now() - elemLt > 250) { elemLc = loadout(flags); elemLt = performance.now(); player.weaponElem = elemLc.main; } return elemLc; }
+  function elemDmg(e, n, color) {                                           // obrażenia bez odrzutu (podpalenie, łuk, fala): liczba, błysk, zabójstwo
+    if (!e.alive) return;
+    e.hp = Math.max(0, e.hp - n); e.flash = 0.1; e.barT = 4;
+    fx.number(e.x + (Math.random() - 0.5) * 8, e.y - e.gfx.h + 4, String(n), color, false);
+    if (e.hp <= 0) { e.alive = false; e.deadT = 0; onKill(e); }
+  }
+  const elemEnv = () => ({ fx, enemies, dmg: elemDmg, t });
+  function tryElemCast() {
+    if (dying || dialogue.open || fadeDir || player.dead || player.seat || player.jump || player.sleep || player.roll || player.dash || whirl || elemCast) return;
+    const L = elemL(), v = ensureVit(flags);
+    if (!L.main) { say('elem.none', 5); return; }
+    if (cds.elem > 0) { play('error'); skills_ui.deny('elem'); return; }
+    if (v.mana < ECAST.mana || v.sta < ECAST.sta) { play('error'); skills_ui.deny('elem'); return; }
+    v.mana -= ECAST.mana; v.sta -= ECAST.sta; cds.elem = ECAST.cd; skills_ui.used('elem');
+    elemCast = { t: 0, elem: L.main, p: L.pw[L.main] }; play('whoosh');
+  }
+  function elemCastUpdate(dt) {
+    const c = elemCast;
+    if (!c) return;
+    c.t += dt;
+    if (Math.random() < dt * 60) { const a = Math.random() * Math.PI * 2, r = 26 * (1 - c.t / ECAST.charge) + 4; fx.eSpark(player.x + Math.cos(a) * r, player.y - 6 + Math.sin(a) * r * 0.6, c.elem, 1); }
+    if (c.t >= ECAST.charge) { elemCast = null; elemNova(c.elem, c.p, player.x, player.y - 4, elemEnv()); fx.flashWhite(0.12); play('finish'); }
   }
   function resolveSwing() {
     const hadRiposte = riposteT > 0;
@@ -1117,6 +1148,7 @@ async function start() {
     comboT = Math.max(0, comboT - dt); riposteT = Math.max(0, riposteT - dt);
     staLock = Math.max(0, staLock - dt); if (!player.atk) sinceSwing += dt; else sinceSwing = 0;
     for (const k of SKILL_ORDER) cds[k] = Math.max(0, cds[k] - dt);
+    cds.elem = Math.max(0, cds.elem - dt);
     status.setVisible(!(pause.open || sheet.open || calwin.open || wmap.open || shop.open || dialogue.open || title.open || creator.open));
     status.update(flags, dt, player.facing, time);
     if (creator.open) { creator.update(input, dt); input.endFrame(); return; }
@@ -1241,6 +1273,8 @@ async function start() {
     fx.update(dt);
     const env = { enemies, player, world, worldId, darkness: time.darkness(), frozen: !!fadeDir || dying, onStrike: enemyStrike, onAlert: enemyAlert, onTell: enemyTell, onShoot: enemyShoot, onJaw: enemyJaw, onHowl: enemyHowl };
     for (const e of enemies) e.update(dt, env);
+    if (!env.frozen) { for (const e of enemies) if (e.st) elemTick(e, dt, elemEnv()); elemCastUpdate(dt); }
+    { const L = elemL(); if (L.main && !dying && Math.random() < dt * 9) { const sd = player.facing === 'right' ? 1 : player.facing === 'left' ? -1 : 0; fx.eSpark(player.x + sd * 6 + (Math.random() - 0.5) * 5, player.y - 15 + (Math.random() - 0.5) * 8, L.main, 1); } }
     if (player.jaw) {                                                        // szczęka trzyma, dopóki wilk ją zaciska; po uwolnieniu krótki ogon spowolnienia
       const j = player.jaw; j.age += dt;
       if (j.src.state === 'clamp' && j.src.alive) j.t = j.src.def.jawT || 1.4; else j.t -= dt;   // uwolniony: ogon spowolnienia
@@ -1277,6 +1311,7 @@ async function start() {
       else if (ult.active && input.wasPressed('Space', 'KeyJ')) ult.skip();
       if (input.wasPressed('F10')) { if (input.isDown('ShiftLeft', 'ShiftRight')) ult.toggleMode(); else ult.toggleStyle(); }
       for (const id of SKILL_ORDER) if (input.wasPressed(skillDefs()[id].key) && !guarding && !ult.active) trySkill(id);
+      if (input.wasPressed(skillDefs().elem.key) && !guarding && !ult.active) tryElemCast();
       if (input.wasPressed('F8')) { const m = toggleMode(); sys('combat.mode', 'info', { mode: m, name: t(`combat.mode.${m}`) }); skills_ui.refresh(); }
       const pressed = input.wasPressed('KeyJ', 'Space') || input.mouse.clicked || atkQueue > 0, fromBuf = !pressed && player.buffer > 0 && !player.atk;
       if ((pressed || fromBuf) && !dying && !guarding && !ult.active) { atkQueue = 0; if (fromBuf) player.buffer = 0; tryAttack(fromBuf); }
@@ -1294,6 +1329,7 @@ async function start() {
       else if (a && !a.skill && a.t / a.dur >= R.mash) { const p = a.t / a.dur; u = Math.min(1, (p - R.mash) / (R.perfect - R.mash)); st = p >= R.perfect ? 'open' : 'close'; }
       else if (!a && comboT > 0 && sinceSwing <= R.grace) st = sinceSwing <= R.perfectGrace ? 'open' : 'late';
       fx.setCue(player.x, player.y, st, u, a && a.skill === 'smash' ? a.t / a.dur : -1);
+      skills_ui.elemMain = elemL().main;
       skills_ui.update(dt, cds, ensureVit(flags).sta, weaponKind());
     }
     camera.follow(player.x, player.y - 20, WORLD_W, WORLD_H, dt);

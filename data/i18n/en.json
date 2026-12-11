@@ -1671,5 +1671,9 @@
  "stance.reverse.desc": "Blade along the forearm, behind your back. The style of those who have fallen once already.",
  "stance.locked": "(locked)",
  "stance.unlock": "Unlocked by deed",
- "creator.face": "Face"
+ "creator.face": "Face",
+ "skill.elem": "Element (H): wave or chain lightning from the weapon's stone",
+ "elem.steam": "Steam!",
+ "elem.frozen": "Frozen!",
+ "elem.none": "Set an element stone in your weapon (equipment C) to use elements."
 }

@@ -1671,5 +1671,9 @@
  "stance.reverse.desc": "Ostrze wzdłuż przedramienia, za plecami. Styl tych, którzy już raz upadli.",
  "stance.locked": "(zablokowana)",
  "stance.unlock": "Odblokowuje czyn",
- "creator.face": "Twarz"
+ "creator.face": "Twarz",
+ "skill.elem": "Żywioł (H): fala albo łańcuch błyskawic z kamienia w broni",
+ "elem.steam": "Para!",
+ "elem.frozen": "Zamrożony!",
+ "elem.none": "Wprawij kamień żywiołu w broń (ekwipunek C), żeby użyć żywiołu."
 }

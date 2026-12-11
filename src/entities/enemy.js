@@ -5,6 +5,7 @@
 import { rect } from '../engine/objects.js';
 import { compose, topple, WEAPONS, HIT_P, MARGIN } from '../gfx/combat_fx.js';
 import { M } from '../world/combat_rules.js';
+import { timeMul } from '../world/elements.js';
 import { shieldImg, bowImg } from '../gfx/enemy_props.js';
 
 const FRAME = { idle: 0.55, walk: 0.13, run: 0.1, attack: 0.1 };
@@ -22,7 +23,7 @@ export class Enemy {
 
   reset() {
     this.x = this.home.x; this.y = this.home.y;
-    this.hp = this.def.hp;
+    this.hp = this.def.hp; this.st = null;
     this.alive = true; this.active = false;
     this.facing = 'down'; this.state = 'idle'; this.t = 0; this.stun = 0; this.flash = 0;
     this.kx = 0; this.ky = 0; this.deadT = 0; this.animTime = Math.random() * 2;
@@ -106,6 +107,7 @@ export class Enemy {
     if (this.shiver > 0) this.shiver -= dt;
     this.barT = Math.max(0, this.barT - dt);
     this.barHp += (this.hp - this.barHp) * Math.min(1, dt * 4);
+    dt *= timeMul(this);                                                   // żywioły: mróz spowalnia, zamrożony stoi
     if (env.frozen) return;
     if (this.kx || this.ky) {                                              // odrzut po trafieniu
       this.step(this.kx * dt, this.ky * dt, env.world);
@@ -333,6 +335,7 @@ export class Enemy {
     let flashColor = null, mixAmt = 1;
     if (this.flash > 0 || (dying && this.deadT < 0.15)) flashColor = '#ffffff';
     else if (this.alive && this.state === 'windup' && Math.floor(this.t / 0.07) % 2 === 0) { flashColor = '#ffc860'; mixAmt = 0.5; }
+    else if (this.alive && this.st && this.st.tint) { flashColor = this.st.tint.c; mixAmt = this.st.tint.mix; }
     const sp = this.alive ? this.swingP() : null;
     const lunge = this.state === 'windup' ? this.back(-2) : this.state === 'strike' ? this.back(this.t < STRIKE_T ? 1 : 0) : null;
     let out = img, ox = Math.round(this.x) - f.x, oy = Math.round(this.y) - f.y;

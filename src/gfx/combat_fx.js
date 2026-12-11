@@ -2,6 +2,8 @@
 // drgnięcie ekranu, czerwony błysk przy ranie. Wszystko rysowane pikselowo (1 px = 1 px świata).
 // Broń i smuga rysują się na płótnie sprite'a (compose), więc sortują się razem z postacią.
 
+import { ELEMS } from '../world/elements.js';
+
 const FACE = { right: 0, down: 90, left: 180, up: 270 };
 export const HIT_P = 0.3;               // w którym momencie zamachu (0..1) pada cios
 export const MARGIN = 30;               // zapas płótna wokół sprite'a na broń i smugę
@@ -82,7 +84,7 @@ function smearPixels(kind, facing, p, sign, cx, cy, big) {
   return [...seen.values()];
 }
 
-function drawSmear(ctx, kind, facing, p, sign, cx, cy, big) {
+function drawSmear(ctx, kind, facing, p, sign, cx, cy, big, el = null) {
   if (p < 0.27 || p > 0.74) return;
   if (kind === 'spear' && !big) {                                          // pchnięcie: prosta smuga wzdłuż drzewca
     const th = FACE[facing] * Math.PI / 180, dx = Math.cos(th), dy = Math.sin(th) * 0.9, f = p < 0.52 ? 1 : p < 0.6 ? 0.6 : 0.3, W = WEAPONS.spear;
@@ -96,10 +98,10 @@ function drawSmear(ctx, kind, facing, p, sign, cx, cy, big) {
     ctx.globalAlpha = 1; return;
   }
   const fade = p < 0.52 ? 1 : p < 0.6 ? 0.66 : 0.33;
-  const w = WEAPONS[kind], head = big ? '#fff4b8' : w.head, tail = big ? '#ff9a3c' : w.tail;
+  const w = WEAPONS[kind], EL = el && ELEMS[el], head = EL ? EL.hi : big ? '#fff4b8' : w.head, tail = EL ? EL.color : big ? '#ff9a3c' : w.tail;
   const pix = smearPixels(kind, facing, p, sign, cx, cy, big);
   ctx.globalAlpha = fade * 0.28;                                          // poświata: dymek wokół łuku
-  ctx.fillStyle = big ? '#ffb050' : w.tail;
+  ctx.fillStyle = EL ? EL.glow : big ? '#ffb050' : w.tail;
   for (const px of pix) if (px.t > 0.25) { ctx.fillRect(px.x - 1, px.y, 1, 1); ctx.fillRect(px.x + 1, px.y, 1, 1); ctx.fillRect(px.x, px.y - 1, 1, 1); ctx.fillRect(px.x, px.y + 1, 1, 1); }
   ctx.globalAlpha = fade;
   for (const px of pix) {
@@ -110,7 +112,7 @@ function drawSmear(ctx, kind, facing, p, sign, cx, cy, big) {
 }
 
 // Broń w dłoni: klinga wzdłuż kąta zamachu, jaśniejszy brzeg od strony światła (lewa-góra), jelec i głowica
-function drawWeapon(ctx, kind, facing, p, sign, cx, cy, big, rel = null) {
+function drawWeapon(ctx, kind, facing, p, sign, cx, cy, big, rel = null, el = null) {
   const w = WEAPONS[kind];
   if (!w || !w.len) return;
   const th = (FACE[facing] + (rel ?? angleAt(kind, p, sign, big))) * Math.PI / 180;
@@ -118,6 +120,16 @@ function drawWeapon(ctx, kind, facing, p, sign, cx, cy, big, rel = null) {
   if (w.spear && !big) { const o = thrustOff(p); cx += dx * o; cy += dy * o; }     // normalna do klingi
   const lightSide = (nx + ny) < 0 ? 1 : -1;                                   // po której stronie jest światło
   const put = (x, y, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), 1, 1); };
+  const EL = el && ELEMS[el];
+  const glint = (r0, r1) => {                                                  // żywioł: żarzące się/oszronione/iskrzące piksele wzdłuż klingi
+    if (!EL) return;
+    for (let r = r0; r <= r1; r += 1) {
+      const ph = (Math.floor(p * 36) + Math.floor(r)) % 3;
+      put(cx + dx * r + nx * 1.4, cy + dy * r + ny * 1.4, ph === 0 ? EL.hi : ph === 1 ? EL.color : EL.lo);
+      if (ph !== 2) put(cx + dx * r - nx * 1.4, cy + dy * r - ny * 1.4, ph === 0 ? EL.color : EL.glow);
+    }
+    put(cx + dx * (r1 + 2), cy + dy * (r1 + 2), EL.hi); put(cx + dx * (r1 + 3), cy + dy * (r1 + 3), EL.color);
+  };
   for (let r = 0; r <= 4; r += 0.5) put(cx + dx * r, cy + dy * r, w.grip[r > 2 ? 1 : 0]);               // rękojeść
   if (w.spear) {                                                                                              // włócznia: drzewiec + liściasty grot
     const head = 7, shaftEnd = 4.5 + w.len - head;
@@ -145,6 +157,7 @@ function drawWeapon(ctx, kind, facing, p, sign, cx, cy, big, rel = null) {
       put(x - nx * lightSide * 0.8, y - ny * lightSide * 0.8, f > 0.12 ? w.blade[1] : w.blade[0]);
     }
     put(cx + dx * (7.6 + w.len) + nx * 2.6 * -lightSide, cy + dy * (7.6 + w.len) + ny * 2.6 * -lightSide, w.blade[3]);   // czubek
+    glint(8, 5 + w.len);
     return;
   }
   if (w.axe) {                                                                                                // topór: drzewce i szerokie ostrze z grzbietem
@@ -169,6 +182,7 @@ function drawWeapon(ctx, kind, facing, p, sign, cx, cy, big, rel = null) {
     if (w.thick && f > 0.4) put(x - nx * (wid + 1) * lightSide, y - ny * (wid + 1) * lightSide, w.blade[0]);
   }
   put(cx + dx * (5.5 + w.len), cy + dy * (5.5 + w.len), w.blade[3]);                                        // czubek
+  glint(5.5, 3.5 + w.len);
 }
 
 // Poza ciała w zamachu (antycypacja -> cios -> wybrzmienie): pochylenie tułowia (lean, większe przy głowie), wypad (shift)
@@ -218,12 +232,12 @@ export function compose(img, opts) {
   if (opts.hand) { hx = MARGIN + lx + Math.round(opts.hand.x); hy = MARGIN + ly + Math.round(opts.hand.y); }   // broń wychodzi z narysowanej dłoni
   const hold = !a && opts.hold && WEAPONS[opts.hold.kind] ? opts.hold : null;   // postawa: broń w dłoni pod stałym kątem (hero_stance.py)
   if (hold && hold.behind) drawWeapon(ctx, hold.kind, opts.facing, 0, 1, hx, hy, false, hold.ang);
-  if (a && behind) { drawSmear(ctx, a.kind, opts.facing, a.p, a.sign, hx, hy, a.big); drawWeapon(ctx, a.kind, opts.facing, a.p, a.sign, hx, hy, a.big); }
+  if (a && behind) { drawSmear(ctx, a.kind, opts.facing, a.p, a.sign, hx, hy, a.big, a.elem); drawWeapon(ctx, a.kind, opts.facing, a.p, a.sign, hx, hy, a.big, null, a.elem); }
   const solid = opts.tint && !(opts.tintMix && opts.tintMix < 1);
   const src = solid ? silhouette(body, opts.tint) : body;
   ctx.drawImage(src, 0, 0, src.width, src.height, bx, by, dw, dh);
   if (opts.tint && !solid) { ctx.globalAlpha = opts.tintMix; const sl = silhouette(body, opts.tint); ctx.drawImage(sl, 0, 0, sl.width, sl.height, bx, by, dw, dh); ctx.globalAlpha = 1; }
-  if (a && !behind) { drawWeapon(ctx, a.kind, opts.facing, a.p, a.sign, hx, hy, a.big); drawSmear(ctx, a.kind, opts.facing, a.p, a.sign, hx, hy, a.big); }
+  if (a && !behind) { drawWeapon(ctx, a.kind, opts.facing, a.p, a.sign, hx, hy, a.big, null, a.elem); drawSmear(ctx, a.kind, opts.facing, a.p, a.sign, hx, hy, a.big, a.elem); }
   if (hold && !hold.behind) drawWeapon(ctx, hold.kind, opts.facing, 0, 1, hx, hy, false, hold.ang);
   return c;
 }
@@ -275,7 +289,7 @@ export class CombatFx {
   constructor() {
     this.sparks = []; this.stains = []; this.numbers = []; this.stars = []; this.rings = [];
     this.shakeMag = 0; this.hurt = 0; this.lowPulse = 0; this.white = 0; this.slashes = []; this.waves = [];
-    this.cueS = null; this.cueU = 0; this.cueCharge = -1; this.cx = 0; this.cy = 0; this.cueT = 0; this.cueFx = [];
+    this.cueS = null; this.cueU = 0; this.cueCharge = -1; this.cx = 0; this.cy = 0; this.cueT = 0; this.cueFx = []; this.novas = []; this.arcs = [];
   }
 
   // Pierścień rytmu pod stopami gracza (stan z main): close = zbliża się, open = zapalony „w punkt”, late = gaśnie,
@@ -336,6 +350,28 @@ export class CombatFx {
     this.rings.push({ x, y, age: 0 });
   }
 
+  // Żywioły: iskry statusów, fala umiejętności, łuk błyskawicy
+  eSpark(x, y, kind, n = 6) {
+    for (let i = 0; i < n; i++) {
+      const a = rnd(0, Math.PI * 2), sp = rnd(4, kind === 'storm' ? 60 : 24);
+      const v = { fire: [Math.cos(a) * sp * 0.5, -rnd(14, 34), -26, 0.35, 0.7], frost: [Math.cos(a) * sp, -rnd(4, 14), 22, 0.5, 0.9], storm: [Math.cos(a) * sp, Math.sin(a) * sp * 0.7, 0, 0.12, 0.3], steam: [Math.cos(a) * sp * 0.5, -rnd(10, 26), -14, 0.5, 0.9] }[kind];
+      this.sparks.push({ x, y, vx: v[0], vy: v[1], g: v[2], age: 0, life: rnd(v[3], v[4]), kind: 'e_' + kind, big: Math.random() < 0.3 });
+    }
+  }
+  eNova(x, y, elem, R) {
+    this.novas.push({ x, y, elem, R, age: 0, life: 0.6 });
+    for (let i = 0; i < 26; i++) { const a = i * Math.PI * 2 / 26; this.sparks.push({ x: x + Math.cos(a) * 6, y: y + Math.sin(a) * 4, vx: Math.cos(a) * R * 1.6, vy: Math.sin(a) * R * 1.0 - 8, g: elem === 'fire' ? -30 : 10, age: 0, life: rnd(0.25, 0.5), kind: 'e_' + elem, big: i % 3 === 0 }); }
+    this.shake(2.5);
+  }
+  eArc(x1, y1, x2, y2, elem, delay = 0) {
+    const n = Math.max(3, Math.round(Math.hypot(x2 - x1, y2 - y1) / 5)), dx = x2 - x1, dy = y2 - y1, d = Math.hypot(dx, dy) || 1, mk = () => {
+      const pts = [[x1, y1]];
+      for (let i = 1; i < n; i++) { const o = rnd(-4, 4); pts.push([x1 + dx * i / n - dy / d * o, y1 + dy * i / n + dx / d * o * 0.6]); }
+      pts.push([x2, y2]); return pts;
+    };
+    this.arcs.push({ a: mk(), b: mk(), elem, age: -delay, life: 0.28 });
+    if (delay <= 0) this.eSpark(x2, y2, 'storm', 6);
+  }
   number(x, y, text, color = '#ffffff', big = false) { this.numbers.push({ x, y, text, color, big, age: 0, dx: rnd(-4, 4) }); }
   shake(m) { this.shakeMag = Math.max(this.shakeMag, m); }
   flashHurt() { this.hurt = 1; }
@@ -343,7 +379,10 @@ export class CombatFx {
 
   // Chwilowe światła od trafień (dla renderera: oświetlają otoczenie w półmroku i nocą)
   lights() {
-    return this.stars.map((st) => ({ x: st.x, y: st.y, r: st.big ? 74 : 50, strength: (st.big ? 1.5 : 1.05) * (1 - st.age / 0.14) }));
+    const L = this.stars.map((st) => ({ x: st.x, y: st.y, r: st.big ? 74 : 50, strength: (st.big ? 1.5 : 1.05) * (1 - st.age / 0.14) }));
+    for (const n of this.novas) L.push({ x: n.x, y: n.y - 6, r: n.R * 1.4, strength: 1.3 * (1 - n.age / n.life) });
+    for (const a of this.arcs) if (a.age >= 0) { const e = a.a[a.a.length - 1]; L.push({ x: e[0], y: e[1], r: 40, strength: 1.2 * (1 - a.age / a.life) }); }
+    return L;
   }
 
   update(dt) {
@@ -361,6 +400,10 @@ export class CombatFx {
     for (const wv of this.waves) wv.age += dt;
     this.waves = this.waves.filter((q) => q.age < 0.28);
     this.white = Math.max(0, this.white - dt * 3);
+    for (const nv of this.novas) nv.age += dt;
+    this.novas = this.novas.filter((q) => q.age < q.life);
+    for (const ar of this.arcs) ar.age += dt;
+    this.arcs = this.arcs.filter((q) => q.age < q.life);
     for (const r of this.rings) r.age += dt;
     this.rings = this.rings.filter((r) => r.age < 0.3);
     for (const s of this.stains) s.age += dt;
@@ -396,6 +439,12 @@ export class CombatFx {
         ctx.fillStyle = t < 0.25 ? '#ffffff' : t < 0.55 ? '#ffe28a' : '#e8892a';
         ctx.globalAlpha = t > 0.8 ? 0.6 : 1;
         ctx.fillRect(Math.round(s.x), Math.round(s.y), s.big ? 2 : 1, s.big ? 2 : 1);
+      } else if (s.kind.startsWith('e_')) {
+        const k = s.kind.slice(2), big = s.big && t < 0.6 ? 2 : 1;
+        if (k === 'steam') { ctx.globalAlpha = 0.55 * (1 - t); ctx.fillStyle = '#e8f0f8'; ctx.fillRect(Math.round(s.x), Math.round(s.y), 2, 2); continue; }
+        const C = ELEMS[k];
+        ctx.globalAlpha = t > 0.8 ? 0.6 : 1; ctx.fillStyle = t < 0.3 ? C.hi : t < 0.65 ? C.color : C.lo;
+        ctx.fillRect(Math.round(s.x), Math.round(s.y), big, big);
       } else if (s.kind === 'blood') {
         ctx.globalAlpha = 1; ctx.fillStyle = '#8a1c28'; ctx.fillRect(Math.round(s.x), Math.round(s.y), 1, 1);
       } else {
@@ -434,6 +483,35 @@ export class CombatFx {
       ctx.fillStyle = '#ffe28a';
       for (const [ox, oy] of [[2, 2], [-2, 2], [2, -2], [-2, -2]]) ctx.fillRect(x + ox, y + oy, 1, 1);
     }
+    for (const nv of this.novas) {                                             // fala żywiołu: pierścień z rozbłyskiem na ziemi
+      const t = nv.age / nv.life, C = ELEMS[nv.elem], rad = nv.R * (1 - Math.pow(1 - Math.min(1, t * 1.6), 2));
+      ctx.globalCompositeOperation = 'lighter';
+      const g = ctx.createRadialGradient(nv.x, nv.y, 2, nv.x, nv.y, rad + 6);
+      g.addColorStop(0, C.glow + '00'); g.addColorStop(0.75, C.glow + Math.round(120 * (1 - t)).toString(16).padStart(2, '0')); g.addColorStop(1, C.glow + '00');
+      ctx.save(); ctx.translate(nv.x, nv.y); ctx.scale(1, 0.6); ctx.translate(-nv.x, -nv.y); ctx.fillStyle = g; ctx.fillRect(nv.x - rad - 8, nv.y - rad - 8, rad * 2 + 16, rad * 2 + 16); ctx.restore();
+      ctx.globalCompositeOperation = 'source-over';
+      const N = Math.round(rad * 1.4) + 12;
+      for (let i = 0; i < N; i++) {
+        const th = i * Math.PI * 2 / N, jag = nv.elem === 'storm' ? ((i % 3) - 1) * 2 : nv.elem === 'frost' ? (i % 2 ? -3 : 0) : Math.sin(i * 1.7 + nv.age * 18) * 2;
+        const x = Math.round(nv.x + Math.cos(th) * (rad + jag)), y = Math.round(nv.y + Math.sin(th) * (rad + jag) * 0.6);
+        ctx.globalAlpha = Math.max(0, 1 - t); ctx.fillStyle = i % 4 === 0 ? C.hi : C.color; ctx.fillRect(x, y, 2, 2);
+        if (i % 3 === 0) { ctx.fillStyle = C.lo; ctx.fillRect(x, y + 2, 2, 1); }
+      }
+    }
+    ctx.globalAlpha = 1;
+    for (const ar of this.arcs) {                                              // łuk błyskawicy: rdzeń biały, obwódka w kolorze burzy
+      if (ar.age < 0) continue;
+      const C = ELEMS[ar.elem], pts = Math.floor(ar.age * 40) % 2 ? ar.b : ar.a, fade = 1 - ar.age / ar.life;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const [x0, y0] = pts[i], [x1, y1] = pts[i + 1], L = Math.max(1, Math.round(Math.hypot(x1 - x0, y1 - y0)));
+        for (let k = 0; k <= L; k++) {
+          const x = Math.round(x0 + (x1 - x0) * k / L), y = Math.round(y0 + (y1 - y0) * k / L);
+          ctx.globalAlpha = 0.5 * fade; ctx.fillStyle = C.lo; ctx.fillRect(x - 1, y, 3, 1); ctx.fillRect(x, y - 1, 1, 3);
+          ctx.globalAlpha = fade; ctx.fillStyle = C.hi; ctx.fillRect(x, y, 2, 1);
+        }
+      }
+    }
+    ctx.globalAlpha = 1;
     for (const n of this.numbers) {
       const t = n.age / 0.9, rise = Math.min(1, t * 2.2);
       ctx.globalAlpha = t > 0.7 ? 1 - (t - 0.7) / 0.3 : 1;

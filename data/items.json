@@ -101,7 +101,7 @@
   "stock": 2,
   "wtype": "sword",
   "hands": 1,
-  "sockets": 1,
+  "sockets": 2,
   "look": {
    "mods": [
     "B_sword"
@@ -750,7 +750,7 @@
   "hands": 1,
   "atk": 11,
   "w": 1.6,
-  "sockets": 1,
+  "sockets": 2,
   "look": {
    "mods": [
     "A_katana"
