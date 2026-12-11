@@ -38,11 +38,13 @@ with sync_playwright() as p:
     pg.screenshot(path=f'{out}/{tag}_2_status.png', clip=CLIP)
     J(SETUP, [3, 700, 230]); pg.wait_for_timeout(200)
     pg.keyboard.press('KeyH')
-    pg.wait_for_timeout(330)                                              # po ladowaniu: fala i luki sie rodza
-    J("() => { const f = window.vaeldor.fx; f.update = () => {}; }")           # zamroz efekty na klatce do zrzutu
-    for k, age in enumerate((0.08, 0.2, 0.34)):
-        J("(a) => { const f = window.vaeldor.fx; f.novas.forEach(n => n.age = a); f.arcs.forEach(r => r.age = Math.min(0.2, a * 0.6)); }", age)
-        pg.wait_for_timeout(250); pg.screenshot(path=f'{out}/{tag}_n{k}.png', clip=CLIP)
+    pg.wait_for_timeout(300)
+    J("() => { const f = window.vaeldor.fx; window.__u = f.update; }")
+    for k in range(3):
+        pg.wait_for_timeout(120 if k == 0 else 160)
+        J("() => { const f = window.vaeldor.fx; f.update = () => {}; }")           # zamroz efekty na klatce do zrzutu
+        pg.wait_for_timeout(200); pg.screenshot(path=f'{out}/{tag}_n{k}.png', clip=CLIP)
+        J("() => { const f = window.vaeldor.fx; f.update = window.__u; }")
     print('po H:', J("() => window.vaeldor.enemies.filter(e => e.alive && e.hp < e.def.hp).length + ' ranni, st=' + window.vaeldor.enemies.filter(e => e.st).length"))
     pg.wait_for_timeout(1500)
     pg.screenshot(path=f'{out}/{tag}_6_after.png', clip=CLIP)

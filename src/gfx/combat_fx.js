@@ -107,6 +107,7 @@ function drawSmear(ctx, kind, facing, p, sign, cx, cy, big, el = null) {
   for (const px of pix) {
     ctx.fillStyle = px.t > 0.78 ? head : lerpHex(tail, head, Math.max(0, (px.t - 0.2) / 0.6));
     ctx.fillRect(px.x, px.y, 1, 1);
+    if (EL && px.t > 0.15) { ctx.fillRect(px.x + 1, px.y, 1, 1); ctx.fillRect(px.x, px.y + 1, 1, 1); if (px.t > 0.6 && (px.x + px.y) % 3 === 0) { ctx.fillStyle = EL.hi; ctx.fillRect(px.x + 1, px.y + 1, 1, 1); ctx.fillRect(px.x - 2, px.y - 1, 1, 1); } }
   }
   ctx.globalAlpha = 1;
 }
@@ -293,7 +294,7 @@ export class CombatFx {
   constructor() {
     this.sparks = []; this.stains = []; this.numbers = []; this.stars = []; this.rings = [];
     this.shakeMag = 0; this.hurt = 0; this.lowPulse = 0; this.white = 0; this.slashes = []; this.waves = [];
-    this.cueS = null; this.cueU = 0; this.cueCharge = -1; this.cx = 0; this.cy = 0; this.cueT = 0; this.cueFx = []; this.novas = []; this.arcs = []; this.blade = null; this.boost = 0; this.bArcs = []; this.bT = 0;
+    this.cueS = null; this.cueU = 0; this.cueCharge = -1; this.cx = 0; this.cy = 0; this.cueT = 0; this.cueFx = []; this.novas = []; this.arcs = []; this.blade = null; this.spikes = []; this.bolts = []; this.sweeps = []; this.boost = 0; this.bArcs = []; this.bT = 0;
   }
   // Aura miecza w spoczynku: oś klingi w świecie (z main), żywioł główny i wsparcie; boost = rozbłysk po umiejętności
   setBlade(b) { this.blade = b; }
@@ -357,12 +358,27 @@ export class CombatFx {
   }
 
   // Żywioły: iskry statusów, fala umiejętności, łuk błyskawicy
-  eSpark(x, y, kind, n = 6) {
+  eSpark(x, y, kind, n = 6, sz = 0) {
     for (let i = 0; i < n; i++) {
       const a = rnd(0, Math.PI * 2), sp = rnd(4, kind === 'storm' ? 60 : 24);
       const v = { fire: [Math.cos(a) * sp * 0.5, -rnd(14, 34), -26, 0.35, 0.7], frost: [Math.cos(a) * sp, -rnd(4, 14), 22, 0.5, 0.9], storm: [Math.cos(a) * sp, Math.sin(a) * sp * 0.7, 0, 0.12, 0.3], steam: [Math.cos(a) * sp * 0.5, -rnd(10, 26), -14, 0.5, 0.9] }[kind];
-      this.sparks.push({ x, y, vx: v[0], vy: v[1], g: v[2], age: 0, life: rnd(v[3], v[4]), kind: 'e_' + kind, big: Math.random() < 0.3 });
+      this.sparks.push({ x, y, vx: v[0], vy: v[1], g: v[2], age: 0, life: rnd(v[3], v[4]) * (sz > 1 ? 1.4 : 1), kind: 'e_' + kind, big: Math.random() < 0.3, sz });
     }
+  }
+  // Umiejętność do przodu: fala ognia / lodowe kolce (dir = wersor), pioruny z nieba robi eBolt
+  eSweep(x, y, dx, dy, elem) { this.sweeps.push({ x, y, dx, dy, elem, age: 0, life: 0.55, speed: 165, acc: 0 }); this.shake(3); this.boost = 1; }
+  eBolt(x, y) {
+    const pts = [[x + rnd(-6, 6), y - 130]]; let px = pts[0][0], py = y - 130;
+    while (py < y - 4) { py += rnd(9, 15); px += rnd(-7, 7) + (x - px) * 0.18; pts.push([px, Math.min(py, y)]); }
+    pts.push([x, y]);
+    this.bolts.push({ pts, age: 0, life: 0.34 }); this.eSpark(x, y, 'storm', 22, 2); this.flashWhite(0.28); this.shake(3.5);
+  }
+  // Eksplozja żywiołu na trafieniu: ogień kula iskier i płomieni, mróz odłamki lodu, burza rozbiegające się błyskawice
+  eBlast(x, y, elem) {
+    if (elem === 'fire') { this.eSpark(x, y, 'fire', 22, 3); this.eSpark(x, y - 4, 'fire', 10, 2); }
+    else if (elem === 'frost') { for (let i = 0; i < 14; i++) { const a = rnd(0, Math.PI * 2), sp = rnd(30, 75); this.sparks.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * 0.7 - 24, g: 120, age: 0, life: rnd(0.4, 0.8), kind: 'e_frost', sz: 3 }); } }
+    else if (elem === 'storm') { for (let i = 0; i < 5; i++) { const a = rnd(0, Math.PI * 2), L = rnd(14, 26); this.eArc(x, y, x + Math.cos(a) * L, y + Math.sin(a) * L * 0.7, 'storm', 0, true); } this.eSpark(x, y, 'storm', 14, 2); }
+    this.flashWhite(0.12);
   }
   eNova(x, y, elem, R) {
     this.novas.push({ x, y, elem, R, age: 0, life: 0.6 }); this.boost = 1;
@@ -371,14 +387,14 @@ export class CombatFx {
     for (let i = 0; i < 46; i++) { const a = fa + (i / 45 - 0.5) * 2.3 + (Math.random() - 0.5) * 0.15; this.sparks.push({ x: x + Math.cos(a) * 3, y: y + Math.sin(a) * 2, vx: Math.cos(a) * R * (1.4 + (i % 3) * 0.5), vy: Math.sin(a) * R * 0.9 - 6, g: elem === 'fire' ? -30 : 10, age: 0, life: rnd(0.25, 0.5), kind: 'e_' + elem, big: i % 3 === 0 }); }
     this.shake(2.5);
   }
-  eArc(x1, y1, x2, y2, elem, delay = 0) {
+  eArc(x1, y1, x2, y2, elem, delay = 0, quiet = false) {
     const n = Math.max(3, Math.round(Math.hypot(x2 - x1, y2 - y1) / 5)), dx = x2 - x1, dy = y2 - y1, d = Math.hypot(dx, dy) || 1, mk = () => {
       const pts = [[x1, y1]];
       for (let i = 1; i < n; i++) { const o = rnd(-4, 4); pts.push([x1 + dx * i / n - dy / d * o, y1 + dy * i / n + dx / d * o * 0.6]); }
       pts.push([x2, y2]); return pts;
     };
     this.arcs.push({ a: mk(), b: mk(), elem, age: -delay, life: 0.28 });
-    if (delay <= 0) this.eSpark(x2, y2, 'storm', 6);
+    if (delay <= 0 && !quiet) this.eSpark(x2, y2, 'storm', 6);
   }
   // Aura klingi: pulsująca poświata (addytywnie), żyłki w kolorze żywiołu (z wsparciem na przemian), wzbijające się płomienie/szron/iskry, rozbłysk czubka
   drawBlade(ctx) {
@@ -433,6 +449,8 @@ export class CombatFx {
   lights() {
     const L = this.stars.map((st) => ({ x: st.x, y: st.y, r: st.big ? 74 : 50, strength: (st.big ? 1.5 : 1.05) * (1 - st.age / 0.14) }));
     if (this.blade) L.push({ x: this.blade.x1, y: this.blade.y1, r: 44 + 30 * this.boost, strength: (0.55 + 0.25 * Math.sin(this.bT * 7) + this.boost) });
+    for (const w of this.sweeps) if (w.age < w.life) { const d = w.speed * w.age; L.push({ x: w.x + w.dx * d, y: w.y + w.dy * d - 6, r: 60, strength: 1.4 }); }
+    for (const b of this.bolts) { const e = b.pts[b.pts.length - 1]; L.push({ x: e[0], y: e[1] - 20, r: 90, strength: 2 * (1 - b.age / b.life) }); }
     for (const n of this.novas) L.push({ x: n.x, y: n.y - 6, r: n.R * 1.4, strength: 1.3 * (1 - n.age / n.life) });
     for (const a of this.arcs) if (a.age >= 0) { const e = a.a[a.a.length - 1]; L.push({ x: e[0], y: e[1], r: 40, strength: 1.2 * (1 - a.age / a.life) }); }
     return L;
@@ -454,6 +472,22 @@ export class CombatFx {
     this.waves = this.waves.filter((q) => q.age < 0.28);
     this.white = Math.max(0, this.white - dt * 3);
     this.boost = Math.max(0, this.boost - dt * 1.4); this.bT += dt;
+    for (const w of this.sweeps) {                                              // fala ognia/lodu biegnąca do przodu
+      w.age += dt;
+      const d = w.speed * Math.min(w.age, w.life), px = w.x + w.dx * d, py = w.y + w.dy * d, spread = 4 + d * 0.28;
+      if (w.age < w.life) {
+        if (w.elem === 'fire') for (let i = 0; i < 7; i++) { const o = rnd(-spread, spread); this.eSpark(px - w.dy * o, py + w.dx * o * 0.6, 'fire', 1, 3); }
+        else if (w.elem === 'frost') {
+          w.acc += dt;
+          while (w.acc > 0.035) { w.acc -= 0.035; const o = rnd(-spread, spread) * 1.1; this.spikes.push({ x: Math.round(px - w.dy * o), y: Math.round(py + w.dx * o * 0.6), h: Math.round(rnd(11, 22)), w: Math.round(rnd(2, 4)), age: -rnd(0, 0.06), life: 0.75 }); this.eSpark(px - w.dy * o, py, 'frost', 2, 2); }
+        }
+      }
+    }
+    this.sweeps = this.sweeps.filter((w) => w.age < w.life + 0.8);
+    for (const sp of this.spikes) sp.age += dt;
+    this.spikes = this.spikes.filter((sp) => sp.age < sp.life);
+    for (const b of this.bolts) b.age += dt;
+    this.bolts = this.bolts.filter((b) => b.age < b.life);
     for (const nv of this.novas) nv.age += dt;
     this.novas = this.novas.filter((q) => q.age < q.life);
     for (const ar of this.arcs) ar.age += dt;
@@ -494,8 +528,8 @@ export class CombatFx {
         ctx.globalAlpha = t > 0.8 ? 0.6 : 1;
         ctx.fillRect(Math.round(s.x), Math.round(s.y), s.big ? 2 : 1, s.big ? 2 : 1);
       } else if (s.kind.startsWith('e_')) {
-        const k = s.kind.slice(2), big = s.big && t < 0.6 ? 2 : 1;
-        if (k === 'steam') { ctx.globalAlpha = 0.55 * (1 - t); ctx.fillStyle = '#e8f0f8'; ctx.fillRect(Math.round(s.x), Math.round(s.y), 2, 2); continue; }
+        const k = s.kind.slice(2), big = s.sz ? (t < 0.65 ? s.sz : Math.max(1, s.sz - 1)) : s.big && t < 0.6 ? 2 : 1;
+        if (k === 'steam') { ctx.globalAlpha = 0.55 * (1 - t); ctx.fillStyle = '#e8f0f8'; ctx.fillRect(Math.round(s.x), Math.round(s.y), 3, 3); continue; }
         const C = ELEMS[k];
         ctx.globalAlpha = t > 0.8 ? 0.6 : 1; ctx.fillStyle = t < 0.3 ? C.hi : t < 0.65 ? C.color : C.lo;
         ctx.fillRect(Math.round(s.x), Math.round(s.y), big, big);
@@ -537,6 +571,32 @@ export class CombatFx {
       ctx.fillStyle = '#ffe28a';
       for (const [ox, oy] of [[2, 2], [-2, 2], [2, -2], [-2, -2]]) ctx.fillRect(x + ox, y + oy, 1, 1);
     }
+    for (const sp of this.spikes) {                                              // lodowe kolce wyrastające z ziemi
+      if (sp.age < 0) continue;
+      const u = sp.age / sp.life, grow = Math.min(1, u * 4), h = Math.round(sp.h * grow), C = ELEMS.frost;
+      ctx.globalAlpha = u > 0.65 ? 1 - (u - 0.65) / 0.35 : 1;
+      for (let r = 0; r < h; r++) {
+        const wd = Math.max(0, Math.round(sp.w * (1 - r / sp.h))), y = sp.y - r;
+        ctx.fillStyle = C.lo; ctx.fillRect(sp.x - wd, y, wd * 2 + 1, 1);
+        ctx.fillStyle = C.color; ctx.fillRect(sp.x - wd + 1, y, Math.max(1, wd), 1);
+        ctx.fillStyle = C.hi; ctx.fillRect(sp.x - wd, y, 1, 1);
+      }
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(sp.x, sp.y - h, 1, 1);
+    }
+    ctx.globalAlpha = 1;
+    for (const b of this.bolts) {                                                // pioruny z nieba
+      const f = 1 - b.age / b.life, C = ELEMS.storm;
+      for (let i = 0; i < b.pts.length - 1; i++) {
+        const [x0, y0] = b.pts[i], [x1, y1] = b.pts[i + 1], n = Math.max(1, Math.round(Math.hypot(x1 - x0, y1 - y0)));
+        for (let q = 0; q <= n; q++) {
+          const x = Math.round(x0 + (x1 - x0) * q / n), y = Math.round(y0 + (y1 - y0) * q / n);
+          ctx.globalAlpha = 0.5 * f; ctx.fillStyle = C.lo; ctx.fillRect(x - 2, y, 5, 1);
+          ctx.globalAlpha = f; ctx.fillStyle = C.color; ctx.fillRect(x - 1, y, 3, 1);
+          ctx.fillStyle = '#ffffff'; ctx.fillRect(x, y, 1, 1);
+        }
+      }
+    }
+    ctx.globalAlpha = 1;
     if (this.blade) this.drawBlade(ctx);
     for (const ar of this.arcs) {                                              // łuk błyskawicy: rdzeń biały, obwódka w kolorze burzy
       if (ar.age < 0) continue;

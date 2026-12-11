@@ -108,34 +108,37 @@ export function timeMul(e) {
   return s.chill ? 1 - 0.15 * Math.min(3, s.chill.n) : 1;
 }
 
-// Umiejętność żywiołu: fala wokół gracza (ogień/mróz) albo łańcuch błyskawic (burza). Zwraca liczbę trafionych.
-export function nova(elem, p, px, py, env) {
-  const R = CAST.radius, C = ELEMS[elem];
+// Umiejętność żywiołu: ogień = fala ognia do przodu, mróz = lodowe kolce do przodu (stożek przed bohaterem), burza = pioruny z nieba w do 5 wrogów
+export function nova(elem, p, px, py, env, face = [1, 0]) {
+  const C = ELEMS[elem], len = Math.hypot(face[0], face[1]) || 1, fx_ = face[0] / len, fy_ = face[1] / len;
   let n = 0;
-  env.fx.eNova(px, py, elem, R);
-  const inR = env.enemies.filter((e) => e.alive && e.present && Math.hypot(e.x - px, (e.y - py) * 1.3) < R + 6);
   if (elem === 'storm') {
-    const chain = [];
-    let fx0 = px, fy0 = py - 12, pool = env.enemies.filter((e) => e.alive && e.present && Math.hypot(e.x - px, e.y - py) < R + 50);
-    for (let i = 0; i < 4 && pool.length; i++) {
-      pool.sort((a, b) => Math.hypot(a.x - fx0, a.y - fy0) - Math.hypot(b.x - fx0, b.y - fy0));
-      const tg = pool.shift();
-      chain.push(tg);
-      env.fx.eArc(fx0, fy0, tg.x, tg.centerY(), 'storm', i * 0.07);
-      env.dmg(tg, 8 + p * 4, C.hi);
-      if (tg.alive) { tg.stun = Math.max(tg.stun || 0, 0.55); if (!tg.def.shield) tg.enter('stagger'); st(tg).shock = 0.3; }
-      fx0 = tg.x; fy0 = tg.centerY(); n++;
-    }
-    return n;
+    const pool = env.enemies.filter((e) => e.alive && e.present && Math.hypot(e.x - px, e.y - py) < 125).sort((a, b) => Math.hypot(a.x - px, a.y - py) - Math.hypot(b.x - px, b.y - py)).slice(0, 5);
+    pool.forEach((tg, i) => setTimeout(() => {
+      if (!tg.alive) return;
+      env.fx.eBolt(tg.x, tg.centerY());
+      env.dmg(tg, 9 + p * 4, C.hi);
+      if (tg.alive) { tg.stun = Math.max(tg.stun || 0, 0.7); if (!tg.def.shield) tg.enter('stagger'); st(tg).shock = 0.35; }
+    }, i * 90));
+    return pool.length;
   }
-  for (const e of inR) {
+  env.fx.eSweep(px + fx_ * 8, py + fy_ * 4, fx_, fy_, elem);
+  for (const e of env.enemies) {
+    if (!e.alive || !e.present) continue;
+    const vx = e.x - px, vy = (e.y - py) * 1.2, d = Math.hypot(vx, vy);
+    if (d > 100 || d < 1 || (vx * fx_ + vy * fy_) / d < 0.25) continue;
     n++;
-    env.dmg(e, (elem === 'fire' ? 8 : 5) + p * (elem === 'fire' ? 4 : 3), C.hi);
-    if (!e.alive) continue;
-    const s = st(e), dx = e.x - px, dy = e.y - py, d = Math.hypot(dx, dy) || 1;
-    e.kx = (e.kx || 0) + dx / d * 60; e.ky = (e.ky || 0) + dy / d * 36;
-    if (elem === 'fire') s.burn = { t: 3.5, dps: 1.2 + 0.9 * p, acc: 0 };
-    else { const c = s.chill || (s.chill = { n: 0, t: 0 }); c.n = 3; c.t = 3.5; s.chill = null; s.frozen = 1.0; e.heavyStun(1.1); }
+    const delay = d / 165 * 1000;
+    setTimeout(() => {
+      if (!e.alive) return;
+      env.dmg(e, (elem === 'fire' ? 9 : 6) + p * (elem === 'fire' ? 4 : 3), C.hi);
+      if (!e.alive) return;
+      const s = st(e), ux = vx / d, uy = vy / d;
+      e.kx = (e.kx || 0) + ux * 70; e.ky = (e.ky || 0) + uy * 40;
+      if (elem === 'fire') s.burn = { t: 3.5, dps: 1.2 + 0.9 * p, acc: 0 };
+      else { s.chill = null; s.frozen = 1.0; e.heavyStun(1.1); }
+      env.fx.eBlast(e.x, e.centerY(), elem);
+    }, delay);
   }
   return n;
 }
