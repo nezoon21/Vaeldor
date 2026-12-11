@@ -482,8 +482,9 @@ export class Renderer3D {
       m.material.opacity = d.alpha ?? 1;
       m.scale.set(img.width / T, img.height / T, 1);
       m.position.set((d.x - d.footX) / T, -(d.y - d.footY) / T, 0);
-      hd.position.set(d.footX / T, 0, d.footY / T);
-      hd.rotation.set(LEAN, this.yaw, 0);
+      hd.position.set(d.footX / T, (d.lift || 0) / T, d.footY / T);
+      hd.rotation.set(LEAN, this.yaw, d.tilt || 0);
+      hd.scale.set(1, d.sy || 1, 1);
     }
 
     // Warstwa ziemi: gra rysuje swoje efekty podłoża w układzie mapy, przesuwamy ją za kamerą (co kafelek)

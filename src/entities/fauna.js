@@ -10,6 +10,24 @@ const FR = { walk: 0.16, run: 0.1, fly: 0.07, idle: 0.7, busy: 0.5 };
 const KEEPOUT = [[0, 366, 1000, 52], [476, 0, 94, 770], [326, 356, 50, 52]];     // ulica E-W, droga N-S, wejście tawerny
 const HOME = 'hollowmere';
 
+// Życie w 2.5D (renderer3d czyta tilt/lift/sy z sortables): nachylenie w stronę ruchu, podskok kroku,
+// oddech dużych zwierząt, lot ptaków z łukiem. Wartości małe i skwantowane do pikseli, żeby nie migotały.
+const BIG = new Set(['cow', 'horse', 'donkey', 'pig', 'sheep', 'goat']);
+function lifeFx(a, sh) {
+  const sgn = a.dir === 'left' ? 1 : -1;            // dodatni tilt = w lewo (z-obrót)
+  const ph = a.t + (a.id || 0) * 1.7;
+  const out = { tilt: 0, lift: 0, sy: 1 };
+  if (a.state === 'sleep') { if (BIG.has(a.species)) out.sy = 1 + Math.sin(ph * 1.6) * .012; return out; }
+  const flying = a.sp && a.sp.flies && a.airborne > 0;
+  if (flying) { out.lift = Math.round(8 + 4 * Math.sin(ph * 6) + Math.min(10, a.airborne * 12)); out.tilt = sgn * -.14; return out; }
+  if (a.state === 'flee' || a.anim === 'run') { out.tilt = sgn * .1; out.lift = Math.round(Math.abs(Math.sin(ph * 14)) * 1.6); return out; }
+  if (a.anim === 'walk' || a.state === 'follow') { out.tilt = Math.sin(ph * 8) * .035; out.lift = Math.round(Math.abs(Math.sin(ph * 8)) * 1.0); return out; }
+  if (a.sp && a.sp.hover) { out.lift = Math.round(6 + Math.sin(ph * 3) * 2); return out; }
+  if (a.anim === 'hop') out.lift = Math.round(Math.abs(Math.sin(ph * 5)) * 2);
+  if (BIG.has(a.species)) out.sy = 1 + Math.sin(ph * 1.4) * .008;
+  return out;
+}
+
 // gatunek -> pasy (warianty) i miejsca życia: [x, y, promień, liczba]
 const F = 'npc.farmer.name';      // właściciel większości zwierząt gospodarskich
 const PLAN = [
@@ -110,7 +128,7 @@ export class Fauna {
     this.syncCd = (this.syncCd || 0) - dt;
     if (flags && this.syncCd <= 0) { this.syncTame(flags); this.syncCd = 3; }
     const night = hour >= 21 || hour < 5;
-    const ctx = { player: { x: player.x, y: player.y }, night, blocked: this.blocked(world) };
+    const ctx = { player: { x: player.x, y: player.y, running: !!(player.running && player.moving) }, night, blocked: this.blocked(world) };
     for (const a of this.list) {
       a.update(dt, ctx);
       // imię i właściciel pojawiają się, gdy gracz podejdzie blisko (raz na ~20 s)
@@ -221,7 +239,7 @@ export class Fauna {
       const fr = FR[a.anim === 'run' || a.state === 'flee' ? 'run' : (k === 'walk' ? 'walk' : (k === 'fly' ? 'fly' : 'idle'))];
       const f = idxs[Math.floor(a.t / fr) % idxs.length];
       const img = sh.frames[a.dir === 'left' ? 'left' : 'right'][f];
-      out.push({ footY: Math.round(a.y), footX: Math.round(a.x), id: a.id, alpha: 1, x: Math.round(a.x) - sh.foot[0], y: Math.round(a.y) - sh.foot[1] + 1, img });
+      out.push({ footY: Math.round(a.y), footX: Math.round(a.x), id: a.id, alpha: 1, x: Math.round(a.x) - sh.foot[0], y: Math.round(a.y) - sh.foot[1] + 1, img, ...lifeFx(a, sh) });
     }
     return out;
   }

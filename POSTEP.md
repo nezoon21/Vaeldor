@@ -846,3 +846,9 @@ Zgłoszenie: gra laguje przy śniegu. Pomiar w przeglądarce wbudowanej (pane be
 - Meble 3D we wszystkich wnętrzach (10.12.2026, Anthony: „przerabiaj”): Interior3D.spriteProp() buduje bryły z grafik gry. Tabela SPEC (rzędy pikseli sprite'a): front = przód bryły, top = blat leżący poziomo, extra = rzeczy na blacie jako karta; lady (farma, kuźnia, sklep), ława, skrzynie na ziarno/węgiel, kadź, kufer, skrzynki plonów, piec farmera, łóżko farmera, sztabki. Pozostałe sprite'y (regały, stojaki, kowadło, miech, palenisko kuźni, prycze, krata celi itd.) jako „karta”: 2–4 warstwy sprite'a rozłożone w głąb podstawy, ciemniejsze z tyłu, świeci tylko przednia (piksele ognia). Zwierzęta i drzwi zostają billboardami. Klatki animacji podmieniane (sprAnim). Światła pieców zostają (selfLit tylko dla stołów, kominka, lady i ściany).
 - Porównanie: meble_3d_przed_po.png (farma, kuźnia, chata leśnika, strażnica, kram). Test headless: 0 błędów. Uwaga: wnętrza A są ciemniejsze niż stare 2D; palenisko kuźni mocno prześwietlone.
 - Poprawki (10.12.2026): jaśniej (hemi dzień 1,05 / noc 0,62, mgła 0,012), palenisko kuźni świeci słabiej (SPEC.glow 0,35).
+
+### Zwierzęta w 2.5D: życie (11.12.2026, tylko kod, bez nowej grafiki)
+- Anthony nie odpowiedział na karty pytań (nastrój/priorytety/grafika), wybrałem domyślnie: sprite'y zostają, życie w kodzie, wioska umiarkowanie tętniąca.
+- fauna.js lifeFx(): sortables dostają tilt (nachylenie do kierunku, trucht, ucieczka), lift (podskok kroku, lot ptaków z łukiem, unoszenie pszczół) i sy (oddech dużych zwierząt, śpiące wolniej). renderer3d.js stosuje je: rotation.z, position.y, scale.y grupy billboardu.
+- animals.js: promień strachu x1,6 gdy gracz biegnie (sprint), x0,85 gdy idzie. fauna.update przekazuje player.running.
+- Test headless Hollowmere: 0 błędów. Nie ruszano crowd.js ani loadera. Do zrobienia po decyzji Anthony'ego: nastrój nocy, bójka w tawernie, pary rozmawiające w tłumie.

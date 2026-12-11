@@ -93,7 +93,8 @@ export class Animal {
     }
 
     // ucieczka przed graczem (ptaki wzlatują, reszta ucieka w przeciwną stronę)
-    if (sp.fear && !this.tame && dP < sp.fear && this.state !== 'flee') {
+    const fearR = sp.fear * (p && p.running ? 1.6 : 0.85);   // biegnący gracz płoszy z dalszej odległości
+    if (sp.fear && !this.tame && dP < fearR && this.state !== 'flee') {
       this._set('flee', sp.flies ? 'fly' : 'run', 1.2 + this.rand() * 1.2);
       if (sp.flies) this.airborne = this.timer + .4;
       this.target = { x: this.x + (this.x - p.x) * 3, y: this.y + (this.y - p.y) * 3 };
