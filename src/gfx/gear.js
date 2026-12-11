@@ -84,7 +84,7 @@ export class Gear {
     for (const [mat, d] of Object.entries(this.meta.default)) body[M[mat]] = this.ramp((look.body && look.body[mat]) || d.ramp);
     const mods = look.mods.map((m) => ({ ...m, layer: (this.meta.mods[m.id] || {}).layer || 3, weapon: !!(this.meta.mods[m.id] || {}).weapon }))
       .sort((a, b) => a.layer - b.layer);
-    const sheets = {};
+    const sheets = {}, masks = {};
     for (const s of SHEETS) {
       const B = this.base[s], Mp = this.map[s], out = new ImageData(B.width, B.height);
       const o = out.data, bd = B.data, md = Mp.data;
@@ -100,6 +100,7 @@ export class Gear {
         if (m.weapon && (s === 'attack' || s === 'stance')) continue;       // w ataku i w postawie broń rysuje combat_fx
         if (!this.mods[m.id][s]) continue;
         const ov = this.mods[m.id][s].data, rm = {};
+        if (m.weapon && !masks[s]) masks[s] = new Uint8Array(B.width * B.height);
         for (const [mat, id] of Object.entries(M)) rm[id] = this.ramp((m.mats && m.mats[mat]) || (this.meta.mods[m.id].mats[mat]) || 'steel');
         for (let i = 0; i < o.length; i += 4) {
           if (!ov[i + 3]) continue;
@@ -107,6 +108,7 @@ export class Gear {
           const rp = rm[ov[i]]; if (!rp) continue;
           const c = rp[Math.min(ov[i + 1], rp.length - 1)];
           o[i] = c[0]; o[i + 1] = c[1]; o[i + 2] = c[2]; o[i + 3] = 255;
+          if (m.weapon) masks[s][i >> 2] = 1;
         }
       }
       const cv = document.createElement('canvas'); cv.width = B.width; cv.height = B.height;
@@ -122,9 +124,22 @@ export class Gear {
       if (cut.mirror) ctx.setTransform(-1, 0, 0, 1, w, 0);
       ctx.drawImage(sheets[cut.sheet], cut.x, cut.y, w, h, 0, 0, w, h);
       ctx.setTransform(1, 0, 0, 1, 0, 0);
+      cut.cv.blade = bladeOf(masks[cut.sheet], sheets[cut.sheet].width, cut, w, h);       // oś klingi w klatce (aura żywiołu)
     }
     if (this.hero.refreshGhost) this.hero.refreshGhost();
   }
+}
+
+// Oś klingi z maski pikseli broni w wycinku klatki: dwa najdalsze punkty; czubek = wyższy (przy poziomej: dalszy od środka)
+function bladeOf(mask, SW, cut, w, h) {
+  if (!mask) return null;
+  const pts = [];
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (mask[(cut.y + y) * SW + cut.x + x]) pts.push([cut.mirror ? w - 1 - x : x, y]);
+  if (pts.length < 6) return null;
+  let a = pts[0], b = pts[0], best = -1;
+  for (let i = 0; i < pts.length; i += 1) for (let j = i + 1; j < pts.length; j++) { const d = (pts[i][0] - pts[j][0]) ** 2 + (pts[i][1] - pts[j][1]) ** 2; if (d > best) { best = d; a = pts[i]; b = pts[j]; } }
+  const flat = Math.abs(a[1] - b[1]) < 4, tip = flat ? (Math.abs(a[0] - w / 2) > Math.abs(b[0] - w / 2) ? a : b) : (a[1] < b[1] ? a : b), base = tip === a ? b : a;
+  return best < 196 ? null : { tx: tip[0], ty: tip[1], bx: base[0], by: base[1] };
 }
 
 // Z założonego sprzętu (flags.char.equip + items) buduje look

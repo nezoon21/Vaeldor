@@ -112,12 +112,14 @@ function drawSmear(ctx, kind, facing, p, sign, cx, cy, big, el = null) {
 }
 
 // Broń w dłoni: klinga wzdłuż kąta zamachu, jaśniejszy brzeg od strony światła (lewa-góra), jelec i głowica
+let lastBlade = null;                     // oś klingi ostatnio narysowanej broni (współrzędne płótna): aura żywiołu w postawie
 function drawWeapon(ctx, kind, facing, p, sign, cx, cy, big, rel = null, el = null) {
   const w = WEAPONS[kind];
   if (!w || !w.len) return;
   const th = (FACE[facing] + (rel ?? angleAt(kind, p, sign, big))) * Math.PI / 180;
   const dx = Math.cos(th), dy = Math.sin(th) * 0.9, nx = -dy, ny = dx;
   if (w.spear && !big) { const o = thrustOff(p); cx += dx * o; cy += dy * o; }     // normalna do klingi
+  lastBlade = { bx: cx + dx * 5, by: cy + dy * 5, tx: cx + dx * (5 + w.len), ty: cy + dy * (5 + w.len) };
   const lightSide = (nx + ny) < 0 ? 1 : -1;                                   // po której stronie jest światło
   const put = (x, y, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), 1, 1); };
   const EL = el && ELEMS[el];
@@ -230,15 +232,17 @@ export function compose(img, opts) {
   const fx = MARGIN + opts.foot.x + lx + (pose ? Math.round(side * pose.shift) : 0), fy = MARGIN + opts.foot.y + ly;
   let hx = fx + side * 3 + Math.round(pose ? side * pose.lean * 0.5 : 0), hy = fy - 21 + (pose ? Math.round(pose.drop) : 0);
   if (opts.hand) { hx = MARGIN + lx + Math.round(opts.hand.x); hy = MARGIN + ly + Math.round(opts.hand.y); }   // broń wychodzi z narysowanej dłoni
+  lastBlade = null;
   const hold = !a && opts.hold && WEAPONS[opts.hold.kind] ? opts.hold : null;   // postawa: broń w dłoni pod stałym kątem (hero_stance.py)
-  if (hold && hold.behind) drawWeapon(ctx, hold.kind, opts.facing, 0, 1, hx, hy, false, hold.ang);
+  if (hold && hold.behind) drawWeapon(ctx, hold.kind, opts.facing, 0, 1, hx, hy, false, hold.ang, opts.elem);
   if (a && behind) { drawSmear(ctx, a.kind, opts.facing, a.p, a.sign, hx, hy, a.big, a.elem); drawWeapon(ctx, a.kind, opts.facing, a.p, a.sign, hx, hy, a.big, null, a.elem); }
   const solid = opts.tint && !(opts.tintMix && opts.tintMix < 1);
   const src = solid ? silhouette(body, opts.tint) : body;
   ctx.drawImage(src, 0, 0, src.width, src.height, bx, by, dw, dh);
   if (opts.tint && !solid) { ctx.globalAlpha = opts.tintMix; const sl = silhouette(body, opts.tint); ctx.drawImage(sl, 0, 0, sl.width, sl.height, bx, by, dw, dh); ctx.globalAlpha = 1; }
   if (a && !behind) { drawWeapon(ctx, a.kind, opts.facing, a.p, a.sign, hx, hy, a.big, null, a.elem); drawSmear(ctx, a.kind, opts.facing, a.p, a.sign, hx, hy, a.big, a.elem); }
-  if (hold && !hold.behind) drawWeapon(ctx, hold.kind, opts.facing, 0, 1, hx, hy, false, hold.ang);
+  if (hold && !hold.behind) drawWeapon(ctx, hold.kind, opts.facing, 0, 1, hx, hy, false, hold.ang, opts.elem);
+  if ((hold || a) && lastBlade) c.blade = lastBlade;
   return c;
 }
 
@@ -289,8 +293,10 @@ export class CombatFx {
   constructor() {
     this.sparks = []; this.stains = []; this.numbers = []; this.stars = []; this.rings = [];
     this.shakeMag = 0; this.hurt = 0; this.lowPulse = 0; this.white = 0; this.slashes = []; this.waves = [];
-    this.cueS = null; this.cueU = 0; this.cueCharge = -1; this.cx = 0; this.cy = 0; this.cueT = 0; this.cueFx = []; this.novas = []; this.arcs = [];
+    this.cueS = null; this.cueU = 0; this.cueCharge = -1; this.cx = 0; this.cy = 0; this.cueT = 0; this.cueFx = []; this.novas = []; this.arcs = []; this.blade = null; this.boost = 0; this.bArcs = []; this.bT = 0;
   }
+  // Aura miecza w spoczynku: oś klingi w świecie (z main), żywioł główny i wsparcie; boost = rozbłysk po umiejętności
+  setBlade(b) { this.blade = b; }
 
   // Pierścień rytmu pod stopami gracza (stan z main): close = zbliża się, open = zapalony „w punkt”, late = gaśnie,
   // stumble = szary, rozerwany; charge = ładowanie Rozbicia (u 0..1)
@@ -359,8 +365,9 @@ export class CombatFx {
     }
   }
   eNova(x, y, elem, R) {
-    this.novas.push({ x, y, elem, R, age: 0, life: 0.6 });
-    for (let i = 0; i < 26; i++) { const a = i * Math.PI * 2 / 26; this.sparks.push({ x: x + Math.cos(a) * 6, y: y + Math.sin(a) * 4, vx: Math.cos(a) * R * 1.6, vy: Math.sin(a) * R * 1.0 - 8, g: elem === 'fire' ? -30 : 10, age: 0, life: rnd(0.25, 0.5), kind: 'e_' + elem, big: i % 3 === 0 }); }
+    this.novas.push({ x, y, elem, R, age: 0, life: 0.6 }); this.boost = 1;
+    if (this.blade) { x = this.blade.x1; y = this.blade.y1; }                  // fala wychodzi z czubka klingi, bez kół na ziemi
+    for (let i = 0; i < 34; i++) { const a = i * Math.PI * 2 / 34; this.sparks.push({ x: x + Math.cos(a) * 3, y: y + Math.sin(a) * 2, vx: Math.cos(a) * R * 1.6, vy: Math.sin(a) * R * 1.0 - 8, g: elem === 'fire' ? -30 : 10, age: 0, life: rnd(0.25, 0.5), kind: 'e_' + elem, big: i % 3 === 0 }); }
     this.shake(2.5);
   }
   eArc(x1, y1, x2, y2, elem, delay = 0) {
@@ -371,6 +378,50 @@ export class CombatFx {
     };
     this.arcs.push({ a: mk(), b: mk(), elem, age: -delay, life: 0.28 });
     if (delay <= 0) this.eSpark(x2, y2, 'storm', 6);
+  }
+  // Aura klingi: pulsująca poświata (addytywnie), żyłki w kolorze żywiołu (z wsparciem na przemian), wzbijające się płomienie/szron/iskry, rozbłysk czubka
+  drawBlade(ctx) {
+    const B = this.blade, C = ELEMS[B.elem], C2 = ELEMS[B.sub] || C, t = this.bT, k = 1 + this.boost * 1.6;
+    const dx = B.x1 - B.x0, dy = B.y1 - B.y0, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, nx = -uy, ny = ux;
+    const pulse = 0.75 + 0.25 * Math.sin(t * 7) + 0.1 * Math.sin(t * 19);
+    ctx.globalCompositeOperation = 'lighter';
+    const N = Math.max(3, Math.round(L / 6));
+    for (let i = 0; i <= N; i++) {
+      const f = i / N, x = B.x0 + dx * f, y = B.y0 + dy * f, R = (5 + 4 * f) * k * (0.85 + 0.15 * Math.sin(t * 9 + i)), c = C;
+      const g = ctx.createRadialGradient(x, y, 0.5, x, y, R);
+      g.addColorStop(0, c.glow + Math.round(Math.min(255, 125 * pulse * (0.6 + 0.4 * f) * (1 + this.boost))).toString(16).padStart(2, '0')); g.addColorStop(1, c.glow + '00');
+      ctx.fillStyle = g; ctx.fillRect(Math.round(x - R), Math.round(y - R), Math.ceil(R * 2), Math.ceil(R * 2));
+    }
+    ctx.globalCompositeOperation = 'source-over';
+    const tick = Math.floor(t * 16);
+    for (let r = 1; r < L; r += 1) {                                            // żyłki wzdłuż klingi: migoczące piksele po obu stronach
+      const h = (tick * 7 + Math.floor(r) * 13) % 5, c = (Math.floor(r) % 2 && B.sub) ? C2 : C, f = r / L;
+      if (h === 0) continue;
+      ctx.globalAlpha = 0.55 + 0.4 * pulse;
+      ctx.fillStyle = h === 1 ? c.hi : h === 2 ? c.color : c.lo;
+      const o = (h % 2 ? 1 : -1) * (1 + (B.elem === 'fire' && h > 2 ? Math.round(f * 2) : 0));
+      ctx.fillRect(Math.round(B.x0 + ux * r + nx * o), Math.round(B.y0 + uy * r + ny * o), 1, 1);
+    }
+    ctx.globalAlpha = 1;
+    const tx = Math.round(B.x1), ty = Math.round(B.y1), s = 2 + Math.round(2 * pulse * k);                // czubek: czterokolcowy rozbłysk
+    ctx.fillStyle = C.hi; ctx.fillRect(tx, ty, 1, 1);
+    ctx.globalAlpha = 0.8; ctx.fillStyle = C.color;
+    for (let i = 1; i <= s; i++) { ctx.fillRect(tx + i, ty, 1, 1); ctx.fillRect(tx - i, ty, 1, 1); ctx.fillRect(tx, ty + i, 1, 1); ctx.fillRect(tx, ty - i, 1, 1); }
+    ctx.globalAlpha = 1;
+    if (B.elem === 'storm' || B.sub === 'storm') {                              // burza: krótkie łuki odskakujące od klingi
+      if (tick !== this.bArcT) {
+        this.bArcT = tick; this.bArcs = [];
+        for (let n = 0; n < 2 + Math.round(this.boost * 3); n++) {
+          const f = Math.random(), x = B.x0 + dx * f, y = B.y0 + dy * f, side = Math.random() < 0.5 ? 1 : -1, pts = [[x, y]];
+          let px = x, py = y; for (let j = 0; j < 4; j++) { px += nx * side * rnd(1, 3) + rnd(-1.5, 1.5); py += ny * side * rnd(1, 3) + rnd(-1.5, 1.5) - 0.5; pts.push([px, py]); }
+          this.bArcs.push(pts);
+        }
+      }
+      for (const pts of this.bArcs) for (let j = 0; j < pts.length - 1; j++) {
+        const x0 = pts[j][0], y0 = pts[j][1], x1 = pts[j + 1][0], y1 = pts[j + 1][1], n = Math.max(1, Math.round(Math.hypot(x1 - x0, y1 - y0)));
+        for (let q = 0; q <= n; q++) { ctx.fillStyle = q % 2 ? ELEMS.storm.hi : ELEMS.storm.lo; ctx.fillRect(Math.round(x0 + (x1 - x0) * q / n), Math.round(y0 + (y1 - y0) * q / n), 1, 1); }
+      }
+    }
   }
   number(x, y, text, color = '#ffffff', big = false) { this.numbers.push({ x, y, text, color, big, age: 0, dx: rnd(-4, 4) }); }
   shake(m) { this.shakeMag = Math.max(this.shakeMag, m); }
@@ -400,6 +451,7 @@ export class CombatFx {
     for (const wv of this.waves) wv.age += dt;
     this.waves = this.waves.filter((q) => q.age < 0.28);
     this.white = Math.max(0, this.white - dt * 3);
+    this.boost = Math.max(0, this.boost - dt * 1.4); this.bT += dt;
     for (const nv of this.novas) nv.age += dt;
     this.novas = this.novas.filter((q) => q.age < q.life);
     for (const ar of this.arcs) ar.age += dt;
@@ -483,22 +535,7 @@ export class CombatFx {
       ctx.fillStyle = '#ffe28a';
       for (const [ox, oy] of [[2, 2], [-2, 2], [2, -2], [-2, -2]]) ctx.fillRect(x + ox, y + oy, 1, 1);
     }
-    for (const nv of this.novas) {                                             // fala żywiołu: pierścień z rozbłyskiem na ziemi
-      const t = nv.age / nv.life, C = ELEMS[nv.elem], rad = nv.R * (1 - Math.pow(1 - Math.min(1, t * 1.6), 2));
-      ctx.globalCompositeOperation = 'lighter';
-      const g = ctx.createRadialGradient(nv.x, nv.y, 2, nv.x, nv.y, rad + 6);
-      g.addColorStop(0, C.glow + '00'); g.addColorStop(0.75, C.glow + Math.round(120 * (1 - t)).toString(16).padStart(2, '0')); g.addColorStop(1, C.glow + '00');
-      ctx.save(); ctx.translate(nv.x, nv.y); ctx.scale(1, 0.6); ctx.translate(-nv.x, -nv.y); ctx.fillStyle = g; ctx.fillRect(nv.x - rad - 8, nv.y - rad - 8, rad * 2 + 16, rad * 2 + 16); ctx.restore();
-      ctx.globalCompositeOperation = 'source-over';
-      const N = Math.round(rad * 1.4) + 12;
-      for (let i = 0; i < N; i++) {
-        const th = i * Math.PI * 2 / N, jag = nv.elem === 'storm' ? ((i % 3) - 1) * 2 : nv.elem === 'frost' ? (i % 2 ? -3 : 0) : Math.sin(i * 1.7 + nv.age * 18) * 2;
-        const x = Math.round(nv.x + Math.cos(th) * (rad + jag)), y = Math.round(nv.y + Math.sin(th) * (rad + jag) * 0.6);
-        ctx.globalAlpha = Math.max(0, 1 - t); ctx.fillStyle = i % 4 === 0 ? C.hi : C.color; ctx.fillRect(x, y, 2, 2);
-        if (i % 3 === 0) { ctx.fillStyle = C.lo; ctx.fillRect(x, y + 2, 2, 1); }
-      }
-    }
-    ctx.globalAlpha = 1;
+    if (this.blade) this.drawBlade(ctx);
     for (const ar of this.arcs) {                                              // łuk błyskawicy: rdzeń biały, obwódka w kolorze burzy
       if (ar.age < 0) continue;
       const C = ELEMS[ar.elem], pts = Math.floor(ar.age * 40) % 2 ? ar.b : ar.a, fade = 1 - ar.age / ar.life;

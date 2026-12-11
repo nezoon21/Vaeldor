@@ -837,6 +837,11 @@ async function start() {
     if (e.hp <= 0) { e.alive = false; e.deadT = 0; onKill(e); }
   }
   const elemEnv = () => ({ fx, enemies, dmg: elemDmg, t });
+  function playerSortables() {                                              // aura żywiołu przy klindze w spoczynku (oś klingi z gear.js)
+    const s = player.sortables(), e0 = s[0], b = e0 && e0.img && e0.img.blade, L = elemLc;
+    fx.setBlade(b && L && L.main && !player.dead && !dying ? { x0: e0.x + b.bx, y0: e0.y + b.by, x1: e0.x + b.tx, y1: e0.y + b.ty, elem: L.main, sub: L.sub } : null);
+    return s;
+  }
   function tryElemCast() {
     if (dying || dialogue.open || fadeDir || player.dead || player.seat || player.jump || player.sleep || player.roll || player.dash || whirl || elemCast) return;
     const L = elemL(), v = ensureVit(flags);
@@ -850,7 +855,7 @@ async function start() {
     const c = elemCast;
     if (!c) return;
     c.t += dt;
-    if (Math.random() < dt * 60) { const a = Math.random() * Math.PI * 2, r = 26 * (1 - c.t / ECAST.charge) + 4; fx.eSpark(player.x + Math.cos(a) * r, player.y - 6 + Math.sin(a) * r * 0.6, c.elem, 1); }
+    fx.boost = Math.max(fx.boost, Math.min(1, c.t / ECAST.charge) * 0.9);   // ładowanie: aura klingi rośnie
     if (c.t >= ECAST.charge) { elemCast = null; elemNova(c.elem, c.p, player.x, player.y - 4, elemEnv()); fx.flashWhite(0.12); play('finish'); }
   }
   function resolveSwing() {
@@ -1274,7 +1279,7 @@ async function start() {
     const env = { enemies, player, world, worldId, darkness: time.darkness(), frozen: !!fadeDir || dying, onStrike: enemyStrike, onAlert: enemyAlert, onTell: enemyTell, onShoot: enemyShoot, onJaw: enemyJaw, onHowl: enemyHowl };
     for (const e of enemies) e.update(dt, env);
     if (!env.frozen) { for (const e of enemies) if (e.st) elemTick(e, dt, elemEnv()); elemCastUpdate(dt); }
-    { const L = elemL(); if (L.main && !dying && Math.random() < dt * 9) { const sd = player.facing === 'right' ? 1 : player.facing === 'left' ? -1 : 0; fx.eSpark(player.x + sd * 6 + (Math.random() - 0.5) * 5, player.y - 15 + (Math.random() - 0.5) * 8, L.main, 1); } }
+    { const L = elemL(), B = fx.blade; if (L.main && !dying && Math.random() < dt * (B ? 22 : 9)) { const f = Math.random(); if (B) fx.eSpark(B.x0 + (B.x1 - B.x0) * f, B.y0 + (B.y1 - B.y0) * f, Math.random() < 0.3 && L.sub ? L.sub : L.main, 1); else { const sd = player.facing === 'right' ? 1 : player.facing === 'left' ? -1 : 0; fx.eSpark(player.x + sd * 6 + (Math.random() - 0.5) * 5, player.y - 15 + (Math.random() - 0.5) * 8, L.main, 1); } } }
     if (player.jaw) {                                                        // szczęka trzyma, dopóki wilk ją zaciska; po uwolnieniu krótki ogon spowolnienia
       const j = player.jaw; j.age += dt;
       if (j.src.state === 'clamp' && j.src.alive) j.t = j.src.def.jawT || 1.4; else j.t -= dt;   // uwolniony: ogon spowolnienia
@@ -1451,7 +1456,7 @@ async function start() {
       // Wnętrza: stały półmrok (światło z kominka i świec), okna jak na zewnątrz
       darkness: world.indoor ? Math.max(world.indoor.ambient, time.darkness()) : Math.max(time.darkness(), weather.dim),
       nightImages: time.darkness(), dusk: world.indoor ? 0 : time.duskGlow(), lights: [...lights, ...fx.lights(), ...ult.lights(), ...forge.lights(), ...farm.lights(), ...homes.flatMap((h) => h.lights())], fade,
-      sortables: [...player.sortables(), ...farm.sortables(), ...npcs.flatMap((n) => n.sortables()), ...crowd.sortables(), ...fauna.sortables(worldId), ...companion.sortables(worldId), ...enemies.flatMap((e) => e.sortables()), ...jawSortable(), ...arrows.flatMap((a) => a.sortables()), ...javs.flatMap((a) => a.sortables())],
+      sortables: [...playerSortables(), ...farm.sortables(), ...npcs.flatMap((n) => n.sortables()), ...crowd.sortables(), ...fauna.sortables(worldId), ...companion.sortables(worldId), ...enemies.flatMap((e) => e.sortables()), ...jawSortable(), ...arrows.flatMap((a) => a.sortables()), ...javs.flatMap((a) => a.sortables())],
       underlay: (ctx) => { if (!world.indoor) gfx.draw(ctx, fxDt, world, weather, camX, camY, renderer.viewW, renderer.viewH, time.darkness()); for (const n of npcs) n.drawUnderlay(ctx); crowd.drawUnderlay(ctx); fauna.drawUnderlay(ctx, worldId); companion.drawUnderlay(ctx, worldId); fx.drawGround(ctx); for (const e of enemies) e.drawUnderlay(ctx); for (const a of arrows) a.drawGround(ctx); for (const a of javs) a.drawGround(ctx); player.drawUnderlay(ctx); fx.drawCue(ctx); },
       wind: world.indoor ? null : { amp: weather.strength * weather.dir * 1.6, t: elapsed },
       effects: (ctx) => {
