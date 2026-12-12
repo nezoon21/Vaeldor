@@ -1,5 +1,5 @@
 // Odgłosy otoczenia syntezowane w WebAudio (bez plików, bez licencji do podawania).
-// Warstwy ciągłe (wiatr, deszcz, szmer tawerny, ogień, świerszcze) i zdarzenia losowe (ptaki, trzask drewna, kufle, miech, sowa).
+// Warstwy ciągłe (wiatr, deszcz, szmer tawerny, ogień) i zdarzenia losowe (świerszcze, ptaki, trzask drewna, kufle, miech, sowa).
 // Wszystko idzie na szynę „amb” z sfx.js, więc słucha suwaka „Otoczenie” w menu.
 import { audioCtx, bus, getVol } from '../ui/sfx.js';
 
@@ -68,26 +68,13 @@ export class Ambience {
     this.wind = new Layer(c, 'breeze', [['lowpass', 380, 0.3], ['highpass', 90, 0.3]], o);
     this.leaves = new Layer(c, 'white', [['bandpass', 3200, 0.4], ['lowpass', 5000, 0.3]], o);
     this.rain = new Layer(c, 'white', [['highpass', 1500, 0.5], ['lowpass', 7500, 0.5]], o);
-    this.rumble = new Layer(c, 'brown', [['lowpass', 220, 0.7]], o);        // niski pomruk ognia
+    this.rumble = new Layer(c, 'breeze', [['lowpass', 220, 0.7]], o);       // niski pomruk ognia
     this.murmur = new Layer(c, 'white', [['bandpass', 420, 1.3], ['lowpass', 1100, 0.7]], o);   // gwar rozmów
     // gwar „oddycha”: powolna fala głośności. Osobny mnożnik ZA poziomem warstwy, żeby przy poziomie 0 była cisza
     // (fala dodana wprost do gain.gain grała szum wszędzie, także na dworze).
     const wobble = c.createGain(); this.murmur.gain.disconnect(); this.murmur.gain.connect(wobble).connect(o);
     const lfo = c.createOscillator(), lg = c.createGain();
-    lfo.frequency.value = 0.35; lg.gain.value = 0.35; lfo.connect(lg); lg.connect(wobble.gain); lfo.start();
-    // świerszcze: wysoki ton przerywany szybkim impulsem
-    this.cricketLevel = c.createGain(); this.cricketLevel.gain.value = 0; this.cricketLevel.connect(o);
-    this.crickets = [4300, 4620].map((f, i) => {
-      const osc = c.createOscillator(); osc.type = 'sine'; osc.frequency.value = f;
-      const am = c.createGain(); am.gain.value = 0;
-      const pulse = c.createOscillator(); pulse.type = 'square'; pulse.frequency.value = 13 + i * 2.3;
-      const ps = c.createGain(); ps.gain.value = 0.5; pulse.connect(ps).connect(am.gain);
-      const slow = c.createOscillator(); slow.frequency.value = 0.4 + i * 0.13;       // grupy trzasków
-      const ss = c.createGain(); ss.gain.value = 0.4; slow.connect(ss).connect(am.gain);
-      osc.connect(am).connect(this.cricketLevel);
-      osc.start(); pulse.start(); slow.start();
-      return osc;
-    });
+    lfo.frequency.value = 0.09; lg.gain.value = 0.12; lfo.connect(lg); lg.connect(wobble.gain); lfo.start();
     this.ready = true;
     return true;
   }
@@ -135,6 +122,10 @@ export class Ambience {
       this._tone(base, 0.09, 'triangle', v, 0, 1.25, pan);
       this._tone(base * 1.1, 0.09, 'triangle', v, 0.16, 1.25, pan);
     }
+  }
+  chirp() {                                           // świerszcz: trzy krótkie, ciche dźwięki
+    const pan = rnd(-0.8, 0.8), f = rnd(3900, 4400);
+    for (let i = 0; i < 3; i++) this._tone(f, 0.035, 'sine', 0.008, i * 0.06, 1, pan);
   }
   owl() {
     const pan = rnd(-0.7, 0.7);
@@ -213,21 +204,21 @@ export class Ambience {
     // deszcz: w środku tylko stłumiony szum o dachu
     this.rain.set((out ? 0.17 * rain : 0.05 * rain) * wm, out ? 1400 : 600, 0.8);
     // niski pomruk ognia: tawerna (kominek), kuźnia (palenisko), chaty i sklep ciszej
-    const fire = s.indoor ? (isTavern ? 0.11 : isForge ? 0.14 : isRoom ? 0.02 : 0.045) : 0;
+    const fire = s.indoor ? (isTavern ? 0.035 : isForge ? 0.08 : isRoom ? 0.01 : 0.02) : 0;
     this.rumble.set(fire, undefined, 0.8);
     // gwar: tylko w tawernie, głośniej wieczorem
-    const crowd = isTavern ? 0.045 + 0.05 * clamp((night - 0.3) / 0.7) : 0;
+    const crowd = isTavern ? 0.025 + 0.025 * clamp((night - 0.3) / 0.7) : 0;
     this.murmur.set(crowd, undefined, 1.0);
     // świerszcze: ciepła noc na zewnątrz bez deszczu
     const warm = s.season === 'summer' ? 1 : s.season === 'spring' || s.season === 'autumn' ? 0.55 : 0;
     const crick = out * clamp((night - 0.55) / 0.35) * warm * (1 - clamp(rain * 3)) * (1 - clamp(wind - 0.5));
-    this.cricketLevel.gain.setTargetAtTime(crick * 0.012, c.currentTime, 1.2);
 
     this.lvl = { wind: windLvl, rain: (out ? 0.17 * rain : 0.05 * rain) * wm, fire, crowd, crick };
 
     // ---- zdarzenia ----
     const day = 1 - clamp((night - 0.2) / 0.5);
     if (out) {
+      if (crick > 0.05 && this._chance('cricket', dt, 0.16 * crick)) this.chirp();   // średnio raz na 6 s
       const birdRate = day * (1 - clamp(rain * 2.5)) * (1 - clamp(wind - 0.6)) * (s.season === 'winter' ? 0.15 : 1) * (1 - clamp(w.fog * 0.4)) * 0.5;
       if (this._chance('bird', dt, birdRate)) this.bird(Math.random() < 0.3);
       if (night > 0.7 && rain < 0.2 && this._chance('owl', dt, 0.03)) this.owl();
@@ -236,7 +227,7 @@ export class Ambience {
     if (s.indoor) {
       if (isTavern) {
         if (this._chance('crack', dt, 2.2)) this.crackle(0.9);
-        if (this._chance('voice', dt, 1.1 + night * 1.5)) this.voice(0.022);
+        if (this._chance('voice', dt, 0.25 + night * 0.35)) this.voice(0.012);
         if (this._chance('clink', dt, 0.12 + night * 0.12)) this.clink();
         if (this._chance('laugh', dt, 0.035 + night * 0.05)) this.laugh();
         if (this._chance('creak', dt, 0.03)) this.creak();
