@@ -18,7 +18,7 @@ import { Walls3D } from './walls3d.js';
 
 const T = 16;
 const YAW_MAX = 35 * Math.PI / 180;   // decyzja Anthony'ego: obrót kamery ograniczony do ±35°
-const DYN_YAW = 7 * Math.PI / 180;   // automatyczny skręt kamery w stronę marszu
+const DYN_YAW = 24 * Math.PI / 180;  // obrót kamery przy rogu budynku
 const PITCH = 0.74;                    // ~42° w dół
 const LEAN = -PITCH * 0.32;            // lekkie odchylenie billboardów, żeby piksele nie były spłaszczone
 // Jakość (etap 7): rozdzielczość 3D (piksele ekranu na piksel), mapa cieni, ile świateł naraz, efekty HD-2D.
@@ -116,7 +116,7 @@ export class Renderer3D {
     r.outputColorSpace = THREE.LinearSRGBColorSpace;
     this.camera = new THREE.PerspectiveCamera(40, 16 / 9, 0.5, 140);
     this.yaw = 0; this.yawT = 0; this.dist = 17;
-    this.dynCam = { on: localStorage.getItem('vaeldor.dynCam') !== '0', yaw: 0, vx: 0, vy: 0, lx: 0, ly: 0, walk: 0, px: null, py: null, t: 0 };
+    this.dynCam = { on: localStorage.getItem('vaeldor.dynCam') !== '0', yaw: 0, rate: 0, t: 0 };
     this.yawView = 0;
     this.texCache = new WeakMap();
     this.ray = new THREE.Raycaster();
@@ -225,7 +225,7 @@ export class Renderer3D {
     if (this.scene) this.dispose();
     this.world = world;
     const scene = this.scene = new THREE.Scene();
-    this.faders = []; this.statics = []; this.lampPool = []; this.chimneys = [];
+    this.faders = []; this.statics = []; this.lampPool = []; this.chimneys = []; this.corners = [];
     // Ziemia: gotowy canvas terenu z gry (kafelki, płaskie dekoracje)
     const W = world.w, H = world.h;
     // Na zewnątrz ziemia składana od nowa z kafelków (canvas gry ma namalowane cienie 2D, w 3D rzuca je słońce)
@@ -353,6 +353,7 @@ export class Renderer3D {
     const d = (def.base ? def.base.h : 50) / T * cfg.depth;
     const cx = (o.x - def.foot.x + (wx0 + wx1) / 2) / T, zF = o.y / T, cz = zF - d / 2;
     const g = new THREE.Group(); g.position.set(cx, 0, cz);
+    this.corners.push({ x0: cx - w / 2, x1: cx + w / 2, z0: cz - d / 2, z1: zF });
     const front = new THREE.MeshLambertMaterial({ map: pixTex(crop(day, ...cfg.wall)), emissiveMap: pixTex(glowMask(night, cfg.wall)), emissive: 0xffb060, transparent: true });
     const sideC = crop(day, ...cfg.side);
     const sideT = pixTex(sideC, true); sideT.repeat.set(d * T / sideC.width, 1);
@@ -459,26 +460,30 @@ export class Renderer3D {
     this.scene.add(holder);
   }
 
-  // Kamera dynamiczna: lekki skręt w stronę marszu i wyprzedzanie bohatera (F2 włącza/wyłącza).
-  // Wartości małe i wygładzone, żeby nie męczyły oczu; we wnętrzach i podczas ultów wyłączone.
+  // Kamera „za róg” (F2 włącza/wyłącza): na otwartym terenie stoi prosto, a przy bocznej ścianie budynku
+  // obraca się tak, żeby pokazać róg i ścianę. Kąt zależy tylko od miejsca bohatera (nie od tego, w którą
+  // stronę idzie), więc gdy stoisz, kamera też stoi. Bez wyprzedzania, żeby nie męczyła oczu.
   updateDyn(world) {
     const d = this.dynCam, pl = window.vaeldor && window.vaeldor.player, now = performance.now();
     const dt = Math.min(0.05, (now - d.t) / 1000); d.t = now;
+    if (world !== d.world) { d.world = world; d.yaw = d.rate = 0; }
     if (!pl || dt <= 0) return d;
-    let vx = 0, vy = 0;                                        // prędkość w kafelkach/s
-    if (d.px !== null && world === d.world) { vx = (pl.x - d.px) / T / dt; vy = (pl.y - d.py) / T / dt; }
-    d.px = pl.x; d.py = pl.y;
-    if (world !== d.world) { d.world = world; d.yaw = d.vx = d.vy = d.lx = d.ly = d.walk = 0; }
-    if (Math.hypot(vx, vy) > 20) vx = vy = 0;                  // teleport
-    const s = 1 - Math.exp(-dt * 4); d.vx += (vx - d.vx) * s; d.vy += (vy - d.vy) * s;
-    const sp = Math.hypot(d.vx, d.vy), on = d.on && !world.indoor && !this.camFx;
-    d.walk = sp > 1 ? Math.min(1, d.walk + dt) : Math.max(0, d.walk - dt * 2);
-    const k = on ? Math.min(1, d.walk / 0.8) : 0;
-    const side = sp > 0.01 ? (d.vx * Math.cos(this.yaw) - d.vy * Math.sin(this.yaw)) / sp : 0;   // w prawo ekranu
-    const yawT = -side * DYN_YAW * k * Math.min(1, sp / 3);
-    const lead = k * Math.min(1.4, sp * 0.22) / (sp || 1);
-    d.yaw += (yawT - d.yaw) * (1 - Math.exp(-dt * 0.9));
-    const l = 1 - Math.exp(-dt * 1.4); d.lx += (d.vx * lead - d.lx) * l; d.ly += (d.vy * lead - d.ly) * l;
+    let goal = 0;
+    if (d.on && !world.indoor && !this.camFx) {
+      const x = pl.x / T, z = pl.y / T, ramp = (a) => Math.max(0, Math.min(1, a));
+      let east = 0, west = 0;
+      for (const c of this.corners) {
+        const depth = ramp((z - (c.z0 - 2)) / 2) * ramp((c.z1 + 2 - z) / 2);       // na wysokości bocznej ściany
+        if (!depth) continue;
+        const side = (gap) => ramp((gap + 1) / 1.5) * ramp((4.5 - gap) / 2.5) * depth;   // gap: kafelki od ściany
+        east = Math.max(east, side(x - c.x1)); west = Math.max(west, side(c.x0 - x));
+      }
+      goal = (east - west) * DYN_YAW;
+    }
+    // łagodny start i hamowanie, najwyżej ok. 18° na sekundę
+    const want = THREE.MathUtils.clamp((goal - d.yaw) * 1.6, -0.32, 0.32);
+    d.rate += (want - d.rate) * (1 - Math.exp(-dt * 4));
+    d.yaw += d.rate * dt;
     return d;
   }
 
@@ -508,7 +513,7 @@ export class Renderer3D {
     this.follow.lerp(new THREE.Vector2(tx, tz), 0.14);
     const so = window.vaeldor && window.vaeldor.fx && window.vaeldor.fx.shakeOffset ? window.vaeldor.fx.shakeOffset() : [0, 0];
     const shake = [so[0] / T * 0.6, so[1] / T * 0.6];
-    const look = new THREE.Vector3(this.follow.x + shake[0] + cam.lx, 1.1, this.follow.y + shake[1] + cam.ly);
+    const look = new THREE.Vector3(this.follow.x + shake[0], 1.1, this.follow.y + shake[1]);
     const UF = this.camFx || null;                       // kamera ultów (src/gfx/ult.js): zbliżenie, przechył, FOV, przesunięcie
     const dist = (world.indoor ? Math.min(this.dist, 13) : this.dist) * (UF ? UF.zoom : 1);
     if (UF) look.y += UF.lookY;
