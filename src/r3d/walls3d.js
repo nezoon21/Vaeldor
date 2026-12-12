@@ -302,7 +302,7 @@ export class Walls3D {
     if (X) this.roof(g, rx, y0 + 1.6, rz, w + 0.5, 2.5, 1.35, w - 1.4);
     else { const sub = new THREE.Group(); sub.userData = g.userData; g.add(sub); this.roof(sub, 0, 0, 0, w + 0.5, 2.3, 1.2, w - 1.4); sub.position.set(rx, y0 + 1.6, rz); sub.rotation.y = Math.PI / 2; }
     // Krata: osobna grupa, chowa się w nadbudówce (skala od góry)
-    const gg = this.group();
+    const gg = this.group(); this.r3.faders.splice(this.r3.faders.indexOf(gg), 1);   // krata ma prześwity, nie znika przed bohaterem
     const map = t.grate.clone(); map.needsUpdate = true;
     const grate = new THREE.Mesh(new THREE.PlaneGeometry(w, y0), this.mat(gg, map, 0xffffff, { alphaTest: 0.5, side: THREE.DoubleSide }));
     const [gx, gz] = at(mid, 0);
