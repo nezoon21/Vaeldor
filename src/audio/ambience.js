@@ -52,7 +52,9 @@ export class Ambience {
     this.c = c;
     this.out = bus('amb');
     const o = this.out;
-    this.wind = new Layer(c, 'white', [['bandpass', 500, 0.5], ['lowpass', 1800, 0.5]], o);
+    // wiatr: miękka bryza z brązowego szumu (bez syczenia) + ledwo słyszalny szelest liści
+    this.wind = new Layer(c, 'brown', [['lowpass', 380, 0.3], ['highpass', 90, 0.3]], o);
+    this.leaves = new Layer(c, 'white', [['bandpass', 3200, 0.4], ['lowpass', 5000, 0.3]], o);
     this.rain = new Layer(c, 'white', [['highpass', 1500, 0.5], ['lowpass', 7500, 0.5]], o);
     this.rumble = new Layer(c, 'brown', [['lowpass', 220, 0.7]], o);        // niski pomruk ognia
     this.murmur = new Layer(c, 'white', [['bandpass', 420, 1.3], ['lowpass', 1100, 0.7]], o);   // gwar rozmów
@@ -188,8 +190,12 @@ export class Ambience {
 
     // wiatr: na zewnątrz pełny, w środku przytłumiony przez ściany
     const wm = getVol('wind') * 2;                   // suwak „Wiatr i pogoda”: 5 = jak domyślnie, 10 = dwa razy głośniej
-    const windLvl = (out ? 0.006 + 0.06 * wind + 0.015 * snow : 0.002 + 0.018 * wind) * wm;
-    this.wind.set(windLvl, out ? 280 + 520 * wind : 160 + 200 * wind, 0.5);
+    const windLvl = (out ? 0.008 + 0.012 * wind + 0.004 * snow : 0.0015 + 0.004 * wind) * wm;
+    // powolne falowanie: co kilka sekund nowa siła powiewu, dochodzi do niej łagodnie
+    this.swellT = (this.swellT ?? 0) - dt;
+    if (this.swellT <= 0) { this.swellT = rnd(5, 10); this.swell = rnd(0.65, 1.2); }
+    this.wind.set(windLvl * this.swell, out ? 300 + 180 * wind * this.swell : 200 + 80 * wind, 2.5);
+    this.leaves.set(out ? windLvl * this.swell ** 2 * (0.04 + 0.06 * wind) : 0, undefined, 2);
     // deszcz: w środku tylko stłumiony szum o dachu
     this.rain.set((out ? 0.17 * rain : 0.05 * rain) * wm, out ? 1400 : 600, 0.8);
     // niski pomruk ognia: tawerna (kominek), kuźnia (palenisko), chaty i sklep ciszej
