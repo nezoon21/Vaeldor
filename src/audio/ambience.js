@@ -70,9 +70,11 @@ export class Ambience {
     this.rain = new Layer(c, 'white', [['highpass', 1500, 0.5], ['lowpass', 7500, 0.5]], o);
     this.rumble = new Layer(c, 'brown', [['lowpass', 220, 0.7]], o);        // niski pomruk ognia
     this.murmur = new Layer(c, 'white', [['bandpass', 420, 1.3], ['lowpass', 1100, 0.7]], o);   // gwar rozmów
-    // gwar „oddycha”: powolna fala głośności
+    // gwar „oddycha”: powolna fala głośności. Osobny mnożnik ZA poziomem warstwy, żeby przy poziomie 0 była cisza
+    // (fala dodana wprost do gain.gain grała szum wszędzie, także na dworze).
+    const wobble = c.createGain(); this.murmur.gain.disconnect(); this.murmur.gain.connect(wobble).connect(o);
     const lfo = c.createOscillator(), lg = c.createGain();
-    lfo.frequency.value = 0.35; lg.gain.value = 0.35; lfo.connect(lg); lg.connect(this.murmur.gain.gain); lfo.start();
+    lfo.frequency.value = 0.35; lg.gain.value = 0.35; lfo.connect(lg); lg.connect(wobble.gain); lfo.start();
     // świerszcze: wysoki ton przerywany szybkim impulsem
     this.cricketLevel = c.createGain(); this.cricketLevel.gain.value = 0; this.cricketLevel.connect(o);
     this.crickets = [4300, 4620].map((f, i) => {
@@ -206,7 +208,7 @@ export class Ambience {
     // bardzo powolne falowanie: co kilkadziesiąt sekund trochę inna siła, dochodzi do niej niezauważalnie
     this.swellT = (this.swellT ?? 0) - dt;
     if (this.swellT <= 0) { this.swellT = rnd(20, 40); this.swell = rnd(0.85, 1.1); }
-    this.wind.set(windLvl * this.swell, out ? 300 + 180 * wind : 200 + 80 * wind, 9);
+    this.wind.set(windLvl * this.swell, out ? 520 + 220 * wind : 240 + 80 * wind, 9);
     this.leaves.set(out ? windLvl * this.swell ** 2 * (0.04 + 0.06 * wind) : 0, undefined, 9);
     // deszcz: w środku tylko stłumiony szum o dachu
     this.rain.set((out ? 0.17 * rain : 0.05 * rain) * wm, out ? 1400 : 600, 0.8);
