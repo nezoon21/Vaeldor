@@ -134,6 +134,7 @@ export class WorldMap {
     const m = ensureMap(flags);
     const w = Math.ceil(world.w / CELL), h = Math.ceil(world.h / CELL);
     let f = m.fog[world.id];
+    if (f && f.w === w && f.h < h) { f.b = f.b.concat(new Array(w * (h - f.h)).fill(0)); f.h = h; }   // mapa urosła w dół
     if (!f || f.w !== w || f.h !== h) f = m.fog[world.id] = { w, h, b: new Array(w * h).fill(0) };
     const tx = player.x / 16, ty = player.y / 16;
     m.last = { id: world.id, x: Math.round(player.x), y: Math.round(player.y) };

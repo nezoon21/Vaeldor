@@ -1,7 +1,7 @@
 {
  "id": "hollowmere",
  "w": 62,
- "h": 48,
+ "h": 66,
  "legend": {
   ".": "grass",
   "p": "path"
@@ -41,8 +41,26 @@
   "...............................pp.............................",
   "...............................pp.............................",
   "...............................pp.............................",
-  ".....................ppppppppppppppppppppppp..................",
-  ".....................ppppppppppppppppppppppp..................",
+  ".....................pppppppppppp.............................",
+  ".....................pppppppppppp.............................",
+  "...............................pp.............................",
+  "...............................pp.............................",
+  "...............................pp.............................",
+  "...............................pp.............................",
+  "...............................pp.............................",
+  "...............................pp.............................",
+  "...............................pp.............................",
+  "...............................pp.............................",
+  "...............................pp.............................",
+  "...............................pp.............................",
+  "...............................pp.............................",
+  "...............................pp.............................",
+  "...............................pp.............................",
+  "...............................ppppppppppppp..................",
+  "...............................ppppppppppppp..................",
+  "...............................pp.............................",
+  "...............................pp.............................",
+  "...............................pp.............................",
   "...............................pp.............................",
   "...............................pp.............................",
   "...............................pp.............................",
@@ -70,7 +88,7 @@
    "name": "region.mine_road",
    "rect": [
     0,
-    41,
+    59,
     62,
     7
    ]
@@ -174,7 +192,7 @@
    "sprite": "farmhouse",
    "at": [
     621,
-    544
+    784
    ],
    "name": "obj.farmhouse",
    "text": "text.farmhouse",
@@ -225,7 +243,7 @@
    "sprite": "lamp",
    "at": [
     584,
-    468
+    708
    ],
    "name": "obj.lamp"
   },
@@ -289,7 +307,7 @@
    "sprite": "lamp",
    "at": [
     582,
-    600
+    840
    ],
    "name": "obj.lamp"
   },
@@ -356,7 +374,7 @@
    "sprite": "signpost",
    "at": [
     468,
-    700
+    988
    ],
    "name": "obj.sign",
    "text": "text.sign_mine"
@@ -1669,7 +1687,7 @@
    "sprite": "fence_h",
    "at": [
     720,
-    448
+    688
    ],
    "kind": "fence"
   },
@@ -1677,7 +1695,7 @@
    "sprite": "fence_h",
    "at": [
     720,
-    560
+    800
    ],
    "kind": "fence"
   },
@@ -1685,7 +1703,7 @@
    "sprite": "fence_h",
    "at": [
     736,
-    448
+    688
    ],
    "kind": "fence"
   },
@@ -1693,7 +1711,7 @@
    "sprite": "fence_h",
    "at": [
     736,
-    560
+    800
    ],
    "kind": "fence"
   },
@@ -1701,7 +1719,7 @@
    "sprite": "fence_h",
    "at": [
     752,
-    448
+    688
    ],
    "kind": "fence"
   },
@@ -1709,7 +1727,7 @@
    "sprite": "fence_h",
    "at": [
     752,
-    560
+    800
    ],
    "kind": "fence"
   },
@@ -1717,7 +1735,7 @@
    "sprite": "fence_h",
    "at": [
     768,
-    448
+    688
    ],
    "kind": "fence"
   },
@@ -1725,7 +1743,7 @@
    "sprite": "fence_h",
    "at": [
     784,
-    448
+    688
    ],
    "kind": "fence"
   },
@@ -1733,7 +1751,7 @@
    "sprite": "fence_h",
    "at": [
     800,
-    448
+    688
    ],
    "kind": "fence"
   },
@@ -1741,7 +1759,7 @@
    "sprite": "fence_h",
    "at": [
     800,
-    560
+    800
    ],
    "kind": "fence"
   },
@@ -1749,7 +1767,7 @@
    "sprite": "fence_h",
    "at": [
     816,
-    448
+    688
    ],
    "kind": "fence"
   },
@@ -1757,7 +1775,7 @@
    "sprite": "fence_h",
    "at": [
     816,
-    560
+    800
    ],
    "kind": "fence"
   },
@@ -1765,7 +1783,7 @@
    "sprite": "fence_h",
    "at": [
     832,
-    448
+    688
    ],
    "kind": "fence"
   },
@@ -1773,7 +1791,7 @@
    "sprite": "fence_h",
    "at": [
     832,
-    560
+    800
    ],
    "kind": "fence"
   },
@@ -1781,7 +1799,7 @@
    "sprite": "fence_h",
    "at": [
     848,
-    448
+    688
    ],
    "kind": "fence"
   },
@@ -1789,7 +1807,7 @@
    "sprite": "fence_h",
    "at": [
     848,
-    560
+    800
    ],
    "kind": "fence"
   },
@@ -1797,7 +1815,7 @@
    "sprite": "fence_h",
    "at": [
     864,
-    448
+    688
    ],
    "kind": "fence"
   },
@@ -1805,7 +1823,7 @@
    "sprite": "fence_h",
    "at": [
     864,
-    560
+    800
    ],
    "kind": "fence"
   },
@@ -1813,7 +1831,7 @@
    "sprite": "fence_h",
    "at": [
     880,
-    448
+    688
    ],
    "kind": "fence"
   },
@@ -1821,7 +1839,7 @@
    "sprite": "fence_h",
    "at": [
     880,
-    560
+    800
    ],
    "kind": "fence"
   },
@@ -1829,7 +1847,7 @@
    "sprite": "fence_v",
    "at": [
     712,
-    464
+    704
    ],
    "kind": "fence"
   },
@@ -1837,7 +1855,7 @@
    "sprite": "fence_v",
    "at": [
     888,
-    464
+    704
    ],
    "kind": "fence"
   },
@@ -1845,7 +1863,7 @@
    "sprite": "fence_v",
    "at": [
     712,
-    480
+    720
    ],
    "kind": "fence"
   },
@@ -1853,7 +1871,7 @@
    "sprite": "fence_v",
    "at": [
     888,
-    480
+    720
    ],
    "kind": "fence"
   },
@@ -1861,7 +1879,7 @@
    "sprite": "fence_v",
    "at": [
     712,
-    496
+    736
    ],
    "kind": "fence"
   },
@@ -1869,7 +1887,7 @@
    "sprite": "fence_v",
    "at": [
     888,
-    496
+    736
    ],
    "kind": "fence"
   },
@@ -1877,7 +1895,7 @@
    "sprite": "fence_v",
    "at": [
     712,
-    512
+    752
    ],
    "kind": "fence"
   },
@@ -1885,7 +1903,7 @@
    "sprite": "fence_v",
    "at": [
     888,
-    512
+    752
    ],
    "kind": "fence"
   },
@@ -1893,7 +1911,7 @@
    "sprite": "fence_v",
    "at": [
     712,
-    528
+    768
    ],
    "kind": "fence"
   },
@@ -1901,7 +1919,7 @@
    "sprite": "fence_v",
    "at": [
     888,
-    528
+    768
    ],
    "kind": "fence"
   },
@@ -1909,7 +1927,7 @@
    "sprite": "fence_v",
    "at": [
     712,
-    544
+    784
    ],
    "kind": "fence"
   },
@@ -1917,7 +1935,7 @@
    "sprite": "fence_v",
    "at": [
     888,
-    544
+    784
    ],
    "kind": "fence"
   },
@@ -1925,7 +1943,7 @@
    "sprite": "cart",
    "at": [
     850,
-    522
+    762
    ],
    "name": "obj.cart",
    "text": "text.cart"
@@ -1934,21 +1952,21 @@
    "sprite": "pa_barrel_apples",
    "at": [
     736,
-    486
+    726
    ]
   },
   {
    "sprite": "pa_basket",
    "at": [
     866,
-    474
+    714
    ]
   },
   {
    "sprite": "sack",
    "at": [
     740,
-    524
+    764
    ]
   },
   {
@@ -2021,7 +2039,7 @@
    "sprite": "oak2",
    "at": [
     860,
-    606
+    846
    ],
    "kind": "tree"
   },
@@ -2405,7 +2423,7 @@
    "sprite": "oak3",
    "at": [
     14,
-    665
+    953
    ],
    "kind": "tree"
   },
@@ -2413,7 +2431,7 @@
    "sprite": "oak2",
    "at": [
     974,
-    666
+    954
    ],
    "kind": "tree"
   },
@@ -2421,7 +2439,7 @@
    "sprite": "birch1",
    "at": [
     21,
-    690
+    978
    ],
    "kind": "tree"
   },
@@ -2429,7 +2447,7 @@
    "sprite": "oak2",
    "at": [
     120,
-    705
+    993
    ],
    "kind": "tree"
   },
@@ -2437,7 +2455,7 @@
    "sprite": "oak0",
    "at": [
     338,
-    705
+    993
    ],
    "kind": "tree"
   },
@@ -2445,7 +2463,7 @@
    "sprite": "oak1",
    "at": [
     736,
-    705
+    993
    ],
    "kind": "tree"
   },
@@ -2453,7 +2471,7 @@
    "sprite": "birch3",
    "at": [
     957,
-    706
+    994
    ],
    "kind": "tree"
   },
@@ -2461,7 +2479,7 @@
    "sprite": "birch3",
    "at": [
     983,
-    698
+    986
    ],
    "kind": "tree"
   },
@@ -2469,7 +2487,7 @@
    "sprite": "birch0",
    "at": [
     12,
-    727
+    1015
    ],
    "kind": "tree"
   },
@@ -2477,7 +2495,7 @@
    "sprite": "pine2",
    "at": [
     38,
-    724
+    1012
    ],
    "kind": "tree"
   },
@@ -2485,7 +2503,7 @@
    "sprite": "birch2",
    "at": [
     85,
-    732
+    1020
    ],
    "kind": "tree"
   },
@@ -2493,7 +2511,7 @@
    "sprite": "oak3",
    "at": [
     164,
-    730
+    1018
    ],
    "kind": "tree"
   },
@@ -2501,7 +2519,7 @@
    "sprite": "oak1",
    "at": [
     226,
-    726
+    1014
    ],
    "kind": "tree"
   },
@@ -2509,7 +2527,7 @@
    "sprite": "pine1",
    "at": [
     261,
-    740
+    1028
    ],
    "kind": "tree"
   },
@@ -2517,7 +2535,7 @@
    "sprite": "oak2",
    "at": [
     299,
-    739
+    1027
    ],
    "kind": "tree"
   },
@@ -2525,7 +2543,7 @@
    "sprite": "oak2",
    "at": [
     342,
-    736
+    1024
    ],
    "kind": "tree"
   },
@@ -2533,7 +2551,7 @@
    "sprite": "birch1",
    "at": [
     374,
-    740
+    1028
    ],
    "kind": "tree"
   },
@@ -2541,7 +2559,7 @@
    "sprite": "birch0",
    "at": [
     404,
-    736
+    1024
    ],
    "kind": "tree"
   },
@@ -2549,7 +2567,7 @@
    "sprite": "oak2",
    "at": [
     441,
-    727
+    1015
    ],
    "kind": "tree"
   },
@@ -2557,7 +2575,7 @@
    "sprite": "birch2",
    "at": [
     586,
-    740
+    1028
    ],
    "kind": "tree"
   },
@@ -2565,7 +2583,7 @@
    "sprite": "oak1",
    "at": [
     632,
-    732
+    1020
    ],
    "kind": "tree"
   },
@@ -2573,7 +2591,7 @@
    "sprite": "oak3",
    "at": [
     654,
-    733
+    1021
    ],
    "kind": "tree"
   },
@@ -2581,7 +2599,7 @@
    "sprite": "birch0",
    "at": [
     704,
-    726
+    1014
    ],
    "kind": "tree"
   },
@@ -2589,7 +2607,7 @@
    "sprite": "oak1",
    "at": [
     726,
-    729
+    1017
    ],
    "kind": "tree"
   },
@@ -2597,7 +2615,7 @@
    "sprite": "birch1",
    "at": [
     775,
-    726
+    1014
    ],
    "kind": "tree"
   },
@@ -2605,7 +2623,7 @@
    "sprite": "birch1",
    "at": [
     807,
-    736
+    1024
    ],
    "kind": "tree"
   },
@@ -2613,7 +2631,7 @@
    "sprite": "pine2",
    "at": [
     871,
-    734
+    1022
    ],
    "kind": "tree"
   },
@@ -2621,7 +2639,7 @@
    "sprite": "oak2",
    "at": [
     942,
-    740
+    1028
    ],
    "kind": "tree"
   },
@@ -2629,7 +2647,7 @@
    "sprite": "birch3",
    "at": [
     979,
-    731
+    1019
    ],
    "kind": "tree"
   },
@@ -2651,14 +2669,14 @@
    "sprite": "rock_small1",
    "at": [
     700,
-    722
+    1010
    ]
   },
   {
    "sprite": "rock_small1",
    "at": [
     260,
-    730
+    1018
    ]
   },
   {
@@ -2681,7 +2699,7 @@
    "sprite": "fence_h",
    "at": [
     600,
-    592
+    832
    ],
    "pen": true,
    "kind": "fence"
@@ -2690,7 +2708,7 @@
    "sprite": "fence_h",
    "at": [
     600,
-    656
+    896
    ],
    "pen": true,
    "kind": "fence"
@@ -2699,7 +2717,7 @@
    "sprite": "fence_h",
    "at": [
     616,
-    592
+    832
    ],
    "pen": true,
    "kind": "fence"
@@ -2708,7 +2726,7 @@
    "sprite": "fence_h",
    "at": [
     616,
-    656
+    896
    ],
    "pen": true,
    "kind": "fence"
@@ -2717,7 +2735,7 @@
    "sprite": "fence_h",
    "at": [
     632,
-    592
+    832
    ],
    "pen": true,
    "kind": "fence"
@@ -2726,7 +2744,7 @@
    "sprite": "fence_h",
    "at": [
     632,
-    656
+    896
    ],
    "pen": true,
    "kind": "fence"
@@ -2735,7 +2753,7 @@
    "sprite": "fence_h",
    "at": [
     648,
-    592
+    832
    ],
    "pen": true,
    "kind": "fence"
@@ -2744,7 +2762,7 @@
    "sprite": "fence_h",
    "at": [
     648,
-    656
+    896
    ],
    "pen": true,
    "kind": "fence"
@@ -2753,7 +2771,7 @@
    "sprite": "fence_h",
    "at": [
     664,
-    592
+    832
    ],
    "pen": true,
    "kind": "fence"
@@ -2762,7 +2780,7 @@
    "sprite": "fence_h",
    "at": [
     664,
-    656
+    896
    ],
    "pen": true,
    "kind": "fence"
@@ -2771,7 +2789,7 @@
    "sprite": "fence_v",
    "at": [
     592,
-    608
+    848
    ],
    "pen": true,
    "kind": "fence"
@@ -2780,7 +2798,7 @@
    "sprite": "fence_v",
    "at": [
     672,
-    608
+    848
    ],
    "pen": true,
    "kind": "fence"
@@ -2789,7 +2807,7 @@
    "sprite": "fence_v",
    "at": [
     592,
-    624
+    864
    ],
    "pen": true,
    "kind": "fence"
@@ -2798,7 +2816,7 @@
    "sprite": "fence_v",
    "at": [
     672,
-    624
+    864
    ],
    "pen": true,
    "kind": "fence"
@@ -2807,7 +2825,7 @@
    "sprite": "fence_v",
    "at": [
     592,
-    640
+    880
    ],
    "pen": true,
    "kind": "fence"
@@ -2816,7 +2834,7 @@
    "sprite": "fence_v",
    "at": [
     672,
-    640
+    880
    ],
    "pen": true,
    "kind": "fence"
@@ -2825,7 +2843,7 @@
    "sprite": "pen_coop",
    "at": [
     632,
-    616
+    856
    ],
    "pen": true
   },
@@ -2833,7 +2851,7 @@
    "sprite": "pen_trough",
    "at": [
     656,
-    640
+    880
    ],
    "pen": true
   },
@@ -2841,7 +2859,7 @@
    "sprite": "fence_h",
    "at": [
     696,
-    592
+    832
    ],
    "pen": true,
    "kind": "fence"
@@ -2850,7 +2868,7 @@
    "sprite": "fence_h",
    "at": [
     696,
-    656
+    896
    ],
    "pen": true,
    "kind": "fence"
@@ -2859,7 +2877,7 @@
    "sprite": "fence_h",
    "at": [
     712,
-    592
+    832
    ],
    "pen": true,
    "kind": "fence"
@@ -2868,7 +2886,7 @@
    "sprite": "fence_h",
    "at": [
     712,
-    656
+    896
    ],
    "pen": true,
    "kind": "fence"
@@ -2877,7 +2895,7 @@
    "sprite": "fence_h",
    "at": [
     728,
-    592
+    832
    ],
    "pen": true,
    "kind": "fence"
@@ -2886,7 +2904,7 @@
    "sprite": "fence_h",
    "at": [
     728,
-    656
+    896
    ],
    "pen": true,
    "kind": "fence"
@@ -2895,7 +2913,7 @@
    "sprite": "fence_h",
    "at": [
     744,
-    592
+    832
    ],
    "pen": true,
    "kind": "fence"
@@ -2904,7 +2922,7 @@
    "sprite": "fence_h",
    "at": [
     744,
-    656
+    896
    ],
    "pen": true,
    "kind": "fence"
@@ -2913,7 +2931,7 @@
    "sprite": "fence_v",
    "at": [
     688,
-    608
+    848
    ],
    "pen": true,
    "kind": "fence"
@@ -2922,7 +2940,7 @@
    "sprite": "fence_v",
    "at": [
     752,
-    608
+    848
    ],
    "pen": true,
    "kind": "fence"
@@ -2931,7 +2949,7 @@
    "sprite": "fence_v",
    "at": [
     688,
-    624
+    864
    ],
    "pen": true,
    "kind": "fence"
@@ -2940,7 +2958,7 @@
    "sprite": "fence_v",
    "at": [
     752,
-    624
+    864
    ],
    "pen": true,
    "kind": "fence"
@@ -2949,7 +2967,7 @@
    "sprite": "fence_v",
    "at": [
     688,
-    640
+    880
    ],
    "pen": true,
    "kind": "fence"
@@ -2958,7 +2976,7 @@
    "sprite": "fence_v",
    "at": [
     752,
-    640
+    880
    ],
    "pen": true,
    "kind": "fence"
@@ -2967,7 +2985,7 @@
    "sprite": "pen_sty",
    "at": [
     720,
-    620
+    860
    ],
    "pen": true
   },
@@ -2975,7 +2993,7 @@
    "sprite": "pen_trough",
    "at": [
     700,
-    648
+    888
    ],
    "pen": true
   },
@@ -2983,7 +3001,7 @@
    "sprite": "fence_h",
    "at": [
     776,
-    592
+    832
    ],
    "pen": true,
    "kind": "fence"
@@ -2992,7 +3010,7 @@
    "sprite": "fence_h",
    "at": [
     776,
-    720
+    960
    ],
    "pen": true,
    "kind": "fence"
@@ -3001,7 +3019,7 @@
    "sprite": "fence_h",
    "at": [
     792,
-    592
+    832
    ],
    "pen": true,
    "kind": "fence"
@@ -3010,7 +3028,7 @@
    "sprite": "fence_h",
    "at": [
     792,
-    720
+    960
    ],
    "pen": true,
    "kind": "fence"
@@ -3019,7 +3037,7 @@
    "sprite": "fence_h",
    "at": [
     808,
-    592
+    832
    ],
    "pen": true,
    "kind": "fence"
@@ -3028,7 +3046,7 @@
    "sprite": "fence_h",
    "at": [
     808,
-    720
+    960
    ],
    "pen": true,
    "kind": "fence"
@@ -3037,7 +3055,7 @@
    "sprite": "fence_h",
    "at": [
     824,
-    592
+    832
    ],
    "pen": true,
    "kind": "fence"
@@ -3046,7 +3064,7 @@
    "sprite": "fence_h",
    "at": [
     824,
-    720
+    960
    ],
    "pen": true,
    "kind": "fence"
@@ -3055,7 +3073,7 @@
    "sprite": "fence_h",
    "at": [
     840,
-    592
+    832
    ],
    "pen": true,
    "kind": "fence"
@@ -3064,7 +3082,7 @@
    "sprite": "fence_h",
    "at": [
     840,
-    720
+    960
    ],
    "pen": true,
    "kind": "fence"
@@ -3073,7 +3091,7 @@
    "sprite": "fence_h",
    "at": [
     856,
-    592
+    832
    ],
    "pen": true,
    "kind": "fence"
@@ -3082,7 +3100,7 @@
    "sprite": "fence_h",
    "at": [
     856,
-    720
+    960
    ],
    "pen": true,
    "kind": "fence"
@@ -3091,7 +3109,7 @@
    "sprite": "fence_h",
    "at": [
     872,
-    592
+    832
    ],
    "pen": true,
    "kind": "fence"
@@ -3100,7 +3118,7 @@
    "sprite": "fence_h",
    "at": [
     872,
-    720
+    960
    ],
    "pen": true,
    "kind": "fence"
@@ -3109,7 +3127,7 @@
    "sprite": "fence_h",
    "at": [
     888,
-    592
+    832
    ],
    "pen": true,
    "kind": "fence"
@@ -3118,7 +3136,7 @@
    "sprite": "fence_h",
    "at": [
     888,
-    720
+    960
    ],
    "pen": true,
    "kind": "fence"
@@ -3127,7 +3145,7 @@
    "sprite": "fence_h",
    "at": [
     904,
-    592
+    832
    ],
    "pen": true,
    "kind": "fence"
@@ -3136,7 +3154,7 @@
    "sprite": "fence_h",
    "at": [
     904,
-    720
+    960
    ],
    "pen": true,
    "kind": "fence"
@@ -3145,7 +3163,7 @@
    "sprite": "fence_h",
    "at": [
     920,
-    592
+    832
    ],
    "pen": true,
    "kind": "fence"
@@ -3154,7 +3172,7 @@
    "sprite": "fence_h",
    "at": [
     920,
-    720
+    960
    ],
    "pen": true,
    "kind": "fence"
@@ -3163,7 +3181,7 @@
    "sprite": "fence_h",
    "at": [
     936,
-    592
+    832
    ],
    "pen": true,
    "kind": "fence"
@@ -3172,7 +3190,7 @@
    "sprite": "fence_h",
    "at": [
     936,
-    720
+    960
    ],
    "pen": true,
    "kind": "fence"
@@ -3181,7 +3199,7 @@
    "sprite": "fence_v",
    "at": [
     768,
-    608
+    848
    ],
    "pen": true,
    "kind": "fence"
@@ -3190,7 +3208,7 @@
    "sprite": "fence_v",
    "at": [
     944,
-    608
+    848
    ],
    "pen": true,
    "kind": "fence"
@@ -3199,7 +3217,7 @@
    "sprite": "fence_v",
    "at": [
     768,
-    624
+    864
    ],
    "pen": true,
    "kind": "fence"
@@ -3208,7 +3226,7 @@
    "sprite": "fence_v",
    "at": [
     944,
-    624
+    864
    ],
    "pen": true,
    "kind": "fence"
@@ -3217,7 +3235,7 @@
    "sprite": "fence_v",
    "at": [
     768,
-    640
+    880
    ],
    "pen": true,
    "kind": "fence"
@@ -3226,7 +3244,7 @@
    "sprite": "fence_v",
    "at": [
     944,
-    640
+    880
    ],
    "pen": true,
    "kind": "fence"
@@ -3235,7 +3253,7 @@
    "sprite": "fence_v",
    "at": [
     768,
-    656
+    896
    ],
    "pen": true,
    "kind": "fence"
@@ -3244,7 +3262,7 @@
    "sprite": "fence_v",
    "at": [
     944,
-    656
+    896
    ],
    "pen": true,
    "kind": "fence"
@@ -3253,7 +3271,7 @@
    "sprite": "fence_v",
    "at": [
     768,
-    672
+    912
    ],
    "pen": true,
    "kind": "fence"
@@ -3262,7 +3280,7 @@
    "sprite": "fence_v",
    "at": [
     944,
-    672
+    912
    ],
    "pen": true,
    "kind": "fence"
@@ -3271,7 +3289,7 @@
    "sprite": "fence_v",
    "at": [
     768,
-    688
+    928
    ],
    "pen": true,
    "kind": "fence"
@@ -3280,7 +3298,7 @@
    "sprite": "fence_v",
    "at": [
     944,
-    688
+    928
    ],
    "pen": true,
    "kind": "fence"
@@ -3289,7 +3307,7 @@
    "sprite": "fence_v",
    "at": [
     768,
-    704
+    944
    ],
    "pen": true,
    "kind": "fence"
@@ -3298,7 +3316,7 @@
    "sprite": "fence_v",
    "at": [
     944,
-    704
+    944
    ],
    "pen": true,
    "kind": "fence"
@@ -3307,7 +3325,7 @@
    "sprite": "pen_trough",
    "at": [
     800,
-    640
+    880
    ],
    "pen": true
   },
@@ -3315,7 +3333,7 @@
    "sprite": "pen_bale",
    "at": [
     912,
-    620
+    860
    ],
    "pen": true
   },
@@ -3323,7 +3341,7 @@
    "sprite": "pen_bale",
    "at": [
     928,
-    628
+    868
    ],
    "pen": true
   },
@@ -3331,7 +3349,7 @@
    "sprite": "fence_h",
    "at": [
     600,
-    672
+    912
    ],
    "pen": true,
    "kind": "fence"
@@ -3340,7 +3358,7 @@
    "sprite": "fence_h",
    "at": [
     600,
-    752
+    992
    ],
    "pen": true,
    "kind": "fence"
@@ -3349,7 +3367,7 @@
    "sprite": "fence_h",
    "at": [
     616,
-    672
+    912
    ],
    "pen": true,
    "kind": "fence"
@@ -3358,7 +3376,7 @@
    "sprite": "fence_h",
    "at": [
     632,
-    672
+    912
    ],
    "pen": true,
    "kind": "fence"
@@ -3367,7 +3385,7 @@
    "sprite": "fence_h",
    "at": [
     648,
-    672
+    912
    ],
    "pen": true,
    "kind": "fence"
@@ -3376,7 +3394,7 @@
    "sprite": "fence_h",
    "at": [
     664,
-    672
+    912
    ],
    "pen": true,
    "kind": "fence"
@@ -3385,7 +3403,7 @@
    "sprite": "fence_h",
    "at": [
     680,
-    672
+    912
    ],
    "pen": true,
    "kind": "fence"
@@ -3394,7 +3412,7 @@
    "sprite": "fence_h",
    "at": [
     680,
-    752
+    992
    ],
    "pen": true,
    "kind": "fence"
@@ -3403,7 +3421,7 @@
    "sprite": "fence_h",
    "at": [
     696,
-    672
+    912
    ],
    "pen": true,
    "kind": "fence"
@@ -3412,7 +3430,7 @@
    "sprite": "fence_h",
    "at": [
     696,
-    752
+    992
    ],
    "pen": true,
    "kind": "fence"
@@ -3421,7 +3439,7 @@
    "sprite": "fence_h",
    "at": [
     712,
-    672
+    912
    ],
    "pen": true,
    "kind": "fence"
@@ -3430,7 +3448,7 @@
    "sprite": "fence_h",
    "at": [
     712,
-    752
+    992
    ],
    "pen": true,
    "kind": "fence"
@@ -3439,7 +3457,7 @@
    "sprite": "fence_h",
    "at": [
     728,
-    672
+    912
    ],
    "pen": true,
    "kind": "fence"
@@ -3448,7 +3466,7 @@
    "sprite": "fence_h",
    "at": [
     728,
-    752
+    992
    ],
    "pen": true,
    "kind": "fence"
@@ -3457,7 +3475,7 @@
    "sprite": "fence_h",
    "at": [
     744,
-    672
+    912
    ],
    "pen": true,
    "kind": "fence"
@@ -3466,7 +3484,7 @@
    "sprite": "fence_h",
    "at": [
     744,
-    752
+    992
    ],
    "pen": true,
    "kind": "fence"
@@ -3475,7 +3493,7 @@
    "sprite": "fence_v",
    "at": [
     592,
-    688
+    928
    ],
    "pen": true,
    "kind": "fence"
@@ -3484,7 +3502,7 @@
    "sprite": "fence_v",
    "at": [
     752,
-    688
+    928
    ],
    "pen": true,
    "kind": "fence"
@@ -3493,7 +3511,7 @@
    "sprite": "fence_v",
    "at": [
     592,
-    704
+    944
    ],
    "pen": true,
    "kind": "fence"
@@ -3502,7 +3520,7 @@
    "sprite": "fence_v",
    "at": [
     752,
-    704
+    944
    ],
    "pen": true,
    "kind": "fence"
@@ -3511,7 +3529,7 @@
    "sprite": "fence_v",
    "at": [
     592,
-    720
+    960
    ],
    "pen": true,
    "kind": "fence"
@@ -3520,7 +3538,7 @@
    "sprite": "fence_v",
    "at": [
     752,
-    720
+    960
    ],
    "pen": true,
    "kind": "fence"
@@ -3529,7 +3547,7 @@
    "sprite": "fence_v",
    "at": [
     592,
-    736
+    976
    ],
    "pen": true,
    "kind": "fence"
@@ -3538,7 +3556,7 @@
    "sprite": "fence_v",
    "at": [
     752,
-    736
+    976
    ],
    "pen": true,
    "kind": "fence"
@@ -3547,7 +3565,7 @@
    "sprite": "pen_stable",
    "at": [
     640,
-    752
+    992
    ],
    "pen": true
   },
@@ -3555,7 +3573,7 @@
    "sprite": "pen_trough",
    "at": [
     716,
-    700
+    940
    ],
    "pen": true
   },
@@ -3563,9 +3581,173 @@
    "sprite": "pen_bale",
    "at": [
     730,
-    690
+    930
    ],
    "pen": true
+  },
+  {
+   "sprite": "oak1",
+   "at": [
+    640,
+    470
+   ],
+   "kind": "tree"
+  },
+  {
+   "sprite": "birch2",
+   "at": [
+    700,
+    455
+   ],
+   "kind": "tree"
+  },
+  {
+   "sprite": "oak3",
+   "at": [
+    870,
+    480
+   ],
+   "kind": "tree"
+  },
+  {
+   "sprite": "birch0",
+   "at": [
+    850,
+    580
+   ],
+   "kind": "tree"
+  },
+  {
+   "sprite": "oak0",
+   "at": [
+    610,
+    590
+   ],
+   "kind": "tree"
+  },
+  {
+   "sprite": "pine1",
+   "at": [
+    760,
+    600
+   ],
+   "kind": "tree"
+  },
+  {
+   "sprite": "bush0",
+   "at": [
+    668,
+    520
+   ]
+  },
+  {
+   "sprite": "bush0",
+   "at": [
+    810,
+    545
+   ]
+  },
+  {
+   "sprite": "bush0",
+   "at": [
+    730,
+    585
+   ]
+  },
+  {
+   "sprite": "bush0",
+   "at": [
+    900,
+    520
+   ]
+  },
+  {
+   "sprite": "oak2",
+   "at": [
+    60,
+    760
+   ],
+   "kind": "tree"
+  },
+  {
+   "sprite": "birch1",
+   "at": [
+    150,
+    820
+   ],
+   "kind": "tree"
+  },
+  {
+   "sprite": "oak0",
+   "at": [
+    250,
+    780
+   ],
+   "kind": "tree"
+  },
+  {
+   "sprite": "pine2",
+   "at": [
+    90,
+    900
+   ],
+   "kind": "tree"
+  },
+  {
+   "sprite": "birch3",
+   "at": [
+    330,
+    870
+   ],
+   "kind": "tree"
+  },
+  {
+   "sprite": "oak3",
+   "at": [
+    200,
+    960
+   ],
+   "kind": "tree"
+  },
+  {
+   "sprite": "pine1",
+   "at": [
+    390,
+    940
+   ],
+   "kind": "tree"
+  },
+  {
+   "sprite": "oak1",
+   "at": [
+    410,
+    790
+   ],
+   "kind": "tree"
+  },
+  {
+   "sprite": "birch0",
+   "at": [
+    975,
+    780
+   ],
+   "kind": "tree"
+  },
+  {
+   "sprite": "oak2",
+   "at": [
+    978,
+    870
+   ],
+   "kind": "tree"
+  },
+  {
+   "sprite": "pine2",
+   "at": [
+    970,
+    960
+   ],
+   "kind": "tree"
   }
  ],
  "decor": [
@@ -3573,7 +3755,7 @@
    "sprite": "flowers_r0",
    "at": [
     900,
-    714
+    1002
    ]
   },
   {
@@ -3608,7 +3790,7 @@
    "sprite": "flowers_y1",
    "at": [
     713,
-    670
+    958
    ]
   },
   {
@@ -3629,7 +3811,7 @@
    "sprite": "tallgrass2",
    "at": [
     312,
-    707
+    995
    ]
   },
   {
@@ -3685,7 +3867,7 @@
    "sprite": "mushrooms1",
    "at": [
     787,
-    709
+    997
    ]
   },
   {
@@ -3699,7 +3881,7 @@
    "sprite": "tallgrass2",
    "at": [
     388,
-    679
+    967
    ]
   },
   {
@@ -3727,14 +3909,14 @@
    "sprite": "flowers_r0",
    "at": [
     535,
-    720
+    1008
    ]
   },
   {
    "sprite": "tallgrass0",
    "at": [
     159,
-    669
+    957
    ]
   },
   {
@@ -3790,7 +3972,7 @@
    "sprite": "mushrooms1",
    "at": [
     134,
-    679
+    967
    ]
   },
   {
@@ -3846,7 +4028,7 @@
    "sprite": "flowers_r0",
    "at": [
     562,
-    756
+    1044
    ]
   },
   {
@@ -3888,7 +4070,7 @@
    "sprite": "tallgrass0",
    "at": [
     493,
-    703
+    991
    ]
   },
   {
@@ -3937,7 +4119,7 @@
    "sprite": "flowers_r0",
    "at": [
     956,
-    730
+    1018
    ]
   },
   {
@@ -3951,7 +4133,7 @@
    "sprite": "tallgrass0",
    "at": [
     267,
-    698
+    986
    ]
   },
   {
@@ -4021,14 +4203,14 @@
    "sprite": "flowers_w0",
    "at": [
     874,
-    725
+    1013
    ]
   },
   {
    "sprite": "flowers_r0",
    "at": [
     465,
-    720
+    1008
    ]
   },
   {
@@ -4049,7 +4231,7 @@
    "sprite": "tallgrass0",
    "at": [
     106,
-    698
+    986
    ]
   },
   {
@@ -4063,14 +4245,14 @@
    "sprite": "flowers_y1",
    "at": [
     216,
-    712
+    1000
    ]
   },
   {
    "sprite": "flowers_r0",
    "at": [
     585,
-    725
+    1013
    ]
   },
   {
@@ -4112,21 +4294,21 @@
    "sprite": "flowers_w0",
    "at": [
     197,
-    677
+    965
    ]
   },
   {
    "sprite": "flowers_r0",
    "at": [
     305,
-    693
+    981
    ]
   },
   {
    "sprite": "mushrooms1",
    "at": [
     279,
-    666
+    954
    ]
   },
   {
@@ -4175,7 +4357,2037 @@
    "sprite": "flowers_y1",
    "at": [
     802,
-    713
+    1001
+   ]
+  },
+  {
+   "sprite": "tallgrass2",
+   "at": [
+    707,
+    585
+   ]
+  },
+  {
+   "sprite": "tallgrass0",
+   "at": [
+    643,
+    547
+   ]
+  },
+  {
+   "sprite": "flowers_b2",
+   "at": [
+    761,
+    573
+   ]
+  },
+  {
+   "sprite": "mushrooms1",
+   "at": [
+    899,
+    567
+   ]
+  },
+  {
+   "sprite": "flowers_y1",
+   "at": [
+    855,
+    450
+   ]
+  },
+  {
+   "sprite": "flowers_w0",
+   "at": [
+    795,
+    544
+   ]
+  },
+  {
+   "sprite": "flowers_w0",
+   "at": [
+    743,
+    503
+   ]
+  },
+  {
+   "sprite": "flowers_b2",
+   "at": [
+    865,
+    501
+   ]
+  },
+  {
+   "sprite": "flowers_r0",
+   "at": [
+    832,
+    536
+   ]
+  },
+  {
+   "sprite": "tallgrass1",
+   "at": [
+    614,
+    454
+   ]
+  },
+  {
+   "sprite": "flowers_b2",
+   "at": [
+    830,
+    507
+   ]
+  },
+  {
+   "sprite": "flowers_r0",
+   "at": [
+    786,
+    563
+   ]
+  },
+  {
+   "sprite": "flowers_r0",
+   "at": [
+    786,
+    484
+   ]
+  },
+  {
+   "sprite": "tallgrass0",
+   "at": [
+    888,
+    592
+   ]
+  },
+  {
+   "sprite": "flowers_w0",
+   "at": [
+    596,
+    592
+   ]
+  },
+  {
+   "sprite": "flowers_w0",
+   "at": [
+    829,
+    471
+   ]
+  },
+  {
+   "sprite": "tallgrass1",
+   "at": [
+    881,
+    557
+   ]
+  },
+  {
+   "sprite": "tallgrass2",
+   "at": [
+    814,
+    605
+   ]
+  },
+  {
+   "sprite": "tallgrass1",
+   "at": [
+    847,
+    457
+   ]
+  },
+  {
+   "sprite": "flowers_r0",
+   "at": [
+    668,
+    516
+   ]
+  },
+  {
+   "sprite": "tallgrass0",
+   "at": [
+    755,
+    548
+   ]
+  },
+  {
+   "sprite": "mushrooms1",
+   "at": [
+    628,
+    514
+   ]
+  },
+  {
+   "sprite": "flowers_y1",
+   "at": [
+    741,
+    543
+   ]
+  },
+  {
+   "sprite": "tallgrass0",
+   "at": [
+    831,
+    596
+   ]
+  },
+  {
+   "sprite": "flowers_w0",
+   "at": [
+    584,
+    547
+   ]
+  },
+  {
+   "sprite": "tallgrass1",
+   "at": [
+    586,
+    582
+   ]
+  },
+  {
+   "sprite": "flowers_b2",
+   "at": [
+    683,
+    559
+   ]
+  },
+  {
+   "sprite": "flowers_b2",
+   "at": [
+    768,
+    502
+   ]
+  },
+  {
+   "sprite": "flowers_r0",
+   "at": [
+    851,
+    506
+   ]
+  },
+  {
+   "sprite": "flowers_w0",
+   "at": [
+    609,
+    520
+   ]
+  },
+  {
+   "sprite": "flowers_b2",
+   "at": [
+    791,
+    520
+   ]
+  },
+  {
+   "sprite": "tallgrass2",
+   "at": [
+    746,
+    604
+   ]
+  },
+  {
+   "sprite": "flowers_b2",
+   "at": [
+    833,
+    567
+   ]
+  },
+  {
+   "sprite": "tallgrass0",
+   "at": [
+    676,
+    536
+   ]
+  },
+  {
+   "sprite": "mushrooms1",
+   "at": [
+    803,
+    571
+   ]
+  },
+  {
+   "sprite": "tallgrass2",
+   "at": [
+    692,
+    492
+   ]
+  },
+  {
+   "sprite": "tallgrass2",
+   "at": [
+    851,
+    543
+   ]
+  },
+  {
+   "sprite": "flowers_w0",
+   "at": [
+    666,
+    506
+   ]
+  },
+  {
+   "sprite": "flowers_b2",
+   "at": [
+    707,
+    537
+   ]
+  },
+  {
+   "sprite": "flowers_w0",
+   "at": [
+    693,
+    452
+   ]
+  },
+  {
+   "sprite": "flowers_b2",
+   "at": [
+    696,
+    608
+   ]
+  },
+  {
+   "sprite": "flowers_r0",
+   "at": [
+    754,
+    589
+   ]
+  },
+  {
+   "sprite": "flowers_w0",
+   "at": [
+    582,
+    532
+   ]
+  },
+  {
+   "sprite": "mushrooms1",
+   "at": [
+    897,
+    480
+   ]
+  },
+  {
+   "sprite": "flowers_y1",
+   "at": [
+    839,
+    578
+   ]
+  },
+  {
+   "sprite": "tallgrass2",
+   "at": [
+    820,
+    610
+   ]
+  },
+  {
+   "sprite": "tallgrass0",
+   "at": [
+    704,
+    563
+   ]
+  },
+  {
+   "sprite": "flowers_w0",
+   "at": [
+    799,
+    524
+   ]
+  },
+  {
+   "sprite": "flowers_b2",
+   "at": [
+    712,
+    534
+   ]
+  },
+  {
+   "sprite": "tallgrass2",
+   "at": [
+    679,
+    522
+   ]
+  },
+  {
+   "sprite": "mushrooms1",
+   "at": [
+    584,
+    450
+   ]
+  },
+  {
+   "sprite": "flowers_b2",
+   "at": [
+    637,
+    592
+   ]
+  },
+  {
+   "sprite": "mushrooms1",
+   "at": [
+    785,
+    485
+   ]
+  },
+  {
+   "sprite": "flowers_y1",
+   "at": [
+    672,
+    561
+   ]
+  },
+  {
+   "sprite": "tallgrass2",
+   "at": [
+    600,
+    593
+   ]
+  },
+  {
+   "sprite": "mushrooms1",
+   "at": [
+    590,
+    556
+   ]
+  },
+  {
+   "sprite": "tallgrass1",
+   "at": [
+    871,
+    473
+   ]
+  },
+  {
+   "sprite": "tallgrass1",
+   "at": [
+    671,
+    598
+   ]
+  },
+  {
+   "sprite": "tallgrass0",
+   "at": [
+    758,
+    548
+   ]
+  },
+  {
+   "sprite": "flowers_w0",
+   "at": [
+    578,
+    489
+   ]
+  },
+  {
+   "sprite": "flowers_b2",
+   "at": [
+    589,
+    468
+   ]
+  },
+  {
+   "sprite": "tallgrass1",
+   "at": [
+    843,
+    501
+   ]
+  },
+  {
+   "sprite": "tallgrass1",
+   "at": [
+    620,
+    540
+   ]
+  },
+  {
+   "sprite": "flowers_y1",
+   "at": [
+    729,
+    519
+   ]
+  },
+  {
+   "sprite": "tallgrass2",
+   "at": [
+    888,
+    606
+   ]
+  },
+  {
+   "sprite": "flowers_r0",
+   "at": [
+    678,
+    586
+   ]
+  },
+  {
+   "sprite": "tallgrass1",
+   "at": [
+    867,
+    512
+   ]
+  },
+  {
+   "sprite": "flowers_r0",
+   "at": [
+    778,
+    541
+   ]
+  },
+  {
+   "sprite": "tallgrass0",
+   "at": [
+    612,
+    535
+   ]
+  },
+  {
+   "sprite": "flowers_w0",
+   "at": [
+    616,
+    529
+   ]
+  },
+  {
+   "sprite": "mushrooms1",
+   "at": [
+    732,
+    762
+   ]
+  },
+  {
+   "sprite": "tallgrass1",
+   "at": [
+    394,
+    760
+   ]
+  },
+  {
+   "sprite": "flowers_b2",
+   "at": [
+    234,
+    919
+   ]
+  },
+  {
+   "sprite": "tallgrass2",
+   "at": [
+    517,
+    761
+   ]
+  },
+  {
+   "sprite": "flowers_b2",
+   "at": [
+    703,
+    974
+   ]
+  },
+  {
+   "sprite": "tallgrass0",
+   "at": [
+    487,
+    792
+   ]
+  },
+  {
+   "sprite": "tallgrass0",
+   "at": [
+    119,
+    784
+   ]
+  },
+  {
+   "sprite": "flowers_b2",
+   "at": [
+    388,
+    857
+   ]
+  },
+  {
+   "sprite": "mushrooms1",
+   "at": [
+    889,
+    773
+   ]
+  },
+  {
+   "sprite": "tallgrass1",
+   "at": [
+    323,
+    782
+   ]
+  },
+  {
+   "sprite": "flowers_w0",
+   "at": [
+    533,
+    1027
+   ]
+  },
+  {
+   "sprite": "tallgrass0",
+   "at": [
+    186,
+    926
+   ]
+  },
+  {
+   "sprite": "tallgrass2",
+   "at": [
+    418,
+    980
+   ]
+  },
+  {
+   "sprite": "flowers_y1",
+   "at": [
+    491,
+    905
+   ]
+  },
+  {
+   "sprite": "flowers_b2",
+   "at": [
+    871,
+    786
+   ]
+  },
+  {
+   "sprite": "tallgrass1",
+   "at": [
+    570,
+    1027
+   ]
+  },
+  {
+   "sprite": "tallgrass1",
+   "at": [
+    553,
+    1014
+   ]
+  },
+  {
+   "sprite": "tallgrass2",
+   "at": [
+    699,
+    696
+   ]
+  },
+  {
+   "sprite": "flowers_r0",
+   "at": [
+    587,
+    962
+   ]
+  },
+  {
+   "sprite": "mushrooms1",
+   "at": [
+    378,
+    1044
+   ]
+  },
+  {
+   "sprite": "flowers_b2",
+   "at": [
+    349,
+    925
+   ]
+  },
+  {
+   "sprite": "tallgrass0",
+   "at": [
+    667,
+    827
+   ]
+  },
+  {
+   "sprite": "flowers_w0",
+   "at": [
+    159,
+    914
+   ]
+  },
+  {
+   "sprite": "flowers_y1",
+   "at": [
+    840,
+    948
+   ]
+  },
+  {
+   "sprite": "flowers_w0",
+   "at": [
+    277,
+    923
+   ]
+  },
+  {
+   "sprite": "flowers_b2",
+   "at": [
+    459,
+    856
+   ]
+  },
+  {
+   "sprite": "mushrooms1",
+   "at": [
+    438,
+    991
+   ]
+  },
+  {
+   "sprite": "mushrooms1",
+   "at": [
+    418,
+    980
+   ]
+  },
+  {
+   "sprite": "tallgrass0",
+   "at": [
+    171,
+    734
+   ]
+  },
+  {
+   "sprite": "mushrooms1",
+   "at": [
+    676,
+    686
+   ]
+  },
+  {
+   "sprite": "tallgrass1",
+   "at": [
+    442,
+    887
+   ]
+  },
+  {
+   "sprite": "mushrooms1",
+   "at": [
+    367,
+    878
+   ]
+  },
+  {
+   "sprite": "tallgrass1",
+   "at": [
+    524,
+    866
+   ]
+  },
+  {
+   "sprite": "tallgrass1",
+   "at": [
+    854,
+    763
+   ]
+  },
+  {
+   "sprite": "flowers_w0",
+   "at": [
+    827,
+    775
+   ]
+  },
+  {
+   "sprite": "mushrooms1",
+   "at": [
+    132,
+    807
+   ]
+  },
+  {
+   "sprite": "flowers_b2",
+   "at": [
+    909,
+    1004
+   ]
+  },
+  {
+   "sprite": "tallgrass0",
+   "at": [
+    772,
+    826
+   ]
+  },
+  {
+   "sprite": "flowers_w0",
+   "at": [
+    899,
+    829
+   ]
+  },
+  {
+   "sprite": "flowers_y1",
+   "at": [
+    786,
+    682
+   ]
+  },
+  {
+   "sprite": "mushrooms1",
+   "at": [
+    63,
+    676
+   ]
+  },
+  {
+   "sprite": "flowers_w0",
+   "at": [
+    220,
+    753
+   ]
+  },
+  {
+   "sprite": "flowers_y1",
+   "at": [
+    753,
+    821
+   ]
+  },
+  {
+   "sprite": "flowers_y1",
+   "at": [
+    208,
+    829
+   ]
+  },
+  {
+   "sprite": "flowers_b2",
+   "at": [
+    641,
+    722
+   ]
+  },
+  {
+   "sprite": "tallgrass0",
+   "at": [
+    721,
+    925
+   ]
+  },
+  {
+   "sprite": "flowers_y1",
+   "at": [
+    479,
+    720
+   ]
+  },
+  {
+   "sprite": "flowers_b2",
+   "at": [
+    687,
+    734
+   ]
+  },
+  {
+   "sprite": "tallgrass1",
+   "at": [
+    537,
+    919
+   ]
+  },
+  {
+   "sprite": "mushrooms1",
+   "at": [
+    498,
+    852
+   ]
+  },
+  {
+   "sprite": "tallgrass1",
+   "at": [
+    893,
+    882
+   ]
+  },
+  {
+   "sprite": "flowers_b2",
+   "at": [
+    752,
+    812
+   ]
+  },
+  {
+   "sprite": "flowers_b2",
+   "at": [
+    178,
+    921
+   ]
+  },
+  {
+   "sprite": "tallgrass0",
+   "at": [
+    726,
+    722
+   ]
+  },
+  {
+   "sprite": "tallgrass1",
+   "at": [
+    581,
+    877
+   ]
+  },
+  {
+   "sprite": "tallgrass0",
+   "at": [
+    791,
+    706
+   ]
+  },
+  {
+   "sprite": "flowers_w0",
+   "at": [
+    376,
+    701
+   ]
+  },
+  {
+   "sprite": "flowers_y1",
+   "at": [
+    130,
+    886
+   ]
+  },
+  {
+   "sprite": "flowers_r0",
+   "at": [
+    845,
+    698
+   ]
+  },
+  {
+   "sprite": "flowers_b2",
+   "at": [
+    275,
+    685
+   ]
+  },
+  {
+   "sprite": "flowers_r0",
+   "at": [
+    723,
+    1020
+   ]
+  },
+  {
+   "sprite": "flowers_b2",
+   "at": [
+    627,
+    786
+   ]
+  },
+  {
+   "sprite": "tallgrass2",
+   "at": [
+    664,
+    775
+   ]
+  },
+  {
+   "sprite": "tallgrass2",
+   "at": [
+    794,
+    842
+   ]
+  },
+  {
+   "sprite": "tallgrass1",
+   "at": [
+    685,
+    948
+   ]
+  },
+  {
+   "sprite": "tallgrass0",
+   "at": [
+    839,
+    793
+   ]
+  },
+  {
+   "sprite": "tallgrass1",
+   "at": [
+    109,
+    1005
+   ]
+  },
+  {
+   "sprite": "tallgrass0",
+   "at": [
+    80,
+    1021
+   ]
+  },
+  {
+   "sprite": "tallgrass0",
+   "at": [
+    165,
+    822
+   ]
+  },
+  {
+   "sprite": "flowers_r0",
+   "at": [
+    517,
+    977
+   ]
+  },
+  {
+   "sprite": "flowers_w0",
+   "at": [
+    705,
+    812
+   ]
+  },
+  {
+   "sprite": "flowers_b2",
+   "at": [
+    222,
+    787
+   ]
+  },
+  {
+   "sprite": "flowers_r0",
+   "at": [
+    514,
+    893
+   ]
+  },
+  {
+   "sprite": "tallgrass0",
+   "at": [
+    865,
+    877
+   ]
+  },
+  {
+   "sprite": "tallgrass0",
+   "at": [
+    367,
+    974
+   ]
+  },
+  {
+   "sprite": "tallgrass1",
+   "at": [
+    803,
+    918
+   ]
+  },
+  {
+   "sprite": "tallgrass0",
+   "at": [
+    219,
+    989
+   ]
+  },
+  {
+   "sprite": "tallgrass0",
+   "at": [
+    85,
+    788
+   ]
+  },
+  {
+   "sprite": "tallgrass0",
+   "at": [
+    414,
+    806
+   ]
+  },
+  {
+   "sprite": "flowers_w0",
+   "at": [
+    878,
+    946
+   ]
+  },
+  {
+   "sprite": "tallgrass2",
+   "at": [
+    782,
+    812
+   ]
+  },
+  {
+   "sprite": "mushrooms1",
+   "at": [
+    371,
+    884
+   ]
+  },
+  {
+   "sprite": "flowers_r0",
+   "at": [
+    142,
+    970
+   ]
+  },
+  {
+   "sprite": "tallgrass2",
+   "at": [
+    196,
+    855
+   ]
+  },
+  {
+   "sprite": "flowers_w0",
+   "at": [
+    630,
+    987
+   ]
+  },
+  {
+   "sprite": "mushrooms1",
+   "at": [
+    407,
+    841
+   ]
+  },
+  {
+   "sprite": "mushrooms1",
+   "at": [
+    403,
+    851
+   ]
+  },
+  {
+   "sprite": "tallgrass0",
+   "at": [
+    534,
+    976
+   ]
+  },
+  {
+   "sprite": "tallgrass2",
+   "at": [
+    92,
+    758
+   ]
+  },
+  {
+   "sprite": "tallgrass1",
+   "at": [
+    930,
+    774
+   ]
+  },
+  {
+   "sprite": "tallgrass0",
+   "at": [
+    655,
+    857
+   ]
+  },
+  {
+   "sprite": "tallgrass0",
+   "at": [
+    898,
+    742
+   ]
+  },
+  {
+   "sprite": "mushrooms1",
+   "at": [
+    364,
+    840
+   ]
+  },
+  {
+   "sprite": "tallgrass1",
+   "at": [
+    63,
+    934
+   ]
+  },
+  {
+   "sprite": "tallgrass0",
+   "at": [
+    683,
+    945
+   ]
+  },
+  {
+   "sprite": "flowers_r0",
+   "at": [
+    874,
+    1013
+   ]
+  },
+  {
+   "sprite": "flowers_r0",
+   "at": [
+    906,
+    798
+   ]
+  },
+  {
+   "sprite": "flowers_w0",
+   "at": [
+    849,
+    918
+   ]
+  },
+  {
+   "sprite": "flowers_r0",
+   "at": [
+    709,
+    829
+   ]
+  },
+  {
+   "sprite": "flowers_w0",
+   "at": [
+    832,
+    894
+   ]
+  },
+  {
+   "sprite": "flowers_y1",
+   "at": [
+    309,
+    704
+   ]
+  },
+  {
+   "sprite": "flowers_y1",
+   "at": [
+    212,
+    770
+   ]
+  },
+  {
+   "sprite": "mushrooms1",
+   "at": [
+    673,
+    732
+   ]
+  },
+  {
+   "sprite": "flowers_y1",
+   "at": [
+    623,
+    763
+   ]
+  },
+  {
+   "sprite": "tallgrass2",
+   "at": [
+    781,
+    828
+   ]
+  },
+  {
+   "sprite": "tallgrass2",
+   "at": [
+    155,
+    917
+   ]
+  },
+  {
+   "sprite": "tallgrass1",
+   "at": [
+    471,
+    908
+   ]
+  },
+  {
+   "sprite": "tallgrass1",
+   "at": [
+    388,
+    809
+   ]
+  },
+  {
+   "sprite": "flowers_y1",
+   "at": [
+    264,
+    972
+   ]
+  },
+  {
+   "sprite": "tallgrass2",
+   "at": [
+    533,
+    1007
+   ]
+  },
+  {
+   "sprite": "tallgrass0",
+   "at": [
+    383,
+    874
+   ]
+  },
+  {
+   "sprite": "mushrooms1",
+   "at": [
+    159,
+    682
+   ]
+  },
+  {
+   "sprite": "flowers_r0",
+   "at": [
+    931,
+    1012
+   ]
+  },
+  {
+   "sprite": "mushrooms1",
+   "at": [
+    419,
+    1014
+   ]
+  },
+  {
+   "sprite": "mushrooms1",
+   "at": [
+    944,
+    916
+   ]
+  },
+  {
+   "sprite": "flowers_w0",
+   "at": [
+    726,
+    936
+   ]
+  },
+  {
+   "sprite": "tallgrass1",
+   "at": [
+    611,
+    830
+   ]
+  },
+  {
+   "sprite": "flowers_w0",
+   "at": [
+    285,
+    886
+   ]
+  },
+  {
+   "sprite": "tallgrass1",
+   "at": [
+    870,
+    696
+   ]
+  },
+  {
+   "sprite": "flowers_w0",
+   "at": [
+    71,
+    901
+   ]
+  },
+  {
+   "sprite": "flowers_r0",
+   "at": [
+    563,
+    827
+   ]
+  },
+  {
+   "sprite": "flowers_y1",
+   "at": [
+    182,
+    777
+   ]
+  },
+  {
+   "sprite": "flowers_r0",
+   "at": [
+    817,
+    952
+   ]
+  },
+  {
+   "sprite": "tallgrass1",
+   "at": [
+    544,
+    921
+   ]
+  },
+  {
+   "sprite": "mushrooms1",
+   "at": [
+    635,
+    717
+   ]
+  },
+  {
+   "sprite": "flowers_y1",
+   "at": [
+    169,
+    786
+   ]
+  },
+  {
+   "sprite": "tallgrass1",
+   "at": [
+    901,
+    940
+   ]
+  },
+  {
+   "sprite": "mushrooms1",
+   "at": [
+    561,
+    857
+   ]
+  },
+  {
+   "sprite": "flowers_y1",
+   "at": [
+    148,
+    776
+   ]
+  },
+  {
+   "sprite": "flowers_r0",
+   "at": [
+    830,
+    792
+   ]
+  },
+  {
+   "sprite": "mushrooms1",
+   "at": [
+    55,
+    943
+   ]
+  },
+  {
+   "sprite": "tallgrass2",
+   "at": [
+    131,
+    920
+   ]
+  },
+  {
+   "sprite": "flowers_w0",
+   "at": [
+    877,
+    960
+   ]
+  },
+  {
+   "sprite": "flowers_b2",
+   "at": [
+    466,
+    824
+   ]
+  },
+  {
+   "sprite": "flowers_b2",
+   "at": [
+    525,
+    866
+   ]
+  },
+  {
+   "sprite": "tallgrass0",
+   "at": [
+    881,
+    874
+   ]
+  },
+  {
+   "sprite": "flowers_r0",
+   "at": [
+    99,
+    949
+   ]
+  },
+  {
+   "sprite": "tallgrass2",
+   "at": [
+    595,
+    951
+   ]
+  },
+  {
+   "sprite": "tallgrass1",
+   "at": [
+    577,
+    674
+   ]
+  },
+  {
+   "sprite": "tallgrass0",
+   "at": [
+    444,
+    742
+   ]
+  },
+  {
+   "sprite": "flowers_b2",
+   "at": [
+    363,
+    707
+   ]
+  },
+  {
+   "sprite": "mushrooms1",
+   "at": [
+    339,
+    782
+   ]
+  },
+  {
+   "sprite": "mushrooms1",
+   "at": [
+    437,
+    813
+   ]
+  },
+  {
+   "sprite": "tallgrass1",
+   "at": [
+    556,
+    711
+   ]
+  },
+  {
+   "sprite": "flowers_b2",
+   "at": [
+    910,
+    816
+   ]
+  },
+  {
+   "sprite": "tallgrass0",
+   "at": [
+    729,
+    816
+   ]
+  },
+  {
+   "sprite": "tallgrass0",
+   "at": [
+    104,
+    1004
+   ]
+  },
+  {
+   "sprite": "flowers_r0",
+   "at": [
+    864,
+    691
+   ]
+  },
+  {
+   "sprite": "flowers_r0",
+   "at": [
+    847,
+    742
+   ]
+  },
+  {
+   "sprite": "flowers_r0",
+   "at": [
+    637,
+    746
+   ]
+  },
+  {
+   "sprite": "flowers_w0",
+   "at": [
+    825,
+    927
+   ]
+  },
+  {
+   "sprite": "flowers_w0",
+   "at": [
+    201,
+    950
+   ]
+  },
+  {
+   "sprite": "tallgrass0",
+   "at": [
+    248,
+    876
+   ]
+  },
+  {
+   "sprite": "flowers_b2",
+   "at": [
+    696,
+    744
+   ]
+  },
+  {
+   "sprite": "mushrooms1",
+   "at": [
+    489,
+    961
+   ]
+  },
+  {
+   "sprite": "tallgrass2",
+   "at": [
+    737,
+    837
+   ]
+  },
+  {
+   "sprite": "flowers_w0",
+   "at": [
+    863,
+    798
+   ]
+  },
+  {
+   "sprite": "flowers_b2",
+   "at": [
+    312,
+    891
+   ]
+  },
+  {
+   "sprite": "tallgrass1",
+   "at": [
+    231,
+    756
+   ]
+  },
+  {
+   "sprite": "flowers_b2",
+   "at": [
+    657,
+    851
+   ]
+  },
+  {
+   "sprite": "tallgrass0",
+   "at": [
+    319,
+    718
+   ]
+  },
+  {
+   "sprite": "tallgrass2",
+   "at": [
+    400,
+    882
+   ]
+  },
+  {
+   "sprite": "tallgrass0",
+   "at": [
+    353,
+    690
+   ]
+  },
+  {
+   "sprite": "mushrooms1",
+   "at": [
+    571,
+    941
+   ]
+  },
+  {
+   "sprite": "flowers_b2",
+   "at": [
+    325,
+    989
+   ]
+  },
+  {
+   "sprite": "tallgrass0",
+   "at": [
+    162,
+    699
+   ]
+  },
+  {
+   "sprite": "tallgrass0",
+   "at": [
+    264,
+    949
+   ]
+  },
+  {
+   "sprite": "flowers_y1",
+   "at": [
+    925,
+    732
+   ]
+  },
+  {
+   "sprite": "flowers_r0",
+   "at": [
+    87,
+    982
+   ]
+  },
+  {
+   "sprite": "flowers_w0",
+   "at": [
+    780,
+    890
+   ]
+  },
+  {
+   "sprite": "tallgrass0",
+   "at": [
+    294,
+    693
+   ]
+  },
+  {
+   "sprite": "tallgrass1",
+   "at": [
+    244,
+    861
+   ]
+  },
+  {
+   "sprite": "tallgrass0",
+   "at": [
+    365,
+    696
+   ]
+  },
+  {
+   "sprite": "tallgrass0",
+   "at": [
+    696,
+    1023
+   ]
+  },
+  {
+   "sprite": "tallgrass2",
+   "at": [
+    943,
+    774
+   ]
+  },
+  {
+   "sprite": "flowers_y1",
+   "at": [
+    655,
+    704
+   ]
+  },
+  {
+   "sprite": "flowers_r0",
+   "at": [
+    704,
+    915
+   ]
+  },
+  {
+   "sprite": "tallgrass2",
+   "at": [
+    937,
+    753
+   ]
+  },
+  {
+   "sprite": "flowers_y1",
+   "at": [
+    709,
+    909
+   ]
+  },
+  {
+   "sprite": "tallgrass1",
+   "at": [
+    743,
+    842
+   ]
+  },
+  {
+   "sprite": "flowers_y1",
+   "at": [
+    885,
+    1017
+   ]
+  },
+  {
+   "sprite": "flowers_w0",
+   "at": [
+    624,
+    1019
+   ]
+  },
+  {
+   "sprite": "flowers_w0",
+   "at": [
+    562,
+    911
+   ]
+  },
+  {
+   "sprite": "tallgrass2",
+   "at": [
+    178,
+    728
+   ]
+  },
+  {
+   "sprite": "flowers_y1",
+   "at": [
+    685,
+    880
+   ]
+  },
+  {
+   "sprite": "flowers_y1",
+   "at": [
+    200,
+    801
+   ]
+  },
+  {
+   "sprite": "flowers_r0",
+   "at": [
+    355,
+    910
+   ]
+  },
+  {
+   "sprite": "tallgrass2",
+   "at": [
+    549,
+    716
+   ]
+  },
+  {
+   "sprite": "tallgrass1",
+   "at": [
+    690,
+    870
+   ]
+  },
+  {
+   "sprite": "flowers_y1",
+   "at": [
+    192,
+    962
+   ]
+  },
+  {
+   "sprite": "flowers_w0",
+   "at": [
+    685,
+    965
+   ]
+  },
+  {
+   "sprite": "flowers_w0",
+   "at": [
+    106,
+    947
+   ]
+  },
+  {
+   "sprite": "flowers_w0",
+   "at": [
+    760,
+    836
+   ]
+  },
+  {
+   "sprite": "flowers_w0",
+   "at": [
+    64,
+    789
+   ]
+  },
+  {
+   "sprite": "tallgrass2",
+   "at": [
+    767,
+    918
+   ]
+  },
+  {
+   "sprite": "flowers_w0",
+   "at": [
+    183,
+    715
+   ]
+  },
+  {
+   "sprite": "tallgrass2",
+   "at": [
+    643,
+    1025
+   ]
+  },
+  {
+   "sprite": "flowers_y1",
+   "at": [
+    172,
+    923
+   ]
+  },
+  {
+   "sprite": "flowers_w0",
+   "at": [
+    935,
+    810
+   ]
+  },
+  {
+   "sprite": "flowers_y1",
+   "at": [
+    557,
+    992
+   ]
+  },
+  {
+   "sprite": "mushrooms1",
+   "at": [
+    276,
+    710
+   ]
+  },
+  {
+   "sprite": "tallgrass1",
+   "at": [
+    186,
+    950
+   ]
+  },
+  {
+   "sprite": "mushrooms1",
+   "at": [
+    957,
+    949
+   ]
+  },
+  {
+   "sprite": "flowers_b2",
+   "at": [
+    456,
+    977
+   ]
+  },
+  {
+   "sprite": "flowers_b2",
+   "at": [
+    481,
+    936
+   ]
+  },
+  {
+   "sprite": "flowers_w0",
+   "at": [
+    224,
+    992
+   ]
+  },
+  {
+   "sprite": "tallgrass1",
+   "at": [
+    806,
+    955
+   ]
+  },
+  {
+   "sprite": "flowers_w0",
+   "at": [
+    708,
+    701
+   ]
+  },
+  {
+   "sprite": "flowers_b2",
+   "at": [
+    28,
+    732
+   ]
+  },
+  {
+   "sprite": "flowers_w0",
+   "at": [
+    432,
+    823
+   ]
+  },
+  {
+   "sprite": "flowers_y1",
+   "at": [
+    111,
+    894
+   ]
+  },
+  {
+   "sprite": "flowers_r0",
+   "at": [
+    542,
+    759
+   ]
+  },
+  {
+   "sprite": "mushrooms1",
+   "at": [
+    90,
+    753
+   ]
+  },
+  {
+   "sprite": "tallgrass1",
+   "at": [
+    46,
+    841
+   ]
+  },
+  {
+   "sprite": "flowers_b2",
+   "at": [
+    174,
+    725
+   ]
+  },
+  {
+   "sprite": "flowers_r0",
+   "at": [
+    30,
+    806
+   ]
+  },
+  {
+   "sprite": "tallgrass0",
+   "at": [
+    289,
+    825
+   ]
+  },
+  {
+   "sprite": "tallgrass0",
+   "at": [
+    141,
+    1006
+   ]
+  },
+  {
+   "sprite": "flowers_w0",
+   "at": [
+    469,
+    974
+   ]
+  },
+  {
+   "sprite": "flowers_r0",
+   "at": [
+    919,
+    1028
    ]
   }
  ]

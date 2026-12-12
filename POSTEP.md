@@ -4,10 +4,12 @@ Ostatnia aktualizacja: 10.12.2026 (kreator postaci 2: płeć, budowa, postawy z 
 
 ## Zrobione
 
+- Farma za południowym murem (12.12.2026, decyzja Anthony'ego): mapa Hollowmere 62×66, farma +240 px,
+  pas lasu/traktu +288 px (tools/move_farm_south.py, uruchomiony raz). Testy gry w WebKit (Safari).
+
 - Poprawki (12.12.2026): wskaźnik ulta widać tylko w walce lub z ładunkiem, po 8 s spokoju Furia opada
   o 5/s (gfx/ult.js: calm, decay, show). Kamera „za róg” (renderer3d.js updateDyn): obrót do 24° tylko przy bocznej
   ścianie budynku, zależny od miejsca (skręt w stronę marszu odrzucony: zawroty głowy), F2 wyłącza.
-  Farma w murach: czeka na wybór (za mury / powiększyć mury).
   Cisza między motywami muzyki krótsza (dzień 14–26 s, noc 24–40 s), a gdy zaczyna padać, najwyżej 4 s.
   Płoty (fence_h/v) to słupki i żerdzie 3D zamiast billboardów. Mapa Okolica: grządki, strach na wróble,
   kurnik/chlew/obora. Do sprawdzenia: południowy mur Hollowmere (y≈636) przecina zagrody farmy.

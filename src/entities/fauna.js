@@ -34,16 +34,16 @@ const F = 'npc.farmer.name';      // właściciel większości zwierząt gospoda
 const PLAN = [
   // [gatunek, pasy wyglądu, [x, y, promień, liczba], box|null, imiona]; imię: [PL, EN, klucz właściciela|null]
   // zagrody (box = twardy zakres ruchu): kurnik, chlewik, pastwisko, wybieg przy stajni (wszystko gospodarstwo Pella)
-  ['hen', ['hen_brown', 'hen_white', 'hen_speckled', 'hen_black'], [632, 628, 30, 3], [598, 600, 666, 650], [['Mama Kwoka', 'Old Biddy', F], ['Ruda', 'Rusty', F], ['Pestka', 'Pip', F]]],
-  ['rooster', ['rooster'], [632, 628, 30, 1], [598, 600, 666, 650], [['Sir Grzebień', 'Sir Combwell', F]]],
-  ['duck', ['duck_mallard', 'duck_hen', 'duck_pekin', 'duck_brown'], [632, 628, 30, 2], [598, 624, 666, 650], [['Pluskwa', 'Puddle', F], ['Bulgot', 'Mudwing', F]]],
-  ['pig', ['pig_pink', 'pig_spotted', 'pig_brown', 'pig_dark'], [720, 640, 24, 2], [694, 630, 746, 650], [['Kartofel', 'Tater', F], ['Baron Boczek', 'Baron Bacon', F]]],
-  ['cow', ['cow_holstein', 'cow_brown', 'cow_brownwhite', 'cow_red'], [856, 660, 70, 2], [776, 600, 938, 714], [['Mleczna Dama', 'Lady Milk', F], ['Burka', 'Brownie', F]]],
-  ['sheep', ['sheep_white', 'sheep_cream', 'sheep_grey', 'sheep_black'], [856, 660, 70, 4], [776, 600, 938, 714], [['Chmurka', 'Cloud', F], ['Wełna', 'Fleece', F], ['Kędziorek', 'Curly', F], ['Smolik', 'Sooty', F]]],
-  ['goat', ['goat_white', 'goat_brown', 'goat_pied', 'goat_black'], [856, 660, 70, 1], [776, 600, 938, 714], [['Rogal', 'Hornet', F]]],
-  ['horse', ['horse_chestnut'], [690, 700, 40, 1], [606, 678, 746, 746], [['Żar', 'Ember', F]]],
-  ['horse', ['horse_bay'], [690, 700, 40, 1], [606, 678, 746, 746], [['Burza', 'Storm', 'npc.guard.name']]],      // wierzchowiec Sery z wybiegu
-  ['donkey', ['donkey_grey'], [690, 700, 40, 1], [606, 678, 746, 746], [['Marudek', 'Grumble', F]]],
+  ['hen', ['hen_brown', 'hen_white', 'hen_speckled', 'hen_black'], [632, 868, 30, 3], [598, 840, 666, 890], [['Mama Kwoka', 'Old Biddy', F], ['Ruda', 'Rusty', F], ['Pestka', 'Pip', F]]],
+  ['rooster', ['rooster'], [632, 868, 30, 1], [598, 840, 666, 890], [['Sir Grzebień', 'Sir Combwell', F]]],
+  ['duck', ['duck_mallard', 'duck_hen', 'duck_pekin', 'duck_brown'], [632, 868, 30, 2], [598, 864, 666, 890], [['Pluskwa', 'Puddle', F], ['Bulgot', 'Mudwing', F]]],
+  ['pig', ['pig_pink', 'pig_spotted', 'pig_brown', 'pig_dark'], [720, 880, 24, 2], [694, 870, 746, 890], [['Kartofel', 'Tater', F], ['Baron Boczek', 'Baron Bacon', F]]],
+  ['cow', ['cow_holstein', 'cow_brown', 'cow_brownwhite', 'cow_red'], [856, 900, 70, 2], [776, 840, 938, 954], [['Mleczna Dama', 'Lady Milk', F], ['Burka', 'Brownie', F]]],
+  ['sheep', ['sheep_white', 'sheep_cream', 'sheep_grey', 'sheep_black'], [856, 900, 70, 4], [776, 840, 938, 954], [['Chmurka', 'Cloud', F], ['Wełna', 'Fleece', F], ['Kędziorek', 'Curly', F], ['Smolik', 'Sooty', F]]],
+  ['goat', ['goat_white', 'goat_brown', 'goat_pied', 'goat_black'], [856, 900, 70, 1], [776, 840, 938, 954], [['Rogal', 'Hornet', F]]],
+  ['horse', ['horse_chestnut'], [690, 940, 40, 1], [606, 918, 746, 986], [['Żar', 'Ember', F]]],
+  ['horse', ['horse_bay'], [690, 940, 40, 1], [606, 918, 746, 986], [['Burza', 'Storm', 'npc.guard.name']]],      // wierzchowiec Sery z wybiegu
+  ['donkey', ['donkey_grey'], [690, 940, 40, 1], [606, 918, 746, 986], [['Marudek', 'Grumble', F]]],
   // po wiosce swobodnie chodzą tylko psy, koty i ptaki, każdy blisko swojego domu
   ['dog', ['dog_blacktan'], [650, 330, 50, 1], null, [['Skra', 'Spark', 'npc.smith.name']]],                    // pies Brogana przy kuźni
   ['hound', ['hound_hound1'], [830, 332, 40, 1], null, [['Cień', 'Shade', 'npc.guard.name']]],                   // ogar straży
