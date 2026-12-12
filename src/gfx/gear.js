@@ -2,7 +2,7 @@
 // Generuje tools/art/export_gear.py. Klatki bohatera (canvasy w assets.hero) są przerysowywane w miejscu, więc reszta gry nic nie wie.
 // Wygląd z przedmiotu (data/items.json -> look): { mods: ['A_helm'], mats: { metal: 'blacksteel' }, body: { shirt: 'gamb' } }.
 
-const SHEETS = ['hero', 'attack', 'extra', 'sit', 'stance', 'great'];   // great: walka dużych mieczy (hero_great.py)   // stance: postawy z bronią (hero_stance.py)
+const SHEETS = ['hero', 'attack', 'extra', 'sit', 'stance', 'great', 'roll'];   // great: walka dużych mieczy (hero_great.py)   // stance: postawy z bronią (hero_stance.py)
 
 function loadImage(src) {
   return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error(src)); i.src = src; });

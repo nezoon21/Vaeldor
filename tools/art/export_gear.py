@@ -47,6 +47,8 @@ SIT.render = _cap_render
 import hero_stance as HST
 import hero_great as HG
 HG.render = _cap_render
+import hero_roll as HRL
+HRL.render = _cap_render
 ONLY = os.environ.get('ONLY')          # ONLY=great: tylko klatki dużych mieczy (reszta arkuszy bez zmian)
 HEX.render = _cap_render
 HST.render = _cap_render
@@ -66,10 +68,10 @@ GR.LOOKS['U'] = {k: GR.LOOKS['B'][k] for k in ('metal', 'trim', 'cloth', 'cloth2
 def gen_all():
     """Wszystkie klatki w stalej kolejnosci: lista (arkusz, klucz, i, obraz)."""
     out = []
-    if ONLY == 'great':
-        return [('great', k, 0, v[0]) for k, v in HG.frames().items()]
+    if ONLY in ('great', 'roll'):                # tylko jeden arkusz (dużych mieczy albo uników)
+        return [(ONLY, k, 0, v[0]) for k, v in (HG if ONLY == 'great' else HRL).frames().items()]
     for name, d in (('hero', HR.frames()), ('attack', {k: [im for im, _ in v] for k, v in HA.frames().items()}), ('extra', HEX.frames()), ('sit', SIT.frames_for(None)),
-                    ('stance', {k: [im for im, _ in v] for k, v in HST.frames().items()}), ('great', HG.frames())):
+                    ('stance', {k: [im for im, _ in v] for k, v in HST.frames().items()}), ('great', HG.frames()), ('roll', HRL.frames())):
         for k in d:
             for i, im in enumerate(d[k]):
                 out.append((name, k, i, im))

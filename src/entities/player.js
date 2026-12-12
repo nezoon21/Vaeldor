@@ -3,6 +3,7 @@
 import { rect } from '../engine/objects.js';
 import { compose, tumble, WEAPONS, MARGIN, HIT_P } from '../gfx/combat_fx.js';
 import { STANCE } from '../world/character.js';
+import { composeRoll, RM } from '../gfx/roll.js';
 import { composeGreat, greatStep, greatState, bladeAt, GM } from '../gfx/great.js';
 
 export const SIT_DRINK_FRAME = 0.32;   // czas jednej klatki picia (8 klatek, sitting.py)
@@ -437,7 +438,13 @@ export class Player {
     } else if (AT && (this.guardT >= 0 || stGuard) && !this.atk && !this.dead) {
       const g = AT[this.facing].guard[0]; frame = g.img; hand = g.hand;
     }
-    if (this.roll && !this.dead) {                            // przewrót: pełny obrót, kierunek zgodny z ruchem
+    if (this.roll && !this.dead && this.hero.roll) {          // unik: własne klatki (src/gfx/roll.js)
+      const img = composeRoll(this.hero.roll[this.facing], Math.min(1, this.roll.t / this.roll.dur), { foot: this.hero.foot, dir: this.facing,
+        big: WEAPONS[this.guardKind] && WEAPONS[this.guardKind].big, elem: this.weaponElem, time: performance.now() / 1000 });
+      out.push({ footY: Math.round(this.y), footX: Math.round(this.x), id: 0, x: p.x - RM, y: p.y - RM, img, alpha: 1 });
+      return out;
+    }
+    if (this.roll && !this.dead) {                            // zapas bez klatek uniku: pełny obrót
       const r = this.roll, dirSign = r.dx < 0 || (r.dx === 0 && r.dy < 0) ? -1 : 1;
       const img = tumble(frame, this.hero.foot, dirSign * Math.PI * 2 * Math.min(1, r.t / r.dur));
       out.push({ footY: Math.round(this.y), footX: Math.round(this.x), id: 0, x: p.x - MARGIN, y: p.y - MARGIN, img, alpha: 0.92 });

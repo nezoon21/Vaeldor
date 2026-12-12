@@ -951,3 +951,8 @@ Zgłoszenie: gra laguje przy śniegu. Pomiar w przeglądarce wbudowanej (pane be
 - Każdy kamień ma własną grafikę 20x20 (src/ui/stoneart.js), używaną też w plecaku i dymkach. Wygląd A/B usunięty.
 - Po wyborze B (12.12.2026, „B wygląda zajebiście”): scena karty to „Krąg” (krąg run, broń pionowo, gniazda po bokach z żyłami światła; przy podglądzie kamień i żyły półprzezroczyste).
 - Tempo (Anthony: „troche wolne te animacje”): kombo ok. 35% krótsze, mnożniki SPEED_SWING .8 / SPEED_HOLD .6 w tools/art/hero_great.py (klinga 0,31/0,35/0,55 s, kiel 0,40/0,36/0,72 s).
+
+### Unik (turlanie) od nowa (12.12.2026)
+- Było: stojąca klatka obracana o dowolny kąt (deska, rozmyte piksele), duży miecz znikał.
+- Jest: src/gfx/roll.js. A „przewrót” (domyślny): wybicie, kulka rysowana z kolorów stroju (8 faz obrotu), przyklęk. B „ślizg”: ?unik=B (powrót ?unik=A), smugi i kurz. Duży miecz zostaje w ręku.
+- Klatki: tools/art/hero_roll.py; po zmianie: `cd tools/art && python3 hero_roll.py && ONLY=roll python3 export_gear.py && ONLY=roll zsh export_bodies.sh 8`. Czeka na wybór A/B. Porównanie concept/unik_AB.gif.

@@ -318,5 +318,22 @@ export async function loadAssets(base = 'assets/') {
     }
   }
 
+  // Unik (tools/art/hero_roll.py): roll[kierunek] = { dive, rise, slide }
+  const rj = await fetch(`${base}hero_roll.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  if (rj) {
+    const sheetR = toCanvas(await loadImage(base + rj.image));
+    const cut = (x, mirror) => {
+      const [c, ctx] = makeCanvas(rj.w, rj.h);
+      if (mirror) { ctx.translate(rj.w, 0); ctx.scale(-1, 1); }
+      ctx.drawImage(sheetR, x, 0, rj.w, rj.h, 0, 0, rj.w, rj.h);
+      hero._cuts.push({ cv: c, sheet: 'roll', x, y: 0, mirror });
+      return c;
+    };
+    hero.roll = {};
+    for (const [dir, src, mirror] of [['right', 'right'], ['left', 'right', true], ['down', 'down'], ['up', 'up']]) {
+      hero.roll[dir] = Object.fromEntries(Object.entries(rj.frames[src]).map(([n, x]) => [n, cut(x, !!mirror)]));
+    }
+  }
+
   return { tile: m.tile, tiles: { ...m.tiles, image: images[m.tiles.image] }, sprites, hero, npcs };
 }
