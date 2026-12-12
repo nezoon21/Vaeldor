@@ -4,7 +4,10 @@ import glob, json, os, subprocess, tempfile, wave
 import numpy as np
 SR = 44100
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-LEN = {'harp': 4.0, 'recorder': 3.5, 'cello': 5.0}
+LEN = {'harp': 4.0, 'recorder': 3.5, 'cello': 5.0, 'psaltery': 3.0}
+# uderzenia bez wysokości dźwięku: nazwa w grze -> plik w audio_src
+NAMED = {'drum': {'boom': 'HDrumL_Hit_v2_rr1_Sum', 'mute': 'HDrumL_HitMuted_v2_rr1_Sum',
+                  'tap': 'HDrumS_Hit_v2_rr1_Sum', 'tapm': 'HDrumS_HitMuted_v2_rr1_Sum'}}
 
 def read(p):
     w = wave.open(p)
@@ -41,6 +44,17 @@ with tempfile.TemporaryDirectory() as tmp:
             w.writeframes((d * 32000).astype(np.int16).tobytes()); w.close()
             subprocess.run(['afconvert', '-f', 'm4af', '-d', 'aac', '-b', '96000', wav, os.path.join(out, name)], check=True)
             man[inst].append([m, name])
+    for inst, names in NAMED.items():
+        man[inst] = []
+        for key, fn in names.items():
+            subprocess.run(['afconvert', '-f', 'WAVE', '-d', 'LEI16@44100', '-c', '1', os.path.join(ROOT, 'tools', 'audio_src', inst, fn + '.wav'), wav], check=True)
+            d = read(wav)[:int(1.2 * SR)].copy()
+            d[-int(.1 * SR):] *= np.linspace(1, 0, int(.1 * SR))
+            name = f'{inst}_{key}.m4a'
+            w = wave.open(wav, 'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
+            w.writeframes((d * 32000).astype(np.int16).tobytes()); w.close()
+            subprocess.run(['afconvert', '-f', 'm4af', '-d', 'aac', '-b', '96000', wav, os.path.join(out, name)], check=True)
+            man[inst].append([key, name])
 with open(os.path.join(out, 'samples.json'), 'w') as fh:
     json.dump(man, fh)
 print({k: [m for m, _ in v] for k, v in man.items()})

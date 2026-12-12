@@ -3,7 +3,13 @@
 
 const BASE = 'assets/audio/';
 
-export async function loadSamples(c) {
+let bankP = null;
+export function getBank(c) {                       // jeden wspólny bank dla muzyki i efektów
+  if (!bankP) bankP = loadSamples(c);
+  return bankP;
+}
+
+async function loadSamples(c) {
   const man = await (await fetch(BASE + 'samples.json')).json();
   const bank = {};
   await Promise.all(Object.entries(man).map(async ([inst, list]) => {
@@ -16,10 +22,11 @@ export async function loadSamples(c) {
 }
 
 export function playSample(c, bank, ev, t, out, pan) {
-  const s = bank[ev.inst].reduce((a, b) => (Math.abs(b.m - ev.m) < Math.abs(a.m - ev.m) ? b : a));
+  const named = typeof ev.m === 'string';          // bęben: po nazwie, bez transpozycji
+  const s = named ? bank[ev.inst].find((x) => x.m === ev.m) : bank[ev.inst].reduce((a, b) => (Math.abs(b.m - ev.m) < Math.abs(a.m - ev.m) ? b : a));
   const src = c.createBufferSource(), g = c.createGain();
   src.buffer = s.buf;
-  src.playbackRate.value = 2 ** ((ev.m - s.m) / 12);
+  src.playbackRate.value = named ? 1 : 2 ** ((ev.m - s.m) / 12);
   const att = ev.att ?? 0.01, rel = ev.rel ?? 0.4;
   g.gain.setValueAtTime(0, t);
   g.gain.linearRampToValueAtTime(ev.vol, t + att);
@@ -94,12 +101,70 @@ function night() {
   return { events: ev, length: t + 4 };
 }
 
-// kind: 'day' | 'night'; n: który to raz z rzędu
+// ---------- tawerna: trzy skoczne melodie 6/8 (ósemki), własne; grajek robi między nimi przerwy ----------
+const CHT = { D: [50, 57, 62, 66], G: [43, 55, 59, 62], A: [45, 57, 61, 64], C: [48, 55, 60, 64], Em: [40, 52, 55, 59] };
+const TUNES = [
+  { chords: ['D', 'D', 'G', 'D', 'D', 'C', 'G', 'D'], bars: [
+    [74, 0, 78, 81, 0, 78], [74, 0, 78, 81, 83, 81], [79, 0, 78, 79, 0, 83], [81, 0, 78, 74, 0, 0],
+    [74, 0, 78, 81, 0, 83], [79, 0, 76, 72, 74, 76], [79, 78, 76, 74, 0, 71], [74, 0, 0, 74, 0, 0]] },
+  { chords: ['G', 'C', 'G', 'D', 'G', 'C', 'D', 'G'], bars: [
+    [79, 0, 74, 71, 0, 74], [72, 76, 79, 76, 0, 72], [71, 74, 79, 83, 0, 79], [81, 0, 78, 74, 0, 0],
+    [79, 81, 83, 79, 0, 74], [76, 0, 79, 84, 0, 79], [81, 78, 74, 76, 78, 81], [79, 0, 0, 79, 0, 0]] },
+  { chords: ['Em', 'D', 'Em', 'D', 'G', 'D', 'C', 'D'], bars: [
+    [76, 0, 79, 83, 0, 79], [78, 0, 74, 78, 81, 78], [76, 79, 83, 88, 0, 83], [81, 0, 78, 74, 0, 0],
+    [83, 0, 79, 74, 0, 79], [81, 0, 78, 74, 76, 78], [79, 0, 76, 72, 0, 76], [78, 0, 74, 74, 0, 0]] },
+];
+
+function tavern(n) {
+  const ev = [], tune = TUNES[n % TUNES.length], e = 0.19;
+  let t = 0;
+  const drum = (at, m, vol) => ev.push({ at, inst: 'drum', m, dur: 1, rel: .1, vol, pan: -.2 });
+  for (let rep = -1; rep < 2; rep++) {                 // -1: dwa takty wstępu, potem dwa razy całość
+    const bars = rep < 0 ? 2 : tune.bars.length;
+    const lead = (rep + n) % 2 ? 'recorder' : 'psaltery';
+    for (let i = 0; i < bars; i++) {
+      const c = CHT[tune.chords[i]];
+      drum(t, 'boom', .16); drum(t + 3 * e, 'mute', .11); drum(t + 2 * e, 'tapm', .07); drum(t + 5 * e, 'tapm', .08);
+      ev.push({ at: t, inst: 'harp', m: c[0], dur: 2 * e, rel: .4, vol: .16, pan: .25 });
+      [3, 5].forEach((k) => c.slice(1).forEach((m, j) => ev.push({ at: t + k * e + j * .012, inst: 'harp', m, dur: e, rel: .25, vol: .065, pan: .25 })));
+      if (rep >= 0) tune.bars[i].forEach((m, k, a) => {
+        if (!m) return;
+        let len = 1; while (k + len < a.length && !a[k + len]) len++;
+        ev.push({ at: t + k * e + Math.random() * .01, inst: lead, m, dur: len * e * (lead === 'recorder' ? .85 : 1.4), att: lead === 'recorder' ? .025 : .004, rel: lead === 'recorder' ? .1 : .5, vol: lead === 'recorder' ? .13 : .17, pan: -.1 });
+      });
+      t += 6 * e;
+    }
+  }
+  drum(t, 'boom', .18);
+  CHT[tune.chords[tune.chords.length - 1]].forEach((m, j) => ev.push({ at: t + j * .03, inst: 'harp', m: m + 12, dur: 1.5, rel: .8, vol: .13, pan: .2 }));
+  return { events: ev, length: t + 2 };
+}
+
+// ---------- walka: pętla 8 taktów 4/4 (bęben, ostinato wiolonczeli), co druga pętla z melodią ----------
+function combat(n) {
+  const ev = [], e = 60 / 132 / 2, roots = [38, 38, 34, 36, 38, 38, 41, 36];
+  let t = 0;
+  roots.forEach((r, i) => {
+    [0, 3, 6].forEach((k) => ev.push({ at: t + k * e, inst: 'drum', m: 'boom', dur: 1, rel: .1, vol: k ? .17 : .25, pan: -.15 }));
+    [2, 4, 5, 7].forEach((k) => ev.push({ at: t + k * e, inst: 'drum', m: k === 4 ? 'tap' : 'tapm', dur: 1, rel: .1, vol: k === 4 ? .12 : .08, pan: .2 }));
+    [0, 0, 12, 0, 7, 0, 12, 10].forEach((iv, k) => ev.push({ at: t + k * e, inst: 'cello', m: r + 12 + iv, dur: e * .7, att: .02, rel: .08, vol: k % 4 ? .13 : .2, pan: -.3 }));
+    if (i === 0 || i === 4) ev.push({ at: t, inst: 'cello', m: r, dur: 4 * 8 * e, att: .3, rel: .6, vol: .1, pan: .3 });
+    t += 8 * e;
+  });
+  if (n % 2) {
+    const mel = [[74, 3], [77, 1], [76, 4], [74, 3], [72, 1], [70, 2], [72, 2], [74, 6], [69, 2], [77, 3], [76, 1], [72, 4]];
+    let u = 0;
+    for (const [m, l] of mel) { ev.push({ at: u * 2 * e, inst: 'recorder', m, dur: l * 2 * e * .9, att: .03, rel: .2, vol: .12, pan: .1 }); u += l; }
+  }
+  return { events: ev, length: t };
+}
+
+// kind: 'day' | 'night' | 'tavern' | 'combat'; n: który to raz z rzędu
 export function piece(kind, n) {
-  const p = kind === 'night' ? night() : day(['full', 'harp', 'short'][n % 3]);
+  const p = kind === 'night' ? night() : kind === 'tavern' ? tavern(n) : kind === 'combat' ? combat(n) : day(['full', 'harp', 'short'][n % 3]);
   p.events.sort((a, b) => a.at - b.at);
   return p;
 }
 
 // cisza między powrotami motywu (słychać wtedy tylko świat)
-export const gapAfter = (kind) => (kind === 'night' ? 60 + Math.random() * 50 : 45 + Math.random() * 45);
+export const gapAfter = (kind) => (kind === 'combat' ? 0 : kind === 'tavern' ? 7 + Math.random() * 9 : kind === 'night' ? 60 + Math.random() * 50 : 45 + Math.random() * 45);

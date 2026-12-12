@@ -1,6 +1,8 @@
 // Dźwięki interfejsu syntezowane w WebAudio (bez plików): papier, stuknięcie wyboru, pieczęć, dzwonek Systemu.
 // Włączanie/wyłączanie w menu pauzy, zapamiętane w localStorage.
 
+import { getBank } from '../audio/theme.js';
+
 const KEY = 'vaeldor.sound';
 const VKEY = 'vaeldor.vol';
 let ctx = null;
@@ -140,3 +142,59 @@ SOUNDS.tell = () => { tone(300, 0.09, 'square', 0.03, 0, 1.4); tone(380, 0.08, '
 SOUNDS.block = () => { noise(0.07, 2400, 2, 0.1); tone(420, 0.1, 'square', 0.06, 0, 0.7); tone(1100, 0.12, 'triangle', 0.035, 0.01); };
 SOUNDS.shatter = () => { noise(0.22, 2000, 0.7, 0.13); tone(95, 0.3, 'sawtooth', 0.09, 0, 0.4); tone(1850, 0.22, 'triangle', 0.06, 0.02, 0.6); tone(1240, 0.2, 'triangle', 0.05, 0.05, 0.6); };
 SOUNDS.twang = () => { tone(190, 0.18, 'triangle', 0.06, 0, 0.55); noise(0.08, 3200, 1.5, 0.05); };
+
+// ---------- walka 3: warstwowe odgłosy (miecze, unik, żywioły) ----------
+let bank = null;
+// bęben z nagrań daje uderzeniom „ciało”; zanim się wczyta, po prostu go nie ma
+function drum(name, peak, rate = 1, when = 0) {
+  const c = ac(); if (!c) return;
+  if (!bank) { getBank(c).then((b) => { bank = b; }).catch(() => {}); return; }
+  const s = bank.drum.find((x) => x.m === name); if (!s) return;
+  const src = c.createBufferSource(), g = c.createGain();
+  src.buffer = s.buf; src.playbackRate.value = rate; g.gain.value = peak;
+  src.connect(g).connect(buses.sfx); src.start(c.currentTime + when);
+}
+let white = null;
+// świst: szum przez filtr, którego częstotliwość przejeżdża from -> to; gładka obwiednia ze szczytem w `at`
+function sweep(dur, from, to, q, peak, { when = 0, at = 0.45, type = 'bandpass' } = {}) {
+  const c = ac(); if (!c) return;
+  if (!white) { white = c.createBuffer(1, c.sampleRate * 2, c.sampleRate); const d = white.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  const t0 = c.currentTime + when, src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+  src.buffer = white; f.type = type; f.Q.value = q;
+  f.frequency.setValueAtTime(from, t0); f.frequency.exponentialRampToValueAtTime(to, t0 + dur);
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(peak, t0 + dur * at);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  src.connect(f).connect(g).connect(buses.sfx);
+  src.start(t0, Math.random(), dur + 0.02);
+}
+const vary = () => 0.92 + Math.random() * 0.16;          // żadne dwa ciosy nie brzmią identycznie
+const ring = (f, dur, peak, when = 0) => { tone(f, dur, 'sine', peak, when); tone(f * 2.76, dur * 0.6, 'sine', peak * 0.45, when); };   // stal
+
+SOUNDS.swing_sword = () => { const k = vary(); sweep(0.17, 900 * k, 3800 * k, 1.4, 0.4); ring(2350 * k, 0.16, 0.008, 0.05); };
+SOUNDS.swing_great = () => { const k = vary(); sweep(0.34, 260 * k, 1500 * k, 1.1, 0.5, { at: 0.55 }); sweep(0.3, 120, 420, 0.8, 0.22, { at: 0.55, type: 'lowpass' }); };
+SOUNDS.swing_spear = () => { const k = vary(); sweep(0.12, 1800 * k, 5200 * k, 2.4, 0.38, { at: 0.6 }); tone(330 * k, 0.07, 'triangle', 0.02, 0.02, 0.6); };
+SOUNDS.swing_knife = () => { const k = vary(); sweep(0.09, 2200 * k, 6000 * k, 2, 0.26); };
+SOUNDS.swing_club = () => { const k = vary(); sweep(0.26, 200 * k, 800 * k, 0.9, 0.5, { at: 0.6 }); };
+SOUNDS.swing_fist = () => { const k = vary(); sweep(0.11, 400 * k, 1100 * k, 0.9, 0.3); };
+SOUNDS.swing = SOUNDS.swing_sword;
+SOUNDS.hit = () => { const k = vary(); drum('mute', 0.55, 1.15 * k); sweep(0.08, 2600 * k, 500, 0.8, 0.2, { at: 0.08 }); tone(140 * k, 0.09, 'triangle', 0.09, 0, 0.5); };
+SOUNDS.crit = () => { const k = vary(); drum('boom', 0.7, 1.1); sweep(0.1, 4200, 600, 0.8, 0.24, { at: 0.06 }); ring(1500 * k, 0.45, 0.035, 0.01); tone(95, 0.18, 'sine', 0.14, 0, 0.45); };
+SOUNDS.finish = () => { drum('boom', 0.65, 0.85); sweep(0.3, 3000, 180, 0.7, 0.18, { at: 0.05 }); tone(70, 0.34, 'sine', 0.18, 0, 0.4); };
+SOUNDS.roll = () => { const k = vary(); sweep(0.24, 300 * k, 900 * k, 0.7, 0.12); sweep(0.1, 1600, 700, 0.6, 0.07, { when: 0.2, at: 0.2 }); drum('tapm', 0.3, 0.7, 0.21); };
+SOUNDS.slide = () => { sweep(0.42, 2400, 700, 0.6, 0.28, { at: 0.2 }); sweep(0.3, 500, 250, 0.7, 0.18, { when: 0.04, at: 0.3 }); };
+// ogień: huk płomienia i trzaski
+const crackles = (n, span, peak, when = 0) => { for (let i = 0; i < n; i++) { const f = 1500 + Math.random() * 3500; sweep(0.02, f, f * 0.7, 2, peak, { when: when + Math.random() * span, at: 0.2 }); } };
+SOUNDS.charge_fire = () => { sweep(0.45, 180, 900, 0.8, 0.26, { at: 0.9, type: 'lowpass' }); crackles(6, 0.4, 0.15); };
+SOUNDS.nova_fire = () => { drum('boom', 0.6, 0.8); sweep(0.7, 2400, 160, 0.6, 0.34, { at: 0.08, type: 'lowpass' }); crackles(16, 0.6, 0.1, 0.05); };
+SOUNDS.touch_fire = () => { sweep(0.16, 900, 300, 0.7, 0.16, { at: 0.15, type: 'lowpass' }); crackles(3, 0.12, 0.12); };
+// mróz: szklane dzwonienie i trzask lodu
+const glass = (base, n, peak, when = 0) => { for (let i = 0; i < n; i++) tone(base * (1 + i * 0.19) * vary(), 0.28, 'sine', peak, when + i * 0.035); };
+SOUNDS.charge_frost = () => { glass(1700, 6, 0.035); sweep(0.45, 3000, 7000, 3, 0.16, { at: 0.9 }); };
+SOUNDS.nova_frost = () => { drum('mute', 0.45, 0.9); sweep(0.12, 7000, 2500, 1, 0.22, { at: 0.05 }); glass(2100, 8, 0.03, 0.02); sweep(0.6, 5000, 2000, 2, 0.07, { when: 0.08, at: 0.1 }); };
+SOUNDS.touch_frost = () => { sweep(0.06, 6000, 3000, 1.5, 0.16, { at: 0.1 }); glass(2600, 3, 0.025); };
+// burza: trzask wyładowania i grzmot w tle
+const zaps = (n, span, peak, when = 0) => { for (let i = 0; i < n; i++) { const t = when + Math.random() * span; sweep(0.03, 6000, 1200, 1, peak, { when: t, at: 0.1 }); tone(90 + Math.random() * 700, 0.025, 'square', peak * 0.25, t); } };
+SOUNDS.charge_storm = () => { zaps(7, 0.45, 0.14); tone(110, 0.45, 'sawtooth', 0.018, 0, 2.4); };
+SOUNDS.nova_storm = () => { sweep(0.1, 9000, 1500, 0.5, 0.36, { at: 0.04 }); zaps(8, 0.22, 0.12, 0.03); drum('boom', 0.75, 0.6, 0.04); sweep(0.9, 400, 70, 0.6, 0.3, { when: 0.05, at: 0.12, type: 'lowpass' }); };
+SOUNDS.touch_storm = () => { zaps(3, 0.08, 0.08); };

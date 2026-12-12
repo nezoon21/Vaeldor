@@ -656,7 +656,8 @@ async function start() {
       v.sta = Math.min(maxima(flags).sta, v.sta + R.refund);
       fx.cue(player.x, player.y, 'ping'); play('cue');
     }
-    play(big ? 'finish' : 'swing');
+    play('swing_' + kind);
+    if (big) play('finish');
   }
   // Potknięcie: bicie bez rytmu. Kondycja ucieka, bohater traci chwilę po zamachu na odzyskanie równowagi
   function stumbleNow(a) {
@@ -675,7 +676,7 @@ async function start() {
     player.stumble = 0;
     player.startRoll(dx, dy, tune.rollInv);
     fx.burst(player.x, player.y - 1, 'dust', 8);
-    play('swing');
+    play('roll');
   }
 
   function trySlide() {
@@ -686,7 +687,7 @@ async function start() {
     const f = FACING[player.facing];
     player.startSlide(dx || dy ? dx : f[0], dx || dy ? dy : f[1]);
     fx.burst(player.x, player.y - 1, 'dust', 6);
-    play('swing');
+    play('slide');
   }
 
   // ---- umiejętności (data/combat.json): Q Doskok, R Wir, G Rozbicie. Koszt kondycji, odnowienie, modyfikatory broni.
@@ -837,7 +838,7 @@ async function start() {
     ult.onDeal(!!o.big, !!o.perfect, killed);
     if (!killed && !o.noElem) {                                              // żywioł broni: statusy i reakcje
       const L = elemL();
-      if (L.main) { fx.eBlast(ex, ey, L.main); if (L.sub) fx.eBlast(ex, ey, L.sub); fx.boost = Math.max(fx.boost, 0.6); }
+      if (L.main) { play('touch_' + L.main); fx.eBlast(ex, ey, L.main); if (L.sub) fx.eBlast(ex, ey, L.sub); fx.boost = Math.max(fx.boost, 0.6); }
       if (L.list.length) elemOnHit(e, { dmg, crit, big: o.big }, L, elemEnv());
     }
     if (killed) onKill(e);
@@ -865,14 +866,14 @@ async function start() {
     if (cds.elem > 0) { play('error'); skills_ui.deny('elem'); return; }
     if (v.mana < ECAST.mana || v.sta < ECAST.sta) { play('error'); skills_ui.deny('elem'); return; }
     v.mana -= ECAST.mana; v.sta -= ECAST.sta; cds.elem = ECAST.cd; skills_ui.used('elem');
-    fx.faceDir = player.facing; elemCast = { t: 0, elem: L.main, p: L.pw[L.main] }; play('whoosh');
+    fx.faceDir = player.facing; elemCast = { t: 0, elem: L.main, p: L.pw[L.main] }; play('charge_' + L.main);
   }
   function elemCastUpdate(dt) {
     const c = elemCast;
     if (!c) return;
     c.t += dt;
     fx.boost = Math.max(fx.boost, Math.min(1, c.t / ECAST.charge) * 0.9);   // ładowanie: aura klingi rośnie
-    if (c.t >= ECAST.charge) { elemCast = null; elemNova(c.elem, c.p, player.x, player.y - 4, elemEnv(), FACING[player.facing]); fx.flashWhite(0.12); play('finish'); }
+    if (c.t >= ECAST.charge) { elemCast = null; elemNova(c.elem, c.p, player.x, player.y - 4, elemEnv(), FACING[player.facing]); fx.flashWhite(0.12); play('nova_' + c.elem); }
   }
   function resolveSwing() {
     const hadRiposte = riposteT > 0;
@@ -1147,7 +1148,7 @@ async function start() {
 
   // Dźwięk: otoczenie i muzyka zależą od mapy, pogody i pory dnia (src/audio/)
   const amb = new Ambience(), music = new Music();
-  let nightMusic = false;
+  let nightMusic = false, fightT = 0;
   // Dźwięk startuje przy pierwszym geście gracza (i tak wymaga go przeglądarka), więc nie liczymy go podczas wczytywania
   let audioOn = false;
   for (const ev of ['keydown', 'pointerdown', 'touchstart']) window.addEventListener(ev, () => { audioOn = true; }, { once: true, capture: true });
@@ -1157,7 +1158,10 @@ async function start() {
     if (dark > 0.6) nightMusic = true; else if (dark < 0.4) nightMusic = false;   // histereza, żeby motyw nie skakał
     const id = world.id, house = world.indoor && id !== 'tavern_interior';
     amb.update(dt, { mapId: id, indoor: !!world.indoor, weather, dark, season: dateOf(time.day).season });
-    const mode = id === 'tavern_interior' || id.startsWith('tavern_') ? 'tavern' : nightMusic ? 'night' : 'day';
+    // walka: któryś wróg w pobliżu jest czujny; po walce muzyka trzyma się jeszcze chwilę
+    if (!player.dead && enemies.some((e) => e.present && e.state !== 'idle' && e.state !== 'return' && Math.hypot(e.x - player.x, e.y - player.y) < 260)) fightT = 4;
+    else fightT = Math.max(0, fightT - dt);
+    const mode = fightT > 0 ? 'combat' : id === 'tavern_interior' || id.startsWith('tavern_') ? 'tavern' : nightMusic ? 'night' : 'day';
     const muffle = id.startsWith('tavern_room') ? 0.85 : house ? 0.7 : 0;
     const gain = (house ? 0.6 : id.startsWith('tavern_room') ? 0.6 : id === 'tavern_hall' ? 0.8 : 1) * (pause.open ? 0.55 : 1) * (1 - 0.3 * weather.rain);
     music.update(dt, { mode, gain, muffle });

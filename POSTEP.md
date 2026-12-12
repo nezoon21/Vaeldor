@@ -969,3 +969,9 @@ Zgłoszenie: gra laguje przy śniegu. Pomiar w przeglądarce wbudowanej (pane be
 - 12.12.2026: w dzień na zewnątrz gra nagranie bryzy z ptakami (Wikimedia, domena publiczna; assets/audio/breeze.m4a, tools/audio_breeze.py: filtr 280 Hz i wycięte 11,3–19,2 s ze stuknięciami o mikrofon). Losowe kawałki z przenikaniem. Czeka na odsłuch.
 - 12.12.2026: bryza też wyłączona (szeleściła i zagłuszała). Na dworze tylko pojedyncze odgłosy (ptaki, świerszcze, sowa, młot) i deszcz. Bez ciągłego szumu, chyba że Anthony o niego poprosi (stała BREEZE w ambience.js).
 - 12.12.2026: deszcz 4x ciszej i łagodniejszy; menu „Dźwięk” pokazuje wersję i grające warstwy (AMB_VER w ambience.js). Czeka na zrzut od Anthony'ego, jeśli szum zostaje.
+
+## Dźwięk: tawerna, walka, odgłosy (12.12.2026), czeka na odsłuch Anthony'ego
+- Tawerna: 3 melodie 6/8 (psałterium/flet na zmianę, harfa, bęben ręczny), przerwy 7–16 s. Walka: pętla 8 taktów (bęben, ostinato wiolonczeli, co druga z melodią fletu), włącza się, gdy wróg w pobliżu jest czujny, gaśnie 4 s po walce. Kod: src/audio/theme.js.
+- SFX (koniec src/ui/sfx.js): osobny świst dla każdego typu broni, cios/krytyk/finisher z bębnem z nagrań, przewrót i ślizg, ładowanie/fala/dotknięcie dla ognia, mrozu i burzy.
+- Sprawdzone w przeglądarce: tryby muzyki się przełączają, brak błędów w konsoli, na dworze bez ciągłego szumu. Brzmienie nieodsłuchane.
+- Brak: chóru i osobnej muzyki na bossów (bossów jeszcze nie ma).

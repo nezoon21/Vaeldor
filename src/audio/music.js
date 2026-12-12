@@ -2,7 +2,7 @@
 // Dzień i noc: motyw „Pieśń Hollowmere” z nagrań (theme.js); poniższa synteza to tawerna oraz zapas, gdy nagrania się nie wczytają.
 // Melodia składa się z krótkich motywów budowanych względem akordu, więc zawsze pasuje do harmonii, a każdy przebieg brzmi trochę inaczej.
 import { audioCtx, bus } from '../ui/sfx.js';
-import { loadSamples, playSample, piece, gapAfter } from './theme.js';
+import { getBank, playSample, piece, gapAfter } from './theme.js';
 
 const SCALE = [0, 2, 3, 5, 7, 9, 10];                   // D dorycki od D
 const midi = (deg) => 62 + 12 * Math.floor(deg / 7) + SCALE[((deg % 7) + 7) % 7];
@@ -23,6 +23,7 @@ const MODE = {
   day: { bpm: 86, level: 0.8, rest: [2, 3], melodyP: 0.9, pad: 0.018 },
   night: { bpm: 56, level: 0.85, rest: [4, 6], melodyP: 0.6, pad: 0.05 },
   tavern: { bpm: 118, level: 0.75, rest: [0, 0], melodyP: 1, pad: 0 },
+  combat: { bpm: 132, level: 0.85, rest: [0, 0], melodyP: 1, pad: 0 },
 };
 
 function impulse(c, secs, decay) {
@@ -70,7 +71,7 @@ export class Music {
     });
     padLp.connect(this.padGain);
     this.padGain.connect(this.out);
-    loadSamples(c).then((b) => { this.bank = b; }).catch((e) => { this.bankFailed = true; console.warn('muzyka: brak nagrań, gra syntezator', e); });
+    getBank(c).then((b) => { this.bank = b; }).catch((e) => { this.bankFailed = true; console.warn('muzyka: brak nagrań, gra syntezator', e); });
     this.ready = true;
     return true;
   }
@@ -218,7 +219,9 @@ export class Music {
       this.notes++;
     }
     if (this.qi >= ev.length && now > this.pieceT + this.queue.length) {
-      this.nextT = now + gapAfter(this.mode); this.queue = null;
+      const gap = gapAfter(this.mode);
+      this.nextT = gap ? now + gap : this.pieceT + this.queue.length;   // walka: pętla bez szwu
+      this.queue = null;
     }
   }
 
@@ -231,9 +234,9 @@ export class Music {
 
     // zmiana nastroju: wyciszenie, potem start nowego
     if (this.mode === null) { this.mode = s.mode; this.nextT = now + 0.3; this.fade = 1; }
-    if (s.mode !== this.mode && !this.switching) { this.switching = true; this.switchAt = now + 2.4; this.fade = 0; }
+    if (s.mode !== this.mode && !this.switching) { this.switching = true; this.switchAt = now + (s.mode === 'combat' ? 0.4 : 2.4); this.fade = 0; }
     if (this.switching && now >= this.switchAt) {
-      this.mode = s.mode; this.switching = false; this.section = null; this.queue = null; this.stepN = 0; this.bar = 0; this.nextT = now + 0.3; this.fade = 1;
+      this.mode = s.mode; this.switching = false; this.section = null; this.queue = null; this.stepN = 0; this.bar = 0; this.nextT = now + (s.mode === 'combat' ? 0.05 : 0.6); this.fade = 1;
     }
 
     const cfg = MODE[this.mode];
@@ -242,11 +245,12 @@ export class Music {
     this.lastLevel = target;
     // tłumienie (muzyka przez ścianę): obniżenie górnego pasma
     this.lp.frequency.setTargetAtTime(18000 - s.muffle * 16800, now, 0.4);
-    const themed = this.mode !== 'tavern' && !this.bankFailed;
+    const themed = !this.bankFailed;
     this.padGain.gain.setTargetAtTime((themed ? 0 : cfg.pad) * (this.fade ? 1 : 0), now, 1.5);
 
     if (this.switching && this.fade === 0) return;                 // w trakcie wyciszania nie planujemy nowych nut
     if (themed) { if (this.bank) this._theme(now); return; }
+    if (!RHYTHMS[this.mode]) return;                           // walka istnieje tylko z nagrań
     const stepDur = 60 / cfg.bpm / 2;
     if (this.nextT < now - 0.5) this.nextT = now + 0.1;            // po uśpieniu karty nie nadrabiamy zaległych nut
     while (this.nextT < now + 0.6) {
