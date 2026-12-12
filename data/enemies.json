@@ -212,7 +212,7 @@
    "type": "wolf",
    "map": "hollowmere",
    "at": [
-    80,
+    114,
     62
    ]
   },
@@ -220,7 +220,7 @@
    "type": "wolf",
    "map": "hollowmere",
    "at": [
-    104,
+    148,
     76
    ]
   },
@@ -228,7 +228,7 @@
    "type": "wolf",
    "map": "hollowmere",
    "at": [
-    300,
+    426,
     80
    ]
   },
@@ -236,7 +236,7 @@
    "type": "wolf",
    "map": "hollowmere",
    "at": [
-    326,
+    463,
     92
    ]
   },
@@ -244,7 +244,7 @@
    "type": "wolf",
    "map": "hollowmere",
    "at": [
-    700,
+    994,
     62
    ]
   },
@@ -252,7 +252,7 @@
    "type": "wolf",
    "map": "hollowmere",
    "at": [
-    880,
+    1249,
     84
    ]
   },
@@ -260,7 +260,7 @@
    "type": "wolf",
    "map": "hollowmere",
    "at": [
-    902,
+    1280,
     98
    ]
   },
@@ -268,80 +268,80 @@
    "type": "wolf",
    "map": "hollowmere",
    "at": [
-    140,
-    1010
+    199,
+    1300
    ]
   },
   {
    "type": "wolf",
    "map": "hollowmere",
    "at": [
-    166,
-    1022
+    1342,
+    1272
    ]
   },
   {
    "type": "wolf",
    "map": "hollowmere",
    "at": [
-    118,
-    1034
+    167,
+    1324
    ]
   },
   {
    "type": "wolf",
    "map": "hollowmere",
    "at": [
-    200,
-    1040
+    1300,
+    1284
    ]
   },
   {
    "type": "wolf",
    "map": "hollowmere",
    "at": [
-    232,
-    1046
+    1331,
+    1284
    ]
   },
   {
    "type": "bandit_shield",
    "map": "hollowmere",
    "at": [
-    900,
-    1000
+    1277,
+    1290
    ]
   },
   {
    "type": "bandit",
    "map": "hollowmere",
    "at": [
-    860,
-    990
+    1221,
+    1280
    ]
   },
   {
    "type": "archer",
    "map": "hollowmere",
    "at": [
-    790,
-    1028
+    1329,
+    1278
    ]
   },
   {
    "type": "wolf_black",
    "map": "hollowmere",
    "at": [
-    470,
-    1028
+    1319,
+    1278
    ]
   },
   {
    "type": "wolf_white",
    "map": "hollowmere",
    "at": [
-    860,
-    1008
+    1221,
+    1298
    ]
   }
  ],

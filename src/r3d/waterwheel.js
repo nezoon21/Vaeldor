@@ -1,7 +1,7 @@
 // Koło wodne kuźni (układ B, 12.12.2026): nasiębierne, z drewnianą rynną znad strumienia, na żywo się obraca.
 import * as THREE from './three.js';
 
-const T = 16, X = 838 / T, Z = 383 / T, R = 1.3, CY = 1.2;
+const T = 16, X = 1238 / T, Z = 579 / T, R = 1.3, CY = 1.2;
 
 export function waterWheel(scene) {
   const tex = (base, dark, light) => {

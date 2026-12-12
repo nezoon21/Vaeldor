@@ -14,7 +14,7 @@ const BIRCH_LEAF = {
 
 // stałe miejsca ptaków w wiosce (na trawie, z dala od budynków)
 const BIRD_SPOTS = {
-  hollowmere: [[180, 520], [620, 500], [150, 340], [600, 200], [720, 300], [430, 640]],
+  hollowmere: [[240, 680], [880, 470], [230, 300], [900, 230], [1090, 440], [600, 880]],
 };
 
 // źródła: kuźnia (ognisko z manifestu smithy: 115,79) i lampy

@@ -12,7 +12,7 @@ srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(H,director
 threading.Thread(target=srv.serve_forever,daemon=True).start()
 JS=r'''async()=>{
  const v=window.vaeldor,w=v.world,R=v.renderer,T=16;
- const c=document.createElement('canvas');c.width=992*2;c.height=1056*2;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.scale(2,2);
+ const c=document.createElement('canvas');c.width=v.world.w*16*2;c.height=v.world.h*16*2;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.scale(2,2);
  g.drawImage(w.ground,0,0);
  for(const o of [...w.objects].sort((a,b)=>a.y-b.y)){const d=o.def;if(/^pal_/.test(d.name))continue;g.drawImage(d.frames[0],o.x-d.foot.x,o.y-d.foot.y,d.w,d.h);}
  const box=(x,y,wd,h,col,fill)=>{g.strokeStyle=col;g.lineWidth=1.5;g.strokeRect(x,y,wd,h);if(fill){g.fillStyle=fill;g.fillRect(x,y,wd,h)}};

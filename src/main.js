@@ -245,7 +245,7 @@ async function start() {
   gates.attach(worlds.hollowmere);
   const prison = new Prison();
   const OWNER_OF_MAP = { forester_interior: 'forester', farm_interior: 'farmer', forge_interior: 'smith', shop_interior: 'shopkeeper' };
-  const JAIL_EXIT = { to: 'hollowmere', at: [660, 558], facing: 'down' };
+  const JAIL_EXIT = { to: 'hollowmere', at: [990, 798], facing: 'down' };
   const pickStyle = (key) => Number(params.get('zamek')) || (crimeCfg.locks[key] && crimeCfg.locks[key].style) || 1;
   let alarm = null;               // {t, world, x, y, masked}: ktoś krzyczy, straż nadchodzi
   let breakIn = null;             // {gate, snap}: włamanie w toku, po wyjściu nowe przedmioty = kradzione
@@ -458,7 +458,7 @@ async function start() {
   floor = new ShopFloor({
     assets, items, shop, npcs, time, player, say, sys, feat, giveProf, giveXp,
     flags: () => flags, worldId: () => worldId,
-    leave: () => travel({ to: 'hollowmere', at: [597, 384], facing: 'down', fromShop: true }),
+    leave: () => travel({ to: 'hollowmere', at: [855, 590], facing: 'down', fromShop: true }),
   });
   forge = new ForgeFloor({
     assets, items, shop, cfg: forgeCfg, npcs, time, player, say, sys, feat, giveProf, giveXp,

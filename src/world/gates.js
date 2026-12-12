@@ -10,13 +10,13 @@ const OPEN_FROM = 6, OPEN_TO = 21;
 const TORCH_FROM = 19, TORCH_TO = 6;
 
 // Obrys wsi (układ B): nieregularny wielokąt o bokach pionowych i poziomych, zgodnie z zegarem.
-export const POLY = [[176, 160], [672, 160], [672, 256], [768, 256], [768, 624], [640, 624], [640, 688], [224, 688], [224, 576], [112, 576], [112, 304], [176, 304]];
+export const POLY = [[192, 176], [1056, 176], [1056, 272], [1152, 272], [1152, 944], [960, 944], [960, 1040], [256, 1040], [256, 928], [192, 928]];
 // axis 'x': mur biegnie wzdłuż x (brama N/S), 'z': wzdłuż y (brama W/E). inward: strona wsi.
 export const GATES = [
-  { id: 'n', axis: 'x', line: 160, from: 446, to: 514, inward: 1 },
-  { id: 's', axis: 'x', line: 688, from: 446, to: 514, inward: -1 },
-  { id: 'w', axis: 'z', line: 112, from: 420, to: 488, inward: 1 },
-  { id: 'e', axis: 'z', line: 768, from: 378, to: 446, inward: -1 },
+  { id: 'n', axis: 'x', line: 176, from: 606, to: 674, inward: 1 },
+  { id: 's', axis: 'x', line: 1040, from: 606, to: 674, inward: -1 },
+  { id: 'w', axis: 'z', line: 192, from: 574, to: 642, inward: 1 },
+  { id: 'e', axis: 'z', line: 1152, from: 574, to: 642, inward: -1 },
 ];
 // Odcinki muru (między wieżami i bramami), liczone z obrysu
 export const WALLS = POLY.flatMap((a, i) => {
@@ -40,15 +40,15 @@ function solidRects() {
     : { x: seg.line - half, y: a0, w: half * 2, h: a1 - a0 });
   for (const g of GATES) { add(g, g.from - 32, g.from, 20); add(g, g.to, g.to + 32, 20); }
   for (const w of WALLS) add(w, w.from, w.to, 11);
-  list.push({ x: 818, y: 372, w: 40, h: 18 });      // koło wodne kuźni (src/r3d/waterwheel.js)
+  list.push({ x: 1218, y: 568, w: 40, h: 18 });      // koło wodne kuźni (src/r3d/waterwheel.js)
   for (const [x, y] of CORNERS) list.push({ x: x - 22, y: y - 22, w: 44, h: 44 });
   return list;
 }
 
-const DOOR = { x: 660, y: 558 };      // drzwi strażnicy (data/maps/hollowmere.json: guardhouse 660,552)
+const DOOR = { x: 990, y: 798 };      // drzwi strażnicy (data/maps/hollowmere.json: guardhouse 990,792)
 // Sieć dróg wsi (drzewo): po niej chodzą wartownicy i latarnik
-const NODES = [[112, 455], [150, 452], [300, 404], [470, 394], [496, 408], [620, 418], [768, 412], [484, 384], [456, 262], [480, 170], [496, 500], [480, 568], [478, 640], [478, 688], [660, 568]];
-const LINKS = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [4, 7], [7, 8], [8, 9], [4, 10], [10, 11], [11, 12], [12, 13], [11, 14]];
+const NODES = [[192, 608], [400, 604], [640, 608], [900, 604], [1152, 608], [640, 396], [630, 300], [640, 176], [640, 820], [632, 1040], [990, 820]];
+const LINKS = [[0, 1], [1, 2], [2, 3], [3, 4], [2, 5], [5, 6], [6, 7], [2, 8], [8, 9], [8, 10]];
 
 // Pochodnie: przy każdej bramie dwie od środka i dwie od zewnątrz, plus co kawałek na murze
 function makeTorches() {
@@ -59,7 +59,7 @@ function makeTorches() {
     for (let i = 0; i < n; i++) list.push({ ...gatePoint(w, w.from + (len * (i + 0.5)) / n, 9), h: 1.75 });
   }
   // Kolejność zapalania: dookoła wsi (kąt wokół środka)
-  list.sort((a, b) => Math.atan2(a.y - 424, a.x - 440) - Math.atan2(b.y - 424, b.x - 440));
+  list.sort((a, b) => Math.atan2(a.y - 608, a.x - 672) - Math.atan2(b.y - 608, b.x - 672));
   return list.map((p) => ({ ...p, lit: false }));
 }
 
@@ -118,8 +118,8 @@ export class Gates {
     for (const b of this.solids || []) {
       const r = b.baseRect();
       if (p.x + 6 <= r.x || p.x - 6 >= r.x + r.w || p.y <= r.y || p.y - 5 >= r.y + r.h) continue;
-      if (r.w >= r.h) p.y = r.y + r.h / 2 < 424 ? r.y + r.h + 6 : r.y - 1;
-      else p.x = r.x + r.w / 2 < 440 ? r.x + r.w + 7 : r.x - 7;
+      if (r.w >= r.h) p.y = r.y + r.h / 2 < 608 ? r.y + r.h + 6 : r.y - 1;
+      else p.x = r.x + r.w / 2 < 672 ? r.x + r.w + 7 : r.x - 7;
     }
   }
 
