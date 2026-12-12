@@ -199,8 +199,9 @@ export class Ambience {
     // bardzo powolne falowanie: co kilkadziesiąt sekund trochę inna siła, dochodzi do niej niezauważalnie
     this.swellT = (this.swellT ?? 0) - dt;
     if (this.swellT <= 0) { this.swellT = rnd(20, 40); this.swell = rnd(0.85, 1.1); }
-    this.wind.set(windLvl * this.swell, out ? 520 + 220 * wind : 240 + 80 * wind, 9);
-    this.leaves.set(out ? windLvl * this.swell ** 2 * (0.04 + 0.06 * wind) : 0, undefined, 9);
+    // syntetyczny wiatr wyłączony: przy każdym strojeniu brzmiał jak pulsujący szum. Wróci jako prawdziwe nagranie.
+    this.wind.set(0);
+    this.leaves.set(0);
     // deszcz: w środku tylko stłumiony szum o dachu
     this.rain.set((out ? 0.17 * rain : 0.05 * rain) * wm, out ? 1400 : 600, 0.8);
     // niski pomruk ognia: tawerna (kominek), kuźnia (palenisko), chaty i sklep ciszej
