@@ -980,3 +980,4 @@ Zgłoszenie: gra laguje przy śniegu. Pomiar w przeglądarce wbudowanej (pane be
 - Pomiar headless (M4, GPU, Live Server, czysta przeglądarka): 2,1–2,6 s przed, 1,35–1,4 s po. Brak regresji od dzisiejszych mieczy/audio (starsze wersje ~2,1 s); audio ładuje się dopiero po pierwszym geście.
 - Zmiany: krótszy przymusowy ekran wczytywania (boot.js, style.css), preload_list.py (93 moduły). Menu Esc pokazuje „wczytano w X s”; jeśli Anthony widzi dużo więcej niż ~1 s, mierzyć na jego zapisie/przeglądarce.
 - 12.12.2026, Safari Anthony'ego wisiał na 0%: w WebKit (WKWebView, skrypt przez swiftc) świeży start i start z zapisem działają (~1 s), przyczyny nie odtworzono. Dodany strażnik startu w index.html (jedno ponowne pobranie plików, potem błąd na ekranie).
+- 12.12.2026, kamera „oddalona i pikselowa”: kółko/gładzik oddalało do maks. (teraz płynnie, zakres 14–19, domyślnie 17), auto-jakość nie schodzi poniżej średniej i nie liczy karty w tle.

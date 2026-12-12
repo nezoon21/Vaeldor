@@ -21,7 +21,7 @@ const PITCH = 0.74;                    // ~42° w dół
 const LEAN = -PITCH * 0.32;            // lekkie odchylenie billboardów, żeby piksele nie były spłaszczone
 // Jakość (etap 7): rozdzielczość 3D (piksele ekranu na piksel), mapa cieni, ile świateł naraz, efekty HD-2D.
 // Wybór: ?jakosc=niska|srednia|wysoka albo F8 (zapamiętane). Bez wyboru: średnia, a przy spadku
-// poniżej ~38 kl./s gra sama schodzi o poziom niżej.
+// poniżej ~38 kl./s gra sama schodzi o poziom niżej, ale najniżej na średnią.
 const QUALITY = {
   niska:   { px: 4,   shadow: 1024, lamps: 4,  fx: 0 },
   srednia: { px: 3,   shadow: 2048, lamps: 8,  fx: 1 },
@@ -147,7 +147,8 @@ export class Renderer3D {
     window.addEventListener('keydown', (e) => this.keys.add(e.code));
     window.addEventListener('keyup', (e) => this.keys.delete(e.code));
     window.addEventListener('blur', () => this.keys.clear());
-    window.addEventListener('wheel', (e) => { this.dist = THREE.MathUtils.clamp(this.dist + Math.sign(e.deltaY) * 1.2, 10, 26); }, { passive: true });
+    // Zoom proporcjonalny i w wąskim zakresie: gładzik wysyła dziesiątki zdarzeń i jedno przesunięcie palcami oddalało kamerę do końca
+    window.addEventListener('wheel', (e) => { this.dist = THREE.MathUtils.clamp(this.dist + THREE.MathUtils.clamp(e.deltaY * 0.008, -0.5, 0.5), 14, 19); }, { passive: true });
   }
 
   // Ten sam podział co w 2D (viewW/viewH to obszar logiki kamery gry), plus mała rozdzielczość 3D
@@ -201,9 +202,9 @@ export class Renderer3D {
     const fps = f.n * 1000 / (now - f.t0);
     f.t0 = now; f.n = 0; this.lastFps = fps;
     if (document.hidden || this.qForced) return;
-    f.low = fps < 38 ? f.low + 1 : 0;
+    f.low = fps < 38 && !document.hidden && document.hasFocus() ? f.low + 1 : 0;   // karta w tle to nie słaby sprzęt
     const i = Q_ORDER.indexOf(this.q);
-    if (f.low >= 2 && i > 0) { f.low = 0; this.setQuality(Q_ORDER[i - 1], false); }
+    if (f.low >= 2 && i > 1) { f.low = 0; this.setQuality(Q_ORDER[i - 1], false); }
   }
 
   updateFades() { /* w 3D zasłaniające bryły przezroczystnieją same (render: raycast do bohatera) */ }
