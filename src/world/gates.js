@@ -131,7 +131,7 @@ export class Gates {
     }
     this.watch = [];
     for (const gt of this.gates) for (const [along, post] of [[gt.from - 6, 0], [gt.to + 6, 1]]) {
-      const p = gatePoint(gt, along, 34);
+      const p = gatePoint(gt, along, 44);
       const gd = new Guard(g, p.x, p.y, { order: n++, dir: gt.axis === 'x' ? 'down' : (gt.inward > 0 ? 'right' : 'left') });
       gd.gate = gt; gd.post = p; gd.slot0 = post; gd.face = gd.dir;
       this.watch.push(gd);
@@ -176,7 +176,7 @@ export class Gates {
       this.shift = shift;
       const changed = this.watch.filter((g) => g.gate.axis === 'x');
       changed.forEach((g, i) => {
-        const away = gatePoint(g.gate, g.post[g.gate.axis === 'x' ? 'x' : 'y'] + (g.slot0 ? 70 : -70), 40);
+        const away = gatePoint(g.gate, g.post[g.gate.axis === 'x' ? 'x' : 'y'] + (g.slot0 ? 70 : -70), 46);
         this.c.bubbles.show(g, t('gate.shift_old'), 3.5);
         g.walkTo([away], () => {
           this.c.bubbles.show(g, t('gate.shift_new'), 3.5);
