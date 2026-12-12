@@ -56,7 +56,7 @@ if (CAM) {
 
   const hint = document.createElement('div');
   Object.assign(hint.style, { position: 'fixed', left: '50%', top: '8px', transform: 'translateX(-50%)', padding: '4px 12px', background: 'rgba(10,8,12,.8)', color: '#f0dcb0', font: '13px monospace', border: '1px solid #6a5030', zIndex: 60, pointerEvents: 'none', whiteSpace: 'nowrap' });
-  hint.textContent = 'Kliknij i ruszaj myszką, żeby obracać kamerę · Esc oddaje kursor';
+  hint.textContent = 'Kamera: dwa palce w bok po gładziku, klawisze , . albo kliknij i ruszaj myszką (Esc oddaje)';
   document.body.appendChild(hint);
   hint.style.transition = 'opacity 1s';
   setTimeout(() => { hint.style.opacity = 0; }, 12000);
@@ -80,6 +80,12 @@ if (CAM) {
     CAM.yaw -= dx * 0.0045;
     if (CAM.mode === 'b') CAM.pitch = Math.max(0.08, Math.min(0.6, CAM.pitch + dy * 0.002));
   });
+  // gładzik: przesunięcie dwoma palcami w bok obraca (w górę i w dół dalej przybliża)
+  window.addEventListener('wheel', (e) => {
+    if (e.target !== game()) return;
+    e.preventDefault();                               // Safari: bez cofania strony gestem
+    if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) CAM.yaw += Math.max(-60, Math.min(60, e.deltaX)) * 0.005;
+  }, { passive: false });
   // okna gry potrzebują kursora
   window.addEventListener('keydown', (e) => {
     if (/^(KeyE|KeyI|KeyM|KeyK|KeyC|KeyP|Tab|Escape)$/.test(e.code) && document.pointerLockElement) document.exitPointerLock();
