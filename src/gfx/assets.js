@@ -295,5 +295,28 @@ export async function loadAssets(base = 'assets/') {
     }
   }
 
+  // Walka dużych mieczy (tools/art/hero_great.py): great[kierunek][miecz] = {rest, steps: [[klucz z img]]}; lewy = odbicie prawego
+  const gj = await fetch(`${base}hero_great.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  if (gj) {
+    const sheetG = toCanvas(await loadImage(base + gj.image));
+    hero.great = { up: {}, down: {}, right: {}, left: {} };
+    const cut = (k, mirror) => {
+      const [c, ctx] = makeCanvas(gj.w, gj.h);
+      if (mirror) { ctx.translate(gj.w, 0); ctx.scale(-1, 1); }
+      ctx.drawImage(sheetG, k.fx, 0, gj.w, gj.h, 0, 0, gj.w, gj.h);
+      hero._cuts.push({ cv: c, sheet: 'great', x: k.fx, y: 0, mirror });
+      if (!mirror) return { ...k, img: c };
+      const flip = (h) => [gj.w - h[0], h[1]];
+      return { ...k, img: c, hand: flip(k.hand), hand2: flip(k.hand2), ang: 180 - k.ang };
+    };
+    for (const [sw, dirs] of Object.entries(gj.moves)) {
+      for (const [dir, d] of Object.entries(dirs)) {
+        for (const mirror of dir === 'right' ? [false, true] : [false]) {
+          hero.great[mirror ? 'left' : dir][sw] = { rest: cut(d.rest, mirror), steps: d.steps.map((s) => s.map((k) => cut(k, mirror))) };
+        }
+      }
+    }
+  }
+
   return { tile: m.tile, tiles: { ...m.tiles, image: images[m.tiles.image] }, sprites, hero, npcs };
 }

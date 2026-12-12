@@ -108,8 +108,6 @@ export function drawBigSword(ctx, type, cx, cy, th, E, time, sq = 1) {      // s
 const FLY = [['oo.....oo', 'oAao.oaAo', 'oAwAkAwAo', '.oaAkAao.', '..oakao..', '.oaokoao.', '.oo...oo.'],
   ['..oo.oo..', '.oAAoAAo.', '.oAwkwAo.', '.oaAkAao.', '..oakao..', '..oaoao..', '...o.o...']];
 const PETAL = [['.PP', 'pPp', 'pp.'], ['pP.', '.pp']];
-const FEATHER = [['......oo.', '....ooLo.', '...oLLso.', '..oLsBo..', '.oBsBo...', '.osBo....', 'os.......', 's........'],
-  ['...ooooo...', '.ooLLLLLoo.', 'sLLLLLLLLLo', 'sssssssssso', '.ooBBBBBBo.', '...ooooooo.']];
 const PAL = {
   motyle: { o: '#281442', A: '#be82ff', a: '#7850dc', w: '#ffecff', k: '#1e1028' },
   sakura: { p: '#e46ea0', P: '#ffc4d8' },
@@ -122,6 +120,53 @@ function stamp(ctx, x, y, rows, pal, flip) {
   rows.forEach((row, j) => { for (let i = 0; i < row.length; i++) { const col = pal[flip ? row[row.length - 1 - i] : row[i]]; if (col) { ctx.fillStyle = col; ctx.fillRect(x + i, y + j, 1, 1); } } });
 }
 const hash = (n) => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); };
+
+// pióra kruka: długie lotki (concept/miecz/piora.js, wersja A)
+const rnd = (n) => { const s = Math.sin(n * 91.17 + 3.1) * 43758.5453; return s - Math.floor(s); };
+const clamp = (x) => Math.max(0, Math.min(1, x));
+const COL = { out: '#0b0712', dark: '#1d1530', mid: '#35285a', sheen: '#6a58b0', glint: '#a89ae6', quill: '#d9d0ea', quill2: '#8d80ac' };
+
+// lotka: wygięta stosina, chorągiewka węższa z przodu, szersza z tyłu, wcięcia między promieniami, goła dudka u nasady
+function feather(c, cx, cy, ang, len, bend, face = 1, alpha = 1, fray = 0, seed = 0) {
+  const cells = new Map(), dx = Math.cos(ang), dy = Math.sin(ang), R = Math.ceil(len / 2) + 3;
+  for (let y = Math.floor(cy - R); y <= cy + R; y++) for (let x = Math.floor(cx - R); x <= cx + R; x++) {
+    const px = x + 0.5 - cx, py = y + 0.5 - cy, u = (px * dx + py * dy) / len + 0.5;      // 0 = dudka, 1 = czubek
+    if (u < 0 || u > 1) continue;
+    const v = (-px * dy + py * dx) * face - bend * Math.sin(u * Math.PI);
+    const s = clamp((u - 0.2) / 0.8), w = Math.sin(Math.min(1, s * 1.15) * Math.PI * 0.87);
+    const top = -w * len * 0.085, bot = w * len * 0.16;
+    let k = null;
+    if (u < 0.24 && Math.abs(v) < 0.55) k = 'quill';
+    else if (u >= 0.2 && u < 0.9 && Math.abs(v) < 0.5) k = u < 0.6 ? 'quill' : 'quill2';
+    else if (u >= 0.2 && v >= top && v <= bot) {
+      const notch = v > bot * 0.3 && ((u * 6.1 - v * 0.16 + seed * 0.37) % 1) < 0.2 && u > 0.35 && u < 0.85;
+      if (!notch) k = v < 0 ? (v < top + 1 ? 'mid' : 'sheen') : v > bot - 1.2 ? 'dark' : ((u * len + v) % 3 < 1.1 ? 'dark' : 'mid');
+      if (k === 'sheen' && u > 0.55 && u < 0.7) k = 'glint';
+    }
+    if (k && fray && rnd(x * 13 + y * 7 + seed) < fray * (1.15 - u)) k = null;
+    if (k) cells.set(x + ',' + y, [x, y, k]);
+  }
+  c.globalAlpha = alpha;
+  c.fillStyle = COL.out;
+  for (const [x, y, k] of cells.values()) if (k !== 'quill') for (const [ox, oy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (!cells.has((x + ox) + ',' + (y + oy))) c.fillRect(x + ox, y + oy, 1, 1);
+  for (const [x, y, k] of cells.values()) { c.fillStyle = COL[k]; c.fillRect(x, y, 1, 1); }
+  c.globalAlpha = 1;
+}
+
+// A „Lotki”: długie pióra kołyszą się jak liście, raz pokazują połysk, raz spód; kilka drobnych puchów w tle
+function ravenFeathers(c, mx, my, t) {
+  for (let i = 0; i < 9; i++) {                                          // puch
+    const ph = (t / 1.7 + rnd(i + 70)) % 1, x = mx + (rnd(i + 80 + Math.floor(t / 1.7 + rnd(i + 70)) * 9) - 0.5) * 50 + Math.sin(ph * 6 + i) * 3, y = my - 24 + ph * 46;
+    c.globalAlpha = Math.sin(ph * Math.PI) * 0.8; c.fillStyle = i % 3 ? COL.sheen : COL.quill2; c.fillRect(Math.round(x), Math.round(y), 1, 1); c.fillRect(Math.round(x) + 1, Math.round(y) - 1, 1, 1);
+  }
+  c.globalAlpha = 1;
+  for (let i = 0; i < 5; i++) {
+    const tt = t / 3.2 + i / 5, cyc = Math.floor(tt), ph = tt - cyc, sw = Math.sin(ph * 10 + i * 2.1);
+    const x = mx + (rnd(i * 13 + cyc * 7) - 0.5) * 40 + sw * 7, y = my - 30 + ph * 52 - Math.abs(sw) * 3;
+    const ang = 0.15 + Math.cos(ph * 10 + i * 2.1) * -0.75 + (rnd(i + cyc) < 0.5 ? Math.PI : 0);
+    feather(c, x, y, ang, i % 2 ? 16 : 19, 1.7, rnd(i * 3 + cyc) < 0.5 ? 1 : -1, clamp(ph / 0.1) * clamp((1 - ph) / 0.2), 0, i + cyc);
+  }
+}
 
 // (mx, my) = środek klingi (wygładzony, więc w zamachu efekty ciągną się za ostrzem)
 export function drawSupport(ctx, kind, mx, my, time) {
@@ -138,14 +183,14 @@ export function drawSupport(ctx, kind, mx, my, time) {
     });
     return;
   }
-  // płatki i pióra: spadają z góry, na dole znikają i rodzą się nowe u góry w innym miejscu
-  const N = kind === 'sakura' ? 18 : 6, dur = kind === 'sakura' ? 1.9 : 2.6, H = 48;
-  for (let i = 0; i < N; i++) {
-    const t = time / dur + hash(i + 1), cyc = Math.floor(t), ph = t - cyc;
-    const x = mx + (hash(i * 13 + cyc * 7) - 0.5) * 46 + Math.sin(ph * 7 + i) * 3, y = my - 28 + ph * H;
+  if (kind === 'piora') { ravenFeathers(ctx, mx, my, time); return; }
+  // płatki: spadają z góry, na dole znikają i rodzą się nowe u góry w innym miejscu
+  if (kind !== 'sakura') return;
+  for (let i = 0; i < 18; i++) {
+    const t = time / 1.9 + hash(i + 1), cyc = Math.floor(t), ph = t - cyc;
+    const x = mx + (hash(i * 13 + cyc * 7) - 0.5) * 46 + Math.sin(ph * 7 + i) * 3, y = my - 28 + ph * 48;
     ctx.globalAlpha = ph < 0.12 ? ph / 0.12 : ph > 0.82 ? (1 - ph) / 0.18 : 1;
-    const flip = hash(i + cyc) < 0.5, fr = Math.floor(time * (kind === 'sakura' ? 7 : 3) + i) % 2;
-    stamp(ctx, x, y, kind === 'sakura' ? PETAL[fr] : FEATHER[fr], pal, flip);
+    stamp(ctx, x, y, PETAL[Math.floor(time * 7 + i) % 2], pal, hash(i + cyc) < 0.5);
   }
   ctx.globalAlpha = 1;
 }

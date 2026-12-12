@@ -45,6 +45,9 @@ HA.render = _cap_render
 import sitting as SIT
 SIT.render = _cap_render
 import hero_stance as HST
+import hero_great as HG
+HG.render = _cap_render
+ONLY = os.environ.get('ONLY')          # ONLY=great: tylko klatki dużych mieczy (reszta arkuszy bez zmian)
 HEX.render = _cap_render
 HST.render = _cap_render
 
@@ -63,8 +66,10 @@ GR.LOOKS['U'] = {k: GR.LOOKS['B'][k] for k in ('metal', 'trim', 'cloth', 'cloth2
 def gen_all():
     """Wszystkie klatki w stalej kolejnosci: lista (arkusz, klucz, i, obraz)."""
     out = []
+    if ONLY == 'great':
+        return [('great', k, 0, v[0]) for k, v in HG.frames().items()]
     for name, d in (('hero', HR.frames()), ('attack', {k: [im for im, _ in v] for k, v in HA.frames().items()}), ('extra', HEX.frames()), ('sit', SIT.frames_for(None)),
-                    ('stance', {k: [im for im, _ in v] for k, v in HST.frames().items()})):
+                    ('stance', {k: [im for im, _ in v] for k, v in HST.frames().items()}), ('great', HG.frames())):
         for k in d:
             for i, im in enumerate(d[k]):
                 out.append((name, k, i, im))
@@ -231,5 +236,6 @@ LAYER = {'r_ac': 8, 'r_pt': 4, 'r_eyes': 7, 'r_arm': 4, 'r_belt': 4, 'r_hs': 5, 
 meta['mods'] = {mid: {'layer': next((v for k, v in LAYER.items() if k in mid.lower()), 3),
                       'weapon': any(k in mid.lower() for k in ('katana', 'sword', 'dagger', 'axe', 'spear', 'club', 'staff', 'bow', 'totem')),
                       'mats': {k: v for k, v in GR.LOOKS[mid[0]].items() if k in MODMATS}} for mid in sorted(mods)}
-json.dump(meta, open(os.path.join(OUT, 'gear.json'), 'w'), indent=1)
+if not ONLY:
+    json.dump(meta, open(os.path.join(OUT, 'gear.json'), 'w'), indent=1)
 print('ok')

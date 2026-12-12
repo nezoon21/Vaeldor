@@ -4,6 +4,7 @@
 
 import { ELEMS } from '../world/elements.js';
 import { drawBigSword, drawSupport, BIG_LEN } from './big_swords.js';
+import { GreatFx } from './great.js';
 
 const FACE = { right: 0, down: 90, left: 180, up: 270 };
 export const HIT_P = 0.3;               // w którym momencie zamachu (0..1) pada cios
@@ -296,6 +297,7 @@ function drawText(ctx, text, x, y, color, scale = 1) {
 // ---- cząsteczki i efekty świata
 export class CombatFx {
   constructor() {
+    this.great = new GreatFx(); this.great.onShake = (m) => this.shake(m);   // efekty dużych mieczy (great.js)
     this.sparks = []; this.stains = []; this.numbers = []; this.stars = []; this.rings = [];
     this.shakeMag = 0; this.hurt = 0; this.lowPulse = 0; this.white = 0; this.slashes = []; this.waves = [];
     this.cueS = null; this.cueU = 0; this.cueCharge = -1; this.cx = 0; this.cy = 0; this.cueT = 0; this.cueFx = []; this.novas = []; this.arcs = []; this.blade = null; this.spikes = []; this.bolts = []; this.sweeps = []; this.boost = 0; this.bArcs = []; this.bT = 0;
@@ -464,10 +466,11 @@ export class CombatFx {
     for (const b of this.bolts) { const e = b.pts[b.pts.length - 1]; L.push({ x: e[0], y: e[1] - 20, r: 90, strength: 2 * (1 - b.age / b.life) }); }
     for (const n of this.novas) L.push({ x: n.x, y: n.y - 6, r: n.R * 1.4, strength: 1.3 * (1 - n.age / n.life) });
     for (const a of this.arcs) if (a.age >= 0) { const e = a.a[a.a.length - 1]; L.push({ x: e[0], y: e[1], r: 40, strength: 1.2 * (1 - a.age / a.life) }); }
-    return L;
+    return [...L, ...this.great.lights()];
   }
 
   update(dt) {
+    this.great.update(dt);
     for (const s of this.sparks) {
       s.age += dt; s.vy += s.g * dt; s.x += s.vx * dt; s.y += s.vy * dt;
       if (s.kind === 'blood' && s.y >= s.ground && !s.landed) { s.landed = true; this.stains.push({ x: Math.round(s.x), y: Math.round(s.ground), age: 0, s: Math.random() < 0.3 ? 2 : 1 }); s.age = s.life; }
@@ -515,6 +518,7 @@ export class CombatFx {
 
   // Plamy krwi leżą na ziemi (pod postaciami)
   drawGround(ctx) {
+    this.great.drawGround(ctx);
     for (const s of this.stains) {
       ctx.globalAlpha = 0.7 * Math.min(1, (14 - Math.max(0, s.age)) / 5);
       ctx.fillStyle = s.age < 1 ? '#7a1a24' : '#4a1018';
@@ -525,6 +529,7 @@ export class CombatFx {
 
   // Iskry, gwiazdy uderzenia, kółka kurzu i cyfry (nad postaciami)
   drawWorld(ctx) {
+    this.great.draw(ctx, performance.now() / 1000);
     for (const r of this.rings) {
       const t = r.age / 0.3, rad = 3 + t * 9;
       ctx.globalAlpha = 0.6 * (1 - t);

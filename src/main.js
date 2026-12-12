@@ -132,6 +132,7 @@ async function start() {
   const tavernLife = new TavernLife(npcs, bubbles, t);
   // Przeciwnicy z data/enemies.json: miejsce lęgowe przesuwane na wolny teren; blokują ich teren i NPC, ale nie ciało gracza (żeby nie utknąć w nakładających się podstawach)
   const fx = new CombatFx();
+  player.greatFx = fx.great;
   const enemies = enemyData.spawns.map((sp, i) => {
     const def = enemyData[sp.type], e = new Enemy(i, sp.type, def, assets.npcs[def.sprite], sp), w = worlds[sp.map];
     outer: for (let r = 0; r <= 60; r += 6) for (let a = 0; a < 8; a++) {
@@ -644,7 +645,7 @@ async function start() {
     else step = prev >= 2 ? (timing === 'perfect' ? 1 : 0) : timing === 'perfect' ? prev + 1 : Math.min(1, prev + 1);
     const big = step === 2, st = stanceOf(kind, weaponItem()), cost = Math.round(WEAPONS[kind].stamina * tune.staCost * st.staMul * (big ? 1.5 : 1));
     if (v.sta < cost) { warnTired(); return; }
-    if (!player.startAttack(kind, big, { durMul: st.durMul, force: true })) return;
+    if (!player.startAttack(kind, big, { durMul: st.durMul, force: true, step })) return;
     spend(v, cost);
     player.lastKind = kind; player.lastBig = big; player.lastTiming = timing; player.lastStance = st; player.lastSkill = null;
     combo = step; comboT = 1.5; sinceSwing = 0;
@@ -830,7 +831,7 @@ async function start() {
   }
   // ---- żywioły broni (src/world/elements.js): kamienie w gniazdach -> statusy na trafieniu, cząsteczki na dłoni, umiejętność H
   let elemLc = null, elemLt = 0, elemCast = null;
-  function elemL() { if (!elemLc || performance.now() - elemLt > 250) { elemLc = loadout(flags); elemLt = performance.now(); player.weaponElem = elemLc.main; } return elemLc; }
+  function elemL() { if (!elemLc || performance.now() - elemLt > 250) { elemLc = loadout(flags); elemLt = performance.now(); player.weaponElem = elemLc.main; player.support = elemLc.support; } return elemLc; }
   function elemDmg(e, n, color) {                                           // obrażenia bez odrzutu (podpalenie, łuk, fala): liczba, błysk, zabójstwo
     if (!e.alive) return;
     e.hp = Math.max(0, e.hp - n); e.flash = 0.1; e.barT = 4;

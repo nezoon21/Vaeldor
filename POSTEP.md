@@ -936,3 +936,9 @@ Zgłoszenie: gra laguje przy śniegu. Pomiar w przeglądarce wbudowanej (pane be
 - Panel „Kamienie broni” (src/ui/gems.js): klawisz K, przycisk pod stojakiem albo E na kamieniu w plecaku. DO WYBORU: A „Ostrze” (warsztat, łańcuchy od gniazd do broni, taca) i B „Krąg” (broń w kręgu run, żyły światła, kamienie na łuku); przełącznik T lub ?gniazda=A|B (po wyborze usunąć drugi).
 - Plecak: złote pulsujące zaznaczenie ze strzałką, zielone pulsowanie miejsc, gdzie przedmiot pasuje, ciemna karta „SPRZĘT/PLECAK › miejsce” z dużą ikoną nad siatką, lot przedmiotu na slot z iskrami.
 - Poprawki: ikony split_blade, fang_blade i kamieni wspomagających (były „chlebem”), pasek ulta podniesiony nad sloty, „Wpraw kamień”.
+
+### Walka dużych mieczy WDROŻONA (12.12.2026)
+- Anthony: „obie są naprawdę fajne” (ruch A i B). Przyjęte: Rozcięta Klinga = „Rozpęd” (A, żywioł w powietrzu), Kieł = „Ciężar” (B, żywioł po ziemi, w spoczynku na ramieniu). Pióra kruka: wstawione A „Lotki” (mój wybór, nie potwierdził; B w concept/miecz/piora.js).
+- Kod: tools/art/hero_great.py (choreografia z widoku z boku, przód/tył z rzutu) -> assets/hero_great.png/.json; ubrania i ciała: `cd tools/art && ONLY=great python3 export_gear.py && ONLY=great zsh export_bodies.sh 8` (arkusz 'great' w gear.js); src/gfx/great.js (stan, klatka, efekty w świecie), player.js (startAttack z opts.step, greatUpdate).
+- Test: tools/test/great_game_test.py katalog (kombo 3 ciosów, 4 kierunki, bez błędów); podgląd concept/miecz/w_grze_walka.gif. Trafienia sprawdzone na wilku w 4 kierunkach.
+- Zostało: umiejętności Q/R/G dużym mieczem mają stary zamach jedną ręką; liczby (czas ciosów, obrażenia) niewyważone po wydłużeniu animacji; dłonie/klinga w przodzie i tyle do oceny Anthony'ego.
