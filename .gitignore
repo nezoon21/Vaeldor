@@ -10,3 +10,4 @@ backup/
 # zrzuty i porównania w głównym folderze (nie assety gry)
 /*.png
 /*.jpg
+tools/audio_src/

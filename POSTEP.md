@@ -957,3 +957,8 @@ Zgłoszenie: gra laguje przy śniegu. Pomiar w przeglądarce wbudowanej (pane be
 - Jest: src/gfx/roll.js. A „przewrót” (domyślny): wybicie, kulka rysowana z kolorów stroju (8 faz obrotu), przyklęk. B „ślizg”: ?unik=B (powrót ?unik=A), smugi i kurz. Duży miecz zostaje w ręku.
 - Klatki: tools/art/hero_roll.py; po zmianie: `cd tools/art && python3 hero_roll.py && ONLY=roll python3 export_gear.py && ONLY=roll zsh export_bodies.sh 8`. Czeka na wybór A/B. Porównanie concept/unik_AB.gif.
 - Wybór (Anthony): A = unik (K). Ślizg został osobnym ruchem: Z w biegu (player.startSlide; koszt jak unik, dłuższy, BEZ niewrażliwości). ?unik usunięte.
+
+## Soundtrack 2 (12.12.2026): dwie koncepcje do wyboru
+- Wybory Anthony'ego: ciepło w mieście za dnia, mrok nocą i w dziczy; motyw od czasu do czasu, pomiędzy odgłosy świata; brzmienie średniowieczne; kolejność Hollowmere → tawerna → walka → SFX.
+- Próbki: concepts/muzyka/A_piesn_hollowmere.m4a (motyw na flecie i harfie, nocą na wiolonczeli), B_godziny_miasta.m4a (frazy wg pory i miejsca). Nie odsłuchane przeze mnie. Czeka na wybór, w grze jeszcze bez zmian.
+- Nagrania CC0: VCSL (harfa, psałterium, flet, bęben, dzwony) i VSCO 2 CE (wiolonczele), github.com/sgossner; surowe w tools/audio_src/ (poza gitem). Skrypty próbek: concepts/muzyka/render.py, lib.py (ścieżki do plików wav przerobionych afconvert).
