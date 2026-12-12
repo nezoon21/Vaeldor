@@ -9,21 +9,25 @@ export const FEE = 5;           // opłata za wejście nocą dla obcych (srebrni
 const OPEN_FROM = 6, OPEN_TO = 21;
 const TORCH_FROM = 19, TORCH_TO = 6;
 
+// Obrys wsi (układ B): nieregularny wielokąt o bokach pionowych i poziomych, zgodnie z zegarem.
+export const POLY = [[176, 160], [672, 160], [672, 256], [768, 256], [768, 624], [640, 624], [640, 688], [224, 688], [224, 576], [112, 576], [112, 304], [176, 304]];
 // axis 'x': mur biegnie wzdłuż x (brama N/S), 'z': wzdłuż y (brama W/E). inward: strona wsi.
 export const GATES = [
-  { id: 'n', axis: 'x', line: 124, from: 478, to: 546, inward: 1 },
-  { id: 's', axis: 'x', line: 636, from: 478, to: 546, inward: -1 },
-  { id: 'w', axis: 'z', line: 64, from: 348, to: 429, inward: 1 },
-  { id: 'e', axis: 'z', line: 920, from: 348, to: 429, inward: -1 },
+  { id: 'n', axis: 'x', line: 160, from: 446, to: 514, inward: 1 },
+  { id: 's', axis: 'x', line: 688, from: 446, to: 514, inward: -1 },
+  { id: 'w', axis: 'z', line: 112, from: 420, to: 488, inward: 1 },
+  { id: 'e', axis: 'z', line: 768, from: 378, to: 446, inward: -1 },
 ];
-// Odcinki muru (między wieżami i bramami)
-export const WALLS = [
-  { axis: 'x', line: 124, from: 76, to: 446, inward: 1 }, { axis: 'x', line: 124, from: 578, to: 908, inward: 1 },
-  { axis: 'x', line: 636, from: 76, to: 446, inward: -1 }, { axis: 'x', line: 636, from: 578, to: 908, inward: -1 },
-  { axis: 'z', line: 64, from: 136, to: 316, inward: 1 }, { axis: 'z', line: 64, from: 461, to: 624, inward: 1 },
-  { axis: 'z', line: 920, from: 136, to: 316, inward: -1 }, { axis: 'z', line: 920, from: 461, to: 624, inward: -1 },
-];
-export const CORNERS = [[64, 128], [920, 128], [64, 636], [920, 636]];
+// Odcinki muru (między wieżami i bramami), liczone z obrysu
+export const WALLS = POLY.flatMap((a, i) => {
+  const b = POLY[(i + 1) % POLY.length], axis = a[1] === b[1] ? 'x' : 'z', k = axis === 'x' ? 0 : 1;
+  const line = a[axis === 'x' ? 1 : 0], fwd = b[k] > a[k];
+  const inward = axis === 'x' ? (fwd ? 1 : -1) : (fwd ? -1 : 1);
+  const lo = Math.min(a[k], b[k]) + 12, hi = Math.max(a[k], b[k]) - 12;
+  const g = GATES.find((x) => x.axis === axis && x.line === line && x.from > lo && x.to < hi);
+  return (g ? [[lo, g.from - 32], [g.to + 32, hi]] : [[lo, hi]]).map(([from, to]) => ({ axis, line, from, to, inward }));
+});
+export const CORNERS = POLY;
 
 export const gatePoint = (g, along, across) => (g.axis === 'x' ? { x: along, y: g.line + across * g.inward } : { x: g.line + across * g.inward, y: along });
 const mid = (g) => (g.from + g.to) / 2;
@@ -36,11 +40,15 @@ function solidRects() {
     : { x: seg.line - half, y: a0, w: half * 2, h: a1 - a0 });
   for (const g of GATES) { add(g, g.from - 32, g.from, 20); add(g, g.to, g.to + 32, 20); }
   for (const w of WALLS) add(w, w.from, w.to, 11);
+  list.push({ x: 818, y: 372, w: 40, h: 18 });      // koło wodne kuźni (src/r3d/waterwheel.js)
   for (const [x, y] of CORNERS) list.push({ x: x - 22, y: y - 22, w: 44, h: 44 });
   return list;
 }
 
-const DOOR = { x: 726, y: 556 };      // drzwi strażnicy (data/maps/hollowmere.json: guardhouse 740,548)
+const DOOR = { x: 648, y: 560 };      // drzwi strażnicy (data/maps/hollowmere.json: guardhouse 662,548)
+// Sieć dróg wsi (drzewo): po niej chodzą wartownicy i latarnik
+const NODES = [[112, 455], [150, 452], [300, 404], [470, 394], [496, 408], [620, 418], [768, 412], [484, 384], [456, 262], [480, 170], [496, 500], [480, 568], [478, 640], [478, 688], [650, 568]];
+const LINKS = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [4, 7], [7, 8], [8, 9], [4, 10], [10, 11], [11, 12], [12, 13], [11, 14]];
 
 // Pochodnie: przy każdej bramie dwie od środka i dwie od zewnątrz, plus co kawałek na murze
 function makeTorches() {
@@ -51,7 +59,7 @@ function makeTorches() {
     for (let i = 0; i < n; i++) list.push({ ...gatePoint(w, w.from + (len * (i + 0.5)) / n, 9), h: 1.75 });
   }
   // Kolejność zapalania: dookoła wsi (kąt wokół środka)
-  list.sort((a, b) => Math.atan2(a.y - 384, a.x - 492) - Math.atan2(b.y - 384, b.x - 492));
+  list.sort((a, b) => Math.atan2(a.y - 424, a.x - 440) - Math.atan2(b.y - 424, b.x - 440));
   return list.map((p) => ({ ...p, lit: false }));
 }
 
@@ -100,6 +108,7 @@ export class Gates {
   }
 
   attach(world) {
+    this.world = world;
     this.solids = solidRects().map((r) => ({ present: true, baseRect: () => r }));
     for (const b of [...this.blockers, ...this.solids]) if (!world.collision.dynamic.includes(b)) world.collision.dynamic.push(b);
   }
@@ -109,8 +118,8 @@ export class Gates {
     for (const b of this.solids || []) {
       const r = b.baseRect();
       if (p.x + 6 <= r.x || p.x - 6 >= r.x + r.w || p.y <= r.y || p.y - 5 >= r.y + r.h) continue;
-      if (r.w >= r.h) p.y = r.y + r.h / 2 < 384 ? r.y + r.h + 6 : r.y - 1;
-      else p.x = r.x + r.w / 2 < 492 ? r.x + r.w + 7 : r.x - 7;
+      if (r.w >= r.h) p.y = r.y + r.h / 2 < 424 ? r.y + r.h + 6 : r.y - 1;
+      else p.x = r.x + r.w / 2 < 440 ? r.x + r.w + 7 : r.x - 7;
     }
   }
 
@@ -119,16 +128,12 @@ export class Gates {
     this.patrol = [];
     let n = 1;
     const lift = WALK * 16;
-    for (const i of [0, 1, 2, 3]) {
-      const w = WALLS[i], a = gatePoint(w, w.from + 30, 0), b = gatePoint(w, w.to - 30, 0);
-      const gd = new Guard(g, a.x + (b.x - a.x) * Math.random(), a.y, { lift, order: n++, speed: 16 });
+    // patrole na najdłuższych odcinkach muru
+    const long = [...WALLS].sort((p, q) => (q.to - q.from) - (p.to - p.from)).slice(0, 6);
+    for (const w of long) {
+      const a = gatePoint(w, w.from + 24, 0), b = gatePoint(w, w.to - 24, 0), k = Math.random();
+      const gd = new Guard(g, a.x + (b.x - a.x) * k, a.y + (b.y - a.y) * k, { lift, order: n++, speed: 14 + (n % 3) });
       gd.ends = [a, b]; gd.side = Math.random() < 0.5 ? 0 : 1;
-      this.patrol.push(gd);
-    }
-    for (const i of [4, 7]) {       // po jednym na murze zachodnim i wschodnim
-      const w = WALLS[i], a = gatePoint(w, w.from + 24, 0), b = gatePoint(w, w.to - 24, 0);
-      const gd = new Guard(g, a.x, a.y, { lift, order: n++, speed: 14 });
-      gd.ends = [a, b]; gd.side = 1;
       this.patrol.push(gd);
     }
     this.watch = []; this.leaving = [];
@@ -147,18 +152,17 @@ export class Gates {
     return { ...gatePoint(g, along < mid(g) ? g.from + 8 : g.to - 8, across), axis: g.axis };
   }
 
-  // Trasa po drogach (przez rozstaje, obok studni), bez przenikania przez domy i mury.
-  // 'g' to ścieżka do strażnicy, odchodzi od traktu południowego.
+  // Trasa po drogach: najbliższe węzły sieci i ścieżka między nimi, bez przenikania przez domy i mury
   roadPath(from, to) {
-    const CX = 512, CY = 408, GY = 568;             // CY poniżej studni
-    const arm = (p) => (p.x > 530 && p.x < 790 && p.y > 530 && p.y < 600 ? 'g'
-      : Math.abs(p.y - CY) < 70 && Math.abs(p.x - CX) > 40 ? (p.x < CX ? 'w' : 'e') : (p.y < CY ? 'n' : 's'));
-    const lane = (p) => ({ g: { x: p.x, y: GY }, w: { x: p.x, y: CY }, e: { x: p.x, y: CY }, n: { x: CX, y: p.y }, s: { x: CX, y: p.y } }[arm(p)]);
-    const a = arm(from), b = arm(to), fork = { x: CX, y: GY };
-    if (a === b) return [lane(from), lane(to), to];
-    const out = a === 'g' ? [fork] : [], back = b === 'g' ? [fork] : [];
-    const mids = (a === 'g' && b === 's') || (a === 's' && b === 'g') ? [] : [{ x: CX, y: CY }];
-    return [lane(from), ...out, ...mids, ...back, lane(to), to];
+    const near = (p) => NODES.reduce((b, n, i) => (Math.hypot(n[0] - p.x, n[1] - p.y) < Math.hypot(NODES[b][0] - p.x, NODES[b][1] - p.y) ? i : b), 0);
+    const a = near(from), b = near(to), prev = { [b]: -1 }, q = [b];
+    while (q.length) {
+      const c = q.shift();
+      for (const [u, v] of LINKS) { const n = u === c ? v : v === c ? u : null; if (n !== null && !(n in prev)) { prev[n] = c; q.push(n); } }
+    }
+    const path = [];
+    for (let i = a; i !== -1; i = prev[i]) path.push({ x: NODES[i][0], y: NODES[i][1] });
+    return [...path, to];
   }
 
   // Zmiana warty: nowi wychodzą kolejno ze strażnicy na posterunki, starzy wracają i wchodzą do środka
@@ -192,6 +196,11 @@ export class Gates {
     if (worldId !== 'hollowmere') { this.closeTalk(); return; }
     const player = this.c.player(), open = this.isOpenHour(hour), night = !open;
     this.unstick(player);
+    if (this.first && this.world) {                 // zapis sprzed przebudowy wsi mógł zostawić gracza w domu lub w wodzie
+      const w = this.world, hit = w.kindAt(Math.floor(player.x / 16), Math.floor((player.y - 2) / 16)) === 'water'
+        || w.objects.some((o) => { const r = o.baseRect && o.baseRect(); return r && player.x > r.x && player.x < r.x + r.w && player.y - 2 > r.y && player.y - 2 < r.y + r.h; });
+      if (hit) { player.x = w.spawn.x; player.y = w.spawn.y; }
+    }
     const dist = (x, y) => Math.hypot(x - player.x, y - player.y);
     if (this.first) {
       this.first = false; this.wasOpen = open; this.shift = this.shiftOf(hour);

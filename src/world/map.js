@@ -26,7 +26,7 @@ export function buildWorld(map, assets, options = {}) {
   const W = map.w, H = map.h;
   const kindAt = (x, y) => map.legend[map.ground[y][x]] || 'grass';
   const inMap = (x, y) => x >= 0 && y >= 0 && x < W && y < H;
-  const isPath = (x, y) => inMap(x, y) && kindAt(x, y) === 'path';
+  const isPath = (x, y) => inMap(x, y) && (kindAt(x, y) === 'path' || kindAt(x, y) === 'bridge');
 
   const objects = [];
   const decor = [];
@@ -64,7 +64,7 @@ export function buildWorld(map, assets, options = {}) {
   }
 
   const isWall = (x, y) => inMap(x, y) && kindAt(x, y) === 'wall';
-  const collision = new CollisionWorld(W, H, TILE, isWall);
+  const collision = new CollisionWorld(W, H, TILE, (x, y) => isWall(x, y) || (inMap(x, y) && kindAt(x, y) === 'water'));
   for (const o of objects) collision.add(o);
 
   const spawn = { x: map.spawn[0], y: map.spawn[1] };
@@ -106,6 +106,39 @@ export function buildWorld(map, assets, options = {}) {
   };
 }
 
+// Strumień, most i łany (rysowane proceduralnie na kaflach; 2.5D kopiuje je z tego płótna)
+function renderLand(ctx, W, H, kindAt) {
+  const at = (x, y) => (x < 0 || y < 0 || x >= W || y >= H ? null : kindAt(x, y));
+  const wet = (x, y) => { const k = at(x, y); return k === null || k === 'water' || k === 'bridge'; };
+  const px = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); };
+  for (let ty = 0; ty < H; ty++) for (let tx = 0; tx < W; tx++) {
+    const k = kindAt(tx, ty), x = tx * TILE, y = ty * TILE;
+    if (k === 'water' || k === 'bridge') {
+      px(x, y, TILE, TILE, '#3f7590');
+      for (let i = 0; i < 6; i++) { const v = hash(tx * 7 + i, ty * 13 + i); px(x + (v % 12), y + ((v >> 8) % 15), 3 + (v % 3), 1, i < 3 ? '#5a94a8' : '#325f7c'); }
+      for (const [dx, dy, bx, by, bw, bh] of [[-1, 0, 0, 0, 3, 16], [1, 0, 13, 0, 3, 16], [0, -1, 0, 0, 16, 3], [0, 1, 0, 13, 16, 3]]) {
+        if (wet(tx + dx, ty + dy)) continue;
+        px(x + bx, y + by, bw, bh, '#6a5438'); px(x + bx + (dx > 0 ? -1 : dx < 0 ? bw : 0), y + by + (dy > 0 ? -1 : dy < 0 ? bh : 0), dx ? 1 : 16, dy ? 1 : 16, '#8fc0c4');
+      }
+      if (k === 'bridge') {
+        for (let i = 0; i < 16; i += 4) { px(x + i, y, 3, 16, i % 8 ? '#8a6238' : '#9c7244'); px(x + i + 3, y, 1, 16, '#4a3020'); }
+        if (at(tx, ty - 1) === 'water') { px(x, y, 16, 3, '#5a3c22'); px(x, y, 16, 1, '#b08a58'); }
+        if (at(tx, ty + 1) === 'water') { px(x, y + 13, 16, 3, '#5a3c22'); px(x, y + 13, 16, 1, '#b08a58'); }
+      }
+    } else if (k && k.startsWith('field_')) {
+      px(x, y, TILE, TILE, '#7a5636');
+      for (let i = 0; i < 16; i += 8) { px(x + i, y, 2, 16, '#5e4028'); px(x + i + 5, y, 2, 16, '#8c6844'); }
+      for (let i = 2; i < 16; i += 8) for (let j = 1; j < 16; j += 5) {
+        const v = hash(tx * 3 + i, ty * 5 + j), ox = x + i + (v % 2), oy = y + j;
+        if (k === 'field_wheat') { px(ox, oy, 1, 4, '#b8902c'); px(ox + 2, oy + 1, 1, 3, '#d8b848'); px(ox, oy, 3, 1, '#f0d878'); }
+        else if (k === 'field_greens') { px(ox, oy + 1, 4, 2, '#4f8a34'); px(ox + 1, oy, 2, 4, '#7ab04c'); }
+        else if (v % 3) { px(ox, oy + 1, 4, 3, '#d8802a'); px(ox + 1, oy + 1, 1, 3, '#f0a848'); px(ox + 1, oy, 2, 1, '#4f8a34'); }
+        else px(ox, oy + 2, 4, 2, '#5c8c38');
+      }
+    }
+  }
+}
+
 // Statyczna warstwa ziemi: kafelki, cienie rzucane obiektów i płaskie dekoracje. Rysowana raz.
 function renderGround(map, assets, kindAt, isPath, isWall, objects, decor) {
   const W = map.w, H = map.h;
@@ -131,6 +164,7 @@ function renderGround(map, assets, kindAt, isPath, isWall, objects, decor) {
       ctx.drawImage(image, sx, sy, TILE, TILE, x * TILE, y * TILE, TILE, TILE);
     }
   }
+  renderLand(ctx, W, H, kindAt);
   // Wnętrza: cień przy murach (podłoga ciemnieje przy ścianie), ostrzejszy pod tylną ścianą
   ctx.fillStyle = 'rgb(16, 22, 36)';
   for (let y = 0; y < H; y++) {

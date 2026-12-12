@@ -1014,3 +1014,9 @@ Zgłoszenie: gra laguje przy śniegu. Pomiar w przeglądarce wbudowanej (pane be
 
 ## Testy w Safari (12.12.2026, prośba Anthony’ego)
 - Grę testować w WebKit, nie w Chrome. Bez playwright webkit: program WKWebView przez swiftc (nietrwały profil). Mury i brama sprawdzone w WebKit: bez błędów, opłata i furtka działają. Krata nie znika już przed bohaterem.
+
+## Hollowmere, układ B „gród nad strumieniem” (12.12.2026, wybór Anthony'ego)
+- Nieregularny obrys murów (POLY w src/world/gates.js, odcinki i wieże liczone z obrysu), 4 bramy, strumień z mostem (kafle w/b, pola h/g/P; rysuje renderLand w src/world/map.js), kuźnia za mostem z kołem wodnym i rynną (src/r3d/waterwheel.js), placyk ze studnią, sad, wąskie łany, farma Pella na południu.
+- Strażnica wartowników z celą stoi w murach na południowy wschód od placu (zmiana warty wychodzi z niej i wraca po drogach: NODES/LINKS w gates.js).
+- Skrypt przebudowy: tools/layout_b.py (jednorazowy, nie uruchamiać ponownie). Po zmianach układu: python3 tools/mapa_z_gory.py ma dać „w ścianach: 0”.
+- Test w WebKit: bez błędów, przejście przez most, warta i latarnik nie wchodzą w domy ani mury. NIE sprawdzone: cały cykl doby na żywo, mapa Okolica z bliska, zwierzęta w zagrodach.

@@ -292,24 +292,24 @@
    "type": "wolf",
    "map": "hollowmere",
    "at": [
-    600,
-    1020
+    200,
+    1040
    ]
   },
   {
    "type": "wolf",
    "map": "hollowmere",
    "at": [
-    626,
-    1032
+    232,
+    1046
    ]
   },
   {
    "type": "bandit_shield",
    "map": "hollowmere",
    "at": [
-    720,
-    1004
+    900,
+    1000
    ]
   },
   {

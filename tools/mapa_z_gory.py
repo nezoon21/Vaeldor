@@ -41,7 +41,7 @@ JS=r'''async()=>{
 with sync_playwright() as pw:
     b=pw.webkit.launch(); p=b.new_page(viewport={'width':800,'height':500})
     p.on('pageerror',lambda e:print('ERR',e.message))
-    p.goto(f'http://127.0.0.1:{srv.server_port}/?mapa=hollowmere&nowa=1&jakosc=niska&czas=12'); p.wait_for_timeout(5000)
+    p.goto(f'http://127.0.0.1:{srv.server_port}/?mapa=hollowmere&nowa=1&jakosc=niska&czas=12'); p.wait_for_function("window.vaeldor && window.vaeldor.world && window.vaeldor.world.ground && window.vaeldor.gates.watch", timeout=60000); p.wait_for_timeout(3000)
     r=p.evaluate(JS); open(f'{ROOT}/docs/mapa_z_gory.png','wb').write(base64.b64decode(r['img'].split(',')[1]))
     seen=set()
     for x in r['bad']:

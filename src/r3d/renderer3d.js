@@ -14,6 +14,7 @@ import * as THREE from './three.js';
 import { Player } from '../entities/player.js';
 import { Interior3D, interiorVariant } from './interior3d.js';
 import { atlasImage } from '../gfx/assets.js';
+import { waterWheel } from './waterwheel.js';
 import { Walls3D } from './walls3d.js';
 
 const T = 16;
@@ -248,6 +249,7 @@ export class Renderer3D {
     if (!world.indoor) for (const o of world.decor || []) this.addStatic(o);
     // Mury Hollowmere w 3D zastępują płaską palisadę (kolizje zostają z mapy)
     this.walls = world.id === 'hollowmere' ? new Walls3D(this, world) : null;
+    this.wheel = world.id === 'hollowmere' ? waterWheel(this.scene) : null;
     for (const o of world.objects) {
       if (this.inter && this.inter.owns(o)) continue;
       if (this.walls && /^pal_/.test(o.def.name || '')) continue;
@@ -655,6 +657,7 @@ export class Renderer3D {
 
     if (this.inter) this.inter.update(scene, look, dark, time, hour);
     if (this.walls) this.walls.update(scene.gates, dark, time);
+    if (this.wheel) this.wheel.update(time);
     this.post.uniforms.focus.value = dist;
     this.post.uniforms.fx.value = QUALITY[this.q].fx;
     this.watchFps();

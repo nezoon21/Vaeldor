@@ -11,6 +11,7 @@ function hash(x, y, s = 0) {
 const rnd = (a, b = 0, s = 0) => hash(Math.floor(a), Math.floor(b), s);
 
 // ---------------------------------------------------------------- analiza danych mapy
+import { WALLS, CORNERS, GATES } from '../world/gates.js';
 const BUILD = new Set(['tavern', 'house', 'smithy', 'shop', 'farmhouse', 'guardhouse']);
 const isTree = (s) => /^(oak|pine|birch|tree)/.test(s);
 const isWall = (s) => /^(fence_|pal_)/.test(s);
@@ -169,6 +170,27 @@ const C = {
       c.fillStyle = '#eadbb0'; c.beginPath(); c.arc(x, y - 20, 3.6, 0, 7); c.fill(); c.stroke();
       c.fillStyle = '#b99a48'; c.beginPath(); c.moveTo(x - 7, y - 22); c.lineTo(x + 7, y - 22); c.lineTo(x, y - 29); c.closePath(); c.fill(); c.stroke();
     }
+  },
+  land(c, mj) {
+    for (let y = 0; y < mj.h; y++) for (let x = 0; x < mj.w; x++) {
+      const k = mj.legend[mj.ground[y][x]], px = x * T, py = y * T;
+      if (k === 'water' || k === 'bridge') {
+        c.fillStyle = '#8fb4bc'; c.fillRect(px, py, T, T); c.strokeStyle = 'rgba(40,80,100,.7)'; c.lineWidth = 1; c.beginPath(); c.arc(px + 8, py + 6, 4, 0.3, 2.8); c.stroke();
+        if (k === 'bridge') { c.fillStyle = '#c49a5c'; c.fillRect(px, py, T, T); c.strokeStyle = INK; for (let i = 0; i <= T; i += 5) { c.beginPath(); c.moveTo(px + i, py); c.lineTo(px + i, py + T); c.stroke(); } }
+      } else if (k && k.startsWith('field_')) {
+        c.fillStyle = { field_wheat: '#dcc070', field_greens: '#a8b868', field_pumpkin: '#cc9a58' }[k]; c.fillRect(px, py, T, T);
+        c.strokeStyle = 'rgba(70,45,20,.6)'; c.lineWidth = 1; for (let i = 3; i < T; i += 6) { c.beginPath(); c.moveTo(px + i, py); c.lineTo(px + i, py + T); c.stroke(); }
+      }
+    }
+  },
+  rampart(c, w) {
+    const [x, y, wd, h] = w.axis === 'x' ? [w.from, w.line - 7, w.to - w.from, 14] : [w.line - 7, w.from, 14, w.to - w.from];
+    c.fillStyle = '#b8a888'; c.fillRect(x, y, wd, h); c.strokeStyle = INK; c.lineWidth = 1.6; c.strokeRect(x, y, wd, h);
+    c.lineWidth = 1; if (w.axis === 'x') for (let i = 6; i < wd; i += 9) { c.beginPath(); c.moveTo(x + i, y); c.lineTo(x + i, y + h); c.stroke(); } else for (let i = 6; i < h; i += 9) { c.beginPath(); c.moveTo(x, y + i); c.lineTo(x + wd, y + i); c.stroke(); }
+  },
+  turret(c, x, y) {
+    c.fillStyle = '#d2c298'; c.strokeStyle = INK; c.lineWidth = 2; c.fillRect(x - 12, y - 16, 24, 26); c.strokeRect(x - 12, y - 16, 24, 26);
+    c.fillStyle = '#b4503a'; c.beginPath(); c.moveTo(x - 14, y - 16); c.lineTo(x, y - 36); c.lineTo(x + 14, y - 16); c.closePath(); c.fill(); c.stroke();
   },
   tree(c, e) {
     const k = e.sp[0], x = e.x, y = e.y;
@@ -338,6 +360,11 @@ export function renderBase(mj, spr, style) {
   const cv = newCv(a.W * T, a.H * T), c = cv.getContext('2d');
   S.base(c, a);
   const items = [];
+  if (mj.id === 'hollowmere') {
+    S.land(c, mj);
+    for (const w of [...WALLS, ...GATES.flatMap((g) => [{ axis: g.axis, line: g.line, from: g.from - 32, to: g.from }, { axis: g.axis, line: g.line, from: g.to, to: g.to + 32 }])]) items.push([w.axis === 'x' ? w.line : w.from, () => S.rampart(c, w)]);
+    for (const [x, y] of CORNERS) items.push([y + 1, () => S.turret(c, x, y)]);
+  }
   for (const o of a.pal) items.push([o.y, () => S.pal(c, o)]);
   for (const o of a.fences) items.push([o.y, () => S.fence(c, o)]);
   for (const o of a.props) items.push([o.y, () => S.prop(c, o)]);
