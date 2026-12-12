@@ -985,6 +985,6 @@ Zgłoszenie: gra laguje przy śniegu. Pomiar w przeglądarce wbudowanej (pane be
 
 ## Mury i brama Hollowmere w 2.5D (12.12.2026)
 - Odpowiedzi Anthony'ego: makieta B (gród z dużym dachem), oba nastroje do pokazania, wszystkie ożywienia (patrole, zmiana warty, latarnik, dzwon i skrzypienie, rozmowy), przepytanie przy wejściu i wyjściu, swoich wpuszczają bramą, obcych za niewielką opłatą furtką.
-- Kod: src/r3d/walls3d.js (geometria i tekstury), src/world/gates.js (krata, pochodnie, strażnicy, rozmowa). Zastępuje billboardy pal_* (kolizje zostają z mapy). Nastrój: ?mury=a (przytulny) albo ?mury=b (pogranicze, domyślny) – CZEKA NA WYBÓR.
+- Kod: src/r3d/walls3d.js (geometria i tekstury), src/world/gates.js (krata, pochodnie, strażnicy, rozmowa). Zastępuje billboardy pal_* (kolizje zostają z mapy). Nastrój: wybór Anthony’ego = A, przytulny gród (domyślny); ?mury=b pogranicze.
 - Godziny: brama otwarta 6–21, pochodnie 19–6, zmiana warty 6 i 18. Opłata 5 srebrników. „Swój” = wynajęty pokój u Odo albo relacja ≥30 ze strażnikiem lub karczmarzem. Poszukiwanego nie wpuszczają.
 - Test headless: zamknięta krata blokuje, zapłata i furtka działają, swojemu krata się podnosi i opada, brak błędów. NIE sprawdzone: dźwięki (nieodsłuchane), patrole i latarnik w dłuższej grze, bramy W/E z bliska. Porównanie: mury_przed_po.png.

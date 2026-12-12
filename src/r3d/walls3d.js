@@ -1,12 +1,12 @@
 // Mury Hollowmere w 3D: kamienny cokół, drewniany pomost z chodnikiem i blankami, wieże, wielka brama
 // z dachem (wybór Anthony'ego: makieta B), opuszczana krata, furtka, sztandary i pochodnie.
-// Dwa nastroje: ?mury=a przytulny gród, ?mury=b pogranicze po Nocy Dwóch Koron (domyślny).
+// Wybór Anthony'ego (12.12.2026): A, przytulny gród (domyślny); ?mury=b pogranicze po Nocy Dwóch Koron.
 // 1 jednostka = 1 kafelek (16 px).
 import * as THREE from './three.js';
 import { GATES, WALLS, CORNERS, WALK, gatePoint } from '../world/gates.js';
 
 const T = 16;
-export const wallMood = () => ((new URLSearchParams(location.search).get('mury') || 'b').toLowerCase() === 'a' ? 'a' : 'b');
+export const wallMood = () => ((new URLSearchParams(location.search).get('mury') || 'a').toLowerCase() === 'b' ? 'b' : 'a');
 
 const MOOD = {
   a: {
