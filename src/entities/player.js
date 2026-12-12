@@ -121,6 +121,11 @@ export class Player {
     this.atk = null; this.invuln = Math.max(this.invuln, inv);
     this.facing = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down');
   }
+  // Ślizg (Z w biegu): dłuższy i niższy od uniku, bez niewrażliwości
+  startSlide(dx, dy) {
+    this.startRoll(dx, dy, 0);
+    if (this.roll) Object.assign(this.roll, { dur: 0.5, slide: true });
+  }
   consumeHit() { const h = this.hitReady; this.hitReady = false; return h; }
   hurt(fromX, fromY, power = 80) {
     const dx = this.x - fromX, dy = this.y - fromY, d = Math.hypot(dx, dy) || 1;
@@ -439,7 +444,7 @@ export class Player {
       const g = AT[this.facing].guard[0]; frame = g.img; hand = g.hand;
     }
     if (this.roll && !this.dead && this.hero.roll) {          // unik: własne klatki (src/gfx/roll.js)
-      const img = composeRoll(this.hero.roll[this.facing], Math.min(1, this.roll.t / this.roll.dur), { foot: this.hero.foot, dir: this.facing,
+      const img = composeRoll(this.hero.roll[this.facing], Math.min(1, this.roll.t / this.roll.dur), { foot: this.hero.foot, dir: this.facing, slide: this.roll.slide,
         big: WEAPONS[this.guardKind] && WEAPONS[this.guardKind].big, elem: this.weaponElem, time: performance.now() / 1000 });
       out.push({ footY: Math.round(this.y), footX: Math.round(this.x), id: 0, x: p.x - RM, y: p.y - RM, img, alpha: 1 });
       return out;

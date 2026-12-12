@@ -585,7 +585,10 @@ async function start() {
   const emoteWheel = new EmoteWheel(player.hero, (id) => playEmote(id));
   const FIRE_KINDS = new Set(['fireplace', 'hearth', 'stove']);
   function heroExtraKeys() {
-    if (input.wasPressed('KeyZ')) { player.crouch = !player.crouch; if (player.crouch) player.act = null; play('tick'); }
+    if (input.wasPressed('KeyZ') && !player.roll) {
+      if (player.running && !player.atk && !player.jump) trySlide();
+      else { player.crouch = !player.crouch; if (player.crouch) player.act = null; play('tick'); }
+    }
     if (input.wasPressed('KeyX')) {
       const v = ensureVit(flags);
       const dx = (input.isDown('KeyD', 'ArrowRight') ? 1 : 0) - (input.isDown('KeyA', 'ArrowLeft') ? 1 : 0), dy = (input.isDown('KeyS', 'ArrowDown') ? 1 : 0) - (input.isDown('KeyW', 'ArrowUp') ? 1 : 0);
@@ -672,6 +675,17 @@ async function start() {
     player.stumble = 0;
     player.startRoll(dx, dy, tune.rollInv);
     fx.burst(player.x, player.y - 1, 'dust', 8);
+    play('swing');
+  }
+
+  function trySlide() {
+    const v = ensureVit(flags), cost = M().rollCost;
+    if (player.dead || player.dash || whirl || player.stumble > 0 || v.sta < cost) { if (v.sta < cost) play('error'); return; }
+    spend(v, cost);
+    const dx = (input.isDown('KeyD', 'ArrowRight') ? 1 : 0) - (input.isDown('KeyA', 'ArrowLeft') ? 1 : 0), dy = (input.isDown('KeyS', 'ArrowDown') ? 1 : 0) - (input.isDown('KeyW', 'ArrowUp') ? 1 : 0);
+    const f = FACING[player.facing];
+    player.startSlide(dx || dy ? dx : f[0], dx || dy ? dy : f[1]);
+    fx.burst(player.x, player.y - 1, 'dust', 6);
     play('swing');
   }
 

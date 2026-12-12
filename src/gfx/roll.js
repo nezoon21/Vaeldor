@@ -1,12 +1,8 @@
-// Unik: klatki z tools/art/hero_roll.py. Styl A „przewrót” (domyślny) albo B „ślizg” (?unik=B, zapamiętywane).
+// Unik „przewrót” (K) i ślizg (Z w biegu): klatki z tools/art/hero_roll.py.
 import { drawBigSword } from './big_swords.js';
 import { ELEMS } from '../world/elements.js';
 
 export const RM = 46;                                   // zapas płótna (duży miecz wleczony za sobą)
-const q = new URLSearchParams(location.search).get('unik');
-if (q) localStorage.setItem('vaeldor.unik', q.toUpperCase());
-export const rollStyle = () => (localStorage.getItem('vaeldor.unik') === 'B' ? 'B' : 'A');
-
 // Kulka rysowana w kodzie z kolorów aktualnego stroju (próbki z klatki „rise”), więc pasuje do każdego ubrania i zbroi.
 function tones(img) {
   const d = img.getContext('2d').getImageData(0, 0, img.width, img.height).data, w = img.width;
@@ -53,9 +49,9 @@ function drawBall(c, cx, cy, a, side, away, t) {
 }
 
 // p = postęp 0..1. Zwraca płótno; (RM, RM) = lewy górny róg zwykłej klatki bohatera.
-// o: { foot, dir, big: 'A'|'B'|null, elem, time }
+// o: { foot, dir, slide, big: 'A'|'B'|null, elem, time }
 export function composeRoll(set, p, o) {
-  const { foot, dir } = o, style = rollStyle();
+  const { foot, dir } = o;
   const any = set.rise;
   const cv = Object.assign(document.createElement('canvas'), { width: any.width + RM * 2, height: any.height + RM * 2 }), c = cv.getContext('2d');
   c.imageSmoothingEnabled = false;
@@ -66,7 +62,7 @@ export function composeRoll(set, p, o) {
     drawBigSword(c, o.big, RM + foot.x - (sideways ? sg * 3 : -6), RM + foot.y - 9 - (1 - low) * 9, ang, o.elem ? ELEMS[o.elem] : null, o.time, 0.85);
   }
   const put = (img, dy = 0) => c.drawImage(img, RM, RM + dy);
-  if (style === 'B') {                                    // ślizg: niski wypad, smugi i kurz spod stóp, potem wstanie
+  if (o.slide) {                                    // ślizg: niski wypad, smugi i kurz spod stóp, potem wstanie
     if (p < 0.8) {
       const bx = sideways ? -sg : 0, by = sideways ? 0 : dir === 'down' ? -1 : 1, fx = RM + foot.x, fy = RM + foot.y;
       c.fillStyle = 'rgba(235,238,255,.6)';
