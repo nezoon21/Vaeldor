@@ -1675,5 +1675,18 @@
  "skill.elem": "Element (H): wave or chain lightning from the weapon's stone",
  "elem.steam": "Steam!",
  "elem.frozen": "Frozen!",
- "elem.none": "Set an element stone in your weapon (equipment C) to use elements."
+ "elem.none": "Set an element stone in your weapon (equipment C) to use elements.",
+ "item.split_blade": "Split Blade",
+ "item.split_blade.d": "A broad blade cut clean through. The stone's element burns in the gap.",
+ "item.fang_blade": "Fang",
+ "item.fang_blade.d": "A curved blade with a toothed spine and a cracked core.",
+ "item.butterfly_stone": "Butterfly stone",
+ "item.butterfly_stone.d": "Support: butterflies circle the weapon.",
+ "item.sakura_stone": "Sakura stone",
+ "item.sakura_stone.d": "Support: sakura petals fall around the weapon.",
+ "item.raven_stone": "Raven stone",
+ "item.raven_stone.d": "Support: raven feathers drift down.",
+ "support.motyle": "Butterflies",
+ "support.sakura": "Sakura",
+ "support.piora": "Raven feathers"
 }

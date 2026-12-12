@@ -335,7 +335,7 @@ export class Sheet {
     if (it.def) parts.push(`${t('sheet.def')} ${num(it.def)}`);
     for (const [a, v] of Object.entries(it.bonus || {})) parts.push(`${t(`attr.${a}.s`)} ${v > 0 ? '+' : ''}${v}`);
     if (it.wtype) parts.unshift(`${t('wtype.' + it.wtype)}, ${t(it.hands === 2 ? 'equip.hands2' : 'equip.hands1')}`);
-    if (it.gem) parts.push(`${t('elem.' + it.gem.elem)} +${it.gem.power}`);
+    if (it.gem) parts.push(it.gem.support ? t('support.' + it.gem.support) : `${t('elem.' + it.gem.elem)} +${it.gem.power}`);
     parts.push(`${num(itemWeight(id))} kg`);
     return parts.join(' · ');
   }
@@ -353,7 +353,7 @@ export class Sheet {
       b.dataset.slot = sl;
       if (id) { b.appendChild(icon(id, lay === 2 && sl.length > 0 ? 3 : 3)); b.title = t(`item.${id}`); } else b.appendChild(h('span', 'ph', ''));
       const gs = gemsOf(sl);
-      if (gs.length) { const gr = h('div', 'eq-gems'); gs.forEach((g) => gr.appendChild(h('i', `gm${g ? ` e-${items[g].gem.elem}` : ''}`))); b.appendChild(gr); }
+      if (gs.length) { const gr = h('div', 'eq-gems'); gs.forEach((g) => gr.appendChild(h('i', `gm${g ? ` e-${items[g].gem.elem || items[g].gem.support}` : ''}`))); b.appendChild(gr); }
       if (lay === 2 && ARMOR2.includes(sl)) { b.appendChild(h('span', `nm${id ? '' : ' empty'}`, id ? t(`item.${id}`) : t(`slot.${sl}`))); } else b.appendChild(h('small', '', t(`slot.${sl}`)));
       return b;
     };

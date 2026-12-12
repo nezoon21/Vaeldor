@@ -367,11 +367,22 @@ export class Player {
     }
     // postawa z bronią wybrana w kreatorze (low/shoulder/high/reverse): stanie i chód z bronią w dłoni; bieg, atak i garda jak dotąd
     const SS = this.hero.stance && STANCE.id && this.stance && this.hero.stance[this.facing] && this.hero.stance[this.facing][STANCE.id];
-    if (SS && WEAPONS[this.guardKind] && WEAPONS[this.guardKind].len && this.anim !== 'run' && !this.atk && this.guardT < 0 && !this.roll && !this.dead && this.stumble <= 0) {
+    if (SS && WEAPONS[this.guardKind] && WEAPONS[this.guardKind].len && !WEAPONS[this.guardKind].big && this.anim !== 'run' && !this.atk && this.guardT < 0 && !this.roll && !this.dead && this.stumble <= 0) {
       const list = this.moving ? SS.walk : SS.idle, fr = list[this.frameIndex() % list.length];
       const blinkS = this.invuln > 0 && Math.floor(this.invuln / 0.06) % 2 === 0;
       const img = compose(fr.img, { foot: this.hero.foot, facing: this.facing, hand: fr.hand, hold: { kind: this.guardKind, ang: SS.ang, behind: SS.behind }, elem: this.weaponElem, tint: this.flash > 0 ? '#ffffff' : null });
       out.push({ footY: Math.round(this.y), footX: Math.round(this.x), id: 0, x: p.x - MARGIN, y: p.y - MARGIN, img, alpha: blinkS ? 0.55 : 1 });
+      carried();
+      return out;
+    }
+    // duży miecz jest zawsze w ręku (stanie, chód, bieg); zamach i garda rysuje dalsza ścieżka
+    const BIG = WEAPONS[this.guardKind] && WEAPONS[this.guardKind].big;
+    if (BIG && this.hero.hands && !this.atk && this.guardT < 0 && !this.roll && !this.dead && this.stumble <= 0) {
+      const i = this.frameIndex(), fr = this.hero.anims[this.facing][this.anim][i], hs = this.hero.hands[this.facing] && this.hero.hands[this.facing][this.anim];
+      const FA = { right: 0, down: 90, left: 180, up: 270 }[this.facing], abs = { right: -42, left: 222, down: -38, up: 218 }[this.facing];
+      const img = compose(fr, { foot: this.hero.foot, facing: this.facing, hand: hs ? { x: hs[i][0], y: hs[i][1] } : null, hold: { kind: this.guardKind, ang: abs - FA, behind: this.facing === 'up' }, elem: this.weaponElem, tint: this.flash > 0 ? '#ffffff' : null });
+      const blinkB = this.invuln > 0 && Math.floor(this.invuln / 0.06) % 2 === 0;
+      out.push({ footY: Math.round(this.y), footX: Math.round(this.x), id: 0, x: p.x - MARGIN, y: p.y - MARGIN, img, alpha: blinkB ? 0.55 : 1 });
       carried();
       return out;
     }

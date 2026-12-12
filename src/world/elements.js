@@ -1,7 +1,7 @@
 // Żywioły broni: kamienie w gniazdach (character.js: mods.weapon.gems) nadają trafieniom statusy i odblokowują umiejętność żywiołu.
 // Dwa gniazda = żywioł główny (najsilniejszy) i wsparcie; oba działają, a spotkanie przeciwnych statusów daje reakcję (Para).
 // Moduł nie zna silnika: dostaje env { fx, dmg(e, n, color), enemies } z main.js. Dodanie żywiołu = wpis w ELEMS + gałąź w apply()/nova().
-import { ensureChar, derived } from './character.js';
+import { ensureChar, derived, weaponSupport } from './character.js';
 
 export const ELEMS = {
   fire:  { color: '#ff8a2a', hi: '#ffe8a0', lo: '#c8402a', glow: '#ff6a1a' },
@@ -15,7 +15,7 @@ export const CAST = { cd: 7, mana: 10, sta: 8, radius: 66, charge: 0.28 };
 export function loadout(flags) {
   const pw = derived(ensureChar(flags)).elem || {};
   const list = Object.keys(pw).filter((k) => ELEMS[k] && pw[k] > 0).sort((a, b) => pw[b] - pw[a]);
-  return { main: list[0] || null, sub: list[1] || null, list, pw };
+  return { main: list[0] || null, sub: list[1] || null, list, pw, support: weaponSupport(flags) };
 }
 
 const st = (e) => e.st || (e.st = {});

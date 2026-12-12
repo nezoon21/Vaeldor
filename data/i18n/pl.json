@@ -1675,5 +1675,18 @@
  "skill.elem": "Żywioł (H): fala albo łańcuch błyskawic z kamienia w broni",
  "elem.steam": "Para!",
  "elem.frozen": "Zamrożony!",
- "elem.none": "Wprawij kamień żywiołu w broń (ekwipunek C), żeby użyć żywiołu."
+ "elem.none": "Wprawij kamień żywiołu w broń (ekwipunek C), żeby użyć żywiołu.",
+ "item.split_blade": "Rozcięta Klinga",
+ "item.split_blade.d": "Szerokie ostrze przecięte na wylot. W szczelinie płonie żywioł kamienia.",
+ "item.fang_blade": "Kieł",
+ "item.fang_blade.d": "Wygięte ostrze z zębatym grzbietem i pękniętym rdzeniem.",
+ "item.butterfly_stone": "Kamień motyli",
+ "item.butterfly_stone.d": "Wspomagający: wokół broni krążą motyle.",
+ "item.sakura_stone": "Kamień sakury",
+ "item.sakura_stone.d": "Wspomagający: wokół broni spadają płatki sakury.",
+ "item.raven_stone": "Kamień kruka",
+ "item.raven_stone.d": "Wspomagający: z góry spadają krucze pióra.",
+ "support.motyle": "Motyle",
+ "support.sakura": "Sakura",
+ "support.piora": "Pióra kruka"
 }

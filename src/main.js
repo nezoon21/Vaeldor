@@ -840,7 +840,7 @@ async function start() {
   const elemEnv = () => ({ fx, enemies, dmg: elemDmg, t });
   function playerSortables() {                                              // aura żywiołu przy klindze w spoczynku (oś klingi z gear.js)
     const s = player.sortables(), e0 = s[0], b = e0 && e0.img && e0.img.blade, L = elemLc;
-    fx.setBlade(b && L && L.main && !player.dead && !dying ? { x0: e0.x + b.bx, y0: e0.y + b.by, x1: e0.x + b.tx, y1: e0.y + b.ty, elem: L.main, sub: L.sub } : null);
+    fx.setBlade(b && L && (L.main || L.support) && !player.dead && !dying ? { x0: e0.x + b.bx, y0: e0.y + b.by, x1: e0.x + b.tx, y1: e0.y + b.ty, big: b.big, elem: L.main, sub: L.sub, support: L.support } : null);
     return s;
   }
   function tryElemCast() {
@@ -1060,7 +1060,7 @@ async function start() {
   const NOINPUT = { isDown: () => false, wasPressed: () => false, mouse: {} };
   const ult = new Ult({
     player, fx, renderer, enemies: () => enemies, vit: () => ensureVit(flags), say: (m) => hud.showMessage(m, 3), play,
-    weaponOk: () => { const it = weaponItem(); return it && it.wtype === 'staff' ? 'staff' : weaponKind() === 'sword' ? 'sword' : null; }, facingVec: () => FACING[player.facing],
+    weaponOk: () => { const it = weaponItem(); return it && it.wtype === 'staff' ? 'staff' : ['sword', 'klinga', 'kiel'].includes(weaponKind()) ? 'sword' : null; }, facingVec: () => FACING[player.facing],
     hit: (e, mult, cx, cy) => { hitEnemy(e, { cx, cy, big: true, mult, poise: 40, perfect: false, skill: 'ult', stun: 1.2, push: 90 }); hitstop = 0; slowT = 0; },
   });
   const sheetHooks = {

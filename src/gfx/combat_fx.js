@@ -3,6 +3,7 @@
 // Broń i smuga rysują się na płótnie sprite'a (compose), więc sortują się razem z postacią.
 
 import { ELEMS } from '../world/elements.js';
+import { drawBigSword, drawSupport, BIG_LEN } from './big_swords.js';
 
 const FACE = { right: 0, down: 90, left: 180, up: 270 };
 export const HIT_P = 0.3;               // w którym momencie zamachu (0..1) pada cios
@@ -16,6 +17,8 @@ export const WEAPONS = {
   sword:   { dur: 0.30, reach: 23, len: 15, arc: [-85, 75], smear: [11, 24], head: '#ffffff', tail: '#bcd0ff', stamina: 7, blade: ['#2c2a38', '#7e8296', '#c8ccd8', '#f4f6fc'], grip: ['#241a1c', '#573830'] },
   club:    { dur: 0.36, reach: 21, len: 12, arc: [-80, 60], smear: [11, 21], head: '#fff2d6', tail: '#e0b88a', stamina: 8, blade: ['#2a1a1c', '#5c3a2c', '#8a5a3c', '#b07c50'], grip: ['#241618', '#43282a'], thick: true },
   spear:   { dur: 0.34, reach: 38, len: 32, arc: [-7, 7], bigArc: [-80, 80], smear: [16, 31], head: '#ffffff', tail: '#bcd0ff', stamina: 8, blade: ['#2c2a38', '#7e8296', '#c8ccd8', '#f4f6fc'], grip: ['#241a1c', '#573830'], shaft: ['#2e1e10', '#6e4a28', '#9a7240'], spear: true },
+  klinga:  { dur: 0.36, reach: 28, len: BIG_LEN, arc: [-80, 70], smear: [31, 41], head: '#ffffff', tail: '#bcd0ff', stamina: 9, big: 'A' },
+  kiel:    { dur: 0.34, reach: 28, len: BIG_LEN, arc: [-85, 75], smear: [31, 41], head: '#ffffff', tail: '#e8dcc0', stamina: 9, big: 'B' },
   katana:  { dur: 0.26, reach: 25, len: 17, arc: [-80, 70], smear: [11, 25], head: '#ffffff', tail: '#cdbfff', stamina: 6, blade: ['#2a2438', '#8a8ca8', '#d8dcec', '#ffffff'], grip: ['#2a1020', '#a02838'], katana: true },
   axe:     { dur: 0.42, reach: 21, len: 14, arc: [-82, 62], smear: [10, 22], head: '#fff2d6', tail: '#e0b88a', stamina: 9, blade: ['#2c2a38', '#7e8296', '#c8ccd8', '#f4f6fc'], grip: ['#241a1c', '#573830'], shaft: ['#2e1e10', '#6e4a28', '#9a7240'], axe: true },
   cleaver: { dur: 0.46, reach: 19, len: 11, arc: [-80, 65], smear: [9, 20],  head: '#ffd8d0', tail: '#c07070', stamina: 0, blade: ['#3a3234', '#8a7a78', '#c4b0a4', '#ece0d0'], grip: ['#1e1416', '#3c2420'] },
@@ -120,7 +123,8 @@ function drawWeapon(ctx, kind, facing, p, sign, cx, cy, big, rel = null, el = nu
   const th = (FACE[facing] + (rel ?? angleAt(kind, p, sign, big))) * Math.PI / 180;
   const dx = Math.cos(th), dy = Math.sin(th) * 0.9, nx = -dy, ny = dx;
   if (w.spear && !big) { const o = thrustOff(p); cx += dx * o; cy += dy * o; }     // normalna do klingi
-  lastBlade = { bx: cx + dx * 5, by: cy + dy * 5, tx: cx + dx * (5 + w.len), ty: cy + dy * (5 + w.len) };
+  lastBlade = { bx: cx + dx * 5, by: cy + dy * 5, tx: cx + dx * (5 + w.len), ty: cy + dy * (5 + w.len), big: !!w.big };
+  if (w.big) { drawBigSword(ctx, w.big, cx, cy, th, el ? ELEMS[el] : null, performance.now() / 1000); return; }
   const lightSide = (nx + ny) < 0 ? 1 : -1;                                   // po której stronie jest światło
   const put = (x, y, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), 1, 1); };
   const EL = el && ELEMS[el];
@@ -297,7 +301,13 @@ export class CombatFx {
     this.cueS = null; this.cueU = 0; this.cueCharge = -1; this.cx = 0; this.cy = 0; this.cueT = 0; this.cueFx = []; this.novas = []; this.arcs = []; this.blade = null; this.spikes = []; this.bolts = []; this.sweeps = []; this.boost = 0; this.bArcs = []; this.bT = 0;
   }
   // Aura miecza w spoczynku: oś klingi w świecie (z main), żywioł główny i wsparcie; boost = rozbłysk po umiejętności
-  setBlade(b) { this.blade = b; }
+  setBlade(b) {
+    this.blade = b;
+    if (!b) { this.sx = null; return; }
+    const mx = (b.x0 + b.x1) / 2, my = (b.y0 + b.y1) / 2;                   // efekty wspomagające gonią klingę z opóźnieniem
+    if (this.sx == null || Math.hypot(mx - this.sx, my - this.sy) > 80) { this.sx = mx; this.sy = my; }
+    else { this.sx += (mx - this.sx) * 0.18; this.sy += (my - this.sy) * 0.18; }
+  }
 
   // Pierścień rytmu pod stopami gracza (stan z main): close = zbliża się, open = zapalony „w punkt”, late = gaśnie,
   // stumble = szary, rozerwany; charge = ładowanie Rozbicia (u 0..1)
@@ -398,6 +408,7 @@ export class CombatFx {
   }
   // Aura klingi: pulsująca poświata (addytywnie), żyłki w kolorze żywiołu (z wsparciem na przemian), wzbijające się płomienie/szron/iskry, rozbłysk czubka
   drawBlade(ctx) {
+    if (!this.blade.elem) return;
     const B = this.blade, C = ELEMS[B.elem], C2 = ELEMS[B.sub] || C, t = this.bT, k = 1 + this.boost * 1.6;
     const dx = B.x1 - B.x0, dy = B.y1 - B.y0, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, nx = -uy, ny = ux;
     const pulse = 0.75 + 0.25 * Math.sin(t * 7) + 0.1 * Math.sin(t * 19);
@@ -448,7 +459,7 @@ export class CombatFx {
   // Chwilowe światła od trafień (dla renderera: oświetlają otoczenie w półmroku i nocą)
   lights() {
     const L = this.stars.map((st) => ({ x: st.x, y: st.y, r: st.big ? 74 : 50, strength: (st.big ? 1.5 : 1.05) * (1 - st.age / 0.14) }));
-    if (this.blade) L.push({ x: this.blade.x1, y: this.blade.y1, r: 44 + 30 * this.boost, strength: (0.55 + 0.25 * Math.sin(this.bT * 7) + this.boost) });
+    if (this.blade && this.blade.elem) L.push({ x: this.blade.x1, y: this.blade.y1, r: 44 + 30 * this.boost, strength: (0.55 + 0.25 * Math.sin(this.bT * 7) + this.boost) });
     for (const w of this.sweeps) if (w.age < w.life) { const d = w.speed * w.age; L.push({ x: w.x + w.dx * d, y: w.y + w.dy * d - 6, r: 60, strength: 1.4 }); }
     for (const b of this.bolts) { const e = b.pts[b.pts.length - 1]; L.push({ x: e[0], y: e[1] - 20, r: 90, strength: 2 * (1 - b.age / b.life) }); }
     for (const n of this.novas) L.push({ x: n.x, y: n.y - 6, r: n.R * 1.4, strength: 1.3 * (1 - n.age / n.life) });
@@ -597,7 +608,10 @@ export class CombatFx {
       }
     }
     ctx.globalAlpha = 1;
-    if (this.blade) this.drawBlade(ctx);
+    if (this.blade) {
+      if (!this.blade.big) this.drawBlade(ctx);
+      if (this.blade.support) drawSupport(ctx, this.blade.support, this.sx, this.sy, this.bT);
+    }
     for (const ar of this.arcs) {                                              // łuk błyskawicy: rdzeń biały, obwódka w kolorze burzy
       if (ar.age < 0) continue;
       const C = ELEMS[ar.elem], pts = Math.floor(ar.age * 40) % 2 ? ar.b : ar.a, fade = 1 - ar.age / ar.life;

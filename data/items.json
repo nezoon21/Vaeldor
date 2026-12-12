@@ -858,5 +858,62 @@
   },
   "hands": 1,
   "w": 1.0
+ },
+ "split_blade": {
+  "cat": "weapon",
+  "value": 980,
+  "slot": "weapon",
+  "wtype": "sword",
+  "hands": 1,
+  "atk": 12,
+  "w": 3.6,
+  "sockets": 2,
+  "stock": 1,
+  "swing": "klinga",
+  "look": {
+   "mods": []
+  }
+ },
+ "fang_blade": {
+  "cat": "weapon",
+  "value": 1100,
+  "slot": "weapon",
+  "wtype": "sword",
+  "hands": 1,
+  "atk": 13,
+  "w": 3.2,
+  "sockets": 2,
+  "stock": 1,
+  "swing": "kiel",
+  "look": {
+   "mods": []
+  }
+ },
+ "butterfly_stone": {
+  "cat": "gem",
+  "value": 220,
+  "w": 0.1,
+  "gem": {
+   "support": "motyle",
+   "power": 0
+  }
+ },
+ "sakura_stone": {
+  "cat": "gem",
+  "value": 220,
+  "w": 0.1,
+  "gem": {
+   "support": "sakura",
+   "power": 0
+  }
+ },
+ "raven_stone": {
+  "cat": "gem",
+  "value": 220,
+  "w": 0.1,
+  "gem": {
+   "support": "piora",
+   "power": 0
+  }
  }
 }

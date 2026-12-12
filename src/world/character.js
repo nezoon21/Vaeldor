@@ -87,6 +87,7 @@ export function gear(c) {
     for (const gid of (c.mods && c.mods[sl] && c.mods[sl].gems) || []) {          // kamienie żywiołów
       const gm = gid && ITEMS[gid] && ITEMS[gid].gem;
       if (!gm) continue;
+      if (!gm.elem) { g.weight += itemWeight(gid); continue; }        // kamień wspomagający (efekty), bez obrażeń
       const tgt = sl === 'weapon' ? g.elem : g.res;
       tgt[gm.elem] = (tgt[gm.elem] || 0) + gm.power;
       g.weight += itemWeight(gid);
@@ -160,6 +161,12 @@ export function unsocketGem(flags, slot, idx) {
   addItem(inv, m.gems[idx], 1);
   m.gems[idx] = null;
   return true;
+}
+// Wspomagający żywioł broni: kamień z gem.support w gnieździe broni (motyle, sakura, piora) albo null
+export function weaponSupport(flags) {
+  const m = ensureChar(flags).mods, g = (m && m.weapon && m.weapon.gems) || [];
+  for (const id of g) if (id && ITEMS[id] && ITEMS[id].gem && ITEMS[id].gem.support) return ITEMS[id].gem.support;
+  return null;
 }
 // Żywioł broni (dominujący kamień) albo null
 export function weaponElement(flags) {

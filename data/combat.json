@@ -146,7 +146,9 @@
   "club": "heavy",
   "katana": "default",
   "axe": "heavy",
-  "spear": "reach"
+  "spear": "reach",
+  "klinga": "default",
+  "kiel": "default"
  },
  "weaponMods": {
   "fist": {
