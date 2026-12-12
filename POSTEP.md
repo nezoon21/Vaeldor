@@ -982,3 +982,9 @@ Zgłoszenie: gra laguje przy śniegu. Pomiar w przeglądarce wbudowanej (pane be
 - 12.12.2026, Safari Anthony'ego wisiał na 0%: w WebKit (WKWebView, skrypt przez swiftc) świeży start i start z zapisem działają (~1 s), przyczyny nie odtworzono. Dodany strażnik startu w index.html (jedno ponowne pobranie plików, potem błąd na ekranie).
 - 12.12.2026, kamera „oddalona i pikselowa”: kółko/gładzik oddalało do maks. (teraz płynnie, zakres 14–19, domyślnie 17), auto-jakość nie schodzi poniżej średniej i nie liczy karty w tle.
 - 12.12: Anthony „ruchy walki jako typ A” -> Kieł też ma ruch „Rozpęd” (MOVESET w src/gfx/great.js; kiel: 'kiel' przywraca „Ciężar”). Kieł zachowuje klingę i ogień po ziemi przy finiszerze.
+
+## Mury i brama Hollowmere w 2.5D (12.12.2026)
+- Odpowiedzi Anthony'ego: makieta B (gród z dużym dachem), oba nastroje do pokazania, wszystkie ożywienia (patrole, zmiana warty, latarnik, dzwon i skrzypienie, rozmowy), przepytanie przy wejściu i wyjściu, swoich wpuszczają bramą, obcych za niewielką opłatą furtką.
+- Kod: src/r3d/walls3d.js (geometria i tekstury), src/world/gates.js (krata, pochodnie, strażnicy, rozmowa). Zastępuje billboardy pal_* (kolizje zostają z mapy). Nastrój: ?mury=a (przytulny) albo ?mury=b (pogranicze, domyślny) – CZEKA NA WYBÓR.
+- Godziny: brama otwarta 6–21, pochodnie 19–6, zmiana warty 6 i 18. Opłata 5 srebrników. „Swój” = wynajęty pokój u Odo albo relacja ≥30 ze strażnikiem lub karczmarzem. Poszukiwanego nie wpuszczają.
+- Test headless: zamknięta krata blokuje, zapłata i furtka działają, swojemu krata się podnosi i opada, brak błędów. NIE sprawdzone: dźwięki (nieodsłuchane), patrole i latarnik w dłuższej grze, bramy W/E z bliska. Porównanie: mury_przed_po.png.

@@ -61,6 +61,7 @@ import { Skillbar } from './ui/skillbar.js';
 import { Ult } from './gfx/ult.js';
 import * as CR from './world/crime.js';
 import { LockPick } from './ui/lockpick.js';
+import { Gates } from './world/gates.js';
 import { Prison } from './ui/prison.js';
 import { npcState as relState, changeRelation as relChange } from './world/relations.js';
 import { ensureShop } from './world/shopkeep.js';
@@ -232,6 +233,16 @@ async function start() {
   bootProgress(0.88);
   const crimeCfg = crimeData;
   const lockpick = new LockPick();
+  // Mury i bramy Hollowmere (world/gates.js). „Swój” = wynajęty pokój u Odo albo znajomość ze strażą/karczmarzem.
+  const gates = new Gates({
+    gfx: assets.npcs.guard, bubbles, player: () => player,
+    isLocal: () => roomPaid() || ['guard', 'innkeeper'].some((id) => relState(flags, id).rel >= 30),
+    wanted: () => CR.wanted(flags, crimeCfg),
+    pay: (n) => { const inv = ensureInv(flags); if (inv.gold < n) return false; inv.gold -= n; play('coin'); return true; },
+    say: (key, vars) => say(key, 5, vars),
+    warp: (x, y) => { player.x = x; player.y = y; },
+  });
+  gates.attach(worlds.hollowmere);
   const prison = new Prison();
   const OWNER_OF_MAP = { forester_interior: 'forester', farm_interior: 'farmer', forge_interior: 'smith', shop_interior: 'shopkeeper' };
   const JAIL_EXIT = { to: 'hollowmere', at: [791, 370], facing: 'down' };
@@ -1314,6 +1325,8 @@ async function start() {
       fade = Math.max(0, Math.min(1, fade + fadeDir * dt * fadeRate));
       if (fade === 1 && pending) { if (pending.sleep) sleepUntilMorning(); if (pending.death) respawnFromDeath(pending); enterWorld(pending.to, pending.at, pending.facing); pending = null; fadeDir = -1; if (!forced) save(false); }
       if (fade === 0 && fadeDir < 0) fadeDir = 0;
+    } else if (gates.updateTalk(input)) {
+      // rozmowa przy bramie: gracz stoi
     } else if (dialogue.update(input, dt)) {
       player.anim = 'idle';
     } else if (emoteWheel.open) {
@@ -1365,6 +1378,7 @@ async function start() {
     floor.update(dt);
     forge.update(dt);
     farm.update(dt);
+    gates.update(dt, time.hour, worldId);
     const p = player.facingPoint();
     const talkTo = dialogue.open || player.sleep ? null : npcs.find((n) => {
       if (!n.present) return false;
@@ -1383,8 +1397,11 @@ async function start() {
     else if (talkTo && !fadeDir) hud.setHint(t('ui.talk', { name: t(talkTo.def.name) }), hintAt);
     else if (pet && !fadeDir) hud.setHint(fauna.hint(pet, flags), hintAt);
     else if (target && !fadeDir && lockKey(target) && invCount(ensureInv(flags), 'lockpick') && target.name !== 'obj.jail_door') hud.setHint(t('crime.pick_hint', { name: t(target.name) }), hintAt);
+    else if (!target && !fadeDir && gates.hint()) hud.setHint(gates.hint(), hintAt);
     else hud.setHint(target && !fadeDir ? t(target.enter ? 'ui.enter' : 'ui.hint', { name: t(target.name) }) : '', hintAt);
-    if (seatHere && input.wasPressed('KeyE')) {
+    if (!talkTo && !target && !pet && !seatHere && !fadeDir && !dialogue.open && !gates.talk && gates.near && input.wasPressed('KeyE')) {
+      gates.openTalk();
+    } else if (seatHere && input.wasPressed('KeyE')) {
       sitDown(seatHere);
     } else if (!player.seat && talkTo && !fadeDir && input.wasPressed('KeyE') && talkTo.def.bark) {
       // NPC tła: krótka zaczepka lub plotka, bez relacji i okna rozmowy
@@ -1477,8 +1494,8 @@ async function start() {
       world, camX, camY, c: 1, hour: time.hour, time: elapsed,
       // Wnętrza: stały półmrok (światło z kominka i świec), okna jak na zewnątrz
       darkness: world.indoor ? Math.max(world.indoor.ambient, time.darkness()) : Math.max(time.darkness(), weather.dim),
-      nightImages: time.darkness(), dusk: world.indoor ? 0 : time.duskGlow(), lights: [...lights, ...fx.lights(), ...ult.lights(), ...forge.lights(), ...farm.lights(), ...homes.flatMap((h) => h.lights())], fade,
-      sortables: [...playerSortables(), ...farm.sortables(), ...npcs.flatMap((n) => n.sortables()), ...crowd.sortables(), ...fauna.sortables(worldId), ...companion.sortables(worldId), ...enemies.flatMap((e) => e.sortables()), ...jawSortable(), ...arrows.flatMap((a) => a.sortables()), ...javs.flatMap((a) => a.sortables())],
+      nightImages: time.darkness(), dusk: world.indoor ? 0 : time.duskGlow(), gates: gates.view(), lights: [...lights, ...gates.lights(worldId), ...fx.lights(), ...ult.lights(), ...forge.lights(), ...farm.lights(), ...homes.flatMap((h) => h.lights())], fade,
+      sortables: [...playerSortables(), ...farm.sortables(), ...gates.sortables(worldId), ...npcs.flatMap((n) => n.sortables()), ...crowd.sortables(), ...fauna.sortables(worldId), ...companion.sortables(worldId), ...enemies.flatMap((e) => e.sortables()), ...jawSortable(), ...arrows.flatMap((a) => a.sortables()), ...javs.flatMap((a) => a.sortables())],
       underlay: (ctx) => { if (!world.indoor) gfx.draw(ctx, fxDt, world, weather, camX, camY, renderer.viewW, renderer.viewH, time.darkness()); for (const n of npcs) n.drawUnderlay(ctx); crowd.drawUnderlay(ctx); fauna.drawUnderlay(ctx, worldId); companion.drawUnderlay(ctx, worldId); fx.drawGround(ctx); for (const e of enemies) e.drawUnderlay(ctx); for (const a of arrows) a.drawGround(ctx); for (const a of javs) a.drawGround(ctx); player.drawUnderlay(ctx); fx.drawCue(ctx); },
       wind: world.indoor ? null : { amp: weather.strength * weather.dir * 1.6, t: elapsed },
       effects: (ctx) => {
@@ -1527,7 +1544,7 @@ async function start() {
   requestAnimationFrame(frame);
 
   // Do podglądu w konsoli przeglądarki
-  window.vaeldor = { cds, ult, startAlarm, giveAll, giveMoney, amb, music, farm, forge, weather, wfx, afx, gfx, get world() { return world; }, player, camera, renderer, time, assets, save: () => save(true), state: currentState, npcs, crowd, fauna, companion, bubbles, enemies, fx, dialogue, shop, sheet, calwin, wmap, status, title, notify, pause, giveXp, giveProf, feat, get flags() { return flags; } };
+  window.vaeldor = { gates, cds, ult, startAlarm, giveAll, giveMoney, amb, music, farm, forge, weather, wfx, afx, gfx, get world() { return world; }, player, camera, renderer, time, assets, save: () => save(true), state: currentState, npcs, crowd, fauna, companion, bubbles, enemies, fx, dialogue, shop, sheet, calwin, wmap, status, title, notify, pause, giveXp, giveProf, feat, get flags() { return flags; } };
 }
 
 start().catch((e) => {

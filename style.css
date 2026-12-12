@@ -1424,3 +1424,11 @@ body.lay2 #hud-message.leaving { animation: msg-out 260ms steps(5) both; }
 #sheet .eq-detail .eq-cmp { display: flex; flex-wrap: wrap; gap: 3px; font-size: 12.5px; }
 #sheet .eq-detail .eq-cmp .chip { display: inline-flex; gap: 5px; align-items: baseline; padding: 0 6px; line-height: 17px; background: #2a1f32; border: 1px solid #4a6a38; white-space: nowrap; }
 #sheet .eq-detail .eq-cmp .chip.dn { border-color: #7a3a44; }
+
+/* Przepytanie przy bramie (world/gates.js) */
+#gate-talk { position: fixed; left: 50%; bottom: 110px; transform: translateX(-50%); width: min(560px, 92vw); z-index: 30; display: none;
+  background: #17121a; border: 2px solid #a8884a; box-shadow: 0 0 0 2px #0a070c, 0 8px 30px #000a; padding: 14px 16px; color: #e8dcc0; font-family: var(--font-body); }
+#gate-talk .gt-name { color: #e0b860; font-family: var(--font-head); font-weight: 800; font-size: 20px; }
+#gate-talk .gt-line { margin: 6px 0 10px; font-size: 18px; }
+#gate-talk .gt-opt { display: block; width: 100%; text-align: left; background: none; border: 1px solid transparent; color: inherit; font: inherit; font-size: 17px; padding: 3px 8px; cursor: pointer; }
+#gate-talk .gt-opt.on, #gate-talk .gt-opt:hover { border-color: #a8884a; background: #2a2030; color: #ffe6a8; }

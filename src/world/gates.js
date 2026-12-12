@@ -1,0 +1,317 @@
+// Mury i bramy Hollowmere: krata (6–21 otwarta), pochodnie zapalane jedna po drugiej o zmierzchu,
+// strażnicy (patrole na murze, warta przy bramach, zmiana rano i wieczorem) i przepytanie nocą.
+// Logika w pikselach mapy; geometrię rysuje src/r3d/walls3d.js.
+import { t } from '../core/i18n.js';
+import { play } from '../ui/sfx.js';
+
+export const WALK = 2.0;        // wysokość chodnika na murze (kafelki)
+export const FEE = 5;           // opłata za wejście nocą dla obcych (srebrniki)
+const OPEN_FROM = 6, OPEN_TO = 21;
+const TORCH_FROM = 19, TORCH_TO = 6;
+
+// axis 'x': mur biegnie wzdłuż x (brama N/S), 'z': wzdłuż y (brama W/E). inward: strona wsi.
+export const GATES = [
+  { id: 'n', axis: 'x', line: 124, from: 478, to: 546, inward: 1 },
+  { id: 's', axis: 'x', line: 636, from: 478, to: 546, inward: -1 },
+  { id: 'w', axis: 'z', line: 64, from: 348, to: 429, inward: 1 },
+  { id: 'e', axis: 'z', line: 920, from: 348, to: 429, inward: -1 },
+];
+// Odcinki muru (między wieżami i bramami)
+export const WALLS = [
+  { axis: 'x', line: 124, from: 76, to: 446, inward: 1 }, { axis: 'x', line: 124, from: 578, to: 908, inward: 1 },
+  { axis: 'x', line: 636, from: 76, to: 446, inward: -1 }, { axis: 'x', line: 636, from: 578, to: 908, inward: -1 },
+  { axis: 'z', line: 64, from: 136, to: 316, inward: 1 }, { axis: 'z', line: 64, from: 461, to: 624, inward: 1 },
+  { axis: 'z', line: 920, from: 136, to: 316, inward: -1 }, { axis: 'z', line: 920, from: 461, to: 624, inward: -1 },
+];
+export const CORNERS = [[64, 128], [920, 128], [64, 636], [920, 636]];
+
+export const gatePoint = (g, along, across) => (g.axis === 'x' ? { x: along, y: g.line + across * g.inward } : { x: g.line + across * g.inward, y: along });
+const mid = (g) => (g.from + g.to) / 2;
+
+// Pochodnie: przy każdej bramie dwie od środka i dwie od zewnątrz, plus co kawałek na murze
+function makeTorches() {
+  const list = [];
+  for (const g of GATES) for (const side of [22, -22]) for (const a of [g.from - 6, g.to + 6]) list.push({ ...gatePoint(g, a, side), h: 1.8, gate: g.id });
+  for (const w of WALLS) {
+    const len = w.to - w.from, n = Math.max(1, Math.round(len / 130));
+    for (let i = 0; i < n; i++) list.push({ ...gatePoint(w, w.from + (len * (i + 0.5)) / n, 9), h: 1.75 });
+  }
+  // Kolejność zapalania: dookoła wsi (kąt wokół środka)
+  list.sort((a, b) => Math.atan2(a.y - 384, a.x - 492) - Math.atan2(b.y - 384, b.x - 492));
+  return list.map((p) => ({ ...p, lit: false }));
+}
+
+class Guard {
+  constructor(gfx, x, y, o = {}) {
+    this.gfx = gfx; this.x = x; this.y = y; this.lift = o.lift || 0; this.dir = o.dir || 'down';
+    this.anim = 'idle'; this.t = Math.random() * 3; this.present = true; this.path = []; this.order = o.order || 1;
+    this.speed = o.speed || 22; this.pause = Math.random() * 3; this.then = null;
+  }
+  walkTo(pts, then = null) { this.path = pts.slice(); this.then = then; }
+  update(dt) {
+    this.t += dt;
+    const p = this.path[0];
+    if (!p) { this.anim = 'idle'; return; }
+    const dx = p.x - this.x, dy = p.y - this.y, d = Math.hypot(dx, dy), s = this.speed * dt;
+    this.anim = 'walk';
+    this.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
+    if (d <= s) { this.x = p.x; this.y = p.y; this.path.shift(); if (!this.path.length) { this.anim = 'idle'; const f = this.then; this.then = null; if (f) f(); } }
+    else { this.x += (dx / d) * s; this.y += (dy / d) * s; }
+  }
+  frame() {
+    const set = this.gfx.anims[this.dir] || this.gfx.anims.down, f = set[this.anim] || set.idle;
+    return f[Math.floor(this.t / (this.anim === 'walk' ? 0.17 : 0.7)) % f.length];
+  }
+  sortable() {
+    const f = this.gfx.foot;
+    return {
+      footX: Math.round(this.x), footY: Math.round(this.y), id: 1500 + this.order, lift: this.lift,
+      x: Math.round(this.x) - f.x, y: Math.round(this.y) - f.y, img: this.frame(),
+    };
+  }
+}
+
+export class Gates {
+  // ctx: {gfx (assets.npcs.guard), bubbles, flags(), player(), time, isLocal(), wanted(), pay(n)->bool, warp(x,y), say(key)}
+  constructor(ctx) {
+    this.c = ctx;
+    this.torches = makeTorches();
+    this.gates = GATES.map((g) => ({ ...g, k: 0, want: 0, hold: 0 }));   // k: 0 krata podniesiona, 1 opuszczona
+    this.blockers = this.gates.map((g) => ({
+      present: false,
+      baseRect: () => (g.axis === 'x' ? { x: g.from, y: g.line - 4, w: g.to - g.from, h: 8 } : { x: g.line - 4, y: g.from, w: 8, h: g.to - g.from }),
+    }));
+    this.chatT = 6; this.first = true; this.talk = null; this.el = null; this.near = null;
+    this.spawnGuards();
+  }
+
+  attach(world) { for (const b of this.blockers) if (!world.collision.dynamic.includes(b)) world.collision.dynamic.push(b); }
+
+  spawnGuards() {
+    const g = this.c.gfx;
+    this.patrol = [];
+    let n = 1;
+    const lift = WALK * 16;
+    for (const i of [0, 1, 2, 3]) {
+      const w = WALLS[i], a = gatePoint(w, w.from + 30, 0), b = gatePoint(w, w.to - 30, 0);
+      const gd = new Guard(g, a.x + (b.x - a.x) * Math.random(), a.y, { lift, order: n++, speed: 16 });
+      gd.ends = [a, b]; gd.side = Math.random() < 0.5 ? 0 : 1;
+      this.patrol.push(gd);
+    }
+    for (const i of [4, 7]) {       // po jednym na murze zachodnim i wschodnim
+      const w = WALLS[i], a = gatePoint(w, w.from + 24, 0), b = gatePoint(w, w.to - 24, 0);
+      const gd = new Guard(g, a.x, a.y, { lift, order: n++, speed: 14 });
+      gd.ends = [a, b]; gd.side = 1;
+      this.patrol.push(gd);
+    }
+    this.watch = [];
+    for (const gt of this.gates) for (const [along, post] of [[gt.from - 6, 0], [gt.to + 6, 1]]) {
+      const p = gatePoint(gt, along, 22);
+      const gd = new Guard(g, p.x, p.y, { order: n++, dir: gt.axis === 'x' ? 'down' : (gt.inward > 0 ? 'right' : 'left') });
+      gd.gate = gt; gd.post = p; gd.slot0 = post; gd.face = gd.dir;
+      this.watch.push(gd);
+    }
+    this.lighter = null;
+  }
+
+  isOpenHour(h) { return h >= OPEN_FROM && h < OPEN_TO; }
+  isDarkHour(h) { return h >= TORCH_FROM || h < TORCH_TO; }
+
+  update(dt, hour, worldId) {
+    if (worldId !== 'hollowmere') { this.closeTalk(); return; }
+    const player = this.c.player(), open = this.isOpenHour(hour), night = !open;
+    const dist = (x, y) => Math.hypot(x - player.x, y - player.y);
+    if (this.first) {
+      this.first = false; this.wasOpen = open; this.shift = this.shiftOf(hour);
+      for (const g of this.gates) g.k = open ? 0 : 1;
+      if (this.isDarkHour(hour)) for (const p of this.torches) p.lit = true;
+    }
+    // Dzwon przy otwieraniu i zamykaniu
+    if (open !== this.wasOpen) {
+      this.wasOpen = open;
+      play('bell');
+      for (const g of this.watch) if (g.slot0 === 0) this.c.bubbles.show(g, t(open ? 'gate.shout_open' : 'gate.shout_close'), 4);
+    }
+    // Kraty
+    this.gates.forEach((g, i) => {
+      g.hold = Math.max(0, g.hold - dt);
+      let want = open || g.hold > 0 ? 0 : 1;
+      const r = this.blockers[i].baseRect();
+      const inGap = player.x > r.x - 8 && player.x < r.x + r.w + 8 && player.y > r.y - 8 && player.y < r.y + r.h + 10;
+      if (want === 1 && inGap) want = g.k;            // nie opuszczamy kraty na głowę
+      if (want !== g.want) { g.want = want; const p = gatePoint(g, mid(g), 0); if (dist(p.x, p.y) < 260) play('chain'); }
+      g.k += Math.sign(want - g.k) * Math.min(Math.abs(want - g.k), dt / (want ? 2.6 : 2.0));
+      this.blockers[i].present = g.k > 0.35;
+    });
+
+    // Zmiana warty: nowy strażnik przychodzi od strony wsi, stary odchodzi
+    const shift = this.shiftOf(hour);
+    if (shift !== this.shift) {
+      this.shift = shift;
+      const changed = this.watch.filter((g) => g.gate.axis === 'x');
+      changed.forEach((g, i) => {
+        const away = gatePoint(g.gate, g.post[g.gate.axis === 'x' ? 'x' : 'y'] + (g.slot0 ? 70 : -70), 40);
+        this.c.bubbles.show(g, t('gate.shift_old'), 3.5);
+        g.walkTo([away], () => {
+          this.c.bubbles.show(g, t('gate.shift_new'), 3.5);
+          g.walkTo([g.post], () => { g.dir = g.face; });
+        });
+      });
+    }
+
+    // Latarnik: o zmierzchu obchodzi pochodnie, o świcie gasną
+    if (!this.isDarkHour(hour)) {
+      for (const p of this.torches) p.lit = false;
+      this.lighter = null;
+    } else if (!this.lighter && this.torches.some((p) => !p.lit)) {
+      const first = this.torches.find((p) => !p.lit);
+      this.lighter = new Guard(this.c.gfx, first.x, first.y + 8, { order: 40, speed: 120 });
+      this.c.bubbles.show(this.lighter, t('gate.lighter'), 3.5);
+    }
+    if (this.lighter && !this.lighter.path.length) {
+      const next = this.torches.find((p) => !p.lit);
+      if (next) this.lighter.walkTo([{ x: next.x, y: next.y + 4 }], () => { next.lit = true; if (dist(next.x, next.y) < 180) play('torch'); });
+      else this.lighter = null;
+    }
+
+    for (const g of this.patrol) {
+      if (!g.path.length) {
+        g.pause -= dt;
+        g.dir = g.ends[0].y === g.ends[1].y ? 'down' : g.dir;
+        if (g.pause <= 0) { g.side = 1 - g.side; g.pause = 2 + Math.random() * 4; g.walkTo([g.ends[g.side]]); }
+      }
+      g.update(dt);
+    }
+    for (const g of this.watch) g.update(dt);
+    if (this.lighter) this.lighter.update(dt);
+
+    // Pogaduszki strażników (tylko blisko gracza)
+    this.chatT -= dt;
+    if (this.chatT <= 0) {
+      this.chatT = 9 + Math.random() * 9;
+      const close = [...this.patrol, ...this.watch].filter((g) => dist(g.x, g.y) < 170);
+      if (close.length && !this.talk) {
+        const a = close[Math.floor(Math.random() * close.length)], i = 1 + Math.floor(Math.random() * 4);
+        this.c.bubbles.show(a, t(`gate.chat_${night ? 'night' : 'day'}${i}`), 4.5);
+      }
+    }
+
+    // Brama, przy której gracz może zawołać strażników
+    this.near = null;
+    for (const g of this.gates) {
+      if (g.want !== 1) continue;
+      const along = g.axis === 'x' ? player.x : player.y, across = ((g.axis === 'x' ? player.y : player.x) - g.line) * g.inward;
+      if (along > g.from - 16 && along < g.to + 16 && Math.abs(across) < 30) this.near = { gate: g, outside: across < 0 };
+    }
+  }
+
+  shiftOf(h) { return h >= 6 && h < 18 ? 'day' : 'night'; }
+
+  sortables(worldId) {
+    if (worldId !== 'hollowmere') return [];
+    return [...this.patrol, ...this.watch, ...(this.lighter ? [this.lighter] : [])].map((g) => g.sortable());
+  }
+
+  lights(worldId) {
+    if (worldId !== 'hollowmere') return [];
+    return this.torches.filter((p) => p.lit).map((p) => ({ x: p.x, y: p.y, r: 56, strength: 0.45 }));
+  }
+
+  // ---------- przepytanie przy bramie ----------
+  hint() { return this.near && !this.talk ? t('gate.hint') : ''; }
+
+  openTalk() {
+    if (!this.near) return;
+    const { gate, outside } = this.near;
+    const speaker = this.watch.find((g) => g.gate === gate && g.slot0 === 0);
+    this.talk = { gate, outside, speaker, cursor: 0 };
+    play('open');
+    if (this.c.wanted()) return this.node('gate.wanted', [['gate.opt_leave', () => this.closeTalk()]]);
+    this.node(outside ? 'gate.who_in' : 'gate.who_out', [
+      ['gate.opt_local', () => this.claimLocal()],
+      ['gate.opt_traveller', () => this.askWhy()],
+      ['gate.opt_rude', () => this.node('gate.rude', [['gate.opt_sorry', () => this.askWhy()], ['gate.opt_leave', () => this.closeTalk()]])],
+      ['gate.opt_leave', () => this.closeTalk()],
+    ]);
+  }
+
+  claimLocal() {
+    if (this.c.isLocal()) {
+      return this.node('gate.local_ok', [['gate.opt_thanks', () => {
+        const g = this.talk.gate; g.hold = 9; this.closeTalk();
+      }]]);
+    }
+    this.node('gate.local_no', [['gate.opt_traveller2', () => this.askWhy()], ['gate.opt_leave', () => this.closeTalk()]]);
+  }
+
+  askWhy() {
+    const out = this.talk.outside;
+    const reasons = out ? ['trade', 'bed', 'work'] : ['hunt', 'road', 'secret'];
+    this.node(out ? 'gate.why_in' : 'gate.why_out',
+      [...reasons.map((r) => [`gate.why_${r}`, () => this.verdict(r)]), ['gate.opt_leave', () => this.closeTalk()]]);
+  }
+
+  verdict(reason) {
+    if (!this.talk.outside) return this.node(`gate.ans_${reason}`, [['gate.opt_wicket', () => this.wicket()], ['gate.opt_leave', () => this.closeTalk()]]);
+    this.node(`gate.ans_${reason}`, [
+      ['gate.opt_pay', () => {
+        if (!this.c.pay(FEE)) return this.node('gate.poor', [['gate.opt_leave', () => this.closeTalk()]]);
+        this.c.say('gate.paid', { n: FEE });
+        this.wicket();
+      }],
+      ['gate.opt_leave', () => this.closeTalk()],
+    ]);
+  }
+
+  // Furtka: przejście na drugą stronę bez podnoszenia kraty
+  wicket() {
+    const { gate, outside } = this.talk;
+    this.closeTalk();
+    play('door');
+    const p = gatePoint(gate, mid(gate), outside ? 26 : -26);
+    this.c.warp(p.x, p.y);
+  }
+
+  node(line, options) {
+    this.talk.line = line; this.talk.options = options; this.talk.cursor = 0;
+    this.draw();
+  }
+
+  draw() {
+    if (!this.el) {
+      this.el = document.createElement('div');
+      this.el.id = 'gate-talk';
+      document.body.appendChild(this.el);
+    }
+    const k = this.talk;
+    this.el.innerHTML = '';
+    const add = (tag, cls, text) => { const e = document.createElement(tag); e.className = cls; e.textContent = text; this.el.appendChild(e); return e; };
+    add('div', 'gt-name', t('gate.guard'));
+    add('p', 'gt-line', t(k.line, { n: FEE }));
+    k.options.forEach(([key, fn], i) => {
+      const b = add('button', `gt-opt${i === k.cursor ? ' on' : ''}`, `${i + 1}. ${t(key, { n: FEE })}`);
+      b.onclick = () => { play('select'); fn(); };
+    });
+    this.el.style.display = 'block';
+  }
+
+  closeTalk() {
+    this.talk = null;
+    if (this.el) this.el.style.display = 'none';
+  }
+
+  // true = okno zabiera klawiaturę (gracz stoi)
+  updateTalk(input) {
+    if (!this.talk) return false;
+    const k = this.talk, n = k.options.length;
+    if (input.wasPressed('Escape')) { this.closeTalk(); return true; }
+    if (input.wasPressed('KeyW', 'ArrowUp')) { k.cursor = (k.cursor + n - 1) % n; play('tick'); this.draw(); }
+    if (input.wasPressed('KeyS', 'ArrowDown')) { k.cursor = (k.cursor + 1) % n; play('tick'); this.draw(); }
+    for (let i = 0; i < n; i++) if (input.wasPressed(`Digit${i + 1}`)) { play('select'); k.options[i][1](); return true; }
+    if (input.wasPressed('KeyE', 'Enter', 'Space')) { play('select'); k.options[k.cursor][1](); }
+    return true;
+  }
+
+  // Stan dla renderera
+  view() { return { gates: this.gates, torches: this.torches }; }
+}

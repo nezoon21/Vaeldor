@@ -86,6 +86,10 @@ const SOUNDS = {
   stamp: () => { tone(110, 0.12, 'sine', 0.12, 0, 0.6); noise(0.06, 600, 1, 0.06); },  // pieczęć
   text: () => tone(1200 + Math.random() * 200, 0.012, 'square', 0.008),             // pisanie
   system: () => { tone(1318, 0.18, 'sine', 0.04); tone(1760, 0.22, 'sine', 0.035, 0.07); tone(2637, 0.3, 'sine', 0.02, 0.14); },
+  bell: () => { for (let i = 0; i < 3; i++) { tone(440, 1.4, 'sine', 0.06, i * 0.9, 0.99); tone(662, 1.0, 'sine', 0.03, i * 0.9); tone(1175, 0.5, 'sine', 0.012, i * 0.9); } },
+  chain: () => { for (let i = 0; i < 14; i++) noise(0.05, 2600 + (i % 3) * 500, 6, 0.05, i * 0.13); noise(0.25, 180, 1, 0.09, 1.8); },
+  torch: () => noise(0.3, 900, 0.8, 0.05),
+  door: () => { noise(0.18, 320, 2, 0.08); tone(140, 0.14, 'sine', 0.08, 0.16, 0.6); },
   error: () => tone(220, 0.15, 'square', 0.04, 0, 0.7),
   lock_set: () => { tone(1500, 0.025, 'square', 0.03); tone(2300, 0.04, 'triangle', 0.035, 0.02); noise(0.03, 3500, 3, 0.03); },   // zapadka wskakuje
   lock_miss: () => { noise(0.08, 900, 2, 0.05); tone(300, 0.07, 'square', 0.02); },                  // zgrzyt
