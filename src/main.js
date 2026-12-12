@@ -1156,6 +1156,7 @@ async function start() {
     for (const k of SKILL_ORDER) cds[k] = Math.max(0, cds[k] - dt);
     cds.elem = Math.max(0, cds.elem - dt);
     status.setVisible(!(pause.open || sheet.open || calwin.open || wmap.open || shop.open || dialogue.open || title.open || creator.open));
+    ult.setHidden(pause.open || sheet.open || calwin.open || wmap.open || shop.open || dialogue.open || title.open || creator.open || lockpick.open);   // pasek ulta nie zasłania okien
     status.update(flags, dt, player.facing, time);
     if (creator.open) { creator.update(input, dt); input.endFrame(); return; }
     // Ekran tytułowy: świat stoi

@@ -282,6 +282,7 @@ export class Ult {
   }
 
   // ---- mały wskaźnik ulta (DOM)
+  setHidden(h) { if (this.el && h !== this.hidden) { this.hidden = h; this.el.style.display = h ? 'none' : ''; } }
   buildDom() {
     const st = document.createElement('style');
     st.textContent = `#ult-hud{position:fixed;left:50%;bottom:calc(var(--px,3px)*6 + 64px);transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:8px;padding:4px 10px;background:rgba(10,6,16,.78);border:2px solid #5a4a30;border-radius:3px;font:700 13px Grenze,serif;color:#c8b890;pointer-events:none;letter-spacing:.05em}
