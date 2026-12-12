@@ -452,7 +452,7 @@ export class Sheet {
     const rows = this.bagRows();
 
     // opis / porównanie
-    const box = h('div', 'eq-detail');
+    const box = h('div', 'eq-detail');   // .cmp = porównanie (mniejsza ikona, kafelki)
     const where = h('div', 'eq-where');
     where.append(h('b', '', t(this.pane === 'slots' ? 'sel.gear' : 'sel.bag')), document.createTextNode(' › '));
     box.appendChild(where);
@@ -481,11 +481,16 @@ export class Sheet {
         box.appendChild(sk);
       }
       if (this.pane === 'bag' && it.slot) {
+        box.classList.add('cmp');
         const cmp = this.compare(c, id);
         box.appendChild(h('div', 'eq-cmp-t', `${t('equip.compare')} (${t(`slot.${it.slot}`)})`));
         if (!cmp.length) box.appendChild(h('div', 'sw-sub', t('equip.same')));
         const g = h('div', 'eq-cmp');
-        for (const r of cmp) g.append(h('span', 'k', r.label), h('b', r.good ? 'up' : 'dn', `${signed(r.dv)}${r.unit} ${r.good ? '▲' : '▼'}`));
+        for (const r of cmp) {                                   // zwarte kafelki: wszystkie zmiany mieszczą się w karcie
+          const chip = h('span', `chip ${r.good ? 'up' : 'dn'}`);
+          chip.append(h('span', 'k', r.label), h('b', r.good ? 'up' : 'dn', `${signed(r.dv)}${r.unit} ${r.good ? '▲' : '▼'}`));
+          g.appendChild(chip);
+        }
         box.appendChild(g);
       }
       if (action) { const b = h('button', 'sw-apply', t(action)); b.id = 'equip-act'; box.appendChild(b); }

@@ -1416,3 +1416,11 @@ body.lay2 #hud-message.leaving { animation: msg-out 260ms steps(5) both; }
 #sheet .gp-dots { display: flex; gap: 4px; }
 #sheet .gp-dots i { width: 24px; height: 24px; border-radius: 50%; border: 2px solid #8a6a34; background: #0d0912; display: flex; align-items: center; justify-content: center; }
 #sheet .eq-doll.v2 .eq-colm.armor .eq-slot.sel .nm, #sheet .eq-doll.v2 .eq-colm.armor .eq-slot.sel .nm.empty { color: #fff0c0; opacity: 1; }
+/* porównanie w karcie: kafelki zamiast listy, nic nie jest ucięte */
+#sheet .eq-detail.cmp .eq-big { width: 46px; height: 46px; }
+#sheet .eq-detail.cmp .eq-big canvas { width: 40px !important; height: 40px !important; }
+#sheet .eq-detail.cmp .eq-where { margin-bottom: 2px; }
+#sheet .eq-detail.cmp .eq-cmp-t { font-size: 11px; margin: 2px 0 3px; }
+#sheet .eq-detail .eq-cmp { display: flex; flex-wrap: wrap; gap: 3px; font-size: 12.5px; }
+#sheet .eq-detail .eq-cmp .chip { display: inline-flex; gap: 5px; align-items: baseline; padding: 0 6px; line-height: 17px; background: #2a1f32; border: 1px solid #4a6a38; white-space: nowrap; }
+#sheet .eq-detail .eq-cmp .chip.dn { border-color: #7a3a44; }
