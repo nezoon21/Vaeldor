@@ -6,6 +6,8 @@ src/audio/ambience.js, src/audio/music.js). Motyw Hollowmere (src/audio/theme.js
 instrumentów na licencji CC0 (assets/audio/), autor zbiorów: Sam Gossner i współtwórcy:
 harfa ludowa i flet prosty altowy z VCSL (https://github.com/sgossner/VCSL), sekcja wiolonczel z VSCO 2 Community
 Edition (https://github.com/sgossner/VSCO-2-CE).
+Bryza z ptakami (assets/audio/breeze.m4a, przycięta i przefiltrowana): „Gentle breeze and birds singing”, pdsounds.org,
+domena publiczna, https://commons.wikimedia.org/wiki/File:Gentle_breeze_and_birds_singing.ogg
 
 ## Czcionki (fonts/)
 Grenze (jedyna czcionka interfejsu), licencja SIL OFL, dołączone offline.

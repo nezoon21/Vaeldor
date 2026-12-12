@@ -15,11 +15,11 @@ function buffers(c) {
     white: mk((d) => { for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }),
     brown: mk((d) => { let l = 0; for (let i = 0; i < d.length; i++) { l = (l + 0.02 * (Math.random() * 2 - 1)) / 1.02; d[i] = l * 3.5; } }),
   };
-  noiseBufs.breeze = breeze(c);
+  noiseBufs.breeze = breeze(c);      // długi brązowy szum: pomruk ognia
   return noiseBufs;
 }
 
-// Długa (48 s) pętla brązowego szumu dla wiatru, z przenikaniem na szwie, żeby nie było słychać powtórek
+// Długa (48 s) pętla brązowego szumu, z przenikaniem na szwie, żeby nie było słychać powtórek
 function breeze(c) {
   const len = c.sampleRate * 48, fade = c.sampleRate * 4;
   const raw = new Float32Array(len + fade);
@@ -64,9 +64,11 @@ export class Ambience {
     this.c = c;
     this.out = bus('amb');
     const o = this.out;
-    // wiatr: miękka bryza z brązowego szumu (bez syczenia) + ledwo słyszalny szelest liści
-    this.wind = new Layer(c, 'breeze', [['lowpass', 380, 0.3], ['highpass', 90, 0.3]], o);
-    this.leaves = new Layer(c, 'white', [['bandpass', 3200, 0.4], ['lowpass', 5000, 0.3]], o);
+    // bryza: nagranie (CREDITS.md); gdy się nie wczyta, po prostu jej nie ma
+    this.breezeGain = c.createGain(); this.breezeGain.gain.value = 0; this.breezeGain.connect(o);
+    this.breezeBuf = null; this.breezeNext = 0;
+    fetch('assets/audio/breeze.m4a').then((r) => r.arrayBuffer()).then((d) => c.decodeAudioData(d))
+      .then((b) => { this.breezeBuf = b; }).catch((e) => console.warn('brak nagrania bryzy', e));
     this.rain = new Layer(c, 'white', [['highpass', 1500, 0.5], ['lowpass', 7500, 0.5]], o);
     this.rumble = new Layer(c, 'breeze', [['lowpass', 220, 0.7]], o);       // niski pomruk ognia
     this.murmur = new Layer(c, 'white', [['bandpass', 420, 1.3], ['lowpass', 1100, 0.7]], o);   // gwar rozmów
@@ -77,6 +79,23 @@ export class Ambience {
     lfo.frequency.value = 0.09; lg.gain.value = 0.12; lfo.connect(lg); lg.connect(wobble.gain); lfo.start();
     this.ready = true;
     return true;
+  }
+
+  // losowe kawałki nagrania zachodzące na siebie, żeby nie było słychać pętli
+  breezeTick(level) {
+    const c = this.c, t = c.currentTime, buf = this.breezeBuf;
+    this.breezeGain.gain.setTargetAtTime(level, t, 2);
+    if (!buf || level <= 0 || t + 0.5 < this.breezeNext) return;
+    const len = rnd(9, 14), fade = 3, at = Math.max(t, this.breezeNext);
+    const src = c.createBufferSource(), g = c.createGain();
+    src.buffer = buf;
+    g.gain.setValueAtTime(0, at);
+    g.gain.linearRampToValueAtTime(1, at + fade);
+    g.gain.setValueAtTime(1, at + len - fade);
+    g.gain.linearRampToValueAtTime(0, at + len);
+    src.connect(g).connect(this.breezeGain);
+    src.start(at, rnd(0, Math.max(0, buf.duration - len)), len);
+    this.breezeNext = at + len - fade;
   }
 
   // ---------- zdarzenia pojedyncze ----------
@@ -191,17 +210,16 @@ export class Ambience {
     const isForge = s.mapId === 'forge_interior';
     const isRoom = s.mapId.startsWith('tavern_room') || s.mapId === 'tavern_hall';
     const night = s.dark;
-    const wind = clamp(w.strength, 0, 1.6), rain = clamp(w.rain), snow = clamp(w.snow);
+    const wind = clamp(w.strength, 0, 1.6), rain = clamp(w.rain);
 
     // wiatr: na zewnątrz pełny, w środku przytłumiony przez ściany
     const wm = getVol('wind') * 2;                   // suwak „Wiatr i pogoda”: 5 = jak domyślnie, 10 = dwa razy głośniej
-    const windLvl = (out ? 0.008 + 0.012 * wind + 0.004 * snow : 0.0015 + 0.004 * wind) * wm;
     // bardzo powolne falowanie: co kilkadziesiąt sekund trochę inna siła, dochodzi do niej niezauważalnie
     this.swellT = (this.swellT ?? 0) - dt;
     if (this.swellT <= 0) { this.swellT = rnd(20, 40); this.swell = rnd(0.85, 1.1); }
-    // syntetyczny wiatr wyłączony: przy każdym strojeniu brzmiał jak pulsujący szum. Wróci jako prawdziwe nagranie.
-    this.wind.set(0);
-    this.leaves.set(0);
+    // zamiast syntetycznego wiatru: prawdziwe nagranie bryzy z ptakami, tylko w dzień na zewnątrz bez ulewy
+    const breeze = out * (1 - clamp((night - 0.3) / 0.3)) * (1 - clamp(rain * 2)) * 0.2 * wm;
+    this.breezeTick(breeze);
     // deszcz: w środku tylko stłumiony szum o dachu
     this.rain.set((out ? 0.17 * rain : 0.05 * rain) * wm, out ? 1400 : 600, 0.8);
     // niski pomruk ognia: tawerna (kominek), kuźnia (palenisko), chaty i sklep ciszej
@@ -214,7 +232,7 @@ export class Ambience {
     const warm = s.season === 'summer' ? 1 : s.season === 'spring' || s.season === 'autumn' ? 0.55 : 0;
     const crick = out * clamp((night - 0.55) / 0.35) * warm * (1 - clamp(rain * 3)) * (1 - clamp(wind - 0.5));
 
-    this.lvl = { wind: windLvl, rain: (out ? 0.17 * rain : 0.05 * rain) * wm, fire, crowd, crick };
+    this.lvl = { wind: breeze, rain: (out ? 0.17 * rain : 0.05 * rain) * wm, fire, crowd, crick };
 
     // ---- zdarzenia ----
     const day = 1 - clamp((night - 0.2) / 0.5);
