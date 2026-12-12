@@ -3542,6 +3542,979 @@
     "rx": 21,
     "ry": 3
    }
+  },
+  "up_wall1": {
+   "frames": [
+    "sprites/up_wall1.png"
+   ],
+   "w": 80,
+   "h": 48,
+   "foot": [
+    40,
+    48
+   ],
+   "base": [
+    -40,
+    -10,
+    80,
+    10
+   ],
+   "night": "sprites/up_wall1_night.png",
+   "kind": "wall",
+   "emissiveAlways": true,
+   "lights": [
+    [
+     29.0,
+     10,
+     17.2,
+     0.7
+    ],
+    [
+     51.0,
+     10,
+     17.2,
+     0.7
+    ],
+    [
+     65.5,
+     13,
+     17.9,
+     0.7
+    ],
+    [
+     40.0,
+     25,
+     41.6,
+     0.91
+    ],
+    [
+     8.8,
+     17,
+     16.6,
+     0.7
+    ]
+   ]
+  },
+  "up_wall2": {
+   "frames": [
+    "sprites/up_wall2.png"
+   ],
+   "w": 96,
+   "h": 48,
+   "foot": [
+    48,
+    48
+   ],
+   "base": [
+    -48,
+    -10,
+    96,
+    10
+   ],
+   "night": "sprites/up_wall2_night.png",
+   "kind": "wall",
+   "emissiveAlways": true,
+   "lights": [
+    [
+     37.0,
+     10,
+     17.2,
+     0.7
+    ],
+    [
+     59.0,
+     10,
+     17.2,
+     0.7
+    ],
+    [
+     14.0,
+     13,
+     18.2,
+     0.7
+    ],
+    [
+     80.0,
+     13,
+     18.2,
+     0.7
+    ],
+    [
+     48.0,
+     25,
+     41.6,
+     0.91
+    ]
+   ]
+  },
+  "up_wall3": {
+   "frames": [
+    "sprites/up_wall3.png"
+   ],
+   "w": 80,
+   "h": 48,
+   "foot": [
+    40,
+    48
+   ],
+   "base": [
+    -40,
+    -10,
+    80,
+    10
+   ],
+   "night": "sprites/up_wall3_night.png",
+   "kind": "wall",
+   "emissiveAlways": true,
+   "lights": [
+    [
+     60.0,
+     25,
+     41.6,
+     0.91
+    ],
+    [
+     70.8,
+     17,
+     16.6,
+     0.7
+    ]
+   ]
+  },
+  "doorway1": {
+   "frames": [
+    "sprites/doorway1.png"
+   ],
+   "w": 32,
+   "h": 34,
+   "foot": [
+    16,
+    34
+   ],
+   "base": null,
+   "fade": [
+    0,
+    9
+   ],
+   "kind": "doorway"
+  },
+  "doorway2": {
+   "frames": [
+    "sprites/doorway2.png"
+   ],
+   "w": 32,
+   "h": 34,
+   "foot": [
+    16,
+    34
+   ],
+   "base": null,
+   "fade": [
+    0,
+    9
+   ],
+   "kind": "doorway"
+  },
+  "doorway3": {
+   "frames": [
+    "sprites/doorway3.png"
+   ],
+   "w": 32,
+   "h": 34,
+   "foot": [
+    16,
+    34
+   ],
+   "base": null,
+   "fade": [
+    0,
+    9
+   ],
+   "kind": "doorway"
+  },
+  "canopy_bed": {
+   "frames": [
+    "sprites/canopy_bed.png"
+   ],
+   "w": 46,
+   "h": 66,
+   "foot": [
+    23,
+    66
+   ],
+   "base": [
+    -21,
+    -26,
+    42,
+    26
+   ],
+   "shadow": {
+    "type": "ellipse",
+    "dx": 2,
+    "dy": 0,
+    "rx": 22,
+    "ry": 3
+   },
+   "kind": "bed2"
+  },
+  "wardrobe": {
+   "frames": [
+    "sprites/wardrobe.png"
+   ],
+   "w": 26,
+   "h": 48,
+   "foot": [
+    13,
+    48
+   ],
+   "base": [
+    -12,
+    -8,
+    24,
+    8
+   ],
+   "shadow": {
+    "type": "ellipse",
+    "dx": 2,
+    "dy": 0,
+    "rx": 13,
+    "ry": 3
+   },
+   "kind": "wardrobe"
+  },
+  "washstand": {
+   "frames": [
+    "sprites/washstand.png"
+   ],
+   "w": 28,
+   "h": 40,
+   "foot": [
+    14,
+    40
+   ],
+   "base": [
+    -13,
+    -8,
+    26,
+    8
+   ],
+   "shadow": {
+    "type": "ellipse",
+    "dx": 2,
+    "dy": 0,
+    "rx": 14,
+    "ry": 3
+   },
+   "kind": "washstand"
+  },
+  "desk": {
+   "frames": [
+    "sprites/desk.png"
+   ],
+   "w": 36,
+   "h": 34,
+   "foot": [
+    18,
+    34
+   ],
+   "base": [
+    -16,
+    -10,
+    32,
+    10
+   ],
+   "kind": "desk",
+   "emissiveAlways": true,
+   "lights": [
+    [
+     3,
+     2,
+     40,
+     0.6
+    ]
+   ],
+   "shadow": {
+    "type": "ellipse",
+    "dx": 2,
+    "dy": 0,
+    "rx": 18,
+    "ry": 3
+   }
+  },
+  "standing_clock": {
+   "frames": [
+    "sprites/standing_clock.png"
+   ],
+   "w": 18,
+   "h": 52,
+   "foot": [
+    9,
+    52
+   ],
+   "base": [
+    -7,
+    -6,
+    14,
+    6
+   ],
+   "shadow": {
+    "type": "ellipse",
+    "dx": 2,
+    "dy": 0,
+    "rx": 9,
+    "ry": 3
+   },
+   "kind": "clock"
+  },
+  "candelabra": {
+   "frames": [
+    "sprites/candelabra_0.png",
+    "sprites/candelabra_1.png"
+   ],
+   "w": 18,
+   "h": 40,
+   "foot": [
+    10,
+    40
+   ],
+   "base": [
+    -6,
+    -4,
+    12,
+    4
+   ],
+   "kind": "lamp",
+   "emissiveAlways": true,
+   "lights": [
+    [
+     9,
+     6,
+     64,
+     0.95
+    ]
+   ],
+   "shadow": {
+    "type": "ellipse",
+    "dx": 2,
+    "dy": 0,
+    "rx": 8,
+    "ry": 3
+   }
+  },
+  "bed_guest": {
+   "frames": [
+    "sprites/bed_guest.png"
+   ],
+   "w": 36,
+   "h": 40,
+   "foot": [
+    18,
+    40
+   ],
+   "base": [
+    -16,
+    -22,
+    32,
+    22
+   ],
+   "shadow": {
+    "type": "ellipse",
+    "dx": 2,
+    "dy": 0,
+    "rx": 17,
+    "ry": 3
+   },
+   "kind": "bed2"
+  },
+  "runner": {
+   "frames": [
+    "sprites/runner.png"
+   ],
+   "w": 128,
+   "h": 16,
+   "foot": [
+    64,
+    16
+   ],
+   "base": null,
+   "flat": true
+  },
+  "stair_hole": {
+   "frames": [
+    "sprites/stair_hole.png"
+   ],
+   "w": 48,
+   "h": 44,
+   "foot": [
+    24,
+    44
+   ],
+   "base": null,
+   "kind": "stairs"
+  },
+  "balustrade": {
+   "frames": [
+    "sprites/balustrade.png"
+   ],
+   "w": 288,
+   "h": 24,
+   "foot": [
+    144,
+    24
+   ],
+   "base": null,
+   "flat": true
+  },
+  "hall_wall": {
+   "frames": [
+    "sprites/hall_wall.png"
+   ],
+   "w": 464,
+   "h": 48,
+   "foot": [
+    232,
+    48
+   ],
+   "base": [
+    -232,
+    -10,
+    464,
+    10
+   ],
+   "night": "sprites/hall_wall_night.png",
+   "kind": "wall",
+   "emissiveAlways": true,
+   "lights": [
+    [
+     307.0,
+     10,
+     17.2,
+     0.7
+    ],
+    [
+     329.0,
+     10,
+     17.2,
+     0.7
+    ],
+    [
+     318.0,
+     25,
+     41.6,
+     0.91
+    ],
+    [
+     72.8,
+     17,
+     16.6,
+     0.7
+    ],
+    [
+     120.8,
+     17,
+     16.6,
+     0.7
+    ],
+    [
+     216.8,
+     17,
+     16.6,
+     0.7
+    ],
+    [
+     264.8,
+     17,
+     16.6,
+     0.7
+    ]
+   ]
+  },
+  "door_side1": {
+   "frames": [
+    "sprites/door_side1.png"
+   ],
+   "w": 20,
+   "h": 40,
+   "foot": [
+    10,
+    40
+   ],
+   "base": [
+    -8,
+    -6,
+    16,
+    6
+   ],
+   "kind": "door_side"
+  },
+  "door_side2": {
+   "frames": [
+    "sprites/door_side2.png"
+   ],
+   "w": 20,
+   "h": 40,
+   "foot": [
+    10,
+    40
+   ],
+   "base": [
+    -8,
+    -6,
+    16,
+    6
+   ],
+   "kind": "door_side"
+  },
+  "door_side3": {
+   "frames": [
+    "sprites/door_side3.png"
+   ],
+   "w": 20,
+   "h": 40,
+   "foot": [
+    10,
+    40
+   ],
+   "base": [
+    -8,
+    -6,
+    16,
+    6
+   ],
+   "kind": "door_side"
+  },
+  "door_side4": {
+   "frames": [
+    "sprites/door_side4.png"
+   ],
+   "w": 20,
+   "h": 40,
+   "foot": [
+    10,
+    40
+   ],
+   "base": [
+    -8,
+    -6,
+    16,
+    6
+   ],
+   "kind": "door_side"
+  },
+  "door_side5": {
+   "frames": [
+    "sprites/door_side5.png"
+   ],
+   "w": 20,
+   "h": 40,
+   "foot": [
+    10,
+    40
+   ],
+   "base": [
+    -8,
+    -6,
+    16,
+    6
+   ],
+   "kind": "door_side"
+  },
+  "door_side6": {
+   "frames": [
+    "sprites/door_side6.png"
+   ],
+   "w": 20,
+   "h": 40,
+   "foot": [
+    10,
+    40
+   ],
+   "base": [
+    -8,
+    -6,
+    16,
+    6
+   ],
+   "kind": "door_side"
+  },
+  "bookcase": {
+   "frames": [
+    "sprites/bookcase.png"
+   ],
+   "w": 38,
+   "h": 58,
+   "foot": [
+    19,
+    56
+   ],
+   "base": [
+    -18,
+    -8,
+    36,
+    8
+   ],
+   "kind": "bookcase"
+  },
+  "armchair": {
+   "frames": [
+    "sprites/armchair.png"
+   ],
+   "w": 28,
+   "h": 32,
+   "foot": [
+    14,
+    32
+   ],
+   "base": [
+    -12,
+    -8,
+    24,
+    8
+   ],
+   "shadow": {
+    "type": "ellipse",
+    "dx": 2,
+    "dy": 0,
+    "rx": 14,
+    "ry": 3
+   },
+   "kind": "armchair"
+  },
+  "big_rug": {
+   "frames": [
+    "sprites/big_rug.png"
+   ],
+   "w": 128,
+   "h": 72,
+   "foot": [
+    64,
+    72
+   ],
+   "base": null,
+   "flat": true
+  },
+  "plant_pot": {
+   "frames": [
+    "sprites/plant_pot.png"
+   ],
+   "w": 18,
+   "h": 30,
+   "foot": [
+    9,
+    30
+   ],
+   "base": [
+    -6,
+    -5,
+    12,
+    5
+   ],
+   "shadow": {
+    "type": "ellipse",
+    "dx": 2,
+    "dy": 0,
+    "rx": 9,
+    "ry": 3
+   },
+   "kind": "plant"
+  },
+  "pen_stable": {
+   "frames": [
+    "sprites/pen_stable.png"
+   ],
+   "w": 76,
+   "h": 56,
+   "foot": [
+    38,
+    56
+   ],
+   "base": [
+    -34,
+    -36,
+    68,
+    36
+   ],
+   "shadow": {
+    "type": "building",
+    "x0": -34,
+    "x1": 34
+   }
+  },
+  "pen_coop": {
+   "frames": [
+    "sprites/pen_coop.png"
+   ],
+   "w": 32,
+   "h": 30,
+   "foot": [
+    16,
+    30
+   ],
+   "base": [
+    -12,
+    -8,
+    24,
+    8
+   ],
+   "shadow": {
+    "type": "ellipse",
+    "dx": 3,
+    "dy": 0,
+    "rx": 13,
+    "ry": 3
+   }
+  },
+  "pen_sty": {
+   "frames": [
+    "sprites/pen_sty.png"
+   ],
+   "w": 44,
+   "h": 28,
+   "foot": [
+    22,
+    28
+   ],
+   "base": [
+    -17,
+    -12,
+    34,
+    8
+   ],
+   "shadow": {
+    "type": "ellipse",
+    "dx": 3,
+    "dy": 0,
+    "rx": 20,
+    "ry": 3
+   }
+  },
+  "pen_trough": {
+   "frames": [
+    "sprites/pen_trough.png"
+   ],
+   "w": 22,
+   "h": 10,
+   "foot": [
+    11,
+    10
+   ],
+   "base": [
+    -9,
+    -5,
+    18,
+    5
+   ],
+   "shadow": {
+    "type": "ellipse",
+    "dx": 2,
+    "dy": 0,
+    "rx": 10,
+    "ry": 2
+   }
+  },
+  "pen_bale": {
+   "frames": [
+    "sprites/pen_bale.png"
+   ],
+   "w": 16,
+   "h": 13,
+   "foot": [
+    8,
+    13
+   ],
+   "base": [
+    -7,
+    -6,
+    14,
+    6
+   ],
+   "shadow": {
+    "type": "ellipse",
+    "dx": 2,
+    "dy": 0,
+    "rx": 8,
+    "ry": 2
+   }
+  },
+  "pa_barrel_rope": {
+   "frames": [
+    "sprites/pa_barrel_rope.png"
+   ],
+   "w": 18,
+   "h": 22,
+   "foot": [
+    9,
+    22
+   ],
+   "base": [
+    -6,
+    -5,
+    12,
+    5
+   ],
+   "shadow": {
+    "type": "ellipse",
+    "dx": 3,
+    "dy": 0,
+    "rx": 9,
+    "ry": 2.5
+   }
+  },
+  "pa_barrel_rain": {
+   "frames": [
+    "sprites/pa_barrel_rain.png"
+   ],
+   "w": 19,
+   "h": 21,
+   "foot": [
+    9,
+    21
+   ],
+   "base": [
+    -6,
+    -5,
+    12,
+    5
+   ],
+   "shadow": {
+    "type": "ellipse",
+    "dx": 3,
+    "dy": 0,
+    "rx": 9,
+    "ry": 2.5
+   }
+  },
+  "pa_barrel_apples": {
+   "frames": [
+    "sprites/pa_barrel_apples.png"
+   ],
+   "w": 26,
+   "h": 21,
+   "foot": [
+    13,
+    21
+   ],
+   "base": [
+    -6,
+    -5,
+    12,
+    5
+   ],
+   "shadow": {
+    "type": "ellipse",
+    "dx": 3,
+    "dy": 0,
+    "rx": 13,
+    "ry": 2.5
+   }
+  },
+  "pa_crate_veg": {
+   "frames": [
+    "sprites/pa_crate_veg.png"
+   ],
+   "w": 18,
+   "h": 17,
+   "foot": [
+    9,
+    17
+   ],
+   "base": [
+    -7,
+    -6,
+    14,
+    6
+   ],
+   "shadow": {
+    "type": "ellipse",
+    "dx": 3,
+    "dy": 0,
+    "rx": 9,
+    "ry": 2.5
+   }
+  },
+  "pa_crate_stack": {
+   "frames": [
+    "sprites/pa_crate_stack.png"
+   ],
+   "w": 20,
+   "h": 33,
+   "foot": [
+    10,
+    33
+   ],
+   "base": [
+    -7,
+    -6,
+    14,
+    6
+   ],
+   "shadow": {
+    "type": "ellipse",
+    "dx": 3,
+    "dy": 0,
+    "rx": 10,
+    "ry": 2.5
+   }
+  },
+  "pa_basket": {
+   "frames": [
+    "sprites/pa_basket.png"
+   ],
+   "w": 20,
+   "h": 20,
+   "foot": [
+    10,
+    20
+   ],
+   "base": [
+    -7,
+    -6,
+    14,
+    6
+   ],
+   "shadow": {
+    "type": "ellipse",
+    "dx": 3,
+    "dy": 0,
+    "rx": 10,
+    "ry": 2.5
+   }
+  },
+  "pa_torch": {
+   "frames": [
+    "sprites/pa_torch_0.png",
+    "sprites/pa_torch_1.png",
+    "sprites/pa_torch_2.png"
+   ],
+   "w": 14,
+   "h": 42,
+   "foot": [
+    7,
+    42
+   ],
+   "base": [
+    -4,
+    -3,
+    8,
+    3
+   ],
+   "kind": "lamp",
+   "emissiveAlways": true,
+   "lights": [
+    [
+     7,
+     6,
+     56,
+     1.1
+    ]
+   ],
+   "shadow": {
+    "type": "ellipse",
+    "dx": 4,
+    "dy": 0,
+    "rx": 5,
+    "ry": 2
+   }
   }
  },
  "tiles": {
@@ -3940,6 +4913,54 @@
    [
     48,
     144
+   ]
+  ],
+  "part_front": [
+   [
+    0,
+    160
+   ],
+   [
+    16,
+    160
+   ]
+  ],
+  "part_top": [
+   [
+    32,
+    160
+   ],
+   [
+    48,
+    160
+   ]
+  ],
+  "void": [
+   [
+    64,
+    160
+   ],
+   [
+    80,
+    160
+   ],
+   [
+    96,
+    160
+   ]
+  ],
+  "ceil": [
+   [
+    112,
+    160
+   ],
+   [
+    128,
+    160
+   ],
+   [
+    144,
+    160
    ]
   ]
  },

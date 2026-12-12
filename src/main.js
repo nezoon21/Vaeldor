@@ -81,7 +81,7 @@ async function start() {
   bootProgress(0.18);
   hud.setStatic();
   hud.showMessage(t('ui.loading'), 30);
-  const MAPS = ['hollowmere', 'tavern_interior', 'tavern_hall', 'tavern_room', 'tavern_room2', 'tavern_room3', 'shop_interior', 'forge_interior', 'farm_interior', 'forester_interior', 'guard_interior', 'guard_jail', 'fence_cellar'];
+  const MAPS = ['hollowmere', 'tavern_interior', 'tavern_hall', 'tavern_room', 'tavern_room2', 'tavern_room3', 'tavern_room4', 'tavern_room5', 'tavern_room6', 'shop_interior', 'forge_interior', 'farm_interior', 'forester_interior', 'guard_interior', 'guard_jail', 'fence_cellar'];
   const jget = (u) => fetch(u).then((r) => r.json());
   // Wszystkie małe pliki danych naraz (wcześniej część czekała po kolei dalej w starcie)
   const early = Promise.all(['data/crowd.json', 'data/items.json', 'data/homes.json', 'data/farm.json', 'data/forge.json', 'data/crime.json'].map(jget));
@@ -498,8 +498,8 @@ async function start() {
   // ---- pokoje w tawernie: wynajem u karczmarza, łóżko, sen do rana
   const absMin = () => time.day * 1440 + time.minutes;
   const roomPaid = () => !!(flags.inn && absMin() < flags.inn.until);
-  // numer pokoju przydziela karczmarz przy wynajmie (flags.inn.room 1-3); każdy pokój ma własną mapę i łóżko
-  const ROOM_MAPS = { 1: ['tavern_room', 44, 106], 2: ['tavern_room2', 50, 104], 3: ['tavern_room3', 44, 104] };
+  // numer pokoju przydziela karczmarz przy wynajmie (flags.inn.room 1-6); każdy pokój ma własną mapę i łóżko
+  const ROOM_MAPS = { 1: ['tavern_room', 44, 106], 2: ['tavern_room2', 50, 104], 3: ['tavern_room3', 44, 104], 4: ['tavern_room4', 116, 106], 5: ['tavern_room5', 110, 104], 6: ['tavern_room6', 116, 104] };
   const bedSpot = () => { const [world, x, y] = ROOM_MAPS[(flags.inn && flags.inn.room) || 1]; return { world, at: [x, y], facing: 'down' }; };
   dialogue.onRoom = (npc) => {
     const inv = ensureInv(flags), K = `npc.${npc.id}.`;
@@ -508,7 +508,7 @@ async function start() {
     if (inv.gold < price) return [K + 'room_poor'];
     inv.gold -= price;
     // ważny do 10:00 następnego ranka (albo tego samego, gdy wynajmujesz przed 10:00)
-    flags.inn = { until: (time.minutes < 600 ? time.day : time.day + 1) * 1440 + 600, room: 1 + Math.floor(Math.random() * 3) };
+    flags.inn = { until: (time.minutes < 600 ? time.day : time.day + 1) * 1440 + 600, room: 1 + Math.floor(Math.random() * 6) };
     flags.respawn = { ...bedSpot() };
     play('coin');
     sys('inn.rented', 'good', { price });

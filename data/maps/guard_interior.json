@@ -67,6 +67,24 @@
     120,
     60,
     0.4
+   ],
+   [
+    112,
+    90,
+    70,
+    0.6
+   ],
+   [
+    140,
+    170,
+    80,
+    0.7
+   ],
+   [
+    246,
+    172,
+    70,
+    0.6
    ]
   ]
  },
@@ -270,6 +288,111 @@
    ],
    "name": "obj.guard_bunk",
    "text": "text.guard_bunk"
+  },
+  {
+   "sprite": "table1",
+   "at": [
+    140,
+    178
+   ]
+  },
+  {
+   "sprite": "stool",
+   "at": [
+    118,
+    182
+   ]
+  },
+  {
+   "sprite": "stool",
+   "at": [
+    164,
+    182
+   ]
+  },
+  {
+   "sprite": "bench",
+   "at": [
+    140,
+    196
+   ]
+  },
+  {
+   "sprite": "chest",
+   "at": [
+    24,
+    206
+   ]
+  },
+  {
+   "sprite": "chest",
+   "at": [
+    190,
+    146
+   ]
+  },
+  {
+   "sprite": "chest",
+   "at": [
+    190,
+    204
+   ]
+  },
+  {
+   "sprite": "chest",
+   "at": [
+    286,
+    146
+   ]
+  },
+  {
+   "sprite": "bookcase",
+   "at": [
+    56,
+    54
+   ]
+  },
+  {
+   "sprite": "bookcase",
+   "at": [
+    296,
+    54
+   ]
+  },
+  {
+   "sprite": "candelabra",
+   "at": [
+    112,
+    66
+   ]
+  },
+  {
+   "sprite": "candelabra",
+   "at": [
+    246,
+    176
+   ]
+  },
+  {
+   "sprite": "candelabra",
+   "at": [
+    62,
+    176
+   ]
+  },
+  {
+   "sprite": "candelabra",
+   "at": [
+    300,
+    206
+   ]
+  },
+  {
+   "sprite": "plant_pot",
+   "at": [
+    22,
+    66
+   ]
   }
  ],
  "decor": [
@@ -281,10 +404,24 @@
    ]
   },
   {
+   "sprite": "big_rug",
+   "at": [
+    140,
+    206
+   ]
+  },
+  {
    "sprite": "rug",
    "at": [
-    152,
-    176
+    86,
+    122
+   ]
+  },
+  {
+   "sprite": "rug",
+   "at": [
+    236,
+    180
    ]
   }
  ]

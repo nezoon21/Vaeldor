@@ -75,11 +75,11 @@ add('stair_hole', U.stair_hole(), (24, 44), None, kind='stairs')
 b = U.balustrade(288, 24); add('balustrade', b, (144, 24), None, flat=True)
 
 # hol pietra (pokoje ukryte za drzwiami)
-HW = dict(windows=(166,), curt=(166,), sconces=(72, 120), pics=())
-d, l = U.wall_face(20, lit=False, **HW), U.wall_face(20, lit=True, **HW)
+HW = dict(windows=(310,), curt=(310,), sconces=(72, 120, 216, 264), pics=())
+d, l = U.wall_face(29, lit=False, **HW), U.wall_face(29, lit=True, **HW)
 add('hall_wall', d, (d.shape[1] / 2, d.shape[0]), [-d.shape[1] // 2, -10, d.shape[1], 10], night=l, kind='wall',
     emissiveAlways=True, lights=lights_of(l, 26, .7))
-for i in (1, 2, 3):
+for i in (1, 2, 3, 4, 5, 6):
     add(f'door_side{i}', U.door_side(str(i)), (10, 40), [-8, -6, 16, 6], kind='door_side')
 solid('bookcase', U.bookcase(), 36, 8, None, kind='bookcase')
 solid('armchair', U.armchair(), 24, 8, SH(14), kind='armchair')

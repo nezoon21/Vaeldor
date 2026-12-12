@@ -1033,3 +1033,9 @@ Zgłoszenie: gra laguje przy śniegu. Pomiar w przeglądarce wbudowanej (pane be
 ## Koszary wartowników (12.12.2026)
 - 30 ludzi: 6 patroli i 8 wartowników przy bramach na dwie zmiany (28), Sera i latarnik. Poza służbą ok. 14, więc 7 piętrowych prycz i 2 cele.
 - Budynek 10 kafli z piętrem (tools/art/guardhouse.py), wnętrze 22×14. Po zmianie sprite'ów: python3 tools/pack_atlas.py.
+
+## Poprawki z listy Anthony'ego (12.12.2026, noc)
+- Układ C: mapa 88×84, szersze mury, domy w rzędach wzdłuż ulic (tools/layout_c.py, jednorazowy).
+- Warta: wartownik sam podchodzi przy zamkniętej bramie, rozmowa w oknie dialogowym NPC (Dialogue.ask), zmiana warty ze spotkaniem i salutem.
+- Tawerna: 6 pokoi na piętrze (tavern_room4..6). Koszary: stół, ławy, dywany, kufry, świeczniki.
+- NAPRAWIONE: assets/manifest.json nie miał sprite'ów piętra, zagród, pochodni i beczek. UWAGA: tools/art/export_game.py nadpisuje manifest od zera; po nim uruchom export_upper.py i export_props_a.py. export_pens.py i export_props_a.py zmieniają też mapę hollowmere (stare współrzędne zagród!), więc po nich sprawdź różnice w mapie.
