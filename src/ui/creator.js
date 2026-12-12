@@ -5,12 +5,12 @@ import { t } from '../core/i18n.js';
 import { play } from './sfx.js';
 import { icon } from './icons.js';
 import { lookOf } from '../gfx/gear.js';
-import { beastArt, beastColors, beastStyle, BW, BH, VARIANTS } from './beasts.js';
+import { beastArt, beastColors, beastStyle, BW, BH, VARIANTS, BEASTS_ON } from './beasts.js';
 import { compose, MARGIN } from '../gfx/combat_fx.js';
 import { ATTRS, BASE_ATTR, derived, ensureChar, itemWeight, STANCE_UNLOCK } from '../world/character.js';
 
 // Zakładki: Wygląd (ciało, włosy, twarz) i Strój (ubranie startowe), Postawa (jak bohater trzyma broń) po Klasie.
-const TABS = ['race', 'look', 'outfit', 'soul', 'class', 'stance', 'name'];
+const TABS = ['race', 'look', 'outfit', 'soul', 'class', 'stance', 'name'].filter((id) => BEASTS_ON || id !== 'soul');   // bestie ukryte -> bez zakładki Więź
 const ROWS_BY = {
   look: ['sex', 'build', 'skin', 'eyes', 'hair', 'cut', 'beard', 'bcol', 'scar', 'paint', 'pcol', 'acc'],
   outfit: ['shirt', 'pants', 'outfit', 'ocol', 'arms', 'belt'],
@@ -256,7 +256,7 @@ export class Creator {
     for (const a of ATTRS) attrs[a] = BASE_ATTR + (rd.mods[a] || 0);   // premia klasy tylko z preferowaną bronią (c.pref)
     const eq = {}; for (const id of w.items) { const it = this.items[id]; if (it) eq[it.slot === 'offhand' ? 'offhand' : 'weapon'] = id; }
     play('stamp');
-    this.onDone({ name: this.name.trim(), race: r, cls: w.cls, attrs, look: this.appearance(), equip: eq, pref: { wtype: w.wtype, weapon: w.id, mods: { ...cd.mods } }, beast: { arch: this.archetype(), rarity: this.rollRarity(), color: this.bvar[this.archetype()] || 0, style: beastStyle(this.archetype(), this.bvar[this.archetype()] || 0) }, axes: this.scores() });
+    this.onDone({ name: this.name.trim(), race: r, cls: w.cls, attrs, look: this.appearance(), equip: eq, pref: { wtype: w.wtype, weapon: w.id, mods: { ...cd.mods } }, beast: BEASTS_ON ? { arch: this.archetype(), rarity: this.rollRarity(), color: this.bvar[this.archetype()] || 0, style: beastStyle(this.archetype(), this.bvar[this.archetype()] || 0) } : null, axes: this.scores() });
     this.hide();
   }
   rollRarity() {
@@ -416,7 +416,7 @@ export class Creator {
       inp.addEventListener('input', () => { this.name = inp.value; });
       L.appendChild(inp); this.inp = inp;
       R.append(h('div', 'cr-h', this.name.trim() || '…'), h('div', 'cr-sub', `${t('race.' + this.raceId())} · ${t('cls.' + w.cls)}`),
-        h('p', 'cr-p', `${t('beast.' + this.archetype())}: ${t('beast.' + this.archetype() + '.species')}`), this.statBlock());
+        ...(BEASTS_ON ? [h('p', 'cr-p', `${t('beast.' + this.archetype())}: ${t('beast.' + this.archetype() + '.species')}`)] : []), this.statBlock());
     }
     this.foot.innerHTML = '';
     const b = h('button', 'cr-btn', k === 'name' ? t('creator.done') : t('creator.next'));

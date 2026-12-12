@@ -1,6 +1,7 @@
 // Bestie towarzysze z prologu (kreator, zakładka Więź): sześć mitycznych bestii rysowanych z brył w siatce 32x26, twarzą w prawo.
 // Każda część ma rampę 4 tonów; światło pada z lewej-góry, cieniowanie warstwowe (ostre pasma, bez gradientów), obrys ciemny.
 // Dwa tryby: sylweta (we mgle) i pełny kolor. Oczy świecą osobno (EYES), żeby bestia patrzyła na gracza także w mgle.
+export const BEASTS_ON = false;   // bestie ukryte do przeróbki (decyzja Anthony'ego, 12.12.2026): true przywraca zakładkę Więź i towarzysza
 export const BW = 90, BH = 72;                   // siatka z miejscem na rogi, aureole, skrzydła i dodatkowe ogony
 const SC = 1.6, GX = 14, GY = 20;                           // przesunięcie rysunku bazowego (32x26) w siatce
 const R = (a) => a.map((h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]);

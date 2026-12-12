@@ -1,6 +1,6 @@
 // Towarzysz: bestia zawarta w kreatorze (flags.char.beast) chodzi za bohaterem. Klatki z src/ui/beasts.js (idle/chód/bieg,
 // rysowane proceduralnie, zwrócone w prawo; w lewo odbijamy). Nie blokuje ruchu gracza, sam omija podstawy obiektów.
-import { beastArt, ANIM_FRAMES } from '../ui/beasts.js';
+import { beastArt, ANIM_FRAMES, BEASTS_ON } from '../ui/beasts.js';
 import { rect } from '../engine/objects.js';
 
 const SCALE = 0.66;                      // bestia 90x72 -> 59x48 px w świecie (bohater ma 24x40)
@@ -41,7 +41,7 @@ export class Companion {
   }
 
   update(dt, { world, worldId, player, flags }) {
-    const c = flags && flags.char; this.setBeast(c && c.created && c.beast && c.beast.arch ? c.beast : null);
+    const c = flags && flags.char; this.setBeast(BEASTS_ON && c && c.created && c.beast && c.beast.arch ? c.beast : null);
     if (!this.set) return;
     if (!this.placed || worldId !== this.worldId || Math.hypot(player.x - this.x, player.y - this.y) > 260) {
       this.worldId = worldId; this.placed = true; this.x = player.x - 22; this.y = player.y + 4; this.stuck = 0;
