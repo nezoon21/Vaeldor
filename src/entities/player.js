@@ -4,7 +4,7 @@ import { rect } from '../engine/objects.js';
 import { compose, tumble, WEAPONS, MARGIN, HIT_P } from '../gfx/combat_fx.js';
 import { STANCE } from '../world/character.js';
 import { composeRoll, RM } from '../gfx/roll.js';
-import { composeGreat, greatStep, greatState, bladeAt, GM } from '../gfx/great.js';
+import { composeGreat, greatStep, greatState, bladeAt, GM, MOVESET } from '../gfx/great.js';
 
 export const SIT_DRINK_FRAME = 0.32;   // czas jednej klatki picia (8 klatek, sitting.py)
 
@@ -64,11 +64,11 @@ export class Player {
     if (this.jump || this.sleep || this.dash) return false;
     this.crouch = false; this.act = null;
     if (!opts.force && this.atk && this.atk.t / this.atk.dur < 0.7) { this.buffer = 0.18; return false; }
-    const set = !opts.skill && WEAPONS[kind].big && this.hero.great && this.hero.great[this.facing][kind];
+    const set = !opts.skill && WEAPONS[kind].big && this.hero.great && this.hero.great[this.facing][MOVESET[kind] || kind];
     if (set) {                                            // duży miecz: własne 3 ciosy oburącz (src/gfx/great.js)
       const step = opts.step ?? (big ? 2 : 0), g = greatStep(set, step);
       this.atk = { kind, t: 0, dur: g.total / 1000 * (opts.durMul || 1), sign: 1, hit: false, big, noMove: true, skill: null,
-        great: { g, step, dir: this.facing, ms: 0, seen: new Set(), type: WEAPONS[kind].big } };
+        great: { g, step, dir: this.facing, ms: 0, seen: new Set(), type: WEAPONS[kind].big, move: MOVESET[kind] || kind } };
       this.atkGhost = 0;
       return true;
     }
@@ -89,7 +89,7 @@ export class Player {
     const at = (t, r) => { const q = bladeAt(greatState(g, t), r), o = dp(); return { x: o.x + q.x, y: o.y + q.y }; };
     const onGround = (t) => { const q = at(t, 30); return { x: this.x + Math.max(-30, Math.min(30, q.x - this.x)) + fx * 8, y: this.y + fy * 18 }; };
     g.keys.forEach((k, i) => {
-      if (k.swing && G.type === 'A' && !G.seen.has('r' + i) && ms >= k.t0 + k.ms * 0.85) {           // ślad w powietrzu po zamachu
+      if (k.swing && G.move === 'klinga' && !G.seen.has('r' + i) && ms >= k.t0 + k.ms * 0.85) {           // ślad w powietrzu po zamachu
         G.seen.add('r' + i);
         F.ribbon(Array.from({ length: 17 }, (_, n) => at(k.t0 + k.ms * n / 16.5, 34)), this.weaponElem);
       }
@@ -420,7 +420,7 @@ export class Player {
     const BIG = WEAPONS[this.guardKind] && WEAPONS[this.guardKind].big;
     if (BIG && this.hero.hands && !this.atk && this.guardT < 0 && !this.roll && !this.dead && this.stumble <= 0) {
       const i = this.frameIndex(), fr = this.hero.anims[this.facing][this.anim][i], hs = this.hero.hands[this.facing] && this.hero.hands[this.facing][this.anim];
-      const FA = { right: 0, down: 90, left: 180, up: 270 }[this.facing], abs = (this.guardKind === 'kiel' ? { right: -138, left: -42, down: -125, up: -55 } : { right: -42, left: 222, down: -38, up: 218 })[this.facing];   // Kieł spoczywa na ramieniu
+      const FA = { right: 0, down: 90, left: 180, up: 270 }[this.facing], abs = (MOVESET[this.guardKind] === 'kiel' ? { right: -138, left: -42, down: -125, up: -55 } : { right: -42, left: 222, down: -38, up: 218 })[this.facing];   // „Ciężar”: miecz spoczywa na ramieniu
       const img = compose(fr, { foot: this.hero.foot, facing: this.facing, hand: hs ? { x: hs[i][0], y: hs[i][1] } : null, hold: { kind: this.guardKind, ang: abs - FA, behind: this.facing === 'up' }, elem: this.weaponElem, tint: this.flash > 0 ? '#ffffff' : null });
       const blinkB = this.invuln > 0 && Math.floor(this.invuln / 0.06) % 2 === 0;
       out.push({ footY: Math.round(this.y), footX: Math.round(this.x), id: 0, x: p.x - MARGIN, y: p.y - MARGIN, img, alpha: blinkB ? 0.55 : 1 });

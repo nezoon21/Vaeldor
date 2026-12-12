@@ -3,6 +3,8 @@
 import { drawBigSword } from './big_swords.js';
 import { ELEMS } from '../world/elements.js';
 
+// Który ruch dostaje który miecz. Anthony: oba „jako typ A” (Rozpęd); „Ciężar” zostaje w arkuszu: kiel: 'kiel' go przywraca.
+export const MOVESET = { klinga: 'klinga', kiel: 'klinga' };
 export const GM = 60;                                   // zapas płótna wokół sprite'a (klinga 36 px + wyskok)
 const PLAIN = { hi: '#ffffff', color: '#c8ccd8', lo: '#7e8296' };
 const rnd = (n) => { const s = Math.sin(n * 91.17 + 3.1) * 43758.5453; return s - Math.floor(s); };
