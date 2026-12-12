@@ -1688,5 +1688,16 @@
  "item.raven_stone.d": "Support: raven feathers drift down.",
  "support.motyle": "Butterflies",
  "support.sakura": "Sakura",
- "support.piora": "Raven feathers"
+ "support.piora": "Raven feathers",
+"gems.title": "Weapon stones",
+"gems.socket": "Socket",
+"gems.look": "Look",
+"gems.blade": "Blade",
+"gems.plain": "plain steel",
+"gems.around": "Around the weapon",
+"gems.none": "You have no spare stones.",
+"gems.help": "A/D stone · W/S socket · E set · Q remove · T look A/B · Esc back",
+"sel.gear": "GEAR",
+"sel.bag": "BACKPACK",
+"sel.fits": "Fitting items in backpack: {n}."
 }

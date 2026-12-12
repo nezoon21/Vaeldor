@@ -8,6 +8,7 @@ import { loadCreatorData } from './creator.js';
 import { ensureInv } from '../world/economy.js';
 import { icon } from './icons.js';
 import { Bag } from './bag.js';
+import { GemPanel } from './gems.js';
 
 // liczby pochodne bez brzydkich ułamków (2.9888 → 3, 6.4 zostaje)
 import { num, signed } from '../core/format.js';
@@ -41,6 +42,7 @@ export class Sheet {
     this.pending = {};
     this.pane = 'slots'; this.slotCur = 0; this.bagCur = 0;
     this.bag = new Bag(this);       // plecak: siatka, kategorie, dymki, przeciąganie (src/ui/bag.js)
+    this.gemPanel = new GemPanel(this);   // duża scena gniazd broni (src/ui/gems.js)
     $('sheet-seal').addEventListener('click', () => { if (this.open) this.hide(); });
     $('sheet-tabs').addEventListener('click', (e) => {
       const b = e.target.closest('[data-tab]');
@@ -54,6 +56,7 @@ export class Sheet {
       if (btn) { this.cursor = Number(btn.dataset.row); this.step(Number(btn.dataset.step)); return; }
       if (e.target.closest('#sheet-apply')) { this.apply(); return; }
       if (e.target.closest('#equip-act')) { this.equipAct(); return; }
+      if (e.target.closest('[data-gems]')) { this.gemPanel.show(); return; }
       const sk = e.target.closest('[data-sock]');
       if (sk) { const [sl, k] = sk.dataset.sock.split(':'); this.pullGem(sl, +k); return; }
       const sl = e.target.closest('[data-slot]');
@@ -84,6 +87,7 @@ export class Sheet {
   hide() {
     this.open = false;
     this.pending = {};
+    this.gemPanel.hide();
     this.el.classList.remove('opening');
     this.el.classList.add('closing');
     play('close');
@@ -128,6 +132,7 @@ export class Sheet {
 
   update(input) {
     if (!this.open) return false;
+    if (this.gemPanel.open) { this.gemPanel.key(input); return true; }
     if (input.wasPressed('Escape', 'KeyC')) { this.hide(); return true; }
     if (input.wasPressed('KeyA', 'KeyD')) {
       const dir = input.wasPressed('KeyD') ? 1 : -1;
@@ -142,7 +147,11 @@ export class Sheet {
         if (n && input.wasPressed('KeyS', 'ArrowDown')) { this.moveCur((this.cur() + 1) % n); }
       }
       if (input.wasPressed('KeyE', 'Enter', 'Space')) this.equipAct();
-      if (input.wasPressed('KeyK') && this.pane === 'slots') this.pullGem(SLOTS[this.slotCur]);
+      if (input.wasPressed('KeyK')) {
+        const sl = SLOTS[this.slotCur], m = ensureChar(this.flags).mods[sl];
+        if (this.pane === 'slots' && sl !== 'weapon' && m && m.gems.some(Boolean)) this.pullGem(sl);
+        else this.gemPanel.show();
+      }
     }
     if (this.tab === 'char') {
       if (input.wasPressed('KeyW', 'ArrowUp')) { this.cursor = (this.cursor + ATTRS.length - 1) % ATTRS.length; play('tick'); this.draw(); }
@@ -280,19 +289,49 @@ export class Sheet {
   equipAct() {
     if (this.tab !== 'equip') return;
     const c = ensureChar(this.flags);
+    let id = null, from = null, to = null;
     if (this.pane === 'slots') {
-      if (!unequipSlot(this.flags, SLOTS[this.slotCur])) { play('error'); return; }
+      const sl = SLOTS[this.slotCur];
+      id = c.equip[sl]; from = this.rectOf(`.eq-slot.s-${sl}`);
+      if (!unequipSlot(this.flags, sl)) { play('error'); return; }
     } else {
       const r = this.bagRows()[this.bagCur];
+      if (r && r.def.gem && this.gemPanel.has()) { this.gemPanel.show(r.id); return; }   // kamień do broni: scena gniazd
+      from = this.rectOf(`.bg-cell[data-bag="${this.bagCur}"]`);
       if (r && r.def.gem) {
         const tg = this.gemTarget(c);
         if (!tg || !socketGem(this.flags, tg.slot, tg.idx, r.id)) { play('error'); return; }
+        to = `.eq-slot.s-${tg.slot}`;
       } else {
         if (!r || !r.def.slot || !equipItem(this.flags, r.id, SLOTS[this.slotCur])) { play('error'); return; }
+        to = `.eq-slot.s-${SLOTS.find((sl) => c.equip[sl] === r.id) || r.def.slot}`;
       }
+      id = r.id;
     }
     play('stamp');
     this.afterEquip();
+    if (!to) { const k = this.bagRows().findIndex((r) => r.id === id); if (k >= 0) to = `.bg-cell[data-bag="${k}"]`; }
+    if (to) this.flyItem(id, from, this.rectOf(to), to);
+  }
+  rectOf(q) { const e = this.body.querySelector(q); return e ? e.getBoundingClientRect() : null; }
+  // przedmiot przelatuje łukiem na miejsce, na końcu błysk i iskry
+  flyItem(id, a, b, q) {
+    if (!a || !b || !document.body.animate) return;
+    const g = h('div', 'eq-fly'); g.appendChild(icon(id, 4)); document.body.appendChild(g);
+    const at = (r, dy = 0, s = 1) => `translate(${r.left + r.width / 2 - 20}px, ${r.top + r.height / 2 - 20 + dy}px) scale(${s})`;
+    const mid = { left: (a.left + b.left) / 2, top: Math.min(a.top, b.top) - 50, width: 40, height: 40 };
+    g.animate([{ transform: at(a) }, { transform: at(mid, 0, 1.5), offset: 0.5 }, { transform: at(b, 0, 0.8) }], { duration: 420, easing: 'ease-in-out' }).onfinish = () => {
+      g.remove();
+      if (!this.open) return;
+      const el = this.body.querySelector(q);
+      if (el) { el.classList.remove('landed'); void el.offsetWidth; el.classList.add('landed'); }
+      const x = b.left + b.width / 2, y = b.top + b.height / 2;
+      for (let i = 0; i < 14; i++) {
+        const p = h('i', 'eq-spark'), ang = i / 14 * 6.283, d = 26 + (i % 3) * 10;
+        document.body.appendChild(p);
+        p.animate([{ transform: `translate(${x}px, ${y}px)`, opacity: 1 }, { transform: `translate(${x + Math.cos(ang) * d}px, ${y + Math.sin(ang) * d}px)`, opacity: 0 }], { duration: 380, easing: 'ease-out' }).onfinish = () => p.remove();
+      }
+    };
   }
   afterEquip() {
     const n = this.bagRows().length;
@@ -347,9 +386,15 @@ export class Sheet {
     const lay = 2;   // układ „Zbrojownia” (wybrany przez właściciela 9.12.2026)
     const doll = h('div', `eq-doll v${lay}`);
     const gemsOf = (sl) => (c.mods[sl] && c.mods[sl].gems) || [];
+    const picked = this.pane === 'bag' ? this.bagRows()[this.bagCur] : null;
+    const fits = (sl) => {
+      if (!picked) return false;
+      if (picked.def.gem) return !!(c.mods[sl] && c.mods[sl].gems.length);
+      return !!picked.def.slot && slotsOf(picked.def).includes(sl);
+    };
     const slotBox = (sl) => {
       const id = c.equip[sl], i = SLOTS.indexOf(sl);
-      const b = h('div', `eq-slot s-${sl}${id ? ' full' : ''}${this.pane === 'slots' && this.slotCur === i ? ' sel' : ''}`);
+      const b = h('div', `eq-slot s-${sl}${id ? ' full' : ''}${this.pane === 'slots' && this.slotCur === i ? ' sel' : ''}${fits(sl) ? ' fit' : ''}`);
       b.dataset.slot = sl;
       if (id) { b.appendChild(icon(id, lay === 2 && sl.length > 0 ? 3 : 3)); b.title = t(`item.${id}`); } else b.appendChild(h('span', 'ph', ''));
       const gs = gemsOf(sl);
@@ -377,6 +422,12 @@ export class Sheet {
     const mid = h('div', 'eq-mid'); mid.append(pc, jw, rack);   // pierścienie i amulet w rzędzie pod portretem (nie nachodzą na plecak)
     doll.append(arm, mid);
     left.appendChild(doll);
+    if (this.gemPanel.has()) {
+      const gb = h('button', 'eq-gembtn'); gb.dataset.gems = '1';
+      gb.append(h('b', '', 'K'), document.createTextNode(t('gems.title')));
+      gemsOf('weapon').forEach((g) => { const s = h('span', `gs${g ? ' full' : ''}`); if (g) s.appendChild(icon(g, 2)); gb.appendChild(s); });
+      left.appendChild(gb);
+    }
 
     // udźwig, atak, obrona
     const d = derived(c), w = carried(this.flags), over = w > d.carry;
@@ -394,24 +445,27 @@ export class Sheet {
     // plecak
     right.appendChild(h('div', 'sw-sec first', t('equip.bag')));
     const rows = this.bagRows();
-    this.bag.render(right);
 
     // opis / porównanie
     const box = h('div', 'eq-detail');
+    const where = h('div', 'eq-where');
+    where.append(h('b', '', t(this.pane === 'slots' ? 'sel.gear' : 'sel.bag')), document.createTextNode(' › '));
+    box.appendChild(where);
     let id = null, action = null;
     if (this.pane === 'slots') { id = c.equip[SLOTS[this.slotCur]]; if (id) action = 'equip.take'; }
     else { const r = rows[this.bagCur]; if (r) { id = r.id; if (r.def.slot) action = 'equip.wear'; else if (r.def.gem) action = 'equip.socket'; } }
     if (id) {
       const it = items[id];
+      where.append(t(this.pane === 'slots' ? `slot.${SLOTS[this.slotCur]}` : `cat.${it.cat}`));
       const head = h('div', 'eq-head');
-      head.append(icon(id, 4));
+      const big = h('div', 'eq-big'); big.appendChild(icon(id, 6)); head.appendChild(big);
       const tt = h('div');
       tt.append(h('b', '', t(`item.${id}`)), h('small', '', ` · ${t('cat.' + it.cat)}`), h('div', 'sw-sub', this.statLine(it, id)));
       head.appendChild(tt);
       box.appendChild(head);
-      box.appendChild(h('div', 'sw-sub', t(`item.${id}.d`)));
+      if (!(this.pane === 'bag' && it.slot)) box.appendChild(h('div', 'sw-sub', t(`item.${id}.d`)));   // przy porównaniu opis jest w dymku
       if (it.hands === 2) box.appendChild(h('div', 'sw-sub', t('equip.twohand')));
-      if (this.pane === 'slots' && it.sockets) {
+      if (this.pane === 'slots' && it.sockets && SLOTS[this.slotCur] !== 'weapon') {
         const sk = h('div', 'eq-sockets'), sl = SLOTS[this.slotCur];
         sk.appendChild(h('span', 'k', t('equip.sockets')));
         gemsOf(sl).forEach((g, k) => {
@@ -430,10 +484,18 @@ export class Sheet {
         box.appendChild(g);
       }
       if (action) { const b = h('button', 'sw-apply', t(action)); b.id = 'equip-act'; box.appendChild(b); }
-    } else box.appendChild(h('div', 'sw-sub', t(this.pane === 'slots' ? 'equip.slotempty' : 'equip.pickslot')));
+    } else {
+      const sl = SLOTS[this.slotCur];
+      if (this.pane === 'slots') {
+        where.append(t(`slot.${sl}`));
+        const n = rows.filter((r) => r.def.slot && slotsOf(r.def).includes(sl)).length;
+        box.appendChild(h('div', 'sw-sub', `${t('equip.slotempty')} ${t('sel.fits', { n })}`));
+      } else box.appendChild(h('div', 'sw-sub', t('equip.pickslot')));
+    }
     right.appendChild(box);
+    this.bag.render(right);
 
-    this.body.className = `sw-two bag${this.bag.lay}`;
+    this.body.className = `sw-two bag${this.bag.lay} pane-${this.pane}`;
     this.body.append(left, right);
     this.bag.post();
   }

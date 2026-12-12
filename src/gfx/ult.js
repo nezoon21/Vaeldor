@@ -285,7 +285,7 @@ export class Ult {
   setHidden(h) { if (this.el && h !== this.hidden) { this.hidden = h; this.el.style.display = h ? 'none' : ''; } }
   buildDom() {
     const st = document.createElement('style');
-    st.textContent = `#ult-hud{position:fixed;left:50%;bottom:calc(var(--px,3px)*6 + 64px);transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:8px;padding:4px 10px;background:rgba(10,6,16,.78);border:2px solid #5a4a30;border-radius:3px;font:700 13px Grenze,serif;color:#c8b890;pointer-events:none;letter-spacing:.05em}
+    st.textContent = `#ult-hud{position:fixed;left:50%;bottom:calc(var(--px,3px)*6 + 104px);transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:8px;padding:4px 10px;background:rgba(10,6,16,.78);border:2px solid #5a4a30;border-radius:3px;font:700 13px Grenze,serif;color:#c8b890;pointer-events:none;letter-spacing:.05em}
 #ult-hud .k{border:1px solid #8a7a50;padding:0 5px;color:#ffe6a0}
 #ult-hud .bar{width:110px;height:8px;background:#1a1220;border:1px solid #3a2e24;position:relative}
 #ult-hud .bar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#7a4ad0,#ffd870);width:0}

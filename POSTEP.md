@@ -930,3 +930,9 @@ Zgłoszenie: gra laguje przy śniegu. Pomiar w przeglądarce wbudowanej (pane be
 - Anthony: oburącz i ciężko; Rozcięta Klinga = czyste cięcia, Kieł = rąbie i szarpie; kombo 3 ciosy z finisherem; żywioł ma własny kształt na każdym ciosie; motyle/płatki/pióra reagują na ciosy.
 - Koncepcje: concept/miecz/ruch_A.gif („Rozpęd”: cięcie, pełny obrót, skok z góry, żywioł w powietrzu) i ruch_B.gif („Ciężar”: z ramienia, wleczenie po ziemi, długie ładowanie i młot, żywioł po ziemi). Generator: tools/art/combat_concepts.py + concept/miecz/ruch.js (hero.body_side ma nowy parametr arm2 = druga dłoń; drawBigSword ma sq = skrót klingi). Tylko widok z boku. Czeka na wybór; w grze bez zmian.
 - Po koncepcjach ruchu („zajebiste. Klasa. Dopracowalbym tylko te piora kruka”): porównanie piór concept/miecz/piora_AB.gif (A „Lotki” = długie wygięte pióra kołysane jak liście; B „Kruk cienia” = krążący kruk gubiący pióra w dym). Kod: concept/miecz/piora.js, tools/art/feather_concepts.py. Czeka na wybór piór oraz ruchu (A/B).
+
+## Kamienie broni i czytelniejszy plecak (12.12.2026)
+- Anthony: gniazda słabo widoczne, chce osobnego panelu tylko na kamienie broni; w plecaku słabo widać, na czym się jest (chce podglądu przedmiotu); układ okna zostaje; animacje: pulsujące zaznaczenie + wlot z efektem.
+- Panel „Kamienie broni” (src/ui/gems.js): klawisz K, przycisk pod stojakiem albo E na kamieniu w plecaku. DO WYBORU: A „Ostrze” (warsztat, łańcuchy od gniazd do broni, taca) i B „Krąg” (broń w kręgu run, żyły światła, kamienie na łuku); przełącznik T lub ?gniazda=A|B (po wyborze usunąć drugi).
+- Plecak: złote pulsujące zaznaczenie ze strzałką, zielone pulsowanie miejsc, gdzie przedmiot pasuje, ciemna karta „SPRZĘT/PLECAK › miejsce” z dużą ikoną nad siatką, lot przedmiotu na slot z iskrami.
+- Poprawki: ikony split_blade, fang_blade i kamieni wspomagających (były „chlebem”), pasek ulta podniesiony nad sloty, „Wpraw kamień”.

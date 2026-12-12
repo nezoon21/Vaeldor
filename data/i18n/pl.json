@@ -615,7 +615,7 @@
  "equip.hands1": "jednoręczna",
  "equip.sockets": "Gniazda",
  "equip.socketEmpty": "puste gniazdo",
- "equip.socket": "Wprawiaj kamień",
+ "equip.socket": "Wpraw kamień",
  "equip.unsocket": "Wyjmij kamień",
  "equip.elemAtk": "Żywioł broni",
  "equip.res": "Odporność",
@@ -1688,5 +1688,16 @@
  "item.raven_stone.d": "Wspomagający: z góry spadają krucze pióra.",
  "support.motyle": "Motyle",
  "support.sakura": "Sakura",
- "support.piora": "Pióra kruka"
+ "support.piora": "Pióra kruka",
+"gems.title": "Kamienie broni",
+"gems.socket": "Gniazdo",
+"gems.look": "Wygląd",
+"gems.blade": "Ostrze",
+"gems.plain": "zwykła stal",
+"gems.around": "Wokół broni",
+"gems.none": "Nie masz wolnych kamieni.",
+"gems.help": "A/D kamień · W/S gniazdo · E wpraw · Q wyjmij · T wygląd A/B · Esc wróć",
+"sel.gear": "SPRZĘT",
+"sel.bag": "PLECAK",
+"sel.fits": "Pasujące w plecaku: {n}."
 }

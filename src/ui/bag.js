@@ -73,7 +73,8 @@ export class Bag {
   // ───── rysowanie ─────
   cell(r, i, small) {
     const sel = this.s.pane === 'bag' && this.s.bagCur === i;
-    const b = h('div', `bg-cell t-${TIERS[r.tier].key} g-${r.g}${sel ? ' sel' : ''}${r.def.slot || r.def.gem ? '' : ' dim'}${small ? ' sm' : ''}`);
+    const fit = this.s.pane === 'slots' && r.def.slot && slotsOf(r.def).includes(SLOTS[this.s.slotCur]);
+    const b = h('div', `bg-cell t-${TIERS[r.tier].key} g-${r.g}${sel ? ' sel' : ''}${fit ? ' fit' : ''}${r.def.slot || r.def.gem ? '' : ' dim'}${small ? ' sm' : ''}`);
     b.dataset.bag = i;
     b.appendChild(icon(r.id, small ? 2 : 3));
     if (r.n > 1) b.appendChild(h('i', 'ct', String(r.n)));

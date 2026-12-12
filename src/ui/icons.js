@@ -119,6 +119,14 @@ Object.assign(ICONS, {   // włamania: wytrych, maska, kaptur złodzieja
 });
 const cache = {};
 
+Object.assign(ICONS, {   // duże miecze i kamienie wspomagające (wcześniej rysowały się jako chleb)
+  split_blade: ['.......o.o', '......oCoCo', '.....oCoCo', '....oCoCo.', '...oCoCo..', '.y.oCoo...', '.yyooo....', '..oyy.....', '.owo.y....', 'oy........'].map((r) => r.slice(0, 10)),
+  fang_blade: ['......oooo', '....ooCCCo', '...oCoCoo.', '..oCooCo..', '..oCoCo...', '.oCoCoo...', '.soCoos...', '..sss.....', '.owo.s....', 'os........'],
+  butterfly_stone: ['..........', '.oo....oo.', 'oPLo..oLPo', 'oPPLooLPPo', '.oPPkkPPo.', '..opkkpo..', '.oppookpo.', '.opo..opo.', '..o....o..', '..........'],
+  sakura_stone: ['..........', '....oo....', '...oRRo...', '.oooRRooo.', 'oRRRyyRRRo', '.ooRyyRoo.', '..oRooRo..', '..oRo.oRo.', '...o...o..', '..........'],
+  raven_stone: ['........oo', '......ooko', '.....okPko', '....okPkko', '...okPkko.', '..okPkko..', '..okkko...', '.onkoo....', '.ono......', 'no........'],
+});
+
 Object.assign(ICONS, { iron_ingot: ICONS.iron_ore, iron_dagger: ICONS.hunting_knife, iron_sword: ICONS.short_sword, war_axe: ICONS.oak_club, chain_vest: ICONS.leather_jerkin || ICONS.cloth, iron_shield: ICONS.wooden_shield || ICONS.cloth });
 // Czarny Rycerz i katana (9.12.2026): czerniona stal D/d/x/X, karmazyn r/R. Katana: dwie wersje rysunku jak w combat_fx (krzywizna, owinięta rękojeść, tsuba)
 Object.assign(PAL, { D: '#14121e', d: '#32324c', x: '#5e6086', X: '#9496b8' });
