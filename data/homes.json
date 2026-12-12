@@ -16,7 +16,7 @@
   "night": {"from": 21, "to": 6, "msg": "home.guard.door_night"},
   "msgs": {"plain": "home.guard.greet_plain", "dislike": "home.guard.greet_dislike", "night": "home.guard.greet_night", "empty": "home.guard.greet_empty", "sleeping": "home.guard.sleeping"},
   "bind": {"guard_stove": "fire", "guard_bunk": "bed"},
-  "steam": [186, 67], "head": [36, 128], "light": [190, 90, 70],
+  "steam": [186, 67], "head": [32, 58], "light": [190, 90, 70],
   "anims": {"cook": 0.3, "repair": 0.17, "count": 0.35}
  }
 }

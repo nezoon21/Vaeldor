@@ -1384,7 +1384,7 @@ async function start() {
       return p.x >= r.x && p.x < r.x + r.w && p.y >= r.y && p.y < r.y + r.h;
     });
     const target = talkTo || dialogue.open || player.seat || player.sleep ? null : world.interactableAt(p.x, p.y);
-    const pet = !talkTo && !target && !player.seat && !player.sleep && !dialogue.open && worldId === 'hollowmere' ? fauna.at(p.x, p.y) : null;
+    const pet = !talkTo && !target && !player.seat && !player.sleep && !dialogue.open && worldId === 'hollowmere' && !gates.near ? fauna.at(p.x, p.y) : null;   // przy bramie [E] woła strażnika, nie głaszcze psa
     const seatHere = !talkTo && !target && !player.seat && !player.sleep && !dialogue.open && !fadeDir && !player.atk ? seatNear(p.x, p.y) : null;
     hud.setStatic();
     // 2.5D (src/r3d): pozycje nad głową i u stóp rzutowane z kamery 3D

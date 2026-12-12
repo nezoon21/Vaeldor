@@ -225,16 +225,20 @@ export class Gates {
   // Wartownik podchodzi do gracza przy zamkniętej bramie; po rozmowie (albo gdy gracz odejdzie) wraca na posterunek
   updateVisit() {
     const n = this.near, v = this.visit, player = this.c.player();
-    if (v && (!n || n.gate !== v.guard.gate)) return this.cancelVisit();
-    if (v || !n || this.hand?.length || this.leaving.length) return;
-    const g = n.gate, guard = this.watch.find((w) => w.gate === g && !w.hidden && w.slot0 === 0);
+    if (!n) this.wantTalk = false;
+    if (v && (!n || n.gate !== v.gate)) return this.cancelVisit();
+    if (v || !n || (!n.closed && !this.wantTalk)) return;     // przy zamkniętej bramie sam wychodzi, przy otwartej na wołanie
+    const g = n.gate, busy = new Set((this.hand || []).flatMap((h) => [h.a, h.b]));
+    const far = (w) => Math.hypot(w.x - player.x, w.y - player.y);
+    const guard = [...this.watch, ...this.leaving].filter((w) => !w.hidden && !busy.has(w) && w.gate === g).sort((a, b) => far(a) - far(b))[0];
     if (!guard) return;
     const along = Math.max(g.from + 6, Math.min(g.to - 6, g.axis === 'x' ? player.x : player.y));
     const mine = ((g.axis === 'x' ? player.y : player.x) - g.line) * g.inward;
-    const spot = gatePoint(g, along, n.outside ? 16 : mine + (mine > 34 ? -18 : 20));     // z zewnątrz rozmawia przez kratę
-    this.visit = { guard, ready: false, asked: false };
-    guard.speed = 52; this.c.bubbles.show(guard, t(n.outside ? 'gate.hail_in' : 'gate.hail_out'), 2.5);
-    guard.walkTo([spot], () => {
+    const across = n.closed && n.outside ? 16 : mine + (mine > 34 ? -18 : 20);      // przez zamkniętą kratę rozmawia od środka
+    this.visit = { guard, gate: g, ready: false, leaving: this.leaving.includes(guard) };
+    guard.speed = 52; guard.onReady = null;
+    this.c.bubbles.show(guard, t(!n.closed ? 'gate.coming' : n.outside ? 'gate.hail_in' : 'gate.hail_out'), 2.5);
+    guard.walkTo([gatePoint(g, along, across)], () => {
       this.visit.ready = true;
       const dx = player.x - guard.x, dy = player.y - guard.y;
       guard.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
@@ -245,7 +249,8 @@ export class Gates {
     const v = this.visit; this.visit = null;
     if (!v) return;
     if (this.talk) this.closeTalk();
-    v.guard.speed = 30; v.guard.walkTo([v.guard.post], () => { v.guard.dir = v.guard.face; });
+    const g = v.guard;
+    if (v.leaving) { g.speed = 36; g.walkTo(this.roadPath(g, DOOR), () => { g.gone = true; }); } else { g.speed = 30; g.walkTo([g.post], () => { g.dir = g.face; }); }
   }
 
   isOpenHour(h) { return h >= OPEN_FROM && h < OPEN_TO; }
@@ -332,9 +337,8 @@ export class Gates {
     // Brama, przy której gracz może porozmawiać ze strażą
     this.near = null;
     for (const g of this.gates) {
-      if (g.want !== 1) continue;
       const along = g.axis === 'x' ? player.x : player.y, across = ((g.axis === 'x' ? player.y : player.x) - g.line) * g.inward;
-      if (along > g.from - 16 && along < g.to + 16 && Math.abs(across) < 56) this.near = { gate: g, outside: across < 0 };
+      if (along > g.from - 16 && along < g.to + 16 && Math.abs(across) < 56) this.near = { gate: g, outside: across < 0, closed: g.want === 1 };
     }
     this.updateVisit();
     const v = this.visit;
@@ -354,18 +358,27 @@ export class Gates {
   }
 
   // ---------- przepytanie przy bramie ----------
-  hint() { return this.near && !this.talk ? t('gate.hint') : ''; }
+  hint() { return this.near && !this.talk ? t(this.near.closed ? 'gate.hint' : 'gate.hint_call') : ''; }
 
   openTalk() {
-    if (!this.near || !this.visit) return;
-    if (this.visit.ready) this.startTalk(); else this.wantTalk = true;
+    if (!this.near) return;
+    if (this.visit?.ready) this.startTalk(); else this.wantTalk = true;
   }
 
   startTalk() {
     if (!this.near) return;
-    const { gate, outside } = this.near;
+    const { gate, outside, closed } = this.near;
+    this.wantTalk = false;
     this.talk = { gate, outside, speaker: this.visit.guard };
     if (this.c.wanted()) return this.node('gate.wanted', [['gate.opt_leave', () => this.closeTalk()]]);
+    if (!closed) {
+      const bye = ['gate.opt_bye', () => this.closeTalk()];
+      return this.node('gate.day_hello', [
+        ['gate.opt_news', () => this.node(`gate.news${1 + Math.floor(Math.random() * 3)}`, [bye])],
+        ['gate.opt_rules', () => this.node('gate.rules', [bye])],
+        bye,
+      ]);
+    }
     this.node(outside ? 'gate.who_in' : 'gate.who_out', [
       ['gate.opt_local', () => this.claimLocal()],
       ['gate.opt_traveller', () => this.askWhy()],

@@ -1039,3 +1039,5 @@ Zgłoszenie: gra laguje przy śniegu. Pomiar w przeglądarce wbudowanej (pane be
 - Warta: wartownik sam podchodzi przy zamkniętej bramie, rozmowa w oknie dialogowym NPC (Dialogue.ask), zmiana warty ze spotkaniem i salutem.
 - Tawerna: 6 pokoi na piętrze (tavern_room4..6). Koszary: stół, ławy, dywany, kufry, świeczniki.
 - NAPRAWIONE: assets/manifest.json nie miał sprite'ów piętra, zagród, pochodni i beczek. UWAGA: tools/art/export_game.py nadpisuje manifest od zera; po nim uruchom export_upper.py i export_props_a.py. export_pens.py i export_props_a.py zmieniają też mapę hollowmere (stare współrzędne zagród!), więc po nich sprawdź różnice w mapie.
+
+- 12.12, poprawki po teście: drzwi pokoi płasko na ścianie (kind door_side w renderer3d), [E] woła strażnika przy bramie o każdej porze (pies nie przechwytuje), koszary: sypialnia po lewej, jadalnia i cele po prawej, drzwi na środku.

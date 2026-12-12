@@ -204,7 +204,7 @@
    "enter": {
     "to": "guard_interior",
     "at": [
-     112,
+     176,
      196
     ],
     "facing": "up"

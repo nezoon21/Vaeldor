@@ -21,7 +21,7 @@
   "#....................#",
   "#....................#",
   "#....................#",
-  "######..##############"
+  "##########..##########"
  ],
  "indoor": {
   "ambient": 0.6,
@@ -91,13 +91,13 @@
  "regions": [],
  "defaultRegion": "region.guardhouse",
  "spawn": [
-  112,
+  176,
   196
  ],
  "exits": [
   {
    "rect": [
-    96,
+    160,
     212,
     32,
     12
@@ -121,31 +121,76 @@
    "text": "text.guard_wall"
   },
   {
-   "sprite": "armor_stand",
+   "sprite": "guard_bunk",
    "at": [
-    32,
-    102
+    40,
+    94
    ],
-   "name": "obj.guard_armor",
-   "text": "text.guard_armor"
+   "name": "obj.guard_bunk",
+   "text": "text.guard_bunk"
+  },
+  {
+   "sprite": "guard_bunk_full",
+   "at": [
+    40,
+    146
+   ],
+   "name": "obj.guard_bunk",
+   "text": "text.guard_bunk"
+  },
+  {
+   "sprite": "guard_bunk_spare",
+   "at": [
+    88,
+    146
+   ],
+   "name": "obj.guard_bunk",
+   "text": "text.guard_bunk"
+  },
+  {
+   "sprite": "guard_bunk_full",
+   "at": [
+    136,
+    146
+   ],
+   "name": "obj.guard_bunk",
+   "text": "text.guard_bunk"
+  },
+  {
+   "sprite": "guard_bunk_spare",
+   "at": [
+    40,
+    204
+   ],
+   "name": "obj.guard_bunk",
+   "text": "text.guard_bunk"
+  },
+  {
+   "sprite": "guard_bunk_full",
+   "at": [
+    88,
+    204
+   ],
+   "name": "obj.guard_bunk",
+   "text": "text.guard_bunk"
+  },
+  {
+   "sprite": "guard_bunk_spare",
+   "at": [
+    136,
+    204
+   ],
+   "name": "obj.guard_bunk",
+   "text": "text.guard_bunk"
   },
   {
    "sprite": "guard_desk",
    "at": [
-    86,
-    106
+    96,
+    104
    ],
    "name": "obj.guard_desk",
    "text": "text.guard_desk"
-  },
-  {
-   "sprite": "weapon_rack",
-   "at": [
-    144,
-    98
-   ],
-   "name": "obj.guard_rack",
-   "text": "text.guard_rack"
   },
   {
    "sprite": "guard_stove",
@@ -157,36 +202,55 @@
    "text": "text.guard_stove"
   },
   {
-   "sprite": "guard_bunk",
-   "at": [
-    40,
-    164
-   ],
-   "name": "obj.guard_bunk",
-   "text": "text.guard_bunk"
-  },
-  {
-   "sprite": "armor_stand",
-   "at": [
-    226,
-    102
-   ],
-   "name": "obj.guard_armor",
-   "text": "text.guard_armor"
-  },
-  {
    "sprite": "weapon_rack",
    "at": [
-    256,
+    236,
     98
    ],
    "name": "obj.guard_rack",
    "text": "text.guard_rack"
   },
   {
+   "sprite": "armor_stand",
+   "at": [
+    268,
+    102
+   ],
+   "name": "obj.guard_armor",
+   "text": "text.guard_armor"
+  },
+  {
+   "sprite": "table1",
+   "at": [
+    224,
+    164
+   ]
+  },
+  {
+   "sprite": "stool",
+   "at": [
+    202,
+    168
+   ]
+  },
+  {
+   "sprite": "stool",
+   "at": [
+    246,
+    168
+   ]
+  },
+  {
+   "sprite": "bench",
+   "at": [
+    224,
+    184
+   ]
+  },
+  {
    "sprite": "guard_cell",
    "at": [
-    324,
+    312,
     112
    ],
    "name": "obj.guard_cell",
@@ -195,233 +259,63 @@
   {
    "sprite": "guard_cell",
    "at": [
-    324,
-    172
+    312,
+    178
    ],
    "name": "obj.guard_cell",
    "text": "text.guard_cell"
   },
   {
-   "sprite": "guard_desk",
+   "sprite": "chest",
    "at": [
-    150,
-    140
-   ],
-   "name": "obj.guard_desk",
-   "text": "text.guard_desk"
-  },
-  {
-   "sprite": "dummy",
-   "at": [
-    322,
+    204,
     206
-   ],
-   "name": "obj.dummy",
-   "text": "text.dummy"
+   ]
   },
   {
-   "sprite": "crate",
+   "sprite": "chest",
    "at": [
-    286,
-    102
-   ],
-   "name": "obj.guard_crate",
-   "text": "text.guard_crate"
+    232,
+    206
+   ]
   },
   {
-   "sprite": "barrel",
+   "sprite": "candelabra",
    "at": [
-    302,
+    166,
     104
    ]
   },
   {
-   "sprite": "guard_bunk_spare",
+   "sprite": "candelabra",
    "at": [
-    40,
-    206
-   ],
-   "name": "obj.guard_bunk",
-   "text": "text.guard_bunk"
-  },
-  {
-   "sprite": "guard_bunk_full",
-   "at": [
-    214,
-    146
-   ],
-   "name": "obj.guard_bunk",
-   "text": "text.guard_bunk"
-  },
-  {
-   "sprite": "guard_bunk_spare",
-   "at": [
-    258,
-    146
-   ],
-   "name": "obj.guard_bunk",
-   "text": "text.guard_bunk"
-  },
-  {
-   "sprite": "guard_bunk_full",
-   "at": [
-    214,
-    204
-   ],
-   "name": "obj.guard_bunk",
-   "text": "text.guard_bunk"
-  },
-  {
-   "sprite": "guard_bunk_full",
-   "at": [
-    258,
-    204
-   ],
-   "name": "obj.guard_bunk",
-   "text": "text.guard_bunk"
-  },
-  {
-   "sprite": "guard_bunk_spare",
-   "at": [
-    72,
-    206
-   ],
-   "name": "obj.guard_bunk",
-   "text": "text.guard_bunk"
-  },
-  {
-   "sprite": "table1",
-   "at": [
-    140,
-    178
-   ]
-  },
-  {
-   "sprite": "stool",
-   "at": [
-    118,
-    182
-   ]
-  },
-  {
-   "sprite": "stool",
-   "at": [
-    164,
-    182
-   ]
-  },
-  {
-   "sprite": "bench",
-   "at": [
-    140,
-    196
-   ]
-  },
-  {
-   "sprite": "chest",
-   "at": [
-    24,
+    276,
     206
    ]
   },
   {
-   "sprite": "chest",
+   "sprite": "dummy",
    "at": [
-    190,
-    146
-   ]
-  },
-  {
-   "sprite": "chest",
-   "at": [
-    190,
-    204
-   ]
-  },
-  {
-   "sprite": "chest",
-   "at": [
-    286,
-    146
-   ]
-  },
-  {
-   "sprite": "bookcase",
-   "at": [
-    56,
-    54
-   ]
-  },
-  {
-   "sprite": "bookcase",
-   "at": [
-    296,
-    54
-   ]
-  },
-  {
-   "sprite": "candelabra",
-   "at": [
-    112,
-    66
-   ]
-  },
-  {
-   "sprite": "candelabra",
-   "at": [
-    246,
-    176
-   ]
-  },
-  {
-   "sprite": "candelabra",
-   "at": [
-    62,
-    176
-   ]
-  },
-  {
-   "sprite": "candelabra",
-   "at": [
-    300,
+    324,
     206
-   ]
-  },
-  {
-   "sprite": "plant_pot",
-   "at": [
-    22,
-    66
-   ]
+   ],
+   "name": "obj.dummy",
+   "text": "text.dummy"
   }
  ],
  "decor": [
   {
-   "sprite": "door_mat",
-   "at": [
-    112,
-    204
-   ]
-  },
-  {
    "sprite": "big_rug",
    "at": [
-    140,
-    206
+    224,
+    200
    ]
   },
   {
-   "sprite": "rug",
+   "sprite": "door_mat",
    "at": [
-    86,
-    122
-   ]
-  },
-  {
-   "sprite": "rug",
-   "at": [
-    236,
-    180
+    176,
+    204
    ]
   }
  ]

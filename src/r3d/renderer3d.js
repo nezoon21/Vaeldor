@@ -473,6 +473,13 @@ export class Renderer3D {
       this.statics.push(holder); this.scene.add(holder);
       return;
     }
+    if (def.kind === 'door_side') {
+      // Drzwi pokoi: płasko na tylnej ścianie (odchylony billboard chował się w niej)
+      holder.position.z = this.backY / T + 0.09; mesh.castShadow = false;
+      holder.userData = { obj: o, mesh, wall: true, fade: 1 };
+      this.statics.push(holder); this.scene.add(holder);
+      return;
+    }
     if (def.kind === 'wall') {
       // Tylna ściana wnętrza (grafika gry) stoi pionowo tuż przed bryłą muru
       holder.position.z += 0.03; mesh.castShadow = false;
