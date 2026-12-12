@@ -15,7 +15,19 @@ function buffers(c) {
     white: mk((d) => { for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }),
     brown: mk((d) => { let l = 0; for (let i = 0; i < d.length; i++) { l = (l + 0.02 * (Math.random() * 2 - 1)) / 1.02; d[i] = l * 3.5; } }),
   };
+  noiseBufs.breeze = breeze(c);
   return noiseBufs;
+}
+
+// Długa (48 s) pętla brązowego szumu dla wiatru, z przenikaniem na szwie, żeby nie było słychać powtórek
+function breeze(c) {
+  const len = c.sampleRate * 48, fade = c.sampleRate * 4;
+  const raw = new Float32Array(len + fade);
+  for (let i = 0, l = 0; i < raw.length; i++) { l = (l + 0.02 * (Math.random() * 2 - 1)) / 1.02; raw[i] = l * 3.5; }
+  const b = c.createBuffer(1, len, c.sampleRate), d = b.getChannelData(0);
+  d.set(raw.subarray(0, len));
+  for (let i = 0; i < fade; i++) { const k = (i / fade) * Math.PI / 2; d[i] = raw[i] * Math.sin(k) + raw[len + i] * Math.cos(k); }
+  return b;
 }
 
 // Ciągła pętla szumu: źródło -> filtry -> gain. set() wygładza głośność, żeby nie trzaskało.
@@ -53,7 +65,7 @@ export class Ambience {
     this.out = bus('amb');
     const o = this.out;
     // wiatr: miękka bryza z brązowego szumu (bez syczenia) + ledwo słyszalny szelest liści
-    this.wind = new Layer(c, 'brown', [['lowpass', 380, 0.3], ['highpass', 90, 0.3]], o);
+    this.wind = new Layer(c, 'breeze', [['lowpass', 380, 0.3], ['highpass', 90, 0.3]], o);
     this.leaves = new Layer(c, 'white', [['bandpass', 3200, 0.4], ['lowpass', 5000, 0.3]], o);
     this.rain = new Layer(c, 'white', [['highpass', 1500, 0.5], ['lowpass', 7500, 0.5]], o);
     this.rumble = new Layer(c, 'brown', [['lowpass', 220, 0.7]], o);        // niski pomruk ognia
@@ -191,11 +203,11 @@ export class Ambience {
     // wiatr: na zewnątrz pełny, w środku przytłumiony przez ściany
     const wm = getVol('wind') * 2;                   // suwak „Wiatr i pogoda”: 5 = jak domyślnie, 10 = dwa razy głośniej
     const windLvl = (out ? 0.008 + 0.012 * wind + 0.004 * snow : 0.0015 + 0.004 * wind) * wm;
-    // powolne falowanie: co kilka sekund nowa siła powiewu, dochodzi do niej łagodnie
+    // bardzo powolne falowanie: co kilkadziesiąt sekund trochę inna siła, dochodzi do niej niezauważalnie
     this.swellT = (this.swellT ?? 0) - dt;
-    if (this.swellT <= 0) { this.swellT = rnd(5, 10); this.swell = rnd(0.65, 1.2); }
-    this.wind.set(windLvl * this.swell, out ? 300 + 180 * wind * this.swell : 200 + 80 * wind, 2.5);
-    this.leaves.set(out ? windLvl * this.swell ** 2 * (0.04 + 0.06 * wind) : 0, undefined, 2);
+    if (this.swellT <= 0) { this.swellT = rnd(20, 40); this.swell = rnd(0.85, 1.1); }
+    this.wind.set(windLvl * this.swell, out ? 300 + 180 * wind : 200 + 80 * wind, 9);
+    this.leaves.set(out ? windLvl * this.swell ** 2 * (0.04 + 0.06 * wind) : 0, undefined, 9);
     // deszcz: w środku tylko stłumiony szum o dachu
     this.rain.set((out ? 0.17 * rain : 0.05 * rain) * wm, out ? 1400 : 600, 0.8);
     // niski pomruk ognia: tawerna (kominek), kuźnia (palenisko), chaty i sklep ciszej
