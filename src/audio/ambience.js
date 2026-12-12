@@ -53,7 +53,17 @@ class Layer {
   }
 }
 
+// Numer wersji dźwięku widoczny w menu: pozwala sprawdzić, czy gra w przeglądarce ma najnowszy kod
+export const AMB_VER = 7;
+
 export class Ambience {
+  // ciągłe warstwy, które właśnie grają (do podglądu w menu „Dźwięk”)
+  playing() {
+    const names = { wind: 'bryza', rain: 'deszcz', fire: 'ogień', crowd: 'gwar' };
+    const on = Object.keys(names).filter((k) => (this.lvl[k] || 0) > 0.001).map((k) => names[k]);
+    return `v${AMB_VER} · szum w tle: ${on.join(', ') || 'brak'}`;
+  }
+
   constructor() {
     this.ready = false;
     this.ev = {};          // liczniki zdarzeń losowych
@@ -72,7 +82,7 @@ export class Ambience {
     this.breezeBuf = null; this.breezeNext = 0;
     if (BREEZE) fetch('assets/audio/breeze.m4a').then((r) => r.arrayBuffer()).then((d) => c.decodeAudioData(d))
       .then((b) => { this.breezeBuf = b; }).catch((e) => console.warn('brak nagrania bryzy', e));
-    this.rain = new Layer(c, 'white', [['highpass', 1500, 0.5], ['lowpass', 7500, 0.5]], o);
+    this.rain = new Layer(c, 'white', [['highpass', 900, 0.5], ['lowpass', 4000, 0.5]], o);
     this.rumble = new Layer(c, 'breeze', [['lowpass', 220, 0.7]], o);       // niski pomruk ognia
     this.murmur = new Layer(c, 'white', [['bandpass', 420, 1.3], ['lowpass', 1100, 0.7]], o);   // gwar rozmów
     // gwar „oddycha”: powolna fala głośności. Osobny mnożnik ZA poziomem warstwy, żeby przy poziomie 0 była cisza
@@ -224,7 +234,7 @@ export class Ambience {
     const breeze = out * (1 - clamp((night - 0.3) / 0.3)) * (1 - clamp(rain * 2)) * BREEZE * wm;
     this.breezeTick(breeze);
     // deszcz: w środku tylko stłumiony szum o dachu
-    this.rain.set((out ? 0.17 * rain : 0.05 * rain) * wm, out ? 1400 : 600, 0.8);
+    this.rain.set((out ? 0.04 * rain : 0.015 * rain) * wm, out ? 1400 : 600, 0.8);
     // niski pomruk ognia: tawerna (kominek), kuźnia (palenisko), chaty i sklep ciszej
     const fire = s.indoor ? (isTavern ? 0.035 : isForge ? 0.08 : isRoom ? 0.01 : 0.02) : 0;
     this.rumble.set(fire, undefined, 0.8);
@@ -235,7 +245,7 @@ export class Ambience {
     const warm = s.season === 'summer' ? 1 : s.season === 'spring' || s.season === 'autumn' ? 0.55 : 0;
     const crick = out * clamp((night - 0.55) / 0.35) * warm * (1 - clamp(rain * 3)) * (1 - clamp(wind - 0.5));
 
-    this.lvl = { wind: breeze, rain: (out ? 0.17 * rain : 0.05 * rain) * wm, fire, crowd, crick };
+    this.lvl = { wind: breeze, rain: (out ? 0.04 * rain : 0.015 * rain) * wm, fire, crowd, crick };
 
     // ---- zdarzenia ----
     const day = 1 - clamp((night - 0.2) / 0.5);

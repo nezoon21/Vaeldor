@@ -968,3 +968,4 @@ Zgłoszenie: gra laguje przy śniegu. Pomiar w przeglądarce wbudowanej (pane be
 - 12.12.2026: syntetyczny wiatr wyłączony (ciągle pulsował wg Anthony'ego). Kandydat na nagranie: Wikimedia „Gentle breeze and birds singing.ogg” (public domain, 32 s, 423 KB), czeka na zgodę na pobranie.
 - 12.12.2026: w dzień na zewnątrz gra nagranie bryzy z ptakami (Wikimedia, domena publiczna; assets/audio/breeze.m4a, tools/audio_breeze.py: filtr 280 Hz i wycięte 11,3–19,2 s ze stuknięciami o mikrofon). Losowe kawałki z przenikaniem. Czeka na odsłuch.
 - 12.12.2026: bryza też wyłączona (szeleściła i zagłuszała). Na dworze tylko pojedyncze odgłosy (ptaki, świerszcze, sowa, młot) i deszcz. Bez ciągłego szumu, chyba że Anthony o niego poprosi (stała BREEZE w ambience.js).
+- 12.12.2026: deszcz 4x ciszej i łagodniejszy; menu „Dźwięk” pokazuje wersję i grające warstwy (AMB_VER w ambience.js). Czeka na zrzut od Anthony'ego, jeśli szum zostaje.

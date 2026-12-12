@@ -110,6 +110,12 @@ export class PauseMenu {
 
   draw() {
     document.getElementById('pause-title').textContent = t(this.view === 'controls' ? 'pause.controls' : this.view === 'audio' ? 'pause.audio' : 'pause.title');
+    if (this.view === 'audio' && window.vaeldor?.amb) {             // co teraz gra w tle (diagnostyka)
+      const small = document.createElement('div');
+      small.style.cssText = 'font-size:.5em;opacity:.75';
+      small.textContent = window.vaeldor.amb.playing();
+      document.getElementById('pause-title').appendChild(small);
+    }
     const ctl = document.getElementById('pause-controls');
     const back = document.getElementById('pause-back');
     back.textContent = t('pause.back');
