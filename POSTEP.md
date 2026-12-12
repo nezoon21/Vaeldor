@@ -996,3 +996,6 @@ Zgłoszenie: gra laguje przy śniegu. Pomiar w przeglądarce wbudowanej (pane be
 - Kod: src/r3d/walls3d.js (geometria i tekstury), src/world/gates.js (krata, pochodnie, strażnicy, rozmowa). Zastępuje billboardy pal_* (kolizje zostają z mapy). Nastrój: wybór Anthony’ego = A, przytulny gród (domyślny); ?mury=b pogranicze.
 - Godziny: brama otwarta 6–21, pochodnie 19–6, zmiana warty 6 i 18. Opłata 5 srebrników. „Swój” = wynajęty pokój u Odo albo relacja ≥30 ze strażnikiem lub karczmarzem. Poszukiwanego nie wpuszczają.
 - Test headless: zamknięta krata blokuje, zapłata i furtka działają, swojemu krata się podnosi i opada, brak błędów. NIE sprawdzone: dźwięki (nieodsłuchane), patrole i latarnik w dłuższej grze, bramy W/E z bliska. Porównanie: mury_przed_po.png.
+
+## Testy w Safari (12.12.2026, prośba Anthony’ego)
+- Grę testować w WebKit, nie w Chrome. Bez playwright webkit: program WKWebView przez swiftc (nietrwały profil). Mury i brama sprawdzone w WebKit: bez błędów, opłata i furtka działają. Krata nie znika już przed bohaterem.
