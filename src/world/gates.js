@@ -73,7 +73,7 @@ class Guard {
   update(dt) {
     this.t += dt;
     const p = this.path[0];
-    if (!p) { this.anim = 'idle'; return; }
+    if (!p) { if (this.anim !== 'salute') this.anim = 'idle'; return; }
     const dx = p.x - this.x, dy = p.y - this.y, d = Math.hypot(dx, dy), s = this.speed * dt;
     this.anim = 'walk';
     this.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
@@ -81,8 +81,25 @@ class Guard {
     else { this.x += (dx / d) * s; this.y += (dy / d) * s; }
   }
   frame() {
+    if (this.anim === 'salute') return this.salute();
     const set = this.gfx.anims[this.dir] || this.gfx.anims.down, f = set[this.anim] || set.idle;
     return f[Math.floor(this.t / (this.anim === 'walk' ? 0.17 : 0.7)) % f.length];
+  }
+  // Salut: postać w postawie „stój” z ręką w stalowej rękawicy przy hełmie (dorysowana na klatce)
+  salute() {
+    const set = this.gfx.anims[this.dir] || this.gfx.anims.down, base = set.idle[0];
+    this.salutes = this.salutes || {};
+    if (!this.salutes[this.dir]) {
+      const c = document.createElement('canvas'); c.width = base.width; c.height = base.height;
+      const g = c.getContext('2d'); g.drawImage(base, 0, 0);
+      const f = this.gfx.foot, m = this.dir === 'left' ? -1 : 1;
+      const px = (dx, dy, w, h, col) => { g.fillStyle = col; g.fillRect(f.x + (m < 0 ? -dx - w : dx), f.y - dy, w, h); };
+      px(8, 22, 4, 4, '#14121c'); px(9, 21, 2, 3, '#4a4c5c');            // łokieć odsunięty od tułowia
+      px(8, 28, 3, 7, '#14121c'); px(9, 27, 1, 6, '#aeb2c2');            // przedramię w górę
+      px(5, 31, 5, 4, '#14121c'); px(6, 30, 3, 2, '#d8dcea');            // rękawica przy daszku hełmu
+      this.salutes[this.dir] = c;
+    }
+    return this.salutes[this.dir];
   }
   sortable() {
     const f = this.gfx.foot;
@@ -165,28 +182,70 @@ export class Gates {
     return [...path, to];
   }
 
-  // Zmiana warty: nowi wychodzą kolejno ze strażnicy na posterunki, starzy wracają i wchodzą do środka
+  // Zmiana warty: nowi wychodzą kolejno ze strażnicy, stają przed starymi, salutują, starzy wracają do koszar
   changeWatch() {
-    this.leaving = [];
+    this.cancelVisit();
+    this.leaving = []; this.hand = [];
     this.watch = this.watch.map((old, i) => {
-      const gd = new Guard(this.c.gfx, DOOR.x, DOOR.y, { order: old.order, speed: 42, dir: 'down' });
+      const gd = new Guard(this.c.gfx, DOOR.x, DOOR.y, { order: old.order, speed: 46, dir: 'down' });
       Object.assign(gd, { gate: old.gate, post: old.post, slot0: old.slot0, face: old.face, hidden: true });
-      gd.wait = 1 + i * 1.6;
-      old.speed = 36; old.wait = 2.5 + i * 1.6;
-      old.onReady = () => old.walkTo(this.roadPath(old, DOOR), () => { old.gone = true; });
-      gd.onReady = () => { gd.hidden = false; gd.walkTo(this.roadPath(DOOR, gd.post), () => { gd.dir = gd.face; }); };
+      gd.wait = 1 + i * 1.6; old.onReady = null; old.path = [];
+      const g = old.gate, out = gatePoint(g, mid(g), 30), side = g.axis === 'x' ? { x: Math.sign(out.x - old.post.x), y: 0 } : { x: 0, y: Math.sign(out.y - old.post.y) };
+      const meet = { x: old.post.x + side.x * 24, y: old.post.y + side.y * 24 };     // staje od strony środka bramy
+      gd.onReady = () => { gd.hidden = false; gd.walkTo(this.roadPath(DOOR, meet), () => this.hand.push({ a: gd, b: old, t: 0 })); };
       this.leaving.push(old);
       return gd;
     });
-    if (this.watch[0]) this.c.bubbles.show(this.leaving[0], t('gate.shift_old'), 3.5);
+    play('bell');
+    this.c.say('gate.shift_toast');
   }
 
   updateWatch(dt) {
+    const face = (p, q) => (Math.abs(q.x - p.x) > Math.abs(q.y - p.y) ? (q.x > p.x ? 'right' : 'left') : (q.y > p.y ? 'down' : 'up'));
+    for (const h of this.hand || []) {
+      const t0 = h.t; h.t += dt;
+      h.a.dir = face(h.a, h.b); h.b.dir = face(h.b, h.a);
+      if (t0 === 0) this.c.bubbles.show(h.a, t('gate.shift_new'), 1.8);
+      if (t0 < 0.5 && h.t >= 0.5) { h.a.anim = h.b.anim = 'salute'; play('thock'); }
+      if (t0 < 1.9 && h.t >= 1.9) { h.a.anim = h.b.anim = 'idle'; this.c.bubbles.show(h.b, t('gate.shift_old'), 2.2); }
+      if (h.t >= 2.8) {
+        h.done = true;
+        h.b.speed = 36; h.b.walkTo(this.roadPath(h.b, DOOR), () => { h.b.gone = true; });
+        h.a.speed = 22; h.a.walkTo([h.a.post], () => { h.a.dir = h.a.face; });
+      }
+    }
+    this.hand = (this.hand || []).filter((h) => !h.done);
     for (const g of [...this.watch, ...this.leaving]) {
       if (g.onReady) { g.wait -= dt; if (g.wait <= 0) { const f = g.onReady; g.onReady = null; f(); } }
       g.update(dt);
     }
     this.leaving = this.leaving.filter((g) => !g.gone);
+  }
+
+  // Wartownik podchodzi do gracza przy zamkniętej bramie; po rozmowie (albo gdy gracz odejdzie) wraca na posterunek
+  updateVisit() {
+    const n = this.near, v = this.visit, player = this.c.player();
+    if (v && (!n || n.gate !== v.guard.gate)) return this.cancelVisit();
+    if (v || !n || this.hand?.length || this.leaving.length) return;
+    const g = n.gate, guard = this.watch.find((w) => w.gate === g && !w.hidden && w.slot0 === 0);
+    if (!guard) return;
+    const along = Math.max(g.from + 6, Math.min(g.to - 6, g.axis === 'x' ? player.x : player.y));
+    const mine = ((g.axis === 'x' ? player.y : player.x) - g.line) * g.inward;
+    const spot = gatePoint(g, along, n.outside ? 16 : mine + (mine > 34 ? -18 : 20));     // z zewnątrz rozmawia przez kratę
+    this.visit = { guard, ready: false, asked: false };
+    guard.speed = 52; this.c.bubbles.show(guard, t(n.outside ? 'gate.hail_in' : 'gate.hail_out'), 2.5);
+    guard.walkTo([spot], () => {
+      this.visit.ready = true;
+      const dx = player.x - guard.x, dy = player.y - guard.y;
+      guard.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
+    });
+  }
+
+  cancelVisit() {
+    const v = this.visit; this.visit = null;
+    if (!v) return;
+    if (this.talk) this.closeTalk();
+    v.guard.speed = 30; v.guard.walkTo([v.guard.post], () => { v.guard.dir = v.guard.face; });
   }
 
   isOpenHour(h) { return h >= OPEN_FROM && h < OPEN_TO; }
@@ -270,13 +329,16 @@ export class Gates {
       }
     }
 
-    // Brama, przy której gracz może zawołać strażników
+    // Brama, przy której gracz może porozmawiać ze strażą
     this.near = null;
     for (const g of this.gates) {
       if (g.want !== 1) continue;
       const along = g.axis === 'x' ? player.x : player.y, across = ((g.axis === 'x' ? player.y : player.x) - g.line) * g.inward;
-      if (along > g.from - 16 && along < g.to + 16 && Math.abs(across) < 30) this.near = { gate: g, outside: across < 0 };
+      if (along > g.from - 16 && along < g.to + 16 && Math.abs(across) < 56) this.near = { gate: g, outside: across < 0 };
     }
+    this.updateVisit();
+    const v = this.visit;
+    if (v && v.ready && this.wantTalk && !this.talk) { this.wantTalk = false; this.startTalk(); }
   }
 
   shiftOf(h) { return h >= 6 && h < 18 ? 'day' : 'night'; }
@@ -295,11 +357,14 @@ export class Gates {
   hint() { return this.near && !this.talk ? t('gate.hint') : ''; }
 
   openTalk() {
+    if (!this.near || !this.visit) return;
+    if (this.visit.ready) this.startTalk(); else this.wantTalk = true;
+  }
+
+  startTalk() {
     if (!this.near) return;
     const { gate, outside } = this.near;
-    const speaker = this.watch.find((g) => g.gate === gate && g.slot0 === 0);
-    this.talk = { gate, outside, speaker, cursor: 0 };
-    play('open');
+    this.talk = { gate, outside, speaker: this.visit.guard };
     if (this.c.wanted()) return this.node('gate.wanted', [['gate.opt_leave', () => this.closeTalk()]]);
     this.node(outside ? 'gate.who_in' : 'gate.who_out', [
       ['gate.opt_local', () => this.claimLocal()],
@@ -347,43 +412,16 @@ export class Gates {
   }
 
   node(line, options) {
-    this.talk.line = line; this.talk.options = options; this.talk.cursor = 0;
-    this.draw();
-  }
-
-  draw() {
-    if (!this.el) {
-      this.el = document.createElement('div');
-      this.el.id = 'gate-talk';
-      document.body.appendChild(this.el);
-    }
-    const k = this.talk;
-    this.el.innerHTML = '';
-    const add = (tag, cls, text) => { const e = document.createElement(tag); e.className = cls; e.textContent = text; this.el.appendChild(e); return e; };
-    add('div', 'gt-name', t('gate.guard'));
-    add('p', 'gt-line', t(k.line, { n: FEE }));
-    k.options.forEach(([key, fn], i) => {
-      const b = add('button', `gt-opt${i === k.cursor ? ' on' : ''}`, `${i + 1}. ${t(key, { n: FEE })}`);
-      b.onclick = () => { play('select'); fn(); };
-    });
-    this.el.style.display = 'block';
+    const guard = this.talk.speaker;
+    this.c.dialogue.ask(
+      { name: t('gate.guard'), title: t('gate.guard_title'), portrait: () => guard.gfx.anims.down.idle[0] },
+      t(line, { n: FEE }), options.map(([key, fn]) => [t(key, { n: FEE }), fn]),
+      () => { this.talk = null; });
   }
 
   closeTalk() {
-    this.talk = null;
-    if (this.el) this.el.style.display = 'none';
-  }
-
-  // true = okno zabiera klawiaturę (gracz stoi)
-  updateTalk(input) {
-    if (!this.talk) return false;
-    const k = this.talk, n = k.options.length;
-    if (input.wasPressed('Escape')) { this.closeTalk(); return true; }
-    if (input.wasPressed('KeyW', 'ArrowUp')) { k.cursor = (k.cursor + n - 1) % n; play('tick'); this.draw(); }
-    if (input.wasPressed('KeyS', 'ArrowDown')) { k.cursor = (k.cursor + 1) % n; play('tick'); this.draw(); }
-    for (let i = 0; i < n; i++) if (input.wasPressed(`Digit${i + 1}`)) { play('select'); k.options[i][1](); return true; }
-    if (input.wasPressed('KeyE', 'Enter', 'Space')) { play('select'); k.options[k.cursor][1](); }
-    return true;
+    this.wantTalk = false;
+    if (this.talk) { this.talk = null; this.c.dialogue.close(); }
   }
 
   // Stan dla renderera

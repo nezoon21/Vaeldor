@@ -235,7 +235,7 @@ async function start() {
   const lockpick = new LockPick();
   // Mury i bramy Hollowmere (world/gates.js). „Swój” = wynajęty pokój u Odo albo znajomość ze strażą/karczmarzem.
   const gates = new Gates({
-    gfx: assets.npcs.guard, bubbles, player: () => player,
+    gfx: assets.npcs.guard, bubbles, dialogue, player: () => player,
     isLocal: () => roomPaid() || ['guard', 'innkeeper'].some((id) => relState(flags, id).rel >= 30),
     wanted: () => CR.wanted(flags, crimeCfg),
     pay: (n) => { const inv = ensureInv(flags); if (inv.gold < n) return false; inv.gold -= n; play('coin'); return true; },
@@ -1325,8 +1325,6 @@ async function start() {
       fade = Math.max(0, Math.min(1, fade + fadeDir * dt * fadeRate));
       if (fade === 1 && pending) { if (pending.sleep) sleepUntilMorning(); if (pending.death) respawnFromDeath(pending); enterWorld(pending.to, pending.at, pending.facing); pending = null; fadeDir = -1; if (!forced) save(false); }
       if (fade === 0 && fadeDir < 0) fadeDir = 0;
-    } else if (gates.updateTalk(input)) {
-      // rozmowa przy bramie: gracz stoi
     } else if (dialogue.update(input, dt)) {
       player.anim = 'idle';
     } else if (emoteWheel.open) {

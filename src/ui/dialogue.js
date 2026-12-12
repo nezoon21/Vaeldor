@@ -63,20 +63,70 @@ export class Dialogue {
     const menu = $('dlg-menu');
     menu.addEventListener('mousemove', (e) => {
       const li = e.target.closest('li');
-      if (!li || !this.open || this.mode !== 'menu') return;
+      if (!li || !this.open || (this.mode !== 'menu' && this.mode !== 'ask')) return;
       const i = [...menu.children].indexOf(li);
       if (i >= 0 && i !== this.cursor) { this.cursor = i; this.markCursor(); play('tick'); }
     });
     menu.addEventListener('click', (e) => {
       const li = e.target.closest('li');
       if (li && this.open && this.mode === 'menu') { this.cursor = [...menu.children].indexOf(li); this.choose(this.cursor); }
+      else if (li && this.open && this.mode === 'ask') this.pick([...menu.children].indexOf(li));
     });
     this.el.addEventListener('click', (e) => {
-      if (this.open && this.mode === 'lines' && !e.target.closest('#dlg-menu')) this.clickNext = true;
+      if (this.open && (this.mode === 'lines' || this.mode === 'ask') && !e.target.closest('#dlg-menu')) this.clickNext = true;
     });
   }
 
+  // Krótka scena bez relacji (np. wartownik przy bramie): to samo okno co rozmowy z NPC.
+  // who = { name, title, portrait() }, options = [[tekst, fn]], onClose gdy gracz zamknie okno.
+  ask(who, line, options, onClose) {
+    const fresh = !this.open;
+    this.npc = { def: {}, portrait: who.portrait };
+    this.scene = { options, onClose };
+    this.mode = 'ask'; this.askText = line; this.shown = 0; this.cursor = 0; this.open = true;
+    clearTimeout(this.hideTimer);
+    this.el.classList.remove('hidden', 'closing');
+    $('dlg-name').textContent = who.name; $('dlg-title').textContent = who.title;
+    $('dlg-relrow').classList.add('hidden');
+    $('dlg-menu').classList.add('hidden'); $('dlg-more').classList.add('hidden'); $('dlg-text').classList.remove('hidden');
+    if (fresh) { replay(this.el, 'opening'); replay($('dlg-seal'), 'stamped'); play('open'); }
+    this.drawPortrait();
+  }
+
+  updateAsk(input, dt, next) {
+    const opts = this.scene.options, full = this.askText;
+    if (this.shown < full.length) {
+      this.shown = next ? full.length : Math.min(full.length, this.shown + dt * CHARS_PER_SECOND);
+      this.typeSound -= dt;
+      if (this.typeSound <= 0) { this.typeSound = 0.07; play('text'); }
+      $('dlg-text').textContent = full.slice(0, Math.floor(this.shown));
+      if (this.shown >= full.length) this.askMenu();
+      return true;
+    }
+    const n = opts.length;
+    if (input.wasPressed('KeyW', 'ArrowUp')) { this.cursor = (this.cursor + n - 1) % n; this.markCursor(); play('tick'); }
+    if (input.wasPressed('KeyS', 'ArrowDown')) { this.cursor = (this.cursor + 1) % n; this.markCursor(); play('tick'); }
+    for (let i = 0; i < n; i++) if (input.wasPressed(`Digit${i + 1}`)) { this.pick(i); return true; }
+    if (next) this.pick(this.cursor);
+    return true;
+  }
+
+  askMenu() {
+    const menu = $('dlg-menu');
+    menu.classList.remove('hidden'); menu.innerHTML = '';
+    this.scene.options.forEach(([label], i) => {
+      const li = document.createElement('li'), num = document.createElement('span');
+      num.className = 'num'; num.textContent = `${i + 1}.`;
+      li.append(num, label); menu.appendChild(li);
+    });
+    this.markCursor();
+  }
+
+  pick(i) { play('select'); this.scene.options[i][1](); }
+
   start(npc, flags, time) {
+    this.scene = null;
+    $('dlg-relrow').classList.remove('hidden');
     this.npc = npc;
     this.flags = flags;
     this.time = time;
@@ -116,6 +166,8 @@ export class Dialogue {
   }
 
   close() {
+    const sc = this.scene; this.scene = null;
+    if (sc) { this.mode = 'lines'; this.open = false; if (sc.onClose) sc.onClose(); }
     if (this.npc) this.npc.talking = false;
     this.open = false;
     this.npc = null;
@@ -248,6 +300,7 @@ export class Dialogue {
     if (input.wasPressed('Escape')) { this.close(); return true; }
     const next = input.wasPressed('KeyE', 'Enter', 'Space', 'NumpadEnter') || this.clickNext;
     this.clickNext = false;
+    if (this.mode === 'ask') return this.updateAsk(input, dt, next);
     if (this.mode === 'lines') {
       const full = this.currentText().length;
       if (this.shown < full) {
@@ -281,7 +334,7 @@ export class Dialogue {
 
   // Ponowne wypisanie po zmianie języka
   refresh() {
-    if (!this.open) return;
+    if (!this.open || this.scene) return;
     this.drawHeader();
     if (this.mode === 'menu') this.buildMenu(); else this.drawLines();
   }
