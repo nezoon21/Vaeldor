@@ -960,5 +960,5 @@ Zgłoszenie: gra laguje przy śniegu. Pomiar w przeglądarce wbudowanej (pane be
 
 ## Soundtrack 2 (12.12.2026): dwie koncepcje do wyboru
 - Wybory Anthony'ego: ciepło w mieście za dnia, mrok nocą i w dziczy; motyw od czasu do czasu, pomiędzy odgłosy świata; brzmienie średniowieczne; kolejność Hollowmere → tawerna → walka → SFX.
-- Próbki: concepts/muzyka/A_piesn_hollowmere.m4a (motyw na flecie i harfie, nocą na wiolonczeli), B_godziny_miasta.m4a (frazy wg pory i miejsca). Nie odsłuchane przeze mnie. Czeka na wybór, w grze jeszcze bez zmian.
+- Próbki: concepts/muzyka/A_piesn_hollowmere.m4a (motyw na flecie i harfie, nocą na wiolonczeli), B_godziny_miasta.m4a (frazy wg pory i miejsca). Nie odsłuchane przeze mnie. Czeka na wybór, Anthony wybrał A; motyw dnia i nocy jest w grze (src/audio/theme.js, assets/audio/ 1,6 MB, przerobienie: tools/audio_samples.py; dzień w 3 układach, po motywie 45–90 s ciszy, nocą 60–110 s). Test: w przeglądarce nagrania się wczytują i grają, bez błędów. Dalej: tawerna → muzyka walki → SFX walki.
 - Nagrania CC0: VCSL (harfa, psałterium, flet, bęben, dzwony) i VSCO 2 CE (wiolonczele), github.com/sgossner; surowe w tools/audio_src/ (poza gitem). Skrypty próbek: concepts/muzyka/render.py, lib.py (ścieżki do plików wav przerobionych afconvert).

@@ -1,7 +1,8 @@
 // Muzyka generowana w WebAudio (oryginalna, bez próbek): spokojny średniowieczny motyw Hollowmere w modzie dorycki (D).
-// Trzy nastroje: dzień (lutnia + flet), noc (wolno, dużo pogłosu, pad), tawerna (żywszy, skrzypce + uderzenia lutni).
+// Dzień i noc: motyw „Pieśń Hollowmere” z nagrań (theme.js); poniższa synteza to tawerna oraz zapas, gdy nagrania się nie wczytają.
 // Melodia składa się z krótkich motywów budowanych względem akordu, więc zawsze pasuje do harmonii, a każdy przebieg brzmi trochę inaczej.
 import { audioCtx, bus } from '../ui/sfx.js';
+import { loadSamples, playSample, piece, gapAfter } from './theme.js';
 
 const SCALE = [0, 2, 3, 5, 7, 9, 10];                   // D dorycki od D
 const midi = (deg) => 62 + 12 * Math.floor(deg / 7) + SCALE[((deg % 7) + 7) % 7];
@@ -43,6 +44,8 @@ export class Music {
     this.section = null; this.restLeft = 0;
     this.notes = 0;                // licznik zagranych nut (do testów)
     this.lastLevel = 0;
+    this.bank = null; this.bankFailed = false;   // nagrania motywu (theme.js)
+    this.queue = null; this.qi = 0; this.pieceT = 0; this.pieces = 0;
   }
 
   init() {
@@ -67,6 +70,7 @@ export class Music {
     });
     padLp.connect(this.padGain);
     this.padGain.connect(this.out);
+    loadSamples(c).then((b) => { this.bank = b; }).catch((e) => { this.bankFailed = true; console.warn('muzyka: brak nagrań, gra syntezator', e); });
     this.ready = true;
     return true;
   }
@@ -200,6 +204,24 @@ export class Music {
     }
   }
 
+  // motyw od czasu do czasu: cały utwór, potem długa cisza, w której słychać świat
+  _theme(now) {
+    if (!this.queue) {
+      this.queue = piece(this.mode, this.pieces++); this.qi = 0;
+      this.pieceT = Math.max(this.nextT, now + 0.3);
+    }
+    const ev = this.queue.events;
+    while (this.qi < ev.length && this.pieceT + ev[this.qi].at < now + 0.6) {
+      const e = ev[this.qi++], t = this.pieceT + e.at;
+      if (t < now - 0.2) continue;              // po uśpieniu karty nie nadrabiamy
+      playSample(this.c, this.bank, e, Math.max(t, now), this.out, (g, p) => this._send(g, p));
+      this.notes++;
+    }
+    if (this.qi >= ev.length && now > this.pieceT + this.queue.length) {
+      this.nextT = now + gapAfter(this.mode); this.queue = null;
+    }
+  }
+
   // s: { mode: 'day'|'night'|'tavern', gain: 0..1, muffle: 0..1 }
   update(dt, s) {
     if (!this.ready) { if (!this.init()) return; }
@@ -211,7 +233,7 @@ export class Music {
     if (this.mode === null) { this.mode = s.mode; this.nextT = now + 0.3; this.fade = 1; }
     if (s.mode !== this.mode && !this.switching) { this.switching = true; this.switchAt = now + 2.4; this.fade = 0; }
     if (this.switching && now >= this.switchAt) {
-      this.mode = s.mode; this.switching = false; this.section = null; this.stepN = 0; this.bar = 0; this.nextT = now + 0.3; this.fade = 1;
+      this.mode = s.mode; this.switching = false; this.section = null; this.queue = null; this.stepN = 0; this.bar = 0; this.nextT = now + 0.3; this.fade = 1;
     }
 
     const cfg = MODE[this.mode];
@@ -220,9 +242,11 @@ export class Music {
     this.lastLevel = target;
     // tłumienie (muzyka przez ścianę): obniżenie górnego pasma
     this.lp.frequency.setTargetAtTime(18000 - s.muffle * 16800, now, 0.4);
-    this.padGain.gain.setTargetAtTime(cfg.pad * (this.fade ? 1 : 0), now, 1.5);
+    const themed = this.mode !== 'tavern' && !this.bankFailed;
+    this.padGain.gain.setTargetAtTime((themed ? 0 : cfg.pad) * (this.fade ? 1 : 0), now, 1.5);
 
     if (this.switching && this.fade === 0) return;                 // w trakcie wyciszania nie planujemy nowych nut
+    if (themed) { if (this.bank) this._theme(now); return; }
     const stepDur = 60 / cfg.bpm / 2;
     if (this.nextT < now - 0.5) this.nextT = now + 0.1;            // po uśpieniu karty nie nadrabiamy zaległych nut
     while (this.nextT < now + 0.6) {
