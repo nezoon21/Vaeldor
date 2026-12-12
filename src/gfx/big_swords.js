@@ -45,9 +45,9 @@ const mix = (a, b, m) => {
 const alpha = (c, a) => c + Math.round(a).toString(16).padStart(2, '0');
 
 // type 'A'|'B'; (cx, cy) = dłoń; th = kąt klingi w radianach; E = { hi, color, lo } żywiołu albo null; time w sekundach
-export function drawBigSword(ctx, type, cx, cy, th, E, time) {
+export function drawBigSword(ctx, type, cx, cy, th, E, time, sq = 1) {      // sq < 1: skrót perspektywiczny klingi (cięcia poziome)
   const shape = type === 'B' ? shapeB : shapeA, dx = Math.cos(th), dy = Math.sin(th), W = ctx.canvas.width, H = ctx.canvas.height;
-  const uv = (x, y) => { const px = x + 0.5 - cx, py = y + 0.5 - cy; return [px * dx + py * dy, -px * dy + py * dx]; };
+  const uv = (x, y) => { const px = x + 0.5 - cx, py = y + 0.5 - cy; return [(px * dx + py * dy) / sq, -px * dy + py * dx]; };
   const cells = new Map(), R = 52;
   for (let y = Math.max(0, Math.floor(cy - R)); y < Math.min(H, cy + R); y++) for (let x = Math.max(0, Math.floor(cx - R)); x < Math.min(W, cx + R); x++) {
     const [u, v] = uv(x, y), k = shape(u, v);

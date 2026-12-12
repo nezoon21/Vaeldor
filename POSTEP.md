@@ -925,3 +925,7 @@ Zgłoszenie: gra laguje przy śniegu. Pomiar w przeglądarce wbudowanej (pane be
 
 ### Bestie ukryte (12.12.2026, decyzja Anthony'ego)
 - `BEASTS_ON = false` w src/ui/beasts.js: kreator nie ma zakładki Więź (6 zakładek), nowa postać ma `beast: null`, towarzysz nie pojawia się w grze (także przy starym zapisie). Kod i grafika zostają do przeróbki; `true` przywraca całość. Testy tools/bond/flow.py i companion.py działają tylko przy `true`.
+
+### Animacje walki dużych mieczy (12.12.2026), etap koncepcji
+- Anthony: oburącz i ciężko; Rozcięta Klinga = czyste cięcia, Kieł = rąbie i szarpie; kombo 3 ciosy z finisherem; żywioł ma własny kształt na każdym ciosie; motyle/płatki/pióra reagują na ciosy.
+- Koncepcje: concept/miecz/ruch_A.gif („Rozpęd”: cięcie, pełny obrót, skok z góry, żywioł w powietrzu) i ruch_B.gif („Ciężar”: z ramienia, wleczenie po ziemi, długie ładowanie i młot, żywioł po ziemi). Generator: tools/art/combat_concepts.py + concept/miecz/ruch.js (hero.body_side ma nowy parametr arm2 = druga dłoń; drawBigSword ma sq = skrót klingi). Tylko widok z boku. Czeka na wybór; w grze bez zmian.

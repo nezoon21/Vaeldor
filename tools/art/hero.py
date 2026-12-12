@@ -294,7 +294,7 @@ def head_front(c, b, back):
             c.part[15 + b, x] = c.part[14 + b, x]
 
 
-def body_side(c, b, ph, run=False, lean_px=None, arm=None, stance=None, flare=0.0, lifts=None, sheath=None):
+def body_side(c, b, ph, run=False, lean_px=None, arm=None, stance=None, flare=0.0, lifts=None, sheath=None, arm2=None):
     """Widok z prawego boku. ph = faza kroku (radiany) albo None (stanie)."""
     s = 0 if ph is None else math.sin(ph)
     stride = 3.2 if run else 2.3
@@ -324,11 +324,18 @@ def body_side(c, b, ph, run=False, lean_px=None, arm=None, stance=None, flare=0.
     a = -s * (.75 if run else .5) if ph is not None else .1
     sx, sy = 11.5 + lean, 18 + b
     AR0, AR1 = (1.5, 1.25) if SEX[0] == 'f' else (1.8, 1.5)
-    if arm:
+    if arm2:
+        m, v = capsule(sx, sy, sx, sy + 1, AR0, AR1)
+    elif arm:
         m, v = capsule(sx, sy, sx - 3.2, sy + 7.6, AR0, AR1)          # druga reka odchylona do tylu dla rownowagi
     else:
         m, v = capsule(sx, sy, sx + 8.5 * math.sin(-a), sy + 8.5 * math.cos(a), AR0, AR1)
     c.draw(m, 'cloak', v, 1.5, .25)
+    if arm2:     # chwyt oburacz: dalsza reka siega do rekojesci (arm2 = (x, y) dloni)
+        m, v = capsule(sx, sy + .5, arm2[0], arm2[1], 1.7, 1.45)
+        c.draw(m, 'cloak', v, 5.2, .18)
+        m, v = ellipsoid(arm2[0], arm2[1], 1.4, 1.5)
+        c.draw(m, 'hand', v, 5.3, .12)
     fem = SEX[0] == 'f'
     # tulow
     if fem:   # profil: biust z przodu, wcieta talia, wypukle biodra z tylu
