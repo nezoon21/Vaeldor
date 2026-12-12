@@ -4,6 +4,10 @@ Ostatnia aktualizacja: 10.12.2026 (kreator postaci 2: płeć, budowa, postawy z 
 
 ## Zrobione
 
+- Układ wsi (12.12.2026): `python3 tools/mapa_z_gory.py` -> docs/mapa_z_gory.png, odświeżać po każdej
+  zmianie mapy. Szkice bardziej realistycznego układu: docs/uklad_A_B.png (A rynek, B strumień),
+  czekają na wybór Anthony'ego.
+
 - Porządek na mapie (12.12.2026): latarnik chodzi drogami i zapala tylko pochodnie przy bramach (szedł
   na przełaj przez domy i mury), warta przy bramach E/W odsunięta od domu, poprawione trasy tłumu i Pella,
   leśnik, dąb, brzoza i dwie latarnie. Widok z góry: mapa_z_gory.png. Kamera „za róg” domyślnie
