@@ -10,9 +10,11 @@ import { stoneArt, stoneCanvas, hasStoneArt } from './stoneart.js';
 import { drawBigSword, drawSupport, SUPPORT_COL } from '../gfx/big_swords.js';
 import { ELEMS } from '../world/elements.js';
 
-const W = 200, H = 120, CX = 100, CY = 62;          // scena w pikselach logicznych, środek broni
+const W = 240, H = 124, CX = 120, CY = 58;          // scena (wygląd B „Krąg”) w pikselach logicznych, środek broni
+const SOCK = [[40, 56], [200, 56]];                 // gniazda po bokach kręgu
 const BIG = { split_blade: 'A', fang_blade: 'B' };
-const ANG = -0.72;                                  // broń po skosie, jak na szkicu
+const ANG = -Math.PI / 2;                           // broń pionowo w kręgu
+const RUNES = [['x.x', '.x.', 'x.x', '.x.'], ['xx.', 'x.x', 'xx.', 'x..'], ['.x.', 'xxx', '.x.', '.x.'], ['x..', 'xx.', 'x.x', 'x..']];
 const FLY_T = 0.55, ARRIVE_T = 1.6;
 
 function h(tag, cls, text) {
@@ -129,7 +131,7 @@ export class GemPanel {
     list.forEach((w, i) => {
       const b = h('button', `gp-weap${i === this.pickCur ? ' sel' : ''}`);
       const art = document.createElement('canvas'); art.width = art.height = 52; art.className = 'gp-wart';
-      this.weaponArt(art.getContext('2d'), w.id, 26, 26, ANG, null, 0);
+      this.weaponArt(art.getContext('2d'), w.id, 26, 26, -0.72, null, 0);
       const worn = ensureChar(this.s.flags).mods.weapon;
       b.append(art, h('b', '', t(`item.${w.id}`)), h('small', '', t(w.worn ? 'gems.inHand' : 'gems.inBag')));
       this.dots(b, w.worn && worn ? worn.gems : null, this.items()[w.id].sockets);
@@ -149,17 +151,17 @@ export class GemPanel {
     card.appendChild(stage);
     card.appendChild(this.summary());
 
-    const slots = h('div', 'gp-slots');
     socks.forEach((g, i) => {
+      const [px, py] = SOCK[i] || SOCK[0];
       const box = h('button', `gp-slot${i === this.sock ? ' sel' : ''}${g ? ' full' : ''}`); box.dataset.sk = i;
-      const ring = h('span', 'gp-ring');
-      if (g) ring.appendChild(stoneCanvas(g, 40));
-      else if (i === this.sock && this.sel) { const c = stoneCanvas(this.sel, 40); c.classList.add('ghost'); ring.appendChild(c); }
-      box.append(ring, h('small', '', g ? t(`item.${g}`) : t('equip.socketEmpty')));
+      box.style.left = `${px / W * 100}%`; box.style.top = `${py / H * 100}%`;
+      box.append(h('span', 'gp-ring'));
+      const cap = h('span', `gp-cap${g ? ' full' : ''}`);
+      cap.append(h('b', '', `${t('gems.socket')} ${['I', 'II'][i] || i + 1}`), h('small', '', g ? t(`item.${g}`) : t('equip.socketEmpty')));
+      cap.style.left = `${px / W * 100}%`; cap.style.top = `${(py + 19) / H * 100}%`;
       box.addEventListener('click', () => this.clickSock(i));
-      slots.appendChild(box);
+      stage.append(box, cap);
     });
-    card.append(h('div', 'gp-label', t('gems.slots')), slots);
 
     const tray = h('div', 'gp-tray');
     list.forEach((gm) => {
@@ -238,6 +240,7 @@ export class GemPanel {
       if (this.s.hooks.onEquip) this.s.hooks.onEquip();
       this.build();
       this.el.querySelector(`.gp-slot[data-sk="${i}"]`).classList.add('landed');
+      const [sx, sy] = SOCK[i] || SOCK[0]; this.burst(sx, sy, kind, 26);
     };
     this.fly = true;
     play('tick');
@@ -309,6 +312,58 @@ export class GemPanel {
     }
     g.drawImage(src, -src.width / 2, -src.height / 2); g.restore();
   }
+  // tło B: gwiazdy w ciemności, podwójny krąg z runami, żyły światła od gniazd do broni
+  ring(g, look, time) {
+    g.fillStyle = '#08060e'; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 70; i++) { g.fillStyle = hash(i + 4) > 0.8 ? '#8a7ab8' : '#372c54'; if (Math.sin(time * 1.5 + i * 2) > -0.7) g.fillRect(Math.floor(hash(i) * W), Math.floor(hash(i + 99) * H), 1, 1); }
+    glow(g, CX, CY, 74, look.elem ? gemColors(look.elem).lo : '#3a2a6a', 0.7);
+    const ring = (R, col, dash, rot) => { g.fillStyle = col; for (let a = 0; a < 6.283; a += 0.9 / R) if (!dash || Math.floor((a + rot) * dash) % 2 === 0) g.fillRect(Math.round(CX + Math.cos(a) * R), Math.round(CY + Math.sin(a) * R), 1, 1); };
+    ring(55, '#a8843c', 0, 0); ring(52, '#5a4a2c', 0, 0); ring(42, '#8a7ac8', 9, time * 0.25); ring(36, '#4a3c7a', 0, 0);
+    for (let i = 0; i < 12; i++) {
+      const a = i / 12 * 6.283 - time * 0.12, x = Math.round(CX + Math.cos(a) * 47) - 1, y = Math.round(CY + Math.sin(a) * 47) - 2;
+      g.fillStyle = Math.floor(time * 3) % 12 === i ? '#fff2b8' : '#b89cf0';
+      RUNES[i % 4].forEach((row, j) => [...row].forEach((ch, k) => { if (ch === 'x') g.fillRect(x + k, y + j, 1, 1); }));
+    }
+    const socks = this.socks();
+    socks.forEach((id, i) => {
+      const [x, y] = SOCK[i] || SOCK[0], dir = i === 0 ? 1 : -1;
+      const ghost = !!this.sel && !this.fly && i === this.sock;          // podgląd: kamień jeszcze nie włożony
+      const shown = ghost ? this.sel : id, C = shown ? gemColors(gemKind(this.items()[shown])) : null;
+      for (const off of [-1, 1]) {
+        const x0 = x + dir * 15, x1 = CX - dir * 6, n = Math.abs(x1 - x0);
+        for (let k = 0; k <= n; k++) {
+          const px = x0 + dir * k, py = Math.round(y + off * 14 * k / n + Math.sin(k * 0.22 + i) * 3 * off * (1 - k / n));
+          g.globalAlpha = ghost ? 0.45 : 1;
+          g.fillStyle = C ? C.lo : '#2c2244'; g.fillRect(px, py, 1, 2);
+          if (C && (k - Math.floor(time * 34) % 17 + 17) % 17 === 0) { g.fillStyle = C.hi; g.fillRect(px, py, 2, 2); }
+          g.globalAlpha = 1;
+        }
+      }
+    });
+    socks.forEach((id, i) => {
+      const [x, y] = SOCK[i] || SOCK[0], ghost = !!this.sel && !this.fly && i === this.sock;
+      const shown = ghost ? this.sel : id, C = shown ? gemColors(gemKind(this.items()[shown])) : null;
+      const disc = (dy, r, col) => { g.fillStyle = col; for (let j = -r; j <= r; j++) { const w = Math.floor(Math.sqrt(r * r - j * j + r * 0.6)); g.fillRect(x - w, y + dy + j, w * 2 + 1, 1); } };
+      if (C) glow(g, x, y, 30, C.color, (ghost ? 0.25 : 0.5) + Math.sin(time * 3 + i) * 0.12);
+      disc(0, 16, '#0b0810'); disc(0, 15, '#8a6a34'); disc(-1, 14, '#d8b466'); disc(0, 13, '#5a4220'); disc(0, 12, '#0e0a14'); disc(2, 9, '#1a1424');
+      if (shown) {
+        g.globalAlpha = ghost ? 0.5 + Math.sin(time * 4) * 0.15 : 1;
+        g.drawImage(stoneArt(shown), x - 10, y - 10 + Math.round(Math.sin(time * 2.2 + i * 2)));
+        g.globalAlpha = 1;
+        if (!ghost) this.spark(x, y, gemKind(this.items()[shown]));
+      } else { g.fillStyle = `rgba(216, 190, 140, ${0.25 + Math.sin(time * 4) * 0.12})`; g.fillRect(x - 3, y, 7, 1); g.fillRect(x, y - 3, 1, 7); }
+      if (i === this.sock) {                                             // kursor: cztery pulsujące narożniki
+        const r = 18 + Math.round(Math.sin(time * 6) + 1);
+        g.fillStyle = '#fff2b8';
+        for (const sx of [-1, 1]) for (const sy of [-1, 1]) { g.fillRect(sx < 0 ? x - r : x + r - 5, y + sy * r, 6, 2); g.fillRect(x + sx * r, sy < 0 ? y - r : y + r - 4, 2, 6); }
+      }
+    });
+  }
+  spark(x, y, kind) {                                                    // drobne iskry nad włożonym kamieniem
+    if (Math.random() > 0.08) return;
+    const C = gemColors(kind);
+    this.parts.push({ x: x + (Math.random() - 0.5) * 16, y: y + (Math.random() - 0.5) * 10, vx: (Math.random() - 0.5) * 6, vy: -6 - Math.random() * 8, g: 0, life: 0.6 + Math.random() * 0.6, age: 0, col: Math.random() < 0.3 ? C.hi : C.color });
+  }
   frame(now) {
     const dt = Math.min(0.05, (now - this.last) / 1000), time = (now - this.t0) / 1000;
     this.last = now;
@@ -317,10 +372,7 @@ export class GemPanel {
     this.badge.classList.toggle('on', !!this.sel && !this.fly);
     if (A) { A.t += dt / ARRIVE_T; if (A.t >= 1) this.arrive = null; }
     const k = this.arrive ? this.arrive.t : 1, ease = 1 - (1 - k) ** 3;
-    // tło: ciemny aksamit z kręgiem światła w kolorze żywiołu
-    g.fillStyle = '#0e0a16'; g.fillRect(0, 0, W, H);
-    g.fillStyle = '#1b1428'; for (let y = 1; y < H; y += 3) for (let x = (y % 2) * 2 + 1; x < W; x += 5) g.fillRect(x, y, 1, 1);
-    glow(g, CX, CY, 78, look.elem ? gemColors(look.elem).lo : look.support ? gemColors(look.support).lo : '#4a3a70', 0.55 + Math.sin(time * 2) * 0.08);
+    this.ring(g, look, time);
     const o = this.off.getContext('2d');
     o.clearRect(0, 0, 104, 104);
     const igniting = A && !A.support && look.elem === A.kind;
@@ -332,7 +384,7 @@ export class GemPanel {
       o.drawImage(lit, 0, 104 - reach, reach, reach, 0, 104 - reach, reach, reach);
     }
     g.imageSmoothingEnabled = false;
-    g.drawImage(this.off, CX - 104, CY - 104, 208, 208);
+    g.drawImage(this.off, CX - 104, CY - 104 + Math.round(Math.sin(time * 1.6) * 2), 208, 208);
     if (look.elem) this.ambient(look.elem, dt);
     if (look.support) {                                // efekt wokół broni; po wprawieniu przylatuje / spada z góry
       o.clearRect(0, 0, 104, 104);
