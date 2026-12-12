@@ -40,6 +40,8 @@ function solidRects() {
   return list;
 }
 
+const DOOR = { x: 726, y: 556 };      // drzwi strażnicy (data/maps/hollowmere.json: guardhouse 740,548)
+
 // Pochodnie: przy każdej bramie dwie od środka i dwie od zewnątrz, plus co kawałek na murze
 function makeTorches() {
   const list = [];
@@ -129,7 +131,7 @@ export class Gates {
       gd.ends = [a, b]; gd.side = 1;
       this.patrol.push(gd);
     }
-    this.watch = [];
+    this.watch = []; this.leaving = [];
     for (const gt of this.gates) for (const [along, post] of [[gt.from - 6, 0], [gt.to + 6, 1]]) {
       const p = gatePoint(gt, along, gt.axis === 'x' ? 44 : 30);   // przy bramach E/W bliżej muru, żeby nie stać w ścianie domu
       const gd = new Guard(g, p.x, p.y, { order: n++, dir: gt.axis === 'x' ? 'down' : (gt.inward > 0 ? 'right' : 'left') });
@@ -145,14 +147,42 @@ export class Gates {
     return { ...gatePoint(g, along < mid(g) ? g.from + 8 : g.to - 8, across), axis: g.axis };
   }
 
-  // Trasa po drogach (przez rozstaje, obok studni), bez przenikania przez domy i mury
+  // Trasa po drogach (przez rozstaje, obok studni), bez przenikania przez domy i mury.
+  // 'g' to ścieżka do strażnicy, odchodzi od traktu południowego.
   roadPath(from, to) {
-    const CX = 512, CY = 408;                       // poniżej studni
-    const onX = (p) => Math.abs(p.y - CY) < 70 && Math.abs(p.x - CX) > 40;          // ramię wschód-zachód
-    const arm = (p) => (onX(p) ? (p.x < CX ? 'w' : 'e') : (p.y < CY ? 'n' : 's'));
-    const lane = (p) => (onX(p) ? { x: p.x, y: CY } : { x: CX, y: p.y });
-    if (arm(from) === arm(to)) return [lane(from), lane(to), to];
-    return [lane(from), { x: CX, y: CY }, lane(to), to];
+    const CX = 512, CY = 408, GY = 568;             // CY poniżej studni
+    const arm = (p) => (p.x > 530 && p.x < 790 && p.y > 530 && p.y < 600 ? 'g'
+      : Math.abs(p.y - CY) < 70 && Math.abs(p.x - CX) > 40 ? (p.x < CX ? 'w' : 'e') : (p.y < CY ? 'n' : 's'));
+    const lane = (p) => ({ g: { x: p.x, y: GY }, w: { x: p.x, y: CY }, e: { x: p.x, y: CY }, n: { x: CX, y: p.y }, s: { x: CX, y: p.y } }[arm(p)]);
+    const a = arm(from), b = arm(to), fork = { x: CX, y: GY };
+    if (a === b) return [lane(from), lane(to), to];
+    const out = a === 'g' ? [fork] : [], back = b === 'g' ? [fork] : [];
+    const mids = (a === 'g' && b === 's') || (a === 's' && b === 'g') ? [] : [{ x: CX, y: CY }];
+    return [lane(from), ...out, ...mids, ...back, lane(to), to];
+  }
+
+  // Zmiana warty: nowi wychodzą kolejno ze strażnicy na posterunki, starzy wracają i wchodzą do środka
+  changeWatch() {
+    this.leaving = [];
+    this.watch = this.watch.map((old, i) => {
+      const gd = new Guard(this.c.gfx, DOOR.x, DOOR.y, { order: old.order, speed: 42, dir: 'down' });
+      Object.assign(gd, { gate: old.gate, post: old.post, slot0: old.slot0, face: old.face, hidden: true });
+      gd.wait = 1 + i * 1.6;
+      old.speed = 36; old.wait = 2.5 + i * 1.6;
+      old.onReady = () => old.walkTo(this.roadPath(old, DOOR), () => { old.gone = true; });
+      gd.onReady = () => { gd.hidden = false; gd.walkTo(this.roadPath(DOOR, gd.post), () => { gd.dir = gd.face; }); };
+      this.leaving.push(old);
+      return gd;
+    });
+    if (this.watch[0]) this.c.bubbles.show(this.leaving[0], t('gate.shift_old'), 3.5);
+  }
+
+  updateWatch(dt) {
+    for (const g of [...this.watch, ...this.leaving]) {
+      if (g.onReady) { g.wait -= dt; if (g.wait <= 0) { const f = g.onReady; g.onReady = null; f(); } }
+      g.update(dt);
+    }
+    this.leaving = this.leaving.filter((g) => !g.gone);
   }
 
   isOpenHour(h) { return h >= OPEN_FROM && h < OPEN_TO; }
@@ -186,20 +216,9 @@ export class Gates {
       this.blockers[i].present = g.k > 0.35;
     });
 
-    // Zmiana warty: nowy strażnik przychodzi od strony wsi, stary odchodzi
+    // Zmiana warty
     const shift = this.shiftOf(hour);
-    if (shift !== this.shift) {
-      this.shift = shift;
-      const changed = this.watch.filter((g) => g.gate.axis === 'x');
-      changed.forEach((g, i) => {
-        const away = gatePoint(g.gate, g.post[g.gate.axis === 'x' ? 'x' : 'y'] + (g.slot0 ? 70 : -70), 46);
-        this.c.bubbles.show(g, t('gate.shift_old'), 3.5);
-        g.walkTo([away], () => {
-          this.c.bubbles.show(g, t('gate.shift_new'), 3.5);
-          g.walkTo([g.post], () => { g.dir = g.face; });
-        });
-      });
-    }
+    if (shift !== this.shift) { this.shift = shift; this.changeWatch(); }
 
     // Latarnik: o zmierzchu obchodzi pochodnie, o świcie gasną
     if (!this.isDarkHour(hour)) {
@@ -228,7 +247,7 @@ export class Gates {
       }
       g.update(dt);
     }
-    for (const g of this.watch) g.update(dt);
+    this.updateWatch(dt);
     if (this.lighter) this.lighter.update(dt);
 
     // Pogaduszki strażników (tylko blisko gracza)
@@ -255,7 +274,7 @@ export class Gates {
 
   sortables(worldId) {
     if (worldId !== 'hollowmere') return [];
-    return [...this.patrol, ...this.watch, ...(this.lighter ? [this.lighter] : [])].map((g) => g.sortable());
+    return [...this.patrol, ...this.watch.filter((g) => !g.hidden), ...this.leaving, ...(this.lighter ? [this.lighter] : [])].map((g) => g.sortable());
   }
 
   lights(worldId) {

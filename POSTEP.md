@@ -4,6 +4,10 @@ Ostatnia aktualizacja: 10.12.2026 (kreator postaci 2: płeć, budowa, postawy z 
 
 ## Zrobione
 
+- Strażnica przeniesiona (12.12.2026) do lasku w płd.-wsch. części wsi (guardhouse 740,548, ścieżka od
+  traktu południowego). Zmiana warty: nowi wychodzą z jej drzwi, starzy wchodzą (gates.js changeWatch,
+  roadPath). Wnętrze bez zmian.
+
 - Układ wsi (12.12.2026): `python3 tools/mapa_z_gory.py` -> docs/mapa_z_gory.png, odświeżać po każdej
   zmianie mapy. Szkice bardziej realistycznego układu: docs/uklad_A_B.png (A rynek, B strumień),
   czekają na wybór Anthony'ego.
