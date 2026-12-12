@@ -3,6 +3,9 @@
 // Wszystko idzie na szynę „amb” z sfx.js, więc słucha suwaka „Otoczenie” w menu.
 import { audioCtx, bus, getVol } from '../ui/sfx.js';
 
+// Ciągłe tło na dworze (nagranie bryzy) wyłączone na prośbę właściciela: szeleściło i zagłuszało resztę. 0.2 = włączone.
+const BREEZE = 0;
+
 const rnd = (a, b) => a + Math.random() * (b - a);
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 
@@ -67,7 +70,7 @@ export class Ambience {
     // bryza: nagranie (CREDITS.md); gdy się nie wczyta, po prostu jej nie ma
     this.breezeGain = c.createGain(); this.breezeGain.gain.value = 0; this.breezeGain.connect(o);
     this.breezeBuf = null; this.breezeNext = 0;
-    fetch('assets/audio/breeze.m4a').then((r) => r.arrayBuffer()).then((d) => c.decodeAudioData(d))
+    if (BREEZE) fetch('assets/audio/breeze.m4a').then((r) => r.arrayBuffer()).then((d) => c.decodeAudioData(d))
       .then((b) => { this.breezeBuf = b; }).catch((e) => console.warn('brak nagrania bryzy', e));
     this.rain = new Layer(c, 'white', [['highpass', 1500, 0.5], ['lowpass', 7500, 0.5]], o);
     this.rumble = new Layer(c, 'breeze', [['lowpass', 220, 0.7]], o);       // niski pomruk ognia
@@ -218,7 +221,7 @@ export class Ambience {
     this.swellT = (this.swellT ?? 0) - dt;
     if (this.swellT <= 0) { this.swellT = rnd(20, 40); this.swell = rnd(0.85, 1.1); }
     // zamiast syntetycznego wiatru: prawdziwe nagranie bryzy z ptakami, tylko w dzień na zewnątrz bez ulewy
-    const breeze = out * (1 - clamp((night - 0.3) / 0.3)) * (1 - clamp(rain * 2)) * 0.2 * wm;
+    const breeze = out * (1 - clamp((night - 0.3) / 0.3)) * (1 - clamp(rain * 2)) * BREEZE * wm;
     this.breezeTick(breeze);
     // deszcz: w środku tylko stłumiony szum o dachu
     this.rain.set((out ? 0.17 * rain : 0.05 * rain) * wm, out ? 1400 : 600, 0.8);
