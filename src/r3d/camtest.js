@@ -1,14 +1,13 @@
-// Prototypy kamery „jak w Fortnite” do wypróbowania (12.12.2026). Bez ?kam gra wygląda jak dotąd.
-//   ?kam=a  widok z góry 3/4, mysz obraca kamerę o 360° wokół bohatera
-//   ?kam=b  nisko zza pleców (przez ramię), mysz obraca
+// Kamera „jak w Fortnite” (12.12.2026, Anthony wybrał wariant A). Domyślnie: widok z góry 3/4, mysz obraca o 360°;
+// we wnętrzach o ±35° (są zbudowane pod widok od południa).
+//   ?kam=b  nisko zza pleców (szkic)    ?kam=0  dawna kamera bez myszy
 // Kliknięcie w grę łapie kursor (Esc oddaje); obracać można też przeciągając prawym przyciskiem.
-// We wnętrzach zostaje zwykła kamera (są zbudowane pod widok od południa).
 import { Player } from '../entities/player.js';
 import { Npc } from '../entities/npc.js';
 import { Enemy } from '../entities/enemy.js';
 import { Crowd } from '../entities/crowd.js';
 
-const q = (new URLSearchParams(location.search).get('kam') || '').toLowerCase();
+const q = (new URLSearchParams(location.search).get('kam') || 'a').toLowerCase();
 export const CAM = q === 'a' || q === 'b' ? {
   mode: q, yaw: 0,
   pitch: q === 'a' ? 0.74 : 0.24,
@@ -17,6 +16,17 @@ export const CAM = q === 'a' || q === 'b' ? {
   lookY: q === 'a' ? 1.1 : 1.7,
   side: q === 'a' ? 0 : 0.9,        // przesunięcie w bok (przez prawe ramię)
   ahead: q === 'a' ? 0 : 1.5,
+  bars: [], drawBar: null,
+  // osobny kąt na zewnątrz i w środku: po wyjściu z domu kamera stoi tak, jak przed wejściem
+  world: null, out: 0, indoor: false,
+  enter(world) {
+    if (world !== this.world) {
+      if (this.world && !this.indoor) this.out = this.yaw;
+      this.yaw = world.indoor ? 0 : this.out;
+      this.world = world; this.indoor = !!world.indoor;
+    }
+    if (this.indoor) this.yaw = Math.max(-0.6, Math.min(0.6, this.yaw));
+  },
 } : null;
 
 // Kierunek w świecie -> który sprite pokazać przy obróconej kamerze
@@ -40,19 +50,26 @@ function wrap(Cls, people) {
 
 if (CAM) {
   Player.viewYaw = 0;
+  CAM.drawBar = Enemy.prototype.drawBar;
+  Enemy.prototype.drawBar = function () { CAM.bars.push(this); };       // renderer rysuje je prosto
   wrap(Player, (p) => [p]); wrap(Npc, (n) => [n]); wrap(Enemy, (e) => [e]); wrap(Crowd, (c) => c.walkers);
 
   const hint = document.createElement('div');
   Object.assign(hint.style, { position: 'fixed', left: '50%', top: '8px', transform: 'translateX(-50%)', padding: '4px 12px', background: 'rgba(10,8,12,.8)', color: '#f0dcb0', font: '13px monospace', border: '1px solid #6a5030', zIndex: 60, pointerEvents: 'none', whiteSpace: 'nowrap' });
-  hint.textContent = `Kamera ${CAM.mode.toUpperCase()} · kliknij i ruszaj myszką · Esc oddaje kursor · tylko na zewnątrz`;
+  hint.textContent = 'Kliknij i ruszaj myszką, żeby obracać kamerę · Esc oddaje kursor';
   document.body.appendChild(hint);
+  hint.style.transition = 'opacity 1s';
+  setTimeout(() => { hint.style.opacity = 0; }, 12000);
 
+  // okna gry (rozmowa, sklep, karta, menu) potrzebują kursora
+  const busy = () => { const v = window.vaeldor; return !!v && [v.dialogue, v.shop, v.sheet, v.pause, v.title, v.wmap, v.calwin].some((w) => w && w.open); };
+  setInterval(() => { if (document.pointerLockElement && busy()) document.exitPointerLock(); }, 150);
   let drag = false, last = [0, 0];
   const game = () => document.getElementById('game');
   window.addEventListener('mousedown', (e) => {
     if (e.target !== game()) return;
     if (e.button === 2) { drag = true; last = [e.clientX, e.clientY]; }
-    else if (!document.pointerLockElement && game().requestPointerLock) game().requestPointerLock();
+    else if (!document.pointerLockElement && !busy() && game().requestPointerLock) game().requestPointerLock();
   });
   window.addEventListener('mouseup', () => { drag = false; });
   window.addEventListener('mousemove', (e) => {
@@ -67,5 +84,7 @@ if (CAM) {
   window.addEventListener('keydown', (e) => {
     if (/^(KeyE|KeyI|KeyM|KeyK|KeyC|KeyP|Tab|Escape)$/.test(e.code) && document.pointerLockElement) document.exitPointerLock();
     if (e.code === 'Slash') CAM.yaw = 0;
+    if (e.code === 'Comma') CAM.yaw -= 0.08;
+    if (e.code === 'Period') CAM.yaw += 0.08;
   });
 }

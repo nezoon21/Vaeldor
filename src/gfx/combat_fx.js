@@ -630,12 +630,14 @@ export class CombatFx {
       }
     }
     ctx.globalAlpha = 1;
-    for (const n of this.numbers) {
-      const t = n.age / 0.9, rise = Math.min(1, t * 2.2);
-      ctx.globalAlpha = t > 0.7 ? 1 - (t - 0.7) / 0.3 : 1;
-      drawText(ctx, n.text, n.x + n.dx * rise, n.y - 4 - rise * (n.big ? 16 : 12), n.color, n.big ? (n.age < 0.09 ? 4 : n.age < 0.18 ? 3 : 2) : (n.age < 0.07 ? 2 : 1));
-    }
+    if (!this.numbersApart) for (const n of this.numbers) this.drawNumber(ctx, n);   // przy kamerze myszą rysuje je renderer
     ctx.globalAlpha = 1;
+  }
+
+  drawNumber(ctx, n) {
+    const t = n.age / 0.9, rise = Math.min(1, t * 2.2);
+    ctx.globalAlpha = t > 0.7 ? 1 - (t - 0.7) / 0.3 : 1;
+    drawText(ctx, n.text, n.x + n.dx * rise, n.y - 4 - rise * (n.big ? 16 : 12), n.color, n.big ? (n.age < 0.09 ? 4 : n.age < 0.18 ? 3 : 2) : (n.age < 0.07 ? 2 : 1));
   }
 
   // Czerwony błysk po ranie i pulsujące ciemne brzegi przy niskim zdrowiu (rysowane na gotowym obrazie)

@@ -3,6 +3,7 @@
 // na sprężynie (z lekkim przechyłem i dobiciem), w marszu delikatnie drga. Po złotej obręczy wędrują słońce i księżyc
 // (naprzeciw siebie): południe u góry, północ nocy na dole.
 import { COMPASS } from './compassart.js';
+import { Player } from '../entities/player.js';
 
 const ANG = { up: 0, right: Math.PI / 2, down: Math.PI, left: -Math.PI / 2 };
 const RED = ['#ff9a7a', '#e8402a', '#a01c14'], BLUE = ['#a8c8ff', '#2f62c8', '#1c3a8a'];
@@ -40,7 +41,7 @@ export class LiveCompass {
 
   update(dt, facing, hour, moving) {
     this.t += dt;
-    let target = ANG[facing] ?? 0;
+    let target = Player.camFree ? -Player.viewYaw : ANG[facing] ?? 0;   // kamera myszą: igła = kierunek patrzenia
     if (!this.inited) { this.a = target; this.inited = true; }
     let diff = target - this.a;
     while (diff > Math.PI) diff -= Math.PI * 2;

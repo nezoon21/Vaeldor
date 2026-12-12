@@ -188,7 +188,7 @@ export class Renderer3D {
 
   setQuality(q, byUser) {
     this.q = q; if (byUser) { this.qForced = true; localStorage.setItem('vaeldor.jakosc', q); }
-    this.world = null;          // przebudowa sceny (inna liczba świateł, mapa cieni)
+    this.dispose(); this.world = null;          // przebudowa scen (inna liczba świateł, mapa cieni)
     this.resize();
     let el = document.getElementById('r3d-q');
     if (!el) {
@@ -224,7 +224,11 @@ export class Renderer3D {
 
   // ---------- budowa świata (raz na mapę) ----------
   build(world) {
-    if (this.scene) this.dispose();
+    // Raz zbudowana mapa zostaje w pamięci: wejście do domu to podmiana sceny, bez składania i kompilacji shaderów
+    this.built = this.built || new Map();
+    const hit = this.built.get(world);
+    if (hit) { Object.assign(this, hit); this.world = world; return; }
+    this.fenceKit = null;
     this.world = world;
     const scene = this.scene = new THREE.Scene();
     this.faders = []; this.statics = []; this.lampPool = []; this.chimneys = []; this.corners = [];
@@ -282,6 +286,25 @@ export class Renderer3D {
       const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: smokeT, transparent: true, depthWrite: false }));
       sp.userData = { origin: ch, t: i / 9 };
       scene.add(sp); this.puffs.push(sp);
+    }
+    const keep = {};
+    for (const k of ['scene', 'inter', 'walls', 'faders', 'statics', 'lampPool', 'chimneys', 'corners', 'groundMat', 'backY', 'hemi', 'sun', 'dyn', 'ul', 'ulC', 'ulX', 'ulTex', 'puffs']) keep[k] = this[k];
+    this.built.set(world, keep);
+  }
+
+  // Wszystkie mapy z góry (przy ekranie wczytywania): sceny, tekstury na karcie i skompilowane shadery
+  async prebuild(worlds, onStep) {
+    let i = 0;
+    for (const w of worlds) {
+      await this.warm(w);
+      // jedna prawdziwa klatka z całą mapą naraz: wysyła geometrię, tekstury i shadery cieni na kartę
+      const culled = [];
+      this.scene.traverse((m) => { if (m.frustumCulled) { culled.push(m); m.frustumCulled = false; } });
+      this.camera.position.set(w.w / 2, 30, w.h + 20); this.camera.lookAt(w.w / 2, 0, w.h / 2);
+      this.sun.target.position.set(w.w / 2, 0, w.h / 2); this.sun.position.set(w.w / 2, 30, w.h / 2 + 10);
+      this.three.setRenderTarget(this.rt); this.three.render(this.scene, this.camera); this.three.setRenderTarget(null);
+      for (const m of culled) m.frustumCulled = true;
+      if (onStep) onStep(++i / worlds.length);
     }
   }
 
@@ -343,10 +366,11 @@ export class Renderer3D {
   }
 
   dispose() {
-    this.scene.traverse((m) => {
+    for (const { scene } of (this.built || new Map()).values()) scene.traverse((m) => {
       if (m.geometry && m.geometry !== QUAD) m.geometry.dispose();
       if (m.material) for (const mm of [].concat(m.material)) mm.dispose();
     });
+    this.built = new Map();
   }
 
   addBuilding(o, cfg) {
@@ -490,14 +514,52 @@ export class Renderer3D {
     return d;
   }
 
-  // Kamera nie wchodzi w budynki i mury: skraca dystans do przeszkody (szybko do środka, wolno z powrotem)
-  avoidWalls(look, pitch, dist) {
+  // Kamera omija budynki i mury. Widok z góry (A): unosi się wyżej, aż widać bohatera, bez zbliżania.
+  // Zza pleców (B): skraca dystans do przeszkody. W obu szybko w jedną stronę, łagodnie z powrotem.
+  blocked(look, pitch, dist) {
     const dir = new THREE.Vector3(Math.sin(this.yawView) * Math.cos(pitch), Math.sin(pitch), Math.cos(this.yawView) * Math.cos(pitch));
     this.ray.set(look, dir); this.ray.far = dist + 0.5;
-    const hit = this.ray.intersectObjects(this.faders.filter((g) => g.userData.solid), true)[0];
+    return this.ray.intersectObjects(this.faders.filter((g) => g.userData.solid), true)[0];
+  }
+
+  raise(look, pitch, dist) {
+    let want = pitch;
+    while (want < 1.2 && this.blocked(look, want, dist)) want += 0.08;
+    this.camPitch = this.camPitch == null ? want : this.camPitch + (want - this.camPitch) * (want > this.camPitch ? 0.12 : 0.04);
+    return this.camPitch;
+  }
+
+  avoidWalls(look, pitch, dist) {
+    const hit = this.blocked(look, pitch, dist);
     const want = hit ? Math.max(2.5, hit.distance - 0.5) : dist;
     this.camDist = this.camDist == null ? want : this.camDist + (want - this.camDist) * (want < this.camDist ? 0.5 : 0.05);
     return this.camDist;
+  }
+
+  // Punkt gry na ekranie w pikselach warstwy 2D
+  toView(x, y, up) { const p = this.toScreen(x, y, up); return [p.x / this.cssScale, p.y / this.cssScale]; }
+
+  // Iskry i kręgi mają w grze wysokość zaszytą w y („w górę obrazka”). Po obrocie kamery przesuwamy je na czas
+  // rysowania tam, gdzie po przekształceniu mapy trafią nad właściwe miejsce (stopy ok. 10 px niżej).
+  liftFx(a, b, c, d, ox, oy, wx, wz) {
+    const fx = window.vaeldor && window.vaeldor.fx, det = a * d - b * c;
+    if (!fx || !det) return null;
+    const list = [...fx.sparks, ...fx.rings], keep = list.map((p) => [p.x, p.y]);
+    for (const p of list) {
+      const [sx, sy] = this.toView(p.x, p.y + 10, 10), dx = sx - ox, dy = sy - oy;
+      p.x = wx + (d * dx - c * dy) / det; p.y = wz + (a * dy - b * dx) / det;
+    }
+    return () => list.forEach((p, i) => { [p.x, p.y] = keep[i]; });
+  }
+
+  // Liczby obrażeń i paski wrogów: zawsze prosto, nad swoim miejscem
+  uprightFx(ctx, s) {
+    const fx = window.vaeldor && window.vaeldor.fx;
+    const at = (x, y, up) => { const [sx, sy] = this.toView(x, y, up); ctx.setTransform(s, 0, 0, s, sx - s * x, sy - s * y); };
+    if (fx) for (const n of fx.numbers) { at(n.x, n.y + 14, 0); fx.drawNumber(ctx, n); }
+    for (const e of CAM.bars) { at(e.x, e.y, 0); CAM.drawBar.call(e, ctx); }
+    CAM.bars.length = 0;
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
   }
 
   // ---------- klatka ----------
@@ -512,10 +574,11 @@ export class Renderer3D {
     Player.camYaw = this.yaw;                     // ruch WASD liczy się tylko od ręcznego obrotu (bez dryfu trasy)
     const cam = this.updateDyn(world);
     this.yawView = THREE.MathUtils.clamp(this.yaw + cam.yaw, -YAW_MAX, YAW_MAX) + (this.camFx ? this.camFx.yaw : 0);   // orbita kamery ultów (src/gfx/ult.js)
-    const km = CAM && !world.indoor ? CAM : null;       // prototypy ?kam=a|b (camtest.js)
+    const km = CAM;                                     // kamera myszą (camtest.js); ?kam=0 = dawna
+    if (km) km.enter(world);
     if (km) { this.yawView = km.yaw + (this.camFx ? this.camFx.yaw : 0); Player.camYaw = km.yaw; }
-    if (CAM) { Player.camFree = !!km; Player.viewYaw = km ? this.yawView : 0; }
-    const pitch = km ? km.pitch : PITCH;
+    if (km) { Player.camFree = true; Player.viewYaw = this.yawView; }
+    let pitch = km ? km.pitch : PITCH;
     this.lean = km ? -pitch * 0.32 : LEAN;
     const dark = THREE.MathUtils.clamp(scene.darkness || 0, 0, 1);
     const night = (scene.nightImages ?? dark) >= 0.35;
@@ -533,10 +596,10 @@ export class Renderer3D {
     const shake = [so[0] / T * 0.6, so[1] / T * 0.6];
     const look = new THREE.Vector3(this.follow.x + shake[0], km ? km.lookY : 1.1, this.follow.y + shake[1]);
     const fx = Math.sin(this.yawView), fz = Math.cos(this.yawView);
-    if (km) { look.x += fz * km.side - fx * km.ahead; look.z += -fx * km.side - fz * km.ahead; }
+    if (km && !world.indoor) { look.x += fz * km.side - fx * km.ahead; look.z += -fx * km.side - fz * km.ahead; }
     const UF = this.camFx || null;                       // kamera ultów (src/gfx/ult.js): zbliżenie, przechył, FOV, przesunięcie
     let dist = (world.indoor ? Math.min(this.dist, 13) : km ? km.dist * this.dist / 17 : this.dist) * (UF ? UF.zoom : 1);
-    if (km) dist = this.avoidWalls(look, pitch, dist);
+    if (km && !world.indoor) { if (km.mode === 'a') pitch = this.raise(look, pitch, dist); else dist = this.avoidWalls(look, pitch, dist); }
     if (UF) look.y += UF.lookY;
     this.camera.position.set(look.x + Math.sin(this.yawView) * Math.cos(pitch) * dist, look.y + Math.sin(pitch) * dist * (UF ? UF.pitchMul : 1), look.z + Math.cos(this.yawView) * Math.cos(pitch) * dist);
     this.camera.up.set(Math.sin(UF ? UF.roll : 0), Math.cos(UF ? UF.roll : 0), 0);
@@ -552,7 +615,7 @@ export class Renderer3D {
       // Wiatr kołysze drzewami i krzakami (od pnia, jak drawSway w 2D)
       if (hd.userData.flat) { /* leży */ } else if (hd.userData.wall) hd.rotation.set(0, 0, 0); else {
       const sway = scene.wind && (obj.def.kind === 'tree' || /^bush/.test(obj.def.name || '')) ? Math.sin(time * 1.7 + obj.id) * scene.wind.amp * 0.035 : 0;
-      hd.rotation.set(this.lean, fixed && !km ? 0 : this.yawView, sway);
+      hd.rotation.set(this.lean, fixed && (!km || world.indoor) ? 0 : this.yawView, sway);
       }
       const f = obj.frameIndex(time);
       const img = night && obj.def.night ? obj.def.night : obj.def.frames[f];
@@ -692,7 +755,8 @@ export class Renderer3D {
     // Efekty świata z gry (trafienia, liczby obrażeń, paski życia wrogów, iskry, świetliki) rysowane
     // w układzie mapy 2D: przekształcenie afiniczne mapy podłogi na ekran wokół środka kamery.
     // Wysokość w 2D (w górę obrazka) trafia wtedy w górę ekranu, prawie tak jak stojące sprite'y.
-    if (scene.effects && !km) {
+    if (scene.effects) {
+      if (km && window.vaeldor && window.vaeldor.fx) window.vaeldor.fx.numbersApart = true;
       const v = window.vaeldor;
       if (v && v.wfx && !v.wfx.__r3d) { v.wfx.drawSmoke = () => {}; v.wfx.__r3d = true; }   // dym jest w 3D
       const pr = (x, z) => { const q = new THREE.Vector3(x, 0, z).project(this.camera); return [(q.x + 1) / 2 * this.viewW, (1 - q.y) / 2 * this.viewH]; };
@@ -701,11 +765,20 @@ export class Renderer3D {
       const wx = look.x * T, wz = look.z * T;
       ctx.setTransform(a, b, c2, d2, ox - a * wx - c2 * wz, oy - b * wx - d2 * wz);
       ctx.imageSmoothingEnabled = false; ctx.globalAlpha = 1;
+      const turned = km && Math.abs(this.yawView) > 0.01;
+      const undo = turned ? this.liftFx(a, b, c2, d2, ox, oy, wx, wz) : null;
       scene.effects(ctx);
+      if (undo) undo();
       ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
+      if (km) this.uprightFx(ctx, Math.hypot(a, b));
     }
-    if (km && window.vaeldor && window.vaeldor.afx) window.vaeldor.afx.glow = () => {};
-    if (scene.post) { ctx.imageSmoothingEnabled = false; scene.post(ctx, this.viewW, this.viewH); }
+    if (scene.post) {
+      // poświaty nocne gry liczą pozycję z mapy widzianej od południa: przy mocno obróconej kamerze je pomijamy
+      const afx = window.vaeldor && window.vaeldor.afx, off = afx && Math.abs(Math.atan2(Math.sin(this.yawView), Math.cos(this.yawView))) > 0.6;
+      if (off) afx.glow = () => {};
+      ctx.imageSmoothingEnabled = false; scene.post(ctx, this.viewW, this.viewH);
+      if (off) delete afx.glow;
+    }
   }
 
   // Wstępna kompilacja shaderów podczas ekranu wczytywania: budujemy świat startowy i kompilujemy równolegle
@@ -715,6 +788,7 @@ export class Renderer3D {
       for (let i = 0; i < 200 && (!this.cfg || !this.tileImg); i++) await new Promise((r) => setTimeout(r, 25));
       if (!this.cfg || !this.tileImg) return;
       if (world !== this.world) this.build(world);
+      this.world = world;
       const probe = new THREE.Mesh(QUAD, new THREE.MeshLambertMaterial({ alphaTest: 0.5, side: THREE.DoubleSide, transparent: true, map: this.tex(this.tileImg) }));   // jak billboardy postaci
       this.scene.add(probe);
       await Promise.all([this.three.compileAsync(this.scene, this.camera), this.three.compileAsync(this.postScene, this.postCam)]);

@@ -212,7 +212,7 @@ async function start() {
   function travel(link) {
     if (fadeDir) return;
     pending = link;
-    fadeRate = link.sleep ? 1.1 : 4;
+    fadeRate = link.sleep ? 1.1 : 7;
     fadeDir = 1;
   }
 
@@ -1538,7 +1538,8 @@ async function start() {
     render();
     requestAnimationFrame(frame);
   }
-  bootProgress(0.96);
+  bootProgress(0.9);
+  await renderer.prebuild(Object.values(worlds), (k) => bootProgress(0.9 + k * 0.08));
   await renderer.warm(world);   // shadery kompilowane przy ekranie wczytywania, nie w pierwszej klatce gry
   bootProgress(1); bootDone();
   requestAnimationFrame(frame);

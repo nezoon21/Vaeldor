@@ -4,6 +4,11 @@ Ostatnia aktualizacja: 10.12.2026 (kreator postaci 2: płeć, budowa, postawy z 
 
 ## Zrobione
 
+- Kamera myszą domyślna (12.12.2026, wybór Anthony'ego: A). Obrót 360° na zewnątrz, ±35° w środku; przy
+  przeszkodzie kamera unosi się wyżej. ?kam=b szkic zza pleców, ?kam=0 dawna. Kompas = kierunek patrzenia.
+  Wchodzenie do domów: wszystkie sceny budowane na ekranie wczytywania i trzymane w pamięci
+  (renderer.prebuild), pierwsza klatka mapy 0–9 ms zamiast do 640 ms; start dłuższy o ok. 1 s.
+
 - Prototypy kamery (12.12.2026, do wyboru przez Anthony'ego): `?kam=a` widok 3/4 z obrotem myszą o 360°,
   `?kam=b` zza pleców. src/r3d/camtest.js; bez parametru nic się nie zmienia. Braki prototypu: we
   wnętrzach zwykła kamera, na zewnątrz brak liczb obrażeń i pasków wrogów, kompas się nie obraca.
