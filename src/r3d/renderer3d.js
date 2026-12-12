@@ -116,7 +116,7 @@ export class Renderer3D {
     r.outputColorSpace = THREE.LinearSRGBColorSpace;
     this.camera = new THREE.PerspectiveCamera(40, 16 / 9, 0.5, 140);
     this.yaw = 0; this.yawT = 0; this.dist = 17;
-    this.dynCam = { on: localStorage.getItem('vaeldor.dynCam') !== '0', yaw: 0, rate: 0, t: 0 };
+    this.dynCam = { on: localStorage.getItem('vaeldor.dynCam') === '1', yaw: 0, rate: 0, t: 0 };
     this.yawView = 0;
     this.texCache = new WeakMap();
     this.ray = new THREE.Raycaster();

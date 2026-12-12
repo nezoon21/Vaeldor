@@ -4,6 +4,11 @@ Ostatnia aktualizacja: 10.12.2026 (kreator postaci 2: płeć, budowa, postawy z 
 
 ## Zrobione
 
+- Porządek na mapie (12.12.2026): latarnik chodzi drogami i zapala tylko pochodnie przy bramach (szedł
+  na przełaj przez domy i mury), warta przy bramach E/W odsunięta od domu, poprawione trasy tłumu i Pella,
+  leśnik, dąb, brzoza i dwie latarnie. Widok z góry: mapa_z_gory.png. Kamera „za róg” domyślnie
+  wyłączona (F2 włącza): Anthony'emu się średnio podoba.
+
 - Farma za południowym murem (12.12.2026, decyzja Anthony'ego): mapa Hollowmere 62×66, farma +240 px,
   pas lasu/traktu +288 px (tools/move_farm_south.py, uruchomiony raz). Testy gry w WebKit (Safari).
 

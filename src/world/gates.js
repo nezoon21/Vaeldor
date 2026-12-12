@@ -131,12 +131,28 @@ export class Gates {
     }
     this.watch = [];
     for (const gt of this.gates) for (const [along, post] of [[gt.from - 6, 0], [gt.to + 6, 1]]) {
-      const p = gatePoint(gt, along, 44);
+      const p = gatePoint(gt, along, gt.axis === 'x' ? 44 : 30);   // przy bramach E/W bliżej muru, żeby nie stać w ścianie domu
       const gd = new Guard(g, p.x, p.y, { order: n++, dir: gt.axis === 'x' ? 'down' : (gt.inward > 0 ? 'right' : 'left') });
       gd.gate = gt; gd.post = p; gd.slot0 = post; gd.face = gd.dir;
       this.watch.push(gd);
     }
     this.lighter = null;
+  }
+
+  // Miejsce przy pochodni bramy: w świetle bramy, a nie w wieży
+  standAt(p) {
+    const g = GATES.find((x) => x.id === p.gate), along = g.axis === 'x' ? p.x : p.y, across = ((g.axis === 'x' ? p.y : p.x) - g.line) * g.inward;
+    return { ...gatePoint(g, along < mid(g) ? g.from + 8 : g.to - 8, across), axis: g.axis };
+  }
+
+  // Trasa po drogach (przez rozstaje, obok studni), bez przenikania przez domy i mury
+  roadPath(from, to) {
+    const CX = 512, CY = 408;                       // poniżej studni
+    const onX = (p) => Math.abs(p.y - CY) < 70 && Math.abs(p.x - CX) > 40;          // ramię wschód-zachód
+    const arm = (p) => (onX(p) ? (p.x < CX ? 'w' : 'e') : (p.y < CY ? 'n' : 's'));
+    const lane = (p) => (onX(p) ? { x: p.x, y: CY } : { x: CX, y: p.y });
+    if (arm(from) === arm(to)) return [lane(from), lane(to), to];
+    return [lane(from), { x: CX, y: CY }, lane(to), to];
   }
 
   isOpenHour(h) { return h >= OPEN_FROM && h < OPEN_TO; }
@@ -189,14 +205,18 @@ export class Gates {
     if (!this.isDarkHour(hour)) {
       for (const p of this.torches) p.lit = false;
       this.lighter = null;
-    } else if (!this.lighter && this.torches.some((p) => !p.lit)) {
-      const first = this.torches.find((p) => !p.lit);
-      this.lighter = new Guard(this.c.gfx, first.x, first.y + 12, { order: 40, speed: 120 });
+    } else if (!this.lighter && this.torches.some((p) => p.gate && !p.lit)) {
+      const first = this.standAt(this.torches.find((p) => p.gate && !p.lit));
+      this.lighter = new Guard(this.c.gfx, first.x, first.y, { order: 40, speed: 120 });
       this.c.bubbles.show(this.lighter, t('gate.lighter'), 3.5);
     }
     if (this.lighter && !this.lighter.path.length) {
-      const next = this.torches.find((p) => !p.lit);
-      if (next) this.lighter.walkTo([{ x: next.x, y: next.y + 12 }], () => { next.lit = true; if (dist(next.x, next.y) < 180) play('torch'); });
+      // latarnik chodzi tylko drogami i zapala pochodnie przy bramach; te na murze zapala straż na górze
+      const next = this.torches.find((p) => p.gate && !p.lit);
+      if (next) this.lighter.walkTo(this.roadPath(this.lighter, this.standAt(next)), () => {
+        next.lit = true; if (dist(next.x, next.y) < 180) play('torch');
+        for (const w of this.torches.filter((p) => !p.gate && !p.lit).slice(0, 3)) w.lit = true;
+      });
       else this.lighter = null;
     }
 
