@@ -153,6 +153,7 @@
  "ctl.use": "rozmowa, interakcja, dalej",
  "ctl.menu": "menu, zamknij okno",
  "ctl.saveload": "szybki zapis / wczytanie",
+ "ctl.dyncam": "Kamera dynamiczna",
  "ctl.file": "zapis do pliku / z pliku",
  "ctl.daynight": "dzień / noc (podgląd)",
  "ctl.time": "przyspiesz czas",

@@ -153,6 +153,7 @@
  "ctl.use": "talk, interact, continue",
  "ctl.menu": "menu, close window",
  "ctl.saveload": "quick save / load",
+ "ctl.dyncam": "Dynamic camera",
  "ctl.file": "save to / load from file",
  "ctl.daynight": "day / night (preview)",
  "ctl.time": "speed up time",

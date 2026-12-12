@@ -6,7 +6,7 @@ import { audioItems, adjustVol, activateAudio } from './audiorows.js';
 
 const CONTROLS = [
   ['WASD / ↑↓←→', 'ctl.move'], ['Shift', 'ctl.sprint'], ['Z / X', 'ctl.crouchjump'], ['V', 'ctl.emotes'], ['E', 'ctl.use'], ['J / Spacja', 'ctl.attack'], ['Q / R / G', 'ctl.skills'], ['F8', 'ctl.combatmode'], ['I', 'ctl.inv'], ['C', 'ctl.sheet'], ['O', 'ctl.cal'], ['M', 'ctl.map'], ['Esc', 'ctl.menu'],
-  ['F5 / F9', 'ctl.saveload'], ['F6 / F7', 'ctl.file'], ['N', 'ctl.daynight'], ['T', 'ctl.time'], ['L', 'ctl.lang'], ['F3', 'ctl.debug'],
+  ['F5 / F9', 'ctl.saveload'], ['F6 / F7', 'ctl.file'], ['F2', 'ctl.dyncam'], ['N', 'ctl.daynight'], ['T', 'ctl.time'], ['L', 'ctl.lang'], ['F3', 'ctl.debug'],
 ];
 
 export class PauseMenu {

@@ -35,6 +35,13 @@ export function analyze(mj, spr) {
     else if (/^pen_(coop|sty|stable)/.test(sp)) a.pens.push(e);
     else a.props.push(e);
   }
+  // bramki w płotach (przerwa do 3 kafelków) nie otwierają zagrody przy wykrywaniu pól
+  const rows = {};
+  for (const f of a.fences) if (f.sp === 'fence_h') (rows[f.y] = rows[f.y] || []).push(f.x);
+  for (const [y, xs] of Object.entries(rows)) {
+    xs.sort((p, q) => p - q);
+    for (let i = 1; i < xs.length; i++) if (xs[i] - xs[i - 1] > T && xs[i] - xs[i - 1] <= 3 * T) for (let x = xs[i - 1] + T; x < xs[i]; x += T) mark({ at: [x, Number(y)] }, a.fences[0].b);
+  }
   // zamknięte zagrody/pola: obszary, do których nie da się dojść z krawędzi mapy bez przejścia przez płot lub mur
   const seen = Array.from({ length: H }, () => new Array(W).fill(0));
   const q = [];
@@ -123,16 +130,44 @@ const C = {
     c.setLineDash([]);
     c.fillStyle = 'rgba(110,80,40,.55)';
     for (let y = 0; y < a.H; y++) for (let x = 0; x < a.W; x++) if (a.path[y][x] && rnd(x, y, 3) > 0.55) c.fillRect(x * T + rnd(x, y, 4) * 12, y * T + rnd(x, y, 5) * 12, 1.5, 1.5);
-    // pola: bruzdy; zagrody: kropkowanie
+    // pola: grządki z warzywami i zbożem, strach na wróble; zagrody: wydeptana ziemia i słoma
+    const fields = a.areas.filter((ar) => ar.kind === 'field');
+    const big = fields.reduce((m, ar) => (ar.tiles.length > (m ? m.tiles.length : 30) ? ar : m), null);
     for (const ar of a.areas) {
-      const pen = ar.kind === 'pen';
-      c.fillStyle = pen ? 'rgba(170,130,60,.28)' : 'rgba(130,100,50,.30)';
-      for (const [tx, ty] of ar.tiles) c.fillRect(tx * T, ty * T, T, T);
-      c.strokeStyle = 'rgba(70,45,20,.7)'; c.lineWidth = 1;
-      for (const [tx, ty] of ar.tiles) {
-        if (pen) { for (let k = 0; k < 3; k++) c.fillRect(tx * T + rnd(tx, ty, 70 + k) * 14, ty * T + rnd(tx, ty, 80 + k) * 14, 1.5, 1.5), void 0; c.fillStyle = 'rgba(70,45,20,.6)'; } else { for (let k = 0; k < 4; k++) { c.beginPath(); c.moveTo(tx * T, ty * T + 2 + k * 4); c.lineTo(tx * T + T, ty * T + 2 + k * 4); c.stroke(); } }
+      const set = new Set(ar.tiles.map(([x, y]) => `${x},${y}`)), has = (x, y) => set.has(`${x},${y}`);
+      if (ar.kind === 'pen') {
+        c.fillStyle = 'rgba(150,105,55,.34)';
+        for (const [tx, ty] of ar.tiles) c.fillRect(tx * T, ty * T, T, T);
+        c.strokeStyle = 'rgba(150,110,30,.85)'; c.lineWidth = 1;
+        for (const [tx, ty] of ar.tiles) for (let k = 0; k < 2; k++) { const x = tx * T + rnd(tx, ty, 70 + k) * 12, y = ty * T + 3 + rnd(tx, ty, 80 + k) * 11; c.beginPath(); c.moveTo(x, y); c.lineTo(x + 4, y - 2 + k * 3); c.stroke(); }
+        continue;
       }
-      c.fillStyle = 'rgba(70,45,20,.6)';
+      c.fillStyle = 'rgba(120,140,60,.24)';
+      for (const [tx, ty] of ar.tiles) c.fillRect(tx * T, ty * T, T, T);
+      const y0 = Math.min(...ar.tiles.map((t) => t[1]));
+      for (const [tx, ty] of ar.tiles) {
+        const x = tx * T, y = ty * T, row = ty - y0, l = has(tx - 1, ty), r = has(tx + 1, ty);
+        if (!l || !r) continue;                                   // miedza przy płocie
+        c.fillStyle = '#b08a52'; c.fillRect(x, y + 4, T, 9);
+        c.fillStyle = 'rgba(70,45,20,.75)'; c.fillRect(x, y + 4, T, 1.2); c.fillRect(x, y + 12, T, 1.6);
+        c.fillStyle = 'rgba(240,215,160,.5)'; c.fillRect(x, y + 6, T, 1);
+        const crop = Math.floor(row / 1) % 4;
+        for (const px of [x + 4, x + 12]) {
+          const py = y + 9;
+          c.lineWidth = 0.9; c.strokeStyle = INK;
+          if (crop === 0) { c.fillStyle = '#8fae54'; c.beginPath(); c.arc(px, py - 1, 3.2, 0, 7); c.fill(); c.stroke(); c.beginPath(); c.arc(px, py - 1, 1.3, 2.5, 6); c.stroke(); }
+          else if (crop === 1) { c.strokeStyle = '#8a6418'; for (const d of [-2, 1]) { c.beginPath(); c.moveTo(px + d, py + 2); c.lineTo(px + d + 1, py - 6); c.stroke(); c.fillStyle = '#e8c04c'; c.fillRect(px + d, py - 8, 2.4, 4); } }
+          else if (crop === 2) { c.strokeStyle = '#4e6a28'; for (const d of [-3, 0, 3]) { c.beginPath(); c.moveTo(px, py); c.lineTo(px + d, py - 6); c.stroke(); } c.fillStyle = '#c8682a'; c.fillRect(px - 1.2, py - 0.5, 2.4, 2.6); }
+          else { c.fillStyle = '#d88a2c'; c.beginPath(); c.ellipse(px, py, 3.6, 2.8, 0, 0, 7); c.fill(); c.stroke(); c.beginPath(); c.moveTo(px, py - 2.8); c.lineTo(px + 1.5, py - 5); c.stroke(); }
+        }
+      }
+    }
+    if (big) {                                                    // strach na wróble pośrodku największego pola
+      const x = big.tiles.reduce((n, t) => n + t[0], 0) / big.tiles.length * T + 8, y = big.tiles.reduce((n, t) => n + t[1], 0) / big.tiles.length * T + 18;
+      c.strokeStyle = INK; c.lineWidth = 2; c.beginPath(); c.moveTo(x, y); c.lineTo(x, y - 20); c.moveTo(x - 9, y - 14); c.lineTo(x + 9, y - 14); c.stroke();
+      c.lineWidth = 1.2; c.fillStyle = '#a5432f'; c.beginPath(); c.moveTo(x - 6, y - 16); c.lineTo(x + 6, y - 16); c.lineTo(x + 4, y - 6); c.lineTo(x - 4, y - 6); c.closePath(); c.fill(); c.stroke();
+      c.fillStyle = '#eadbb0'; c.beginPath(); c.arc(x, y - 20, 3.6, 0, 7); c.fill(); c.stroke();
+      c.fillStyle = '#b99a48'; c.beginPath(); c.moveTo(x - 7, y - 22); c.lineTo(x + 7, y - 22); c.lineTo(x, y - 29); c.closePath(); c.fill(); c.stroke();
     }
   },
   tree(c, e) {
@@ -158,11 +193,36 @@ const C = {
       if (k === 'b') { c.strokeStyle = INK; for (let i = 0; i < 3; i++) { c.beginPath(); c.moveTo(x - 4 + i * 4, y - 3); c.lineTo(x - 4 + i * 4, y - 6); c.stroke(); } }
     }
   },
-  fence(c, e) {
+  fence(c, e) {                                                    // słupki i dwie żerdzie, jak w grze
     const v = e.sp === 'fence_v', x = e.x, y = e.y;
-    c.strokeStyle = INK; c.lineWidth = 1.5;
-    c.beginPath(); if (v) { c.moveTo(x, y - 16); c.lineTo(x, y); } else { c.moveTo(x - 8, y - 3); c.lineTo(x + 8, y - 3); } c.stroke();
-    c.fillStyle = INK; c.fillRect(v ? x - 1.5 : x - 9, v ? y - 17 : y - 4.5, 3, 3);
+    const rail = (x1, y1, x2, y2) => { c.strokeStyle = INK; c.lineWidth = 3; c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); c.strokeStyle = '#c49a5c'; c.lineWidth = 1.2; c.stroke(); };
+    const post = (px, py) => { c.fillStyle = '#a8763e'; c.fillRect(px - 2, py - 9, 4, 9); c.strokeStyle = INK; c.lineWidth = 1.1; c.strokeRect(px - 2, py - 9, 4, 9); c.fillStyle = '#e0c088'; c.fillRect(px - 1.4, py - 8.4, 2.8, 1.6); };
+    if (v) { rail(x - 1, y - 20, x - 1, y - 4); post(x, y - 8); post(x, y); }
+    else { rail(x - 8, y - 6, x + 8, y - 6); rail(x - 8, y - 2.5, x + 8, y - 2.5); post(x - 7, y); post(x + 8, y); }
+  },
+  pen(c, e) {                                                      // kurnik, chlew, obora
+    const x = e.x, y = e.y, kind = e.sp.slice(4);
+    const box = (bx, by, w, h, fill) => { c.fillStyle = fill; c.fillRect(bx, by, w, h); c.strokeStyle = INK; c.lineWidth = 1.5; c.strokeRect(bx, by, w, h); };
+    const roof = (w, top, h, fill) => { c.fillStyle = fill; c.beginPath(); c.moveTo(x - w / 2 - 3, top + 1); c.lineTo(x - w / 2 + 6, top - h); c.lineTo(x + w / 2 - 6, top - h); c.lineTo(x + w / 2 + 3, top + 1); c.closePath(); c.fill(); c.strokeStyle = INK; c.lineWidth = 1.8; c.stroke(); c.lineWidth = 0.8; for (let i = -w / 2 + 6; i < w / 2 - 2; i += 6) { c.beginPath(); c.moveTo(x + i, top - h + 1); c.lineTo(x + i - 2, top); c.stroke(); } };
+    const dot = (px, py, r, fill) => { c.fillStyle = fill; c.beginPath(); c.arc(px, py, r, 0, 7); c.fill(); c.strokeStyle = INK; c.lineWidth = 1; c.stroke(); };
+    c.fillStyle = 'rgba(51,32,15,.25)'; c.beginPath(); c.ellipse(x + 3, y + 1, kind === 'stable' ? 30 : 20, 4, 0, 0, 7); c.fill();
+    if (kind === 'coop') {
+      c.strokeStyle = INK; c.lineWidth = 1.6; for (const d of [-9, 9]) { c.beginPath(); c.moveTo(x + d, y); c.lineTo(x + d, y - 6); c.stroke(); }
+      box(x - 12, y - 19, 24, 13, '#e3cc96'); roof(24, y - 19, 11, '#b4503a');
+      c.fillStyle = INK; c.beginPath(); c.arc(x - 3, y - 11, 4, Math.PI, 0); c.fill(); c.fillRect(x - 7, y - 11, 8, 5);
+      c.strokeStyle = INK; c.lineWidth = 1.2; c.beginPath(); c.moveTo(x - 5, y - 6); c.lineTo(x - 12, y + 1); c.moveTo(x, y - 6); c.lineTo(x - 7, y + 1); c.stroke();
+      for (const [hx, hy] of [[16, -3], [23, 1]]) { dot(x + hx, y + hy, 3.2, '#f4ecd4'); dot(x + hx + 2.6, y + hy - 3, 1.8, '#f4ecd4'); c.fillStyle = '#a5432f'; c.fillRect(x + hx + 2, y + hy - 6, 2, 2); c.fillStyle = '#d88a2c'; c.fillRect(x + hx + 4.2, y + hy - 3, 2, 1.4); }
+    } else if (kind === 'sty') {
+      box(x - 18, y - 13, 36, 13, '#c9b080'); roof(36, y - 13, 10, '#8a6a3a');
+      box(x - 12, y - 9, 12, 9, '#3a2614');
+      dot(x + 9, y - 3, 6, '#e0a890'); dot(x + 15, y - 5, 4, '#e0a890'); dot(x + 18, y - 4.5, 1.7, '#c47c68'); c.fillStyle = INK; c.fillRect(x + 14.5, y - 7, 1.4, 1.4);
+      c.strokeStyle = INK; c.beginPath(); c.moveTo(x + 13, y - 9); c.lineTo(x + 12, y - 12); c.lineTo(x + 16, y - 9); c.stroke();
+    } else {
+      box(x - 26, y - 24, 52, 24, '#b46a48'); c.strokeStyle = 'rgba(51,32,15,.5)'; c.lineWidth = 1; for (let i = -20; i < 26; i += 6) { c.beginPath(); c.moveTo(x + i, y - 24); c.lineTo(x + i, y); c.stroke(); }
+      roof(52, y - 24, 18, '#6e4a2a');
+      box(x - 10, y - 17, 20, 17, '#e3cc96'); c.beginPath(); c.moveTo(x - 10, y - 17); c.lineTo(x, y); c.lineTo(x + 10, y - 17); c.moveTo(x - 10, y); c.lineTo(x, y - 17); c.lineTo(x + 10, y); c.moveTo(x, y - 17); c.lineTo(x, y); c.stroke();
+      box(x - 4, y - 37, 8, 7, '#e8c04c');
+    }
   },
   pal(c, e) {
     const sp = e.sp, x = e.x, y = e.y;
@@ -281,7 +341,7 @@ export function renderBase(mj, spr, style) {
   for (const o of a.pal) items.push([o.y, () => S.pal(c, o)]);
   for (const o of a.fences) items.push([o.y, () => S.fence(c, o)]);
   for (const o of a.props) items.push([o.y, () => S.prop(c, o)]);
-  for (const o of a.pens) items.push([o.y, () => S.building(c, penAsBuilding(o))]);
+  for (const o of a.pens) items.push([o.y + 40, () => S.pen(c, o)]);        // przed murem, żeby zagrody nie ginęły
   for (const o of a.builds) items.push([o.y, () => S.building(c, o)]);
   for (const o of a.trees) items.push([o.y, () => S.tree(c, o)]);
   for (const d of a.decor) S.decor(c, d);
@@ -290,11 +350,6 @@ export function renderBase(mj, spr, style) {
   S.finish(c, a);
   // etykiety: kolizje obliczane raz (prostokąty w pikselach świata)
   return { cv, a, ink: S.ink, ink2: S.ink2, style };
-}
-function penAsBuilding(o) {
-  const k = o.sp === 'pen_stable' ? 'house' : o.sp === 'pen_sty' ? 'shop' : 'house';
-  void k;
-  return { sp: 'house', x: o.x, y: o.y, b: o.b.slice() };
 }
 
 // ---------------------------------------------------------------- plakietki zamiast pełnych nazw

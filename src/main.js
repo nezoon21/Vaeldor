@@ -1176,7 +1176,7 @@ async function start() {
     const mode = fightT > 0 ? 'combat' : id === 'tavern_interior' || id.startsWith('tavern_') ? 'tavern' : nightMusic ? 'night' : 'day';
     const muffle = id.startsWith('tavern_room') ? 0.85 : house ? 0.7 : 0;
     const gain = (house ? 0.6 : id.startsWith('tavern_room') ? 0.6 : id === 'tavern_hall' ? 0.8 : 1) * (pause.open ? 0.55 : 1) * (1 - 0.3 * weather.rain);
-    music.update(dt, { mode, gain, muffle });
+    music.update(dt, { mode, gain, muffle, rain: weather.rain });
   }
 
   function update(dt) {

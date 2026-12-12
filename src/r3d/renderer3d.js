@@ -18,6 +18,7 @@ import { Walls3D } from './walls3d.js';
 
 const T = 16;
 const YAW_MAX = 35 * Math.PI / 180;   // decyzja Anthony'ego: obrót kamery ograniczony do ±35°
+const DYN_YAW = 7 * Math.PI / 180;   // automatyczny skręt kamery w stronę marszu
 const PITCH = 0.74;                    // ~42° w dół
 const LEAN = -PITCH * 0.32;            // lekkie odchylenie billboardów, żeby piksele nie były spłaszczone
 // Jakość (etap 7): rozdzielczość 3D (piksele ekranu na piksel), mapa cieni, ile świateł naraz, efekty HD-2D.
@@ -115,6 +116,8 @@ export class Renderer3D {
     r.outputColorSpace = THREE.LinearSRGBColorSpace;
     this.camera = new THREE.PerspectiveCamera(40, 16 / 9, 0.5, 140);
     this.yaw = 0; this.yawT = 0; this.dist = 17;
+    this.dynCam = { on: localStorage.getItem('vaeldor.dynCam') !== '0', yaw: 0, vx: 0, vy: 0, lx: 0, ly: 0, walk: 0, px: null, py: null, t: 0 };
+    this.yawView = 0;
     this.texCache = new WeakMap();
     this.ray = new THREE.Raycaster();
     this.world = null;
@@ -143,6 +146,7 @@ export class Renderer3D {
     // Obrót kamery: przecinek / kropka (Q/E są zajęte przez umiejętności), z powrotem: kreska ukośna
     window.addEventListener('keydown', (e) => {
       if (e.code === 'Slash') this.yawT = 0;
+      if (e.code === 'F2') { e.preventDefault(); this.dynCam.on = !this.dynCam.on; localStorage.setItem('vaeldor.dynCam', this.dynCam.on ? '1' : '0'); }
     });
     this.keys = new Set();
     window.addEventListener('keydown', (e) => this.keys.add(e.code));
@@ -176,7 +180,7 @@ export class Renderer3D {
   // Używają tego dymki, podpowiedź „E” i znaczniki stanu nad bohaterem.
   toScreen(x, y, up = 0) {
     const h = up / T, back = h * Math.sin(-LEAN);   // billboardy są lekko odchylone od kamery
-    const q = new THREE.Vector3(x / T - Math.sin(this.yaw) * back, h * Math.cos(LEAN), y / T - Math.cos(this.yaw) * back).project(this.camera);
+    const q = new THREE.Vector3(x / T - Math.sin(this.yawView) * back, h * Math.cos(LEAN), y / T - Math.cos(this.yawView) * back).project(this.camera);
     return { x: (q.x + 1) / 2 * window.innerWidth, y: (1 - q.y) / 2 * window.innerHeight };
   }
 
@@ -387,8 +391,43 @@ export class Renderer3D {
     this.scene.add(g);
   }
 
+  // Płot z prawdziwych słupków i żerdzi (nie billboard), więc wygląda dobrze z każdego kąta.
+  addFence(o) {
+    if (!this.fenceKit || this.fenceKit.world !== this.world) {
+      const tex = (base, dark, light) => {
+        const [c, g] = canvasOf(8, 8);
+        g.fillStyle = base; g.fillRect(0, 0, 8, 8);
+        g.fillStyle = dark; for (const [x, y, h] of [[1, 0, 5], [4, 3, 5], [6, 1, 3], [0, 6, 2]]) g.fillRect(x, y, 1, h);
+        g.fillStyle = light; for (const [x, y, h] of [[2, 1, 3], [5, 5, 2], [7, 4, 3]]) g.fillRect(x, y, 1, h);
+        return new THREE.MeshLambertMaterial({ map: pixTex(c) });
+      };
+      const set = new Set(this.world.objects.filter((b) => /^fence_[hv]$/.test(b.def.name || '')).map((b) => `${b.def.name},${b.x},${b.y}`));
+      this.fenceKit = {
+        world: this.world, set, posts: new Set(),
+        post: tex('#8a5436', '#5a3228', '#a86c48'), cap: tex('#a06844', '#6a3c2c', '#c08a60'), rail: tex('#7a4634', '#4a2826', '#965c40'),
+        gPost: new THREE.BoxGeometry(0.2, 0.74, 0.2), gCap: new THREE.BoxGeometry(0.14, 0.1, 0.14), gRail: new THREE.BoxGeometry(1, 0.1, 0.07),
+      };
+    }
+    const k = this.fenceKit, v = o.def.name === 'fence_v';
+    const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; this.scene.add(m); return m; };
+    const post = (px, py) => {
+      const key = `${px},${py}`; if (k.posts.has(key)) return; k.posts.add(key);
+      add(k.gPost, k.post, px / T, 0.37, py / T); add(k.gCap, k.cap, px / T, 0.78, py / T);
+    };
+    const seg = (ax, ay, bx, by) => {
+      post(ax, ay); post(bx, by);
+      for (const h of [0.27, 0.55]) add(k.gRail, k.rail, (ax + bx) / 2 / T, h, (ay + by) / 2 / T).rotation.y = ax === bx ? Math.PI / 2 : 0;
+    };
+    if (!v) { seg(o.x - T / 2, o.y, o.x + T / 2, o.y); return; }
+    seg(o.x, o.y - T, o.x, o.y);
+    // ostatni odcinek pionowy domyka się z poziomym rzędem poniżej
+    const below = o.y + T;
+    if (!k.set.has(`fence_v,${o.x},${below}`) && (k.set.has(`fence_h,${o.x - T / 2},${below}`) || k.set.has(`fence_h,${o.x + T / 2},${below}`))) seg(o.x, o.y, o.x, below);
+  }
+
   addStatic(o) {
     const def = o.def;
+    if (/^fence_[hv]$/.test(def.name || '')) { this.addFence(o); return; }
     const holder = new THREE.Group();
     const mesh = new THREE.Mesh(QUAD, new THREE.MeshLambertMaterial({ alphaTest: 0.5, side: THREE.DoubleSide, transparent: def.kind === 'tree' }));
     mesh.castShadow = !/^(tallgrass|flowers|mushrooms)/.test(def.name || '');
@@ -420,6 +459,29 @@ export class Renderer3D {
     this.scene.add(holder);
   }
 
+  // Kamera dynamiczna: lekki skręt w stronę marszu i wyprzedzanie bohatera (F2 włącza/wyłącza).
+  // Wartości małe i wygładzone, żeby nie męczyły oczu; we wnętrzach i podczas ultów wyłączone.
+  updateDyn(world) {
+    const d = this.dynCam, pl = window.vaeldor && window.vaeldor.player, now = performance.now();
+    const dt = Math.min(0.05, (now - d.t) / 1000); d.t = now;
+    if (!pl || dt <= 0) return d;
+    let vx = 0, vy = 0;                                        // prędkość w kafelkach/s
+    if (d.px !== null && world === d.world) { vx = (pl.x - d.px) / T / dt; vy = (pl.y - d.py) / T / dt; }
+    d.px = pl.x; d.py = pl.y;
+    if (world !== d.world) { d.world = world; d.yaw = d.vx = d.vy = d.lx = d.ly = d.walk = 0; }
+    if (Math.hypot(vx, vy) > 20) vx = vy = 0;                  // teleport
+    const s = 1 - Math.exp(-dt * 4); d.vx += (vx - d.vx) * s; d.vy += (vy - d.vy) * s;
+    const sp = Math.hypot(d.vx, d.vy), on = d.on && !world.indoor && !this.camFx;
+    d.walk = sp > 1 ? Math.min(1, d.walk + dt) : Math.max(0, d.walk - dt * 2);
+    const k = on ? Math.min(1, d.walk / 0.8) : 0;
+    const side = sp > 0.01 ? (d.vx * Math.cos(this.yaw) - d.vy * Math.sin(this.yaw)) / sp : 0;   // w prawo ekranu
+    const yawT = -side * DYN_YAW * k * Math.min(1, sp / 3);
+    const lead = k * Math.min(1.4, sp * 0.22) / (sp || 1);
+    d.yaw += (yawT - d.yaw) * (1 - Math.exp(-dt * 0.9));
+    const l = 1 - Math.exp(-dt * 1.4); d.lx += (d.vx * lead - d.lx) * l; d.ly += (d.vy * lead - d.ly) * l;
+    return d;
+  }
+
   // ---------- klatka ----------
   render(scene) {
     if (!this.cfg || !this.tileImg) return;      // czekamy na data/buildings3d.json i kafelki
@@ -429,8 +491,9 @@ export class Renderer3D {
     if (this.keys.has('Period')) this.yawT += 0.025;
     this.yawT = THREE.MathUtils.clamp(this.yawT, -YAW_MAX, YAW_MAX);
     this.yaw += (this.yawT - this.yaw) * 0.15;
-    Player.camYaw = this.yaw;
-    this.yawView = this.yaw + (this.camFx ? this.camFx.yaw : 0);   // orbita kamery ultów (src/gfx/ult.js)
+    Player.camYaw = this.yaw;                     // ruch WASD liczy się tylko od ręcznego obrotu (bez dryfu trasy)
+    const cam = this.updateDyn(world);
+    this.yawView = THREE.MathUtils.clamp(this.yaw + cam.yaw, -YAW_MAX, YAW_MAX) + (this.camFx ? this.camFx.yaw : 0);   // orbita kamery ultów (src/gfx/ult.js)
     const dark = THREE.MathUtils.clamp(scene.darkness || 0, 0, 1);
     const night = (scene.nightImages ?? dark) >= 0.35;
     const time = scene.time || 0;
@@ -445,7 +508,7 @@ export class Renderer3D {
     this.follow.lerp(new THREE.Vector2(tx, tz), 0.14);
     const so = window.vaeldor && window.vaeldor.fx && window.vaeldor.fx.shakeOffset ? window.vaeldor.fx.shakeOffset() : [0, 0];
     const shake = [so[0] / T * 0.6, so[1] / T * 0.6];
-    const look = new THREE.Vector3(this.follow.x + shake[0], 1.1, this.follow.y + shake[1]);
+    const look = new THREE.Vector3(this.follow.x + shake[0] + cam.lx, 1.1, this.follow.y + shake[1] + cam.ly);
     const UF = this.camFx || null;                       // kamera ultów (src/gfx/ult.js): zbliżenie, przechył, FOV, przesunięcie
     const dist = (world.indoor ? Math.min(this.dist, 13) : this.dist) * (UF ? UF.zoom : 1);
     if (UF) look.y += UF.lookY;

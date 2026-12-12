@@ -66,7 +66,8 @@ export class Ult {
     this.style = pick('ult', 'vaeldor.ultStyle', ['A', 'B']);
     this.mode = pick('lad', 'vaeldor.ultMode', ['A', 'B', 'C']);
     this.meter = 0; this.pips = 0; this.streak = 0; this.cd = 0;
-    this.cfg = { furyMax: 100, furyHit: 6, furyBig: 6, furyPerfect: 3, furyKill: 10, furyHurt: 4, hitsPerPip: 4, pipsNeed: 3, mana: 40, cd: 40 };
+    this.cfg = { furyMax: 100, furyHit: 6, furyBig: 6, furyPerfect: 3, furyKill: 10, furyHurt: 4, hitsPerPip: 4, pipsNeed: 3, mana: 40, cd: 40, calm: 8, decay: 5, pipDecay: 6, show: 6 };
+    this.idle = 99; this.pipT = 0;   // sekundy od ostatniej wymiany ciosów
     this.cast = null; this.scale = 1; this.cracks = []; this.gashes = []; this.dust = []; this.debris = []; this.motes = []; this.rings = []; this.bolts = [];
     this.lastReady = false; this.tt = 0;
     if (q.get('ultfull') === '1') this.fill();
@@ -88,15 +89,30 @@ export class Ult {
   onDeal(big, perfect, killed) {
     const c = this.cfg;
     if (this.cast) return;
+    this.idle = 0;
     if (this.mode === 'A') this.meter = Math.min(c.furyMax, this.meter + c.furyHit + (big ? c.furyBig : 0) + (perfect ? c.furyPerfect : 0) + (killed ? c.furyKill : 0));
     else if (this.mode === 'B' && this.pips < c.pipsNeed) { this.streak++; if (this.streak >= c.hitsPerPip) { this.streak = 0; this.pips++; this.h.play('cue'); } }
     this.refresh();
   }
   onHurt() {
     if (this.cast) return;
+    this.idle = 0;
     if (this.mode === 'A') this.meter = Math.min(this.cfg.furyMax, this.meter + this.cfg.furyHurt);
     else if (this.mode === 'B') { this.streak = 0; if (this.pips > 0) this.pips--; }
     this.refresh();
+  }
+
+  // Po chwili bez walki ładunek powoli opada
+  cool(dt) {
+    const c = this.cfg; this.idle += dt;
+    if (this.idle < c.calm) { this.pipT = 0; return; }
+    if (this.mode === 'A' && this.meter > 0) { this.meter = Math.max(0, this.meter - c.decay * dt); this.refresh(); }
+    else if (this.mode === 'B' && (this.pips > 0 || this.streak > 0)) { this.streak = 0; this.pipT += dt; if (this.pipT >= c.pipDecay) { this.pipT = 0; this.pips = Math.max(0, this.pips - 1); this.refresh(); } }
+  }
+  // Wskaźnik widać w walce i dopóki jest w nim ładunek
+  shown() {
+    if (this.idle < this.cfg.show) return true;
+    return this.mode === 'A' ? this.meter > 0 : this.mode === 'B' ? this.pips > 0 : this.cd > 0 && this.idle < 30;
   }
 
   // ---- rzucenie
@@ -131,6 +147,8 @@ export class Ult {
     const h = this.h, R = h.renderer;
     this.tt += dt;
     if (this.cd > 0 && !this.cast) this.cd = Math.max(0, this.cd - dt);
+    if (!this.cast) this.cool(dt);
+    this.el?.classList.toggle('gone', !this.cast && !this.shown());
     const rd = this.ready(); if (rd !== this.lastReady) { this.lastReady = rd; this.refresh(); } else if (this.mode === 'C') this.refresh(true);
     const c = this.cast;
     if (!c) { this.scale = 1; if (R.camFx) R.camFx = null; this.fade(dt); return 1; }
@@ -293,6 +311,8 @@ export class Ult {
 #ult-hud .pip.on{background:#ffd870;box-shadow:0 0 6px #ffd870}
 #ult-hud.ready{border-color:#ffd870;color:#fff0c0;animation:ultp 1.6s ease-in-out infinite}
 @keyframes ultp{50%{box-shadow:0 0 12px #ffd87099}}
+#ult-hud{transition:opacity .6s}
+#ult-hud.gone{opacity:0;animation:none}
 #ult-hud.cast{display:none}`;
     document.head.appendChild(st);
     this.el = document.createElement('div'); this.el.id = 'ult-hud'; document.body.appendChild(this.el);
@@ -305,7 +325,7 @@ export class Ult {
     if (this.mode === 'A') mid = `<span class="bar"><i style="width:${Math.round(this.meter / c.furyMax * 100)}%"></i></span>`;
     else if (this.mode === 'B') mid = Array.from({ length: c.pipsNeed }, (_, i) => `<span class="pip${i < this.pips ? ' on' : ''}"></span>`).join('');
     else mid = this.cd > 0 ? `<span>${Math.ceil(this.cd)} s</span>` : `<span>mana ${Math.floor(v ? v.mana : 0)}/${c.mana}</span>`;
-    this.el.className = (this.ready() ? 'ready ' : '') + (this.cast ? 'cast' : '');
+    this.el.className = (this.ready() ? 'ready ' : '') + (this.cast ? 'cast' : '') + (!this.cast && !this.shown() ? ' gone' : '');
     const key = `${this.mode}|${mid}|${this.ready()}|${!!this.cast}|${this.style}`;
     if (key === this.domKey) return; this.domKey = key;
     this.el.innerHTML = `<span class="k">U</span><span>${NAMES[this.style]}</span>${mid}`;

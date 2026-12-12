@@ -167,4 +167,4 @@ export function piece(kind, n) {
 }
 
 // cisza między powrotami motywu (słychać wtedy tylko świat)
-export const gapAfter = (kind) => (kind === 'combat' ? 0 : kind === 'tavern' ? 7 + Math.random() * 9 : kind === 'night' ? 60 + Math.random() * 50 : 45 + Math.random() * 45);
+export const gapAfter = (kind) => (kind === 'combat' ? 0 : kind === 'tavern' ? 7 + Math.random() * 9 : kind === 'night' ? 24 + Math.random() * 16 : 14 + Math.random() * 12);

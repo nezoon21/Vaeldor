@@ -4,6 +4,13 @@ Ostatnia aktualizacja: 10.12.2026 (kreator postaci 2: płeć, budowa, postawy z 
 
 ## Zrobione
 
+- Poprawki (12.12.2026): wskaźnik ulta widać tylko w walce lub z ładunkiem, po 8 s spokoju Furia opada
+  o 5/s (gfx/ult.js: calm, decay, show). Kamera dynamiczna (renderer3d.js updateDyn): skręt do 7° w stronę
+  marszu i wyprzedzanie do 1,4 kafelka, F2 wyłącza, ruch WASD liczy się tylko od ręcznego obrotu.
+  Cisza między motywami muzyki krótsza (dzień 14–26 s, noc 24–40 s), a gdy zaczyna padać, najwyżej 4 s.
+  Płoty (fence_h/v) to słupki i żerdzie 3D zamiast billboardów. Mapa Okolica: grządki, strach na wróble,
+  kurnik/chlew/obora. Do sprawdzenia: południowy mur Hollowmere (y≈636) przecina zagrody farmy.
+
 - Poprawka postaci (10.12.2026): w lewo bohater patrzył w prawo w postawie z bronią i w ataku, a klatki
   ataku/postawy były ucinane. Przyczyna: src/gfx/gear.js przerysowywał klatki po założeniu sprzętu
   rozmiarem chodu (24 px) i dokładał odbicie do odbicia zostawionego w kontekście z assets.js

@@ -239,6 +239,11 @@ export class Music {
       this.mode = s.mode; this.switching = false; this.section = null; this.queue = null; this.stepN = 0; this.bar = 0; this.nextT = now + (s.mode === 'combat' ? 0.05 : 0.6); this.fade = 1;
     }
 
+    // zaczyna padać: nie czekamy do końca ciszy między utworami
+    const raining = s.rain > 0.15;
+    if (raining && !this.raining && !this.queue) this.nextT = Math.min(this.nextT, now + 4);
+    this.raining = raining;
+
     const cfg = MODE[this.mode];
     const target = cfg.level * s.gain * this.fade;
     this.master.gain.setTargetAtTime(target, now, this.fade ? 0.9 : 0.7);
