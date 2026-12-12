@@ -245,7 +245,7 @@ function burstFx(c, f) {                                             // motyle /
     const a = rnd(f.seed + i) * 6.283, v = 12 + rnd(f.seed + i + 20) * (f.big ? 26 : 16);
     let x = f.x + Math.cos(a) * v * e, y = f.y + Math.sin(a) * v * e * 0.7;
     if (f.kind === 'sakura') { y += u * u * 16; px(c, x, y, '#ffc4d8', 2, 1); px(c, x + (i % 2), y + 1, '#e46ea0', 2, 1); }
-    else if (f.kind === 'piora') { y += u * u * 30 - (f.big ? 12 * (1 - u) : 0); x += Math.sin(u * 9 + i) * 4; line(c, x - 4, y + 2, x + 3, y - 1, '#1d1530', 2); line(c, x - 4, y + 2, x + 3, y - 1, '#6a58b0'); px(c, x - 5, y + 2, '#d9d0ea'); }
+    else if (f.kind === 'piora') { y += u * u * 30 - (f.big ? 12 * (1 - u) : 0); x += Math.sin(u * 9 + i) * 4; line(c, x - 2, y + 1, x + 2, y - 1, '#1d1530', 2); line(c, x - 2, y + 1, x + 2, y - 1, '#6a58b0'); px(c, x - 3, y + 1, '#d9d0ea'); }
     else if (i % 2 === 0) { const w = Math.floor(f.age / 70 + i) % 2 ? 2 : 1; y -= u * 10; for (const m of [-1, 1]) { px(c, x + m * w, y - 2, '#be82ff'); px(c, x + m, y - 1, '#dcbeff'); px(c, x + m * w, y - 1, '#be82ff'); px(c, x + m, y, '#7850dc'); } px(c, x, y - 2, '#1e1028', 1, 3); }
   }
   c.globalAlpha = 1;

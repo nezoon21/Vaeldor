@@ -162,9 +162,9 @@ function ravenFeathers(c, mx, my, t) {
   c.globalAlpha = 1;
   for (let i = 0; i < 5; i++) {
     const tt = t / 3.2 + i / 5, cyc = Math.floor(tt), ph = tt - cyc, sw = Math.sin(ph * 10 + i * 2.1);
-    const x = mx + (rnd(i * 13 + cyc * 7) - 0.5) * 40 + sw * 7, y = my - 30 + ph * 52 - Math.abs(sw) * 3;
+    const x = mx + (rnd(i * 13 + cyc * 7) - 0.5) * 34 + sw * 5, y = my - 26 + ph * 46 - Math.abs(sw) * 2;
     const ang = 0.15 + Math.cos(ph * 10 + i * 2.1) * -0.75 + (rnd(i + cyc) < 0.5 ? Math.PI : 0);
-    feather(c, x, y, ang, i % 2 ? 16 : 19, 1.7, rnd(i * 3 + cyc) < 0.5 ? 1 : -1, clamp(ph / 0.1) * clamp((1 - ph) / 0.2), 0, i + cyc);
+    feather(c, x, y, ang, i % 2 ? 10 : 12, 1.1, rnd(i * 3 + cyc) < 0.5 ? 1 : -1, clamp(ph / 0.1) * clamp((1 - ph) / 0.2), 0, i + cyc);
   }
 }
 
