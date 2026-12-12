@@ -54,6 +54,8 @@ MOVES = {
          K(220, -48, (13, 21), lean=-3, legs=(-5, 4), x=7)]]},
 }
 
+SPEED_SWING, SPEED_HOLD = .8, .6     # „troche wolne te animacje” (Anthony): mnożniki czasu z choreografii
+
 CIRCLE = ['right', 'front', 'left', 'back']
 TURN = {'right': 0, 'down': 1, 'up': 3}
 
@@ -129,6 +131,7 @@ def export():
     for n, (key, k) in enumerate(keys()):
         sw, f, s, i = key
         img, m = body(k, f)
+        m['ms'] = round(k['ms'] * (SPEED_SWING if k['swing'] else SPEED_HOLD))       # tempo w grze (przygotowanie i zastygnięcie krócej niż samo cięcie)
         m['fx'] = n * W
         imgs.append(img)
         d = meta.setdefault(sw, {}).setdefault(f, {'rest': None, 'steps': [[], [], []]})

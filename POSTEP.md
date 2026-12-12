@@ -950,3 +950,4 @@ Zgłoszenie: gra laguje przy śniegu. Pomiar w przeglądarce wbudowanej (pane be
 - Wprawienie kamienia w broń z plecaka zakłada ją (gniazda są na slocie, nie na przedmiocie; karta o tym uprzedza).
 - Każdy kamień ma własną grafikę 20x20 (src/ui/stoneart.js), używaną też w plecaku i dymkach. Wygląd A/B usunięty.
 - Po wyborze B (12.12.2026, „B wygląda zajebiście”): scena karty to „Krąg” (krąg run, broń pionowo, gniazda po bokach z żyłami światła; przy podglądzie kamień i żyły półprzezroczyste).
+- Tempo (Anthony: „troche wolne te animacje”): kombo ok. 35% krótsze, mnożniki SPEED_SWING .8 / SPEED_HOLD .6 w tools/art/hero_great.py (klinga 0,31/0,35/0,55 s, kiel 0,40/0,36/0,72 s).
