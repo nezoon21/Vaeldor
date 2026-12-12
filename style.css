@@ -1110,7 +1110,7 @@ body.sv2 #hotbar .slot .sc { background: none; color: #fff6dc; box-shadow: none;
 #title-sub, #title-embers { display: none; }
 #title-menu { position: relative; }
 #title-foot { z-index: 1; text-shadow: 0 1px 2px #000; }
-#boot { position: fixed; inset: 0; z-index: 200; background: #0a0e28; transition: opacity 600ms steps(8); }
+#boot { position: fixed; inset: 0; z-index: 200; background: #0a0e28; transition: opacity 250ms steps(5); }
 #boot.out { opacity: 0; pointer-events: none; }
 #boot-tip { position: absolute; left: 50%; bottom: 11vh; transform: translateX(-50%); width: min(720px, 86vw); text-align: center; font-family: var(--font-body, inherit); font-size: 19px; color: #e8dcc0; text-shadow: 0 2px 0 #0c0814, 0 0 10px rgba(0, 0, 0, .8); }
 #boot-bar { position: absolute; left: 50%; bottom: 6vh; transform: translateX(-50%); width: min(420px, 70vw); height: 12px; background: #120c1c; border: 2px solid #c88a2a; box-shadow: 0 0 0 2px #2a1a10, 0 0 14px rgba(0, 0, 0, .7); }

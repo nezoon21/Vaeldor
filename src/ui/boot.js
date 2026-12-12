@@ -16,9 +16,10 @@ export function bootDone() {
   if (!el) return;
   target = 1;
   // pasek chwilę widać pełny, potem ekran gaśnie (pod spodem jest tytuł z tym samym tłem lub gra)
-  const wait = Math.max(500, 1100 - (performance.now() - startAt));
+  const wait = Math.max(120, 450 - (performance.now() - startAt));
+  window.__bootMs = Math.round(performance.now());     // realny czas wczytania, pokazywany w menu pauzy
   setTimeout(() => {
     el.classList.add('out');
-    setTimeout(() => { el.remove(); bg.stop(); cancelAnimationFrame(raf); }, 650);
+    setTimeout(() => { el.remove(); bg.stop(); cancelAnimationFrame(raf); }, 280);
   }, wait);
 }

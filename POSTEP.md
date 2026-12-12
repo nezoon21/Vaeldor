@@ -975,3 +975,7 @@ Zgłoszenie: gra laguje przy śniegu. Pomiar w przeglądarce wbudowanej (pane be
 - SFX (koniec src/ui/sfx.js): osobny świst dla każdego typu broni, cios/krytyk/finisher z bębnem z nagrań, przewrót i ślizg, ładowanie/fala/dotknięcie dla ognia, mrozu i burzy.
 - Sprawdzone w przeglądarce: tryby muzyki się przełączają, brak błędów w konsoli, na dworze bez ciągłego szumu. Brzmienie nieodsłuchane.
 - Brak: chóru i osobnej muzyki na bossów (bossów jeszcze nie ma).
+
+## Czas startu (12.12.2026, po dołożeniu dźwięku)
+- Pomiar headless (M4, GPU, Live Server, czysta przeglądarka): 2,1–2,6 s przed, 1,35–1,4 s po. Brak regresji od dzisiejszych mieczy/audio (starsze wersje ~2,1 s); audio ładuje się dopiero po pierwszym geście.
+- Zmiany: krótszy przymusowy ekran wczytywania (boot.js, style.css), preload_list.py (93 moduły). Menu Esc pokazuje „wczytano w X s”; jeśli Anthony widzi dużo więcej niż ~1 s, mierzyć na jego zapisie/przeglądarce.
