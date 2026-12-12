@@ -28,6 +28,18 @@ export const CORNERS = [[64, 128], [920, 128], [64, 636], [920, 636]];
 export const gatePoint = (g, along, across) => (g.axis === 'x' ? { x: along, y: g.line + across * g.inward } : { x: g.line + across * g.inward, y: along });
 const mid = (g) => (g.from + g.to) / 2;
 
+// Kolizje brył 3D (wieże i mur są grubsze niż palisada z mapy), żeby postać nie wchodziła w ścianę
+function solidRects() {
+  const list = [];
+  const add = (seg, a0, a1, half) => list.push(seg.axis === 'x'
+    ? { x: a0, y: seg.line - half, w: a1 - a0, h: half * 2 }
+    : { x: seg.line - half, y: a0, w: half * 2, h: a1 - a0 });
+  for (const g of GATES) { add(g, g.from - 32, g.from, 20); add(g, g.to, g.to + 32, 20); }
+  for (const w of WALLS) add(w, w.from, w.to, 11);
+  for (const [x, y] of CORNERS) list.push({ x: x - 22, y: y - 22, w: 44, h: 44 });
+  return list;
+}
+
 // Pochodnie: przy każdej bramie dwie od środka i dwie od zewnątrz, plus co kawałek na murze
 function makeTorches() {
   const list = [];
@@ -85,7 +97,20 @@ export class Gates {
     this.spawnGuards();
   }
 
-  attach(world) { for (const b of this.blockers) if (!world.collision.dynamic.includes(b)) world.collision.dynamic.push(b); }
+  attach(world) {
+    this.solids = solidRects().map((r) => ({ present: true, baseRect: () => r }));
+    for (const b of [...this.blockers, ...this.solids]) if (!world.collision.dynamic.includes(b)) world.collision.dynamic.push(b);
+  }
+
+  // Zapis sprzed pogrubienia murów mógł zostawić gracza wewnątrz bryły: wysuwamy go w stronę wsi
+  unstick(p) {
+    for (const b of this.solids || []) {
+      const r = b.baseRect();
+      if (p.x + 6 <= r.x || p.x - 6 >= r.x + r.w || p.y <= r.y || p.y - 5 >= r.y + r.h) continue;
+      if (r.w >= r.h) p.y = r.y + r.h / 2 < 384 ? r.y + r.h + 6 : r.y - 1;
+      else p.x = r.x + r.w / 2 < 492 ? r.x + r.w + 7 : r.x - 7;
+    }
+  }
 
   spawnGuards() {
     const g = this.c.gfx;
@@ -106,7 +131,7 @@ export class Gates {
     }
     this.watch = [];
     for (const gt of this.gates) for (const [along, post] of [[gt.from - 6, 0], [gt.to + 6, 1]]) {
-      const p = gatePoint(gt, along, 22);
+      const p = gatePoint(gt, along, 34);
       const gd = new Guard(g, p.x, p.y, { order: n++, dir: gt.axis === 'x' ? 'down' : (gt.inward > 0 ? 'right' : 'left') });
       gd.gate = gt; gd.post = p; gd.slot0 = post; gd.face = gd.dir;
       this.watch.push(gd);
@@ -120,6 +145,7 @@ export class Gates {
   update(dt, hour, worldId) {
     if (worldId !== 'hollowmere') { this.closeTalk(); return; }
     const player = this.c.player(), open = this.isOpenHour(hour), night = !open;
+    this.unstick(player);
     const dist = (x, y) => Math.hypot(x - player.x, y - player.y);
     if (this.first) {
       this.first = false; this.wasOpen = open; this.shift = this.shiftOf(hour);
@@ -165,12 +191,12 @@ export class Gates {
       this.lighter = null;
     } else if (!this.lighter && this.torches.some((p) => !p.lit)) {
       const first = this.torches.find((p) => !p.lit);
-      this.lighter = new Guard(this.c.gfx, first.x, first.y + 8, { order: 40, speed: 120 });
+      this.lighter = new Guard(this.c.gfx, first.x, first.y + 12, { order: 40, speed: 120 });
       this.c.bubbles.show(this.lighter, t('gate.lighter'), 3.5);
     }
     if (this.lighter && !this.lighter.path.length) {
       const next = this.torches.find((p) => !p.lit);
-      if (next) this.lighter.walkTo([{ x: next.x, y: next.y + 4 }], () => { next.lit = true; if (dist(next.x, next.y) < 180) play('torch'); });
+      if (next) this.lighter.walkTo([{ x: next.x, y: next.y + 12 }], () => { next.lit = true; if (dist(next.x, next.y) < 180) play('torch'); });
       else this.lighter = null;
     }
 
