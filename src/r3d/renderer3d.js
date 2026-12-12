@@ -16,6 +16,7 @@ import { Interior3D, interiorVariant } from './interior3d.js';
 import { atlasImage } from '../gfx/assets.js';
 import { waterWheel } from './waterwheel.js';
 import { Walls3D } from './walls3d.js';
+import { CAM } from './camtest.js';
 
 const T = 16;
 const YAW_MAX = 35 * Math.PI / 180;   // decyzja Anthony'ego: obrót kamery ograniczony do ±35°
@@ -180,8 +181,8 @@ export class Renderer3D {
   // Punkt świata gry (x, y w pikselach mapy, `up` pikseli nad ziemią) na ekranie, w pikselach CSS okna.
   // Używają tego dymki, podpowiedź „E” i znaczniki stanu nad bohaterem.
   toScreen(x, y, up = 0) {
-    const h = up / T, back = h * Math.sin(-LEAN);   // billboardy są lekko odchylone od kamery
-    const q = new THREE.Vector3(x / T - Math.sin(this.yawView) * back, h * Math.cos(LEAN), y / T - Math.cos(this.yawView) * back).project(this.camera);
+    const lean = this.lean ?? LEAN, h = up / T, back = h * Math.sin(-lean);   // billboardy są lekko odchylone od kamery
+    const q = new THREE.Vector3(x / T - Math.sin(this.yawView) * back, h * Math.cos(lean), y / T - Math.cos(this.yawView) * back).project(this.camera);
     return { x: (q.x + 1) / 2 * window.innerWidth, y: (1 - q.y) / 2 * window.innerHeight };
   }
 
@@ -389,7 +390,7 @@ export class Renderer3D {
       m.position.set((sx - (wx0 + wx1) / 2) / T, h + chH / 2 - 0.2, -d * 0.18); m.castShadow = true; g.add(m);
       this.chimneys.push(new THREE.Vector3(cx + m.position.x, h + chH - 0.1, cz + m.position.z));
     }
-    g.userData.fade = 1;
+    g.userData.fade = 1; g.userData.solid = true;
     this.faders.push(g);
     this.scene.add(g);
   }
@@ -489,6 +490,16 @@ export class Renderer3D {
     return d;
   }
 
+  // Kamera nie wchodzi w budynki i mury: skraca dystans do przeszkody (szybko do środka, wolno z powrotem)
+  avoidWalls(look, pitch, dist) {
+    const dir = new THREE.Vector3(Math.sin(this.yawView) * Math.cos(pitch), Math.sin(pitch), Math.cos(this.yawView) * Math.cos(pitch));
+    this.ray.set(look, dir); this.ray.far = dist + 0.5;
+    const hit = this.ray.intersectObjects(this.faders.filter((g) => g.userData.solid), true)[0];
+    const want = hit ? Math.max(2.5, hit.distance - 0.5) : dist;
+    this.camDist = this.camDist == null ? want : this.camDist + (want - this.camDist) * (want < this.camDist ? 0.5 : 0.05);
+    return this.camDist;
+  }
+
   // ---------- klatka ----------
   render(scene) {
     if (!this.cfg || !this.tileImg) return;      // czekamy na data/buildings3d.json i kafelki
@@ -501,6 +512,11 @@ export class Renderer3D {
     Player.camYaw = this.yaw;                     // ruch WASD liczy się tylko od ręcznego obrotu (bez dryfu trasy)
     const cam = this.updateDyn(world);
     this.yawView = THREE.MathUtils.clamp(this.yaw + cam.yaw, -YAW_MAX, YAW_MAX) + (this.camFx ? this.camFx.yaw : 0);   // orbita kamery ultów (src/gfx/ult.js)
+    const km = CAM && !world.indoor ? CAM : null;       // prototypy ?kam=a|b (camtest.js)
+    if (km) { this.yawView = km.yaw + (this.camFx ? this.camFx.yaw : 0); Player.camYaw = km.yaw; }
+    if (CAM) { Player.camFree = !!km; Player.viewYaw = km ? this.yawView : 0; }
+    const pitch = km ? km.pitch : PITCH;
+    this.lean = km ? -pitch * 0.32 : LEAN;
     const dark = THREE.MathUtils.clamp(scene.darkness || 0, 0, 1);
     const night = (scene.nightImages ?? dark) >= 0.35;
     const time = scene.time || 0;
@@ -515,14 +531,17 @@ export class Renderer3D {
     this.follow.lerp(new THREE.Vector2(tx, tz), 0.14);
     const so = window.vaeldor && window.vaeldor.fx && window.vaeldor.fx.shakeOffset ? window.vaeldor.fx.shakeOffset() : [0, 0];
     const shake = [so[0] / T * 0.6, so[1] / T * 0.6];
-    const look = new THREE.Vector3(this.follow.x + shake[0], 1.1, this.follow.y + shake[1]);
+    const look = new THREE.Vector3(this.follow.x + shake[0], km ? km.lookY : 1.1, this.follow.y + shake[1]);
+    const fx = Math.sin(this.yawView), fz = Math.cos(this.yawView);
+    if (km) { look.x += fz * km.side - fx * km.ahead; look.z += -fx * km.side - fz * km.ahead; }
     const UF = this.camFx || null;                       // kamera ultów (src/gfx/ult.js): zbliżenie, przechył, FOV, przesunięcie
-    const dist = (world.indoor ? Math.min(this.dist, 13) : this.dist) * (UF ? UF.zoom : 1);
+    let dist = (world.indoor ? Math.min(this.dist, 13) : km ? km.dist * this.dist / 17 : this.dist) * (UF ? UF.zoom : 1);
+    if (km) dist = this.avoidWalls(look, pitch, dist);
     if (UF) look.y += UF.lookY;
-    this.camera.position.set(look.x + Math.sin(this.yawView) * Math.cos(PITCH) * dist, look.y + Math.sin(PITCH) * dist * (UF ? UF.pitchMul : 1), look.z + Math.cos(this.yawView) * Math.cos(PITCH) * dist);
+    this.camera.position.set(look.x + Math.sin(this.yawView) * Math.cos(pitch) * dist, look.y + Math.sin(pitch) * dist * (UF ? UF.pitchMul : 1), look.z + Math.cos(this.yawView) * Math.cos(pitch) * dist);
     this.camera.up.set(Math.sin(UF ? UF.roll : 0), Math.cos(UF ? UF.roll : 0), 0);
     this.camera.lookAt(look);
-    const fovT = UF ? UF.fov : 40;
+    const fovT = UF ? UF.fov : km ? km.fov : 40;
     if (this.camera.fov !== fovT) { this.camera.fov = fovT; this.camera.updateProjectionMatrix(); }
     const pu = this.post.uniforms, UP = UF || { sat: 1, tint: [1, 1, 1, 0], vig: 0, ca: 0, rb: 0 };
     pu.usat.value = UP.sat; pu.utint.value.set(...UP.tint); pu.uvig.value = UP.vig; pu.uca.value = UP.ca; pu.urb.value = UP.rb;
@@ -533,7 +552,7 @@ export class Renderer3D {
       // Wiatr kołysze drzewami i krzakami (od pnia, jak drawSway w 2D)
       if (hd.userData.flat) { /* leży */ } else if (hd.userData.wall) hd.rotation.set(0, 0, 0); else {
       const sway = scene.wind && (obj.def.kind === 'tree' || /^bush/.test(obj.def.name || '')) ? Math.sin(time * 1.7 + obj.id) * scene.wind.amp * 0.035 : 0;
-      hd.rotation.set(LEAN, fixed ? 0 : this.yawView, sway);
+      hd.rotation.set(this.lean, fixed && !km ? 0 : this.yawView, sway);
       }
       const f = obj.frameIndex(time);
       const img = night && obj.def.night ? obj.def.night : obj.def.frames[f];
@@ -567,7 +586,7 @@ export class Renderer3D {
       m.scale.set(img.width / T, img.height / T, 1);
       m.position.set((d.x - d.footX) / T, -(d.y - d.footY) / T, 0);
       hd.position.set(d.footX / T, (d.lift || 0) / T, d.footY / T);
-      hd.rotation.set(LEAN, this.yawView, d.tilt || 0);
+      hd.rotation.set(this.lean, this.yawView, d.tilt || 0);
       hd.scale.set(1, d.sy || 1, 1);
     }
 
@@ -673,7 +692,7 @@ export class Renderer3D {
     // Efekty świata z gry (trafienia, liczby obrażeń, paski życia wrogów, iskry, świetliki) rysowane
     // w układzie mapy 2D: przekształcenie afiniczne mapy podłogi na ekran wokół środka kamery.
     // Wysokość w 2D (w górę obrazka) trafia wtedy w górę ekranu, prawie tak jak stojące sprite'y.
-    if (scene.effects) {
+    if (scene.effects && !km) {
       const v = window.vaeldor;
       if (v && v.wfx && !v.wfx.__r3d) { v.wfx.drawSmoke = () => {}; v.wfx.__r3d = true; }   // dym jest w 3D
       const pr = (x, z) => { const q = new THREE.Vector3(x, 0, z).project(this.camera); return [(q.x + 1) / 2 * this.viewW, (1 - q.y) / 2 * this.viewH]; };
@@ -685,6 +704,7 @@ export class Renderer3D {
       scene.effects(ctx);
       ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
     }
+    if (km && window.vaeldor && window.vaeldor.afx) window.vaeldor.afx.glow = () => {};
     if (scene.post) { ctx.imageSmoothingEnabled = false; scene.post(ctx, this.viewW, this.viewH); }
   }
 

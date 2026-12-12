@@ -138,7 +138,7 @@ export class Walls3D {
   group() {
     const g = new THREE.Group();
     g.userData = { fade: 1, mats: new Map() };
-    this.scene.add(g); this.r3.faders.push(g);
+    this.scene.add(g); g.userData.solid = true; this.r3.faders.push(g);
     return g;
   }
   mat(g, map, color = 0xffffff, extra = {}) {

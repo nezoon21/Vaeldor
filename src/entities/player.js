@@ -243,6 +243,8 @@ export class Player {
       this.tryMove(0, (wy / len) * speed, world);
       if (this.atk) { /* kierunek zamachu jest zablokowany */ } else if (mx !== 0 && (my === 0 || Math.abs(mx) >= Math.abs(my))) this.facing = mx < 0 ? 'left' : 'right';
       else this.facing = my < 0 ? 'up' : 'down';
+      // swobodna kamera (?kam): facing to kierunek w świecie, nie klawisz
+      if (Player.camFree && !this.atk) this.facing = Math.abs(wx) > Math.abs(wy) ? (wx < 0 ? 'left' : 'right') : (wy < 0 ? 'up' : 'down');
     }
     this.animTime += dt;
     if (this.act) {

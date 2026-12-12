@@ -4,6 +4,10 @@ Ostatnia aktualizacja: 10.12.2026 (kreator postaci 2: płeć, budowa, postawy z 
 
 ## Zrobione
 
+- Prototypy kamery (12.12.2026, do wyboru przez Anthony'ego): `?kam=a` widok 3/4 z obrotem myszą o 360°,
+  `?kam=b` zza pleców. src/r3d/camtest.js; bez parametru nic się nie zmienia. Braki prototypu: we
+  wnętrzach zwykła kamera, na zewnątrz brak liczb obrażeń i pasków wrogów, kompas się nie obraca.
+
 - Strażnica przeniesiona (12.12.2026) do lasku w płd.-wsch. części wsi (guardhouse 740,548, ścieżka od
   traktu południowego). Zmiana warty: nowi wychodzą z jej drzwi, starzy wchodzą (gates.js changeWatch,
   roadPath). Wnętrze bez zmian.
