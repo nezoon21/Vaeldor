@@ -45,9 +45,9 @@ function solidRects() {
   return list;
 }
 
-const DOOR = { x: 648, y: 560 };      // drzwi strażnicy (data/maps/hollowmere.json: guardhouse 662,548)
+const DOOR = { x: 660, y: 558 };      // drzwi strażnicy (data/maps/hollowmere.json: guardhouse 660,552)
 // Sieć dróg wsi (drzewo): po niej chodzą wartownicy i latarnik
-const NODES = [[112, 455], [150, 452], [300, 404], [470, 394], [496, 408], [620, 418], [768, 412], [484, 384], [456, 262], [480, 170], [496, 500], [480, 568], [478, 640], [478, 688], [650, 568]];
+const NODES = [[112, 455], [150, 452], [300, 404], [470, 394], [496, 408], [620, 418], [768, 412], [484, 384], [456, 262], [480, 170], [496, 500], [480, 568], [478, 640], [478, 688], [660, 568]];
 const LINKS = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [4, 7], [7, 8], [8, 9], [4, 10], [10, 11], [11, 12], [12, 13], [11, 14]];
 
 // Pochodnie: przy każdej bramie dwie od środka i dwie od zewnątrz, plus co kawałek na murze

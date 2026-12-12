@@ -1,25 +1,27 @@
 {
  "id": "guard_interior",
- "w": 14,
- "h": 12,
+ "w": 22,
+ "h": 14,
  "floor": "guard",
  "legend": {
   "#": "wall",
   ".": "floor"
  },
  "ground": [
-  "##############",
-  "##############",
-  "##############",
-  "#............#",
-  "#............#",
-  "#............#",
-  "#............#",
-  "#............#",
-  "#............#",
-  "#............#",
-  "#............#",
-  "######..######"
+  "######################",
+  "######################",
+  "######################",
+  "#....................#",
+  "#....................#",
+  "#....................#",
+  "#....................#",
+  "#....................#",
+  "#....................#",
+  "#....................#",
+  "#....................#",
+  "#....................#",
+  "#....................#",
+  "######..##############"
  ],
  "indoor": {
   "ambient": 0.6,
@@ -27,26 +29,44 @@
    [
     190,
     88,
-    60,
-    0.45
+    70,
+    0.6
    ],
    [
     86,
     80,
-    50,
+    60,
+    0.55
+   ],
+   [
+    150,
+    130,
+    80,
+    0.6
+   ],
+   [
+    40,
+    170,
+    60,
+    0.45
+   ],
+   [
+    236,
+    150,
+    80,
+    0.55
+   ],
+   [
+    236,
+    196,
+    70,
+    0.45
+   ],
+   [
+    320,
+    120,
+    60,
     0.4
-   ],
-   [
-    16,
-    60,
-    40,
-    0.2
-   ],
-   [
-    186,
-    60,
-    40,
-    0.2
    ]
   ]
  },
@@ -54,20 +74,20 @@
  "defaultRegion": "region.guardhouse",
  "spawn": [
   112,
-  164
+  196
  ],
  "exits": [
   {
    "rect": [
     96,
-    180,
+    212,
     32,
     12
    ],
    "to": "hollowmere",
    "at": [
-    648,
-    566
+    660,
+    558
    ],
    "facing": "down"
   }
@@ -76,7 +96,7 @@
   {
    "sprite": "guard_wall",
    "at": [
-    112,
+    176,
     48
    ],
    "name": "obj.guard_wall",
@@ -128,19 +148,55 @@
    "text": "text.guard_bunk"
   },
   {
+   "sprite": "armor_stand",
+   "at": [
+    226,
+    102
+   ],
+   "name": "obj.guard_armor",
+   "text": "text.guard_armor"
+  },
+  {
+   "sprite": "weapon_rack",
+   "at": [
+    256,
+    98
+   ],
+   "name": "obj.guard_rack",
+   "text": "text.guard_rack"
+  },
+  {
    "sprite": "guard_cell",
    "at": [
-    182,
-    170
+    324,
+    112
    ],
    "name": "obj.guard_cell",
    "text": "text.guard_cell"
   },
   {
+   "sprite": "guard_cell",
+   "at": [
+    324,
+    172
+   ],
+   "name": "obj.guard_cell",
+   "text": "text.guard_cell"
+  },
+  {
+   "sprite": "guard_desk",
+   "at": [
+    150,
+    140
+   ],
+   "name": "obj.guard_desk",
+   "text": "text.guard_desk"
+  },
+  {
    "sprite": "dummy",
    "at": [
-    84,
-    158
+    322,
+    206
    ],
    "name": "obj.dummy",
    "text": "text.dummy"
@@ -148,8 +204,8 @@
   {
    "sprite": "crate",
    "at": [
-    140,
-    160
+    286,
+    102
    ],
    "name": "obj.guard_crate",
    "text": "text.guard_crate"
@@ -157,24 +213,78 @@
   {
    "sprite": "barrel",
    "at": [
-    158,
-    164
+    302,
+    104
    ]
+  },
+  {
+   "sprite": "guard_bunk_spare",
+   "at": [
+    40,
+    206
+   ],
+   "name": "obj.guard_bunk",
+   "text": "text.guard_bunk"
+  },
+  {
+   "sprite": "guard_bunk_full",
+   "at": [
+    214,
+    146
+   ],
+   "name": "obj.guard_bunk",
+   "text": "text.guard_bunk"
+  },
+  {
+   "sprite": "guard_bunk_spare",
+   "at": [
+    258,
+    146
+   ],
+   "name": "obj.guard_bunk",
+   "text": "text.guard_bunk"
+  },
+  {
+   "sprite": "guard_bunk_full",
+   "at": [
+    214,
+    204
+   ],
+   "name": "obj.guard_bunk",
+   "text": "text.guard_bunk"
+  },
+  {
+   "sprite": "guard_bunk_full",
+   "at": [
+    258,
+    204
+   ],
+   "name": "obj.guard_bunk",
+   "text": "text.guard_bunk"
+  },
+  {
+   "sprite": "guard_bunk_spare",
+   "at": [
+    72,
+    206
+   ],
+   "name": "obj.guard_bunk",
+   "text": "text.guard_bunk"
   }
  ],
  "decor": [
   {
-   "sprite": "rug",
-   "at": [
-    116,
-    142
-   ]
-  },
-  {
    "sprite": "door_mat",
    "at": [
     112,
-    172
+    204
+   ]
+  },
+  {
+   "sprite": "rug",
+   "at": [
+    152,
+    176
    ]
   }
  ]

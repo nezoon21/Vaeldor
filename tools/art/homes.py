@@ -470,6 +470,12 @@ def _poster(img, x, y, kind):
 
 
 def guard_wall(lit=False):
+    """Koszary: ściana na 22 kafle (powtórzone okno i sztandar po lewej)."""
+    w = _guard_wall14(lit)
+    return np.concatenate([w[:, :112], w[:, :64], w[:, 48:]], axis=1)
+
+
+def _guard_wall14(lit=False):
     """Tylna ściana strażnicy (14 kafli): okna z kratą, sztandar, tablica listów gończych, mapa z pinezkami, tarcza ze skrzyżowanymi włóczniami, klucze."""
     img = IN.back_wall(14, windows=(16, 186), shelves=(), board=None, sconces=(), lit=lit)
     for wx in (16, 186):

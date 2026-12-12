@@ -178,8 +178,8 @@
   {
    "sprite": "guardhouse",
    "at": [
-    662,
-    548
+    660,
+    552
    ],
    "name": "obj.guardhouse",
    "text": "text.guardhouse",
@@ -187,7 +187,7 @@
     "to": "guard_interior",
     "at": [
      112,
-     164
+     196
     ],
     "facing": "up"
    },
@@ -312,8 +312,8 @@
   {
    "sprite": "lamp",
    "at": [
-    686,
-    556
+    714,
+    564
    ]
   },
   {
@@ -398,13 +398,6 @@
    "at": [
     640,
     372
-   ]
-  },
-  {
-   "sprite": "barrel_stack",
-   "at": [
-    730,
-    548
    ]
   },
   {
@@ -2547,14 +2540,6 @@
    "kind": "tree"
   },
   {
-   "sprite": "birch2",
-   "at": [
-    735,
-    486
-   ],
-   "kind": "tree"
-  },
-  {
    "sprite": "bush0",
    "at": [
     674,
@@ -4034,13 +4019,6 @@
    ]
   },
   {
-   "sprite": "flowers_w0",
-   "at": [
-    585,
-    526
-   ]
-  },
-  {
    "sprite": "mushrooms1",
    "at": [
     235,
@@ -5368,13 +5346,6 @@
    "at": [
     230,
     805
-   ]
-  },
-  {
-   "sprite": "tallgrass0",
-   "at": [
-    592,
-    504
    ]
   },
   {

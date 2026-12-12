@@ -86,7 +86,7 @@ BUILD = {
     'smithy':    dict(fn=B.smithy, tiles=8, top=22, roof=60, door=(37, 55)),
     'shop':      dict(fn=B.shop, tiles=7, top=14, roof=52, door=(85, 103)),
     'farmhouse': dict(fn=B.farmhouse, tiles=7, top=12, roof=54, door=(44, 61)),
-    'guardhouse': dict(fn=GH.guardhouse, tiles=6, top=16, roof=46, door=(30, 48)),
+    'guardhouse': dict(fn=GH.guardhouse, tiles=10, top=16, roof=60, door=(76, 94), depth=56),
 }
 def chimney_top(img):
     """Najwyzszy szeroki (>= 6 px) pas nieprzezroczysty = czapa komina. Zwraca [x srodka, y]."""
@@ -111,7 +111,7 @@ for name, b in BUILD.items():
     H = day.shape[0]
     # ZALOZENIE: glebokosc podstawy = wysokosc sprite'a - gora dachu - 24 px. Postac stojaca za domem
     # chowa sie wtedy pod dachem (ktory przezroczystnieje), a glowa wystaje nad kalenice jak w 3/4.
-    depth = H - b['top'] - 24 - B.EXTRA[name]
+    depth = b.get('depth') or H - b['top'] - 24 - B.EXTRA[name]
     add(name, day, (bx + BW / 2, H), [-BW // 2, -depth, BW, depth], night=lit, kind='building',
         fade=[0, b['roof']], door=list(b['door']), lights=lights_of(lit), wallX=[bx, bx + BW], smoke=chimney_top(day),
         shadow={'type': 'building', 'x0': -BW // 2, 'x1': BW // 2})
@@ -309,6 +309,7 @@ add('guard_desk', _gd, (_gd.shape[1] / 2, _gd.shape[0]), [-34, -9, 68, 9], kind=
 add('guard_stove', [HM.guard_stove(i) for i in range(4)], (16, 52), [-14, -7, 28, 7], kind='stove', emissiveAlways=True,
     lights=[[16, 46, 70, 1.0]], shadow={'type': 'ellipse', 'dx': 2, 'dy': 0, 'rx': 15, 'ry': 3})
 add('guard_cell', HM.cell(), (26, 64), [-24, -8, 48, 8], kind='cell', shadow={'type': 'ellipse', 'dx': 2, 'dy': 0, 'rx': 26, 'ry': 3})
+add('guard_bunk_full', HM.bunk(1), (22, 50), [-20, -22, 40, 22], kind='farmbed', shadow={'type': 'ellipse', 'dx': 2, 'dy': 0, 'rx': 21, 'ry': 3})
 add('guard_bunk', [HM.bunk(i) for i in range(3)], (22, 50), [-20, -22, 40, 22], kind='farmbed', shadow={'type': 'ellipse', 'dx': 2, 'dy': 0, 'rx': 21, 'ry': 3})
 add('dummy', HM.dummy(), (12, 46), [-6, -4, 12, 4], kind='dummy')
 

@@ -90,46 +90,52 @@ def _poster(img, x0, y0):
     px(img, x0 + 7, y0 + 11, E['cloak'][2]); px(img, x0 + 4, y0, I[3])
 
 
+def _barred(img, wx, wy, lit, seed):
+    window(img, wx, wy, 12, 11, lit, shutters=False, box=False, panes=(2, 2), seed=seed)
+    for k in range(4):                                               # pionowe pręty kraty
+        rect(img, wx + 1 + k * 3, wy, wx + 1 + k * 3, wy + 10, STEEL[3]); px(img, wx + 1 + k * 3, wy, STEEL[5])
+    rect(img, wx - 2, wy - 1, wx + 13, wy - 1, S[5]); rect(img, wx - 2, wy + 11, wx + 13, wy + 12, S[5])
+    rect(img, wx - 2, wy, wx - 2, wy + 10, S[4]); rect(img, wx + 13, wy, wx + 13, wy + 10, S[2])
+
+
 def guardhouse(lit=False):
+    """Koszary dla 30 ludzi (12.12.2026): 10 kafli, parter i piętro z sypialnią, drzwi na środku."""
     ov = 5
-    BW = 6 * T
+    BW = 10 * T
     W = BW + 2 * ov
-    top, roof_h, wall_h = 16, 34, 42 + B.EXTRA['guardhouse']
+    top, roof_h, wall_h = 16, 44, 86
     H = top + roof_h + wall_h
     img = canvas(W, H)
     B.BASE_X['guardhouse'] = ov
     wy0 = top + roof_h
     x0, x1 = ov, ov + BW - 1
+    mid = wy0 + 36                                                    # podział pięter
     stone_wall(img, x0, wy0, x1, H - 1, 23, row_h=4)
     shade(img, x0, wy0, x1, wy0 + 5, 1, fade='down')
-    for p in (x0, x1 - 3):                                           # rogi z ciosów
+    for p in (x0, x1 - 3, x0 + 48, x1 - 51):                          # rogi i pilastry z ciosów
         for y in range(wy0, H - 1):
             for x in range(p, p + 4):
                 px(img, x, y, S[4] if (x == p) else S[3] if (y // 4 + x) % 2 else S[2])
     beam(img, x0, wy0, x1, wy0 + 2)                                  # oczep pod dachem
-    # drzwi (lewo od środka) + belka nadproża, żelazne okucia z łbami nitów
-    dx = x0 + 25
+    beam(img, x0, mid, x1, mid + 3)                                  # belka stropowa między piętrami
+    shade(img, x0, mid + 4, x1, mid + 7, 1, fade='down')
+    for k, wx in enumerate((x0 + 9, x0 + 28, x0 + 62, x0 + 86, x0 + 120, x0 + 139)):
+        _barred(img, wx, wy0 + 14, lit and k % 3 != 1, 4 + k)        # okna sypialni
+    dx = x0 + 71
     dh = B.DOOR_H['guardhouse']
     dy = H - 5 - dh
     door(img, dx, dy, 18, dh, frame='stone')
     rect(img, dx - 3, dy - 3, dx + 21, dy - 2, W_[4]); rect(img, dx - 3, dy - 1, dx + 21, dy - 1, W_[1])
     for k in range(4):
         px(img, dx + 3 + k * 4, H - 14, STEEL[3])
-    rect(img, dx - 4, H - 6, dx + 18, H - 5, S[5])                   # próg z ciosu
-    # stojak z włóczniami (z lewej), sztandar (między drzwiami a oknem), krata w oknie (prawo)
-    _spear_rack(img, x0 + 3, H - 6)
-    _banner(img, x0 + 51, wy0 + 6)
-    wx = x0 + 77
-    wyw = wy0 + B.EXTRA['guardhouse'] * 2 // 3
-    window(img, wx, wyw + 10, 12, 11, lit, shutters=False, box=False, panes=(2, 2), seed=4)
-    for k in range(4):                                               # pionowe pręty kraty
-        rect(img, wx + 1 + k * 3, wyw + 10, wx + 1 + k * 3, wyw + 20, STEEL[3]); px(img, wx + 1 + k * 3, wyw + 10, STEEL[5])
-    rect(img, wx - 2, wyw + 9, wx + 13, wyw + 9, S[5]); rect(img, wx - 2, wyw + 21, wx + 13, wyw + 22, S[5])   # ościeżnica z kamienia
-    rect(img, wx - 2, wyw + 10, wx - 2, wyw + 20, S[4]); rect(img, wx + 13, wyw + 10, wx + 13, wyw + 20, S[2])
-    _poster(img, x0 + 65, H - 30)                                    # list gończy obok drzwi (nad ławką)
-    lantern(img, dx + 20, wy0 + 12, lit)                             # latarnia na wsporniku przy drzwiach
-    _bell(img, dx + 13, wy0 - 1)                                     # dzwon pod okapem nad drzwiami
-    # dach łupkowy, niski, z kominem z boku
+    rect(img, dx - 4, H - 6, dx + 22, H - 5, S[5])                   # próg z ciosu
+    _spear_rack(img, x0 + 5, H - 6); _spear_rack(img, x0 + 26, H - 6)
+    _banner(img, x0 + 55, mid + 6); _banner(img, x0 + 95, mid + 6)
+    for k, wx in enumerate((x0 + 115, x0 + 138)):
+        _barred(img, wx, H - 30, lit, 11 + k)
+    _poster(img, x0 + 98 + 12, H - 40)
+    lantern(img, dx + 20, H - 46, lit); lantern(img, dx - 9, H - 46, lit)
+    _bell(img, dx + 13, wy0 - 1)
     rm = lambda x, y: True
     shingles(img, rm, top, wy0 - 4, 0, W - 1, seed=17, rmp=SLATE, rh=5, sw=6)
     moss(img, rm, 6, W - 6, top + 8, wy0 - 8, 8, 9)
@@ -137,7 +143,7 @@ def guardhouse(lit=False):
     eave(img, 0, W - 1, wy0 - 4, SLATE)
     gable_trim(img, 0, top, wy0 - 1, True)
     gable_trim(img, W - 1, top, wy0 - 1, False)
-    chimney(img, W - 26, 0, 9, top + 10, 5)
+    chimney(img, W - 30, 0, 9, top + 10, 5)
     return _finish(img)
 
 

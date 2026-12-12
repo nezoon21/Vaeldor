@@ -1024,3 +1024,7 @@ Zgłoszenie: gra laguje przy śniegu. Pomiar w przeglądarce wbudowanej (pane be
 - Strażnica wartowników z celą stoi w murach na południowy wschód od placu (zmiana warty wychodzi z niej i wraca po drogach: NODES/LINKS w gates.js).
 - Skrypt przebudowy: tools/layout_b.py (jednorazowy, nie uruchamiać ponownie). Po zmianach układu: python3 tools/mapa_z_gory.py ma dać „w ścianach: 0”.
 - Test w WebKit: bez błędów, przejście przez most, warta i latarnik nie wchodzą w domy ani mury. NIE sprawdzone: cały cykl doby na żywo, mapa Okolica z bliska, zwierzęta w zagrodach.
+
+## Koszary wartowników (12.12.2026)
+- 30 ludzi: 6 patroli i 8 wartowników przy bramach na dwie zmiany (28), Sera i latarnik. Poza służbą ok. 14, więc 7 piętrowych prycz i 2 cele.
+- Budynek 10 kafli z piętrem (tools/art/guardhouse.py), wnętrze 22×14. Po zmianie sprite'ów: python3 tools/pack_atlas.py.
