@@ -62,7 +62,12 @@ export class Sheet {
       const sl = e.target.closest('[data-slot]');
       if (sl) { this.pane = 'slots'; this.slotCur = SLOTS.indexOf(sl.dataset.slot); play('tick'); this.draw(); return; }
       const bg = e.target.closest('[data-bag]');
-      if (bg) { this.pane = 'bag'; this.bagCur = Number(bg.dataset.bag); play('tick'); this.draw(); return; }
+      if (bg) {
+        this.pane = 'bag'; this.bagCur = Number(bg.dataset.bag); play('tick'); this.draw();
+        const r = this.bagRows()[this.bagCur];
+        if (r && r.def.gem && this.gemPanel.has()) this.gemPanel.show(r.id);   // klik w kamień: wybór broni
+        return;
+      }
       const row = e.target.closest('[data-row]');
       if (row) { this.cursor = Number(row.dataset.row); this.draw(); }
     });
@@ -296,7 +301,7 @@ export class Sheet {
       if (!unequipSlot(this.flags, sl)) { play('error'); return; }
     } else {
       const r = this.bagRows()[this.bagCur];
-      if (r && r.def.gem && this.gemPanel.has()) { this.gemPanel.show(r.id); return; }   // kamień do broni: scena gniazd
+      if (r && r.def.gem && this.gemPanel.has()) { this.gemPanel.show(r.id); return; }   // kamień do broni: wybór broni i karta
       from = this.rectOf(`.bg-cell[data-bag="${this.bagCur}"]`);
       if (r && r.def.gem) {
         const tg = this.gemTarget(c);
@@ -422,7 +427,7 @@ export class Sheet {
     const mid = h('div', 'eq-mid'); mid.append(pc, jw, rack);   // pierścienie i amulet w rzędzie pod portretem (nie nachodzą na plecak)
     doll.append(arm, mid);
     left.appendChild(doll);
-    if (this.gemPanel.has()) {
+    if (c.equip.weapon && gemsOf('weapon').length) {
       const gb = h('button', 'eq-gembtn'); gb.dataset.gems = '1';
       gb.append(h('b', '', 'K'), document.createTextNode(t('gems.title')));
       gemsOf('weapon').forEach((g) => { const s = h('span', `gs${g ? ' full' : ''}`); if (g) s.appendChild(icon(g, 2)); gb.appendChild(s); });

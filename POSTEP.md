@@ -943,3 +943,9 @@ Zgłoszenie: gra laguje przy śniegu. Pomiar w przeglądarce wbudowanej (pane be
 - Test: tools/test/great_game_test.py katalog (kombo 3 ciosów, 4 kierunki, bez błędów); podgląd concept/miecz/w_grze_walka.gif. Trafienia sprawdzone na wilku w 4 kierunkach.
 - Zostało: umiejętności Q/R/G dużym mieczem mają stary zamach jedną ręką; liczby (czas ciosów, obrażenia) niewyważone po wydłużeniu animacji; dłonie/klinga w przodzie i tyle do oceny Anthony'ego.
 - Poprawka (Anthony: lotki zostają, trochę mniejsze, latający kruk przeszkadzałby): długość 16/19 -> 10/12 px, mniejszy rozrzut i mniejsze pióra przy trafieniu. Porównanie concept/miecz/lotki_przed_po.png.
+
+## Karta broni i grafiki kamieni (12.12.2026, wg szkicu Anthony'ego; zastępuje panel A/B wyżej)
+- Przepływ: klik w kamień w plecaku → wybór broni (w dłoni i z plecaka) → karta broni: duża broń z podglądem na żywo (aura, motyle, płatki, pióra), sloty pod nią, kamienie na tacce. K otwiera kartę broni w dłoni.
+- Po wprawieniu: aura rozpala się od jelca, motyle przylatują z boków, płatki i pióra spadają z góry.
+- Wprawienie kamienia w broń z plecaka zakłada ją (gniazda są na slocie, nie na przedmiocie; karta o tym uprzedza).
+- Każdy kamień ma własną grafikę 20x20 (src/ui/stoneart.js), używaną też w plecaku i dymkach. Wygląd A/B usunięty.

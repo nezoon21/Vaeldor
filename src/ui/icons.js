@@ -1,3 +1,4 @@
+import { stoneCanvas, hasStoneArt } from './stoneart.js';
 import { COINGFX } from './compassart.js';
 // Ikony przedmiotów 10x10 (pixel art rysowany z mapek znaków). Paleta: kontur ciemny + 3 odcienie.
 const PAL = {
@@ -122,9 +123,6 @@ const cache = {};
 Object.assign(ICONS, {   // duże miecze i kamienie wspomagające (wcześniej rysowały się jako chleb)
   split_blade: ['.......o.o', '......oCoCo', '.....oCoCo', '....oCoCo.', '...oCoCo..', '.y.oCoo...', '.yyooo....', '..oyy.....', '.owo.y....', 'oy........'].map((r) => r.slice(0, 10)),
   fang_blade: ['......oooo', '....ooCCCo', '...oCoCoo.', '..oCooCo..', '..oCoCo...', '.oCoCoo...', '.soCoos...', '..sss.....', '.owo.s....', 'os........'],
-  butterfly_stone: ['..........', '.oo....oo.', 'oPLo..oLPo', 'oPPLooLPPo', '.oPPkkPPo.', '..opkkpo..', '.oppookpo.', '.opo..opo.', '..o....o..', '..........'],
-  sakura_stone: ['..........', '....oo....', '...oRRo...', '.oooRRooo.', 'oRRRyyRRRo', '.ooRyyRoo.', '..oRooRo..', '..oRo.oRo.', '...o...o..', '..........'],
-  raven_stone: ['........oo', '......ooko', '.....okPko', '....okPkko', '...okPkko.', '..okPkko..', '..okkko...', '.onkoo....', '.ono......', 'no........'],
 });
 
 Object.assign(ICONS, { iron_ingot: ICONS.iron_ore, iron_dagger: ICONS.hunting_knife, iron_sword: ICONS.short_sword, war_axe: ICONS.oak_club, chain_vest: ICONS.leather_jerkin || ICONS.cloth, iron_shield: ICONS.wooden_shield || ICONS.cloth });
@@ -142,6 +140,7 @@ Object.assign(ICONS, {
 });
 
 export function icon(id, scale = 3) {
+  if (hasStoneArt(id)) return stoneCanvas(id, scale >= 5 ? 60 : scale >= 3 ? 40 : 20);
   const key = id + scale;
   if (cache[key]) return copyCanvas(cache[key]);
   const rows = ICONS[id] || ICONS.bread;

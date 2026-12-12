@@ -1362,34 +1362,57 @@ body.lay2 #hud-message.leaving { animation: msg-out 260ms steps(5) both; }
 .eq-fly { position: fixed; left: 0; top: 0; width: 40px; height: 40px; z-index: 90; pointer-events: none; filter: drop-shadow(0 0 6px #f6d06e); }
 .eq-fly canvas { image-rendering: pixelated; }
 .eq-spark { position: fixed; left: 0; top: 0; width: 4px; height: 4px; background: #ffe8a0; box-shadow: 0 0 6px #e0a834; z-index: 90; pointer-events: none; }
-/* ── Panel „Kamienie broni” (src/ui/gems.js) ── */
-#sheet .gp { position: absolute; inset: 8px 8px 8px 8px; z-index: 12; display: flex; flex-direction: column; gap: 5px; padding: 8px 10px 6px; overflow: hidden; background: #130e1a; border: 2px solid #c89a40; box-shadow: inset 0 0 0 2px #0a0710, inset 0 0 0 3px #5a4420, 0 8px 24px rgba(0, 0, 0, .6); color: #f0e2bc; }
-#sheet .gp-head { display: flex; align-items: center; gap: 10px; }
-#sheet .gp-head b { font-size: 19px; color: #fff0c0; }
-#sheet .gp-weap { flex: 1; color: #cbbd9c; }
+/* ── Kamienie broni: wybór broni i karta broni (src/ui/gems.js) ── */
+#sheet .gp { position: absolute; inset: -4px 0; z-index: 12; display: flex; justify-content: center; align-items: stretch; padding: 8px; background: rgba(12, 8, 18, .82); color: #f0e2bc; }
+#sheet .gp-card { width: min(520px, 100%); display: flex; flex-direction: column; gap: 4px; padding: 6px 14px 5px; overflow-y: auto; background: #130e1a; border: 2px solid #c89a40; box-shadow: inset 0 0 0 2px #0a0710, inset 0 0 0 3px #5a4420, 0 8px 24px rgba(0, 0, 0, .6); }
 #sheet .gp button { font-family: var(--font-body); cursor: pointer; }
-#sheet .gp-tog, #sheet .gp-x { background: none; border: 1px solid #8a6a34; color: #e0c880; font-weight: 700; padding: 1px 8px; }
-#sheet .gp-stage { position: relative; width: 100%; max-width: calc((100vh - 290px) * 240 / 132); margin: 0 auto; aspect-ratio: 240 / 132; flex: none; }
+#sheet .gp-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+#sheet .gp-title { display: flex; flex-direction: column; align-items: center; line-height: 1.05; }
+#sheet .gp-title small { font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: #e0a834; }
+#sheet .gp-title b { font-size: 22px; color: #fff0c0; }
+#sheet .gp-x { background: none; border: 1px solid #8a6a34; color: #e0c880; font-weight: 800; width: 28px; height: 26px; }
+#sheet .gp-stage { position: relative; width: 100%; max-width: max(300px, calc((100vh - 500px) * 200 / 120)); margin: 0 auto; aspect-ratio: 200 / 120; flex: none; border: 2px solid #5a4420; }
 #sheet .gp-stage canvas { width: 100%; height: 100%; image-rendering: pixelated; display: block; }
-#sheet .gp-hit { position: absolute; background: none; border: 0; padding: 0; z-index: 2; }
-#sheet .gp-hit:hover { background: rgba(255, 240, 180, .12); border-radius: 50%; }
-#sheet .gp-cap { position: absolute; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; padding: 1px 7px; white-space: nowrap; line-height: 1.15; background: rgba(10, 7, 16, .88); border: 1px solid #6a5428; pointer-events: none; }
-#sheet .gp-cap b { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: #e0a834; }
-#sheet .gp-cap small { font-size: 12px; color: #a89c84; }
-#sheet .gp-cap.full small { color: #fff0c0; font-weight: 800; }
-#sheet .gp-cap em { font-size: 11px; font-style: normal; color: #cbbd9c; }
-#sheet .gp-n { position: absolute; font: 800 11px var(--font-body); font-style: normal; color: #fff4d0; text-shadow: 1px 0 #000, -1px 0 #000, 0 1px #000; pointer-events: none; }
-#sheet .gp-sum { display: flex; justify-content: center; align-items: baseline; gap: 10px; padding: 2px; border-top: 1px solid #5a4420; border-bottom: 1px solid #5a4420; }
-#sheet .gp-sum .k { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: #a89c84; }
+#sheet .gp-badge { position: absolute; left: 6px; top: 6px; padding: 0 8px; font-size: 10px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: #130e1a; background: #f6d06e; opacity: 0; }
+#sheet .gp-badge.on { opacity: 1; animation: gp-blink 1.4s ease-in-out infinite; }
+@keyframes gp-blink { 50% { opacity: .55; } }
+#sheet .gp-sum { display: flex; justify-content: center; align-items: baseline; gap: 10px; font-size: 14px; }
+#sheet .gp-sum .k, #sheet .gp-label { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: #a89c84; }
+#sheet .gp-label { text-align: center; border-top: 1px solid #5a4420; padding-top: 3px; }
 #sheet .gp-sum .none { color: #776d80; }
-#sheet .gp-foot { display: flex; gap: 10px; align-items: center; justify-content: space-between; min-height: 40px; }
-#sheet .gp-info { display: flex; gap: 8px; align-items: center; }
-#sheet .gp-info canvas { image-rendering: pixelated; flex: none; }
+#sheet .gp-slots { display: flex; justify-content: center; gap: 46px; }
+#sheet .gp-slot { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 130px; background: none; border: 0; color: #a89c84; padding: 2px 0; }
+#sheet .gp-slot.full { color: #fff0c0; }
+#sheet .gp-slot small { font-size: 12px; font-weight: 800; white-space: nowrap; }
+#sheet .gp-ring { width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle, #2a1e3c, #07050c 70%); border: 3px solid #8a6a34; box-shadow: 0 0 0 2px #0a0710, inset 0 0 0 2px #3a2c18; }
+#sheet .gp-slot.sel .gp-ring { border-color: #f6d06e; animation: eq-pulse 1.1s ease-in-out infinite; }
+#sheet .gp-slot.landed .gp-ring { animation: eq-land .45s ease-out; }
+#sheet .gp canvas.stone, .eq-fly canvas { image-rendering: pixelated; }
+#sheet .gp canvas.ghost { opacity: .45; animation: gp-blink 1.4s ease-in-out infinite; }
+#sheet .gp-tray { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 5px; background: #24161a; border: 1px solid #5a3a24; box-shadow: inset 0 2px 0 #0c0610; }
+#sheet .gp-stone { position: relative; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; background: #1a0c14; border: 2px solid #40222a; padding: 0; }
+#sheet .gp-stone:hover { border-color: #c89a40; }
+#sheet .gp-stone.sel { border-color: #f6d06e; background: #3a2838; transform: translateY(-3px); box-shadow: 0 0 10px 2px rgba(246, 208, 110, .6); }
+#sheet .gp-stone i { position: absolute; right: 1px; bottom: 0; font: 800 11px var(--font-body); font-style: normal; color: #fff4d0; text-shadow: 1px 0 #000, -1px 0 #000, 0 1px #000; }
+#sheet .gp-none { color: #776d80; font-size: 13px; }
+#sheet .gp-info { text-align: center; line-height: 1.2; min-height: 34px; flex: none; }
+#sheet .gp-card > * { flex-shrink: 0; }
 #sheet .gp-info b { color: #fff0c0; } #sheet .gp-info em { font-style: normal; color: #e0a834; }
-#sheet .gp-info small { display: block; font-size: 12px; color: #a89c84; line-height: 1.2; }
-#sheet .gp-acts { display: flex; flex-direction: column; gap: 4px; flex: none; }
-#sheet .gp-btn { background: #6a1622; border: 1px solid #e0a834; color: #fff0c0; font-weight: 800; font-size: 13px; padding: 2px 12px; }
+#sheet .gp-info small { display: block; font-size: 12px; color: #a89c84; }
+#sheet .gp-info small.warn { color: #e8b070; }
+#sheet .gp-acts { display: flex; justify-content: center; gap: 10px; }
+#sheet .gp-btn { background: #6a1622; border: 1px solid #e0a834; color: #fff0c0; font-weight: 800; font-size: 13px; padding: 2px 14px; }
 #sheet .gp-btn.alt { background: #2a2036; }
 #sheet .gp-btn:disabled { opacity: .35; cursor: default; }
-#sheet .gp-help { font-size: 11px; text-align: center; color: #776d80; }
+#sheet .gp-help { font-size: 11px; text-align: center; color: #776d80; margin-top: auto; }
+#sheet .gp-picked { display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 13px; color: #cbbd9c; }
+#sheet .gp-picked canvas { flex: none; }
+#sheet .gp-weapons { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; overflow-y: auto; min-height: 0; padding: 3px; }
+#sheet .gp-weap { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 5px 3px; background: #1e1626; border: 2px solid #5a4420; color: #f0e2bc; }
+#sheet .gp-weap b { font-size: 12.5px; line-height: 1.05; min-height: 27px; }
+#sheet .gp-weap small { font-size: 11px; color: #a89c84; }
+#sheet .gp-weap:hover, #sheet .gp-weap.sel { border-color: #f6d06e; background: #2e2140; box-shadow: 0 0 8px 2px rgba(246, 208, 110, .5); }
+#sheet .gp-wart { width: 104px; height: 104px; image-rendering: pixelated; }
+#sheet .gp-dots { display: flex; gap: 4px; }
+#sheet .gp-dots i { width: 24px; height: 24px; border-radius: 50%; border: 2px solid #8a6a34; background: #0d0912; display: flex; align-items: center; justify-content: center; }
 #sheet .eq-doll.v2 .eq-colm.armor .eq-slot.sel .nm, #sheet .eq-doll.v2 .eq-colm.armor .eq-slot.sel .nm.empty { color: #fff0c0; opacity: 1; }

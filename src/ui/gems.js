@@ -1,18 +1,19 @@
-// Panel „Kamienie broni” (okno ekwipunku, klawisz K): duża, animowana scena zamiast drobnej listy gniazd.
-// Dwie koncepcje do wyboru (Tab albo ?gniazda=A|B): A „Ostrze” = broń w poprzek warsztatu, gniazda na łańcuchach do jej części,
-// kamienie na tacy; B „Krąg” = broń unosi się w kręgu run, gniazda po bokach, żyły światła, kamienie na łuku.
-// Sterowanie: A/D kamień, W/S gniazdo, E wpraw, Q wyjmij, Esc zamknij; mysz: klik w kamień lub gniazdo.
+// Kamienie broni (wg szkicu Anthony'ego, 12.12.2026): klik w kamień w plecaku -> wybór broni -> „karta broni”
+// z dużą bronią, slotami pod nią i podglądem na żywo (aura, motyle, płatki, pióra). K otwiera kartę założonej broni.
+// Sterowanie: A/D kamień (lub broń), W/S slot, E wpraw, Q wyjmij, Esc wstecz; mysz: klik w kamień, slot, przycisk.
 import { t } from '../core/i18n.js';
 import { play } from './sfx.js';
-import { ensureChar, socketGem, unsocketGem } from '../world/character.js';
+import { ensureChar, equipItem, socketGem, unsocketGem } from '../world/character.js';
 import { ensureInv } from '../world/economy.js';
 import { icon } from './icons.js';
+import { stoneArt, stoneCanvas, hasStoneArt } from './stoneart.js';
 import { drawBigSword, drawSupport, SUPPORT_COL } from '../gfx/big_swords.js';
 import { ELEMS } from '../world/elements.js';
 
-const W = 240, H = 132;
+const W = 200, H = 120, CX = 100, CY = 62;          // scena w pikselach logicznych, środek broni
 const BIG = { split_blade: 'A', fang_blade: 'B' };
-const DUR = 0.5;                                   // lot kamienia (s)
+const ANG = -0.72;                                  // broń po skosie, jak na szkicu
+const FLY_T = 0.55, ARRIVE_T = 1.6;
 
 function h(tag, cls, text) {
   const e = document.createElement(tag);
@@ -21,39 +22,11 @@ function h(tag, cls, text) {
   return e;
 }
 const hash = (n) => { const s = Math.sin(n * 91.7) * 43758.5453; return s - Math.floor(s); };
-
-// Duże rysunki kamieni (11x11): o obrys, h blask, c kolor, l cień
-const ART = {
-  fire:  ['.....o.....', '....oco....', '....ocho...', '...occhco..', '..occhhco..', '.occhhhcco.', '.occhhhclo.', '.olcchcclo.', '..olcccllo.', '...olllo...', '....ooo....'],
-  frost: ['....ooo....', '...ohhco...', '..ohhccco..', '.ohhhcccco.', '.ohhcccllo.', '.ohccchllo.', '.ohcccclllo', '.occccllllo', '..occclllo.', '...oclllo..', '....ooo....'],
-  storm: ['.....o.....', '....oco....', '...occco...', '..occhhco..', '.occhhccco.', 'occhhhhccco', '.ollchhclo.', '..olhhllo..', '...ohllo...', '....olo....', '.....o.....'],
-  motyle: ['...........', '.oo.....oo.', 'ochco.ochco', 'ohhcoocchho', 'occchohccco', '.occcoccco.', '..oclolco..', '.occloclco.', '.olloololo.', '..oo...oo..', '...........'],
-  sakura: ['....o.o....', '...ococo...', '...occco...', '.oo.oco.oo.', 'occoohoocco', 'occchhhccco', '.ooochcooo.', '...occcco..', '..occoocco.', '..olo..olo.', '...o....o..'],
-  piora: ['........oo.', '......oohco', '.....ohhcco', '....ohhclo.', '...ohccllo.', '..ohcclllo.', '..occllo...', '.ohlloo....', '.ohoo......', 'oho........', 'oo.........'],
-};
 export const gemKind = (def) => def.gem.support || def.gem.elem;
 export function gemColors(kind) {
   if (ELEMS[kind]) return ELEMS[kind];
   const c = SUPPORT_COL[kind] || '#c8c0d8';
   return { color: c, hi: '#ffffff', lo: kind === 'sakura' ? '#c0487c' : '#4c3a80' };
-}
-function drawGem(ctx, kind, x, y, s = 1, bright = 0) {
-  const rows = ART[kind] || ART.storm, C = gemColors(kind);
-  const pal = { o: '#140c18', h: C.hi, c: C.color, l: C.lo };
-  const ox = Math.round(x - 5.5 * s), oy = Math.round(y - 5.5 * s);
-  rows.forEach((row, j) => [...row].forEach((ch, i) => {
-    if (!pal[ch]) return;
-    ctx.fillStyle = bright > 0.5 && ch !== 'o' ? C.hi : pal[ch];
-    ctx.fillRect(ox + i * s, oy + j * s, s, s);
-  }));
-}
-function disc(ctx, x, y, r, col) {
-  ctx.fillStyle = col;
-  for (let j = -r; j <= r; j++) { const w = Math.floor(Math.sqrt(r * r - j * j + r * 0.6)); ctx.fillRect(x - w, y + j, w * 2 + 1, 1); }
-}
-function line(ctx, x0, y0, x1, y1, fn) {
-  const n = Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)));
-  for (let i = 0; i <= n; i++) fn(Math.round(x0 + (x1 - x0) * i / n), Math.round(y0 + (y1 - y0) * i / n), i, n);
 }
 function glow(ctx, x, y, r, col, a) {
   const g = ctx.createRadialGradient(x, y, 0, x, y, r);
@@ -65,29 +38,51 @@ export class GemPanel {
   constructor(sheet) {
     this.s = sheet;
     this.open = false;
-    const q = new URLSearchParams(location.search).get('gniazda');
-    this.variant = (q || localStorage.getItem('vaeldor.gniazda') || 'A').toUpperCase() === 'B' ? 'B' : 'A';
-    this.sock = 0; this.sel = 0; this.parts = []; this.fly = null; this.flash = [];
-    this.off = document.createElement('canvas'); this.off.width = 96; this.off.height = 96;   // broń rysowana osobno i powiększana 2x
+    this.off = document.createElement('canvas'); this.off.width = this.off.height = 104;   // broń rysowana osobno, powiększana 2x
+    this.parts = [];
   }
+  items() { return this.s.hooks.items || {}; }
+  // bronie z gniazdami: najpierw w dłoni, potem z plecaka
+  weapons() {
+    const items = this.items(), c = ensureChar(this.s.flags), eq = c.equip.weapon;
+    const list = eq && items[eq] && items[eq].sockets ? [{ id: eq, worn: true }] : [];
+    for (const [id, n] of Object.entries(ensureInv(this.s.flags).items)) if (n && id !== eq && items[id] && items[id].slot === 'weapon' && items[id].sockets) list.push({ id, worn: false });
+    return list;
+  }
+  has() { return this.weapons().length > 0; }
+  worn(wid = this.wid) { return ensureChar(this.s.flags).equip.weapon === wid; }
+  socks() {
+    const m = ensureChar(this.s.flags).mods.weapon;
+    return this.worn() && m ? m.gems : new Array(this.items()[this.wid].sockets).fill(null);
+  }
+  gems() {
+    const items = this.items(), inv = ensureInv(this.s.flags);
+    return Object.keys(inv.items).filter((id) => items[id] && items[id].gem).map((id) => ({ id, n: inv.items[id], def: items[id], kind: gemKind(items[id]) }));
+  }
+  gemEffect(def) { return def.gem.support ? t('support.' + def.gem.support) : `${t('elem.' + def.gem.elem)} +${def.gem.power}`; }
 
-  has() {
-    const c = ensureChar(this.s.flags), m = c.mods.weapon;
-    return !!(c.equip.weapon && m && m.gems.length);
-  }
+  // gemId: kliknięty w plecaku -> najpierw wybór broni; bez kamienia (klawisz K) -> od razu karta broni w dłoni
   show(gemId) {
-    if (!this.has()) { play('error'); return false; }
+    const list = this.weapons();
+    if (!list.length) { play('error'); return false; }
+    this.sel = gemId || null;
+    this.fromBag = !!gemId;
     this.open = true;
-    const list = this.gems();
-    this.sel = Math.max(0, list.findIndex((g) => g.id === gemId));
-    const free = this.socks().findIndex((g) => !g);
-    this.sock = free >= 0 ? free : 0;
-    this.parts = []; this.flash = []; this.fly = null; this.t0 = performance.now(); this.last = this.t0;
-    this.build();
+    this.s.bag.tip.classList.add('hidden');     // dymek plecaka nie zostaje nad kartą
+    this.parts = []; this.fly = null; this.arrive = null; this.pickCur = 0;
+    this.t0 = this.last = performance.now();
+    if (!gemId && list[0].worn) this.openCard(list[0].id); else { this.view = 'pick'; this.build(); }
     play('select');
     const loop = (now) => { if (!this.open) return; this.frame(now); this.raf = requestAnimationFrame(loop); };
+    cancelAnimationFrame(this.raf);
     this.raf = requestAnimationFrame(loop);
     return true;
+  }
+  openCard(wid) {
+    this.wid = wid; this.view = 'card'; this.fly = null; this.arrive = null; this.parts = [];
+    const free = this.socks().findIndex((g) => !g);
+    this.sock = free >= 0 ? free : 0;
+    this.build();
   }
   hide() {
     if (!this.open) return;
@@ -96,154 +91,272 @@ export class GemPanel {
     if (this.el) this.el.remove();
     this.el = null;
   }
-
-  socks() { const m = ensureChar(this.s.flags).mods.weapon; return m ? m.gems : []; }
-  gems() {
-    const items = this.s.hooks.items || {}, inv = ensureInv(this.s.flags);
-    return Object.keys(inv.items).filter((id) => items[id] && items[id].gem).map((id) => ({ id, n: inv.items[id], def: items[id], kind: gemKind(items[id]) }));
-  }
-  gemEffect(def) { return def.gem.support ? t('support.' + def.gem.support) : `${t('elem.' + def.gem.elem)} +${def.gem.power}`; }
-
-  // ───── układ sceny: pozycje w pikselach logicznych ─────
-  sockPos(i) {
-    if (this.variant === 'B') return i === 0 ? [44, 52] : [196, 52];
-    return i === 0 ? [190, 68] : [52, 28];
-  }
-  trayPos(k, n) {
-    const step = Math.min(28, 200 / Math.max(1, n));
-    const x = 120 + (k - (n - 1) / 2) * step;
-    if (this.variant === 'B') { const u = (x - 120) / 110; return [Math.round(x), Math.round(116 - u * u * 22)]; }
-    return [Math.round(x), 112];
+  close() { this.hide(); play('close'); this.s.draw(); }
+  back() {
+    if (this.view === 'card' && (this.fromBag || !this.worn())) { this.view = 'pick'; play('tick'); this.build(); } else this.close();
   }
 
+  // ───── budowa okna ─────
   build() {
     if (this.el) this.el.remove();
-    const el = h('div', `gp gp-${this.variant}`);
+    const el = h('div', `gp view-${this.view}`);
     el.addEventListener('mousedown', (e) => e.preventDefault());   // bez fokusu: Spacja nie klika drugi raz
-    const head = h('div', 'gp-head');
-    const wid = ensureChar(this.s.flags).equip.weapon;
-    head.append(h('b', '', t('gems.title')), h('span', 'gp-weap', t(`item.${wid}`)));
-    const tog = h('button', 'gp-tog', `${t('gems.look')}: ${this.variant} ⇆`); tog.addEventListener('click', () => this.toggle());
-    const x = h('button', 'gp-x', '✕'); x.title = 'Esc'; x.addEventListener('click', () => this.close());
-    head.append(tog, x);
-    const stage = h('div', 'gp-stage');
-    const cv = document.createElement('canvas'); cv.width = W; cv.height = H; this.cv = cv; this.g = cv.getContext('2d');
-    stage.appendChild(cv);
-    const place = (b, px, py, w, hh) => { b.style.left = `${(px - w / 2) / W * 100}%`; b.style.top = `${(py - hh / 2) / H * 100}%`; b.style.width = `${w / W * 100}%`; b.style.height = `${hh / H * 100}%`; };
-    this.socks().forEach((g, i) => {
-      const [px, py] = this.sockPos(i);
-      const b = h('button', 'gp-hit sock'); place(b, px, py, 34, 34); b.dataset.sk = i;
-      b.addEventListener('click', () => this.clickSock(i));
-      const cap = h('span', `gp-cap${g ? ' full' : ''}`);
-      cap.append(h('b', '', `${t('gems.socket')} ${['I', 'II', 'III'][i] || i + 1}`), h('small', '', g ? t(`item.${g}`) : t('equip.socketEmpty')));
-      if (g) cap.appendChild(h('em', '', this.gemEffect(this.s.hooks.items[g])));
-      cap.style.left = `${px / W * 100}%`; cap.style.top = `${(py + 17) / H * 100}%`;
-      stage.append(b, cap);
-    });
-    const list = this.gems();
-    list.forEach((gm, k) => {
-      const [px, py] = this.trayPos(k, list.length);
-      const b = h('button', 'gp-hit stone'); place(b, px, py, 22, 22); b.title = `${t(`item.${gm.id}`)} · ${this.gemEffect(gm.def)}`;
-      b.addEventListener('click', () => this.clickGem(k));
-      stage.appendChild(b);
-      if (gm.n > 1) { const n = h('i', 'gp-n', `×${gm.n}`); n.style.left = `${(px + 4) / W * 100}%`; n.style.top = `${(py + 3) / H * 100}%`; stage.appendChild(n); }
-    });
-    const foot = h('div', 'gp-foot');
-    const info = h('div', 'gp-info');
-    const cur = list[this.sel];
-    if (cur) {
-      info.append(icon(cur.id, 3));
-      const tx = h('div'); tx.append(h('b', '', t(`item.${cur.id}`)), h('em', '', ` ${this.gemEffect(cur.def)}`), h('small', '', t(`item.${cur.id}.d`))); info.appendChild(tx);
-    } else info.appendChild(h('small', '', t('gems.none')));
-    const acts = h('div', 'gp-acts');
-    const put = h('button', 'gp-btn', `E · ${t('equip.socket')}`); put.disabled = !cur; put.addEventListener('click', () => this.insert());
-    const out = h('button', 'gp-btn alt', `Q · ${t('equip.unsocket')}`); out.disabled = !this.socks()[this.sock]; out.addEventListener('click', () => this.remove());
-    acts.append(put, out);
-    foot.append(info, acts);
-    el.append(head, stage, this.summary(), foot, h('div', 'gp-help', t('gems.help')));
+    const card = h('div', 'gp-card');
+    el.appendChild(card);
     document.getElementById('sheet').appendChild(el);
     this.el = el;
+    if (this.view === 'pick') this.buildPick(card); else this.buildCard(card);
+  }
+  head(card, title, sub) {
+    const head = h('div', 'gp-head');
+    const back = h('button', 'gp-x', '‹'); back.title = 'Esc'; back.addEventListener('click', () => this.back());
+    const tt = h('div', 'gp-title'); tt.append(h('small', '', sub), h('b', '', title));
+    const x = h('button', 'gp-x', '✕'); x.addEventListener('click', () => this.close());
+    head.append(back, tt, x);
+    card.appendChild(head);
+  }
+  dots(parent, gems, n) {
+    const row = h('span', 'gp-dots');
+    for (let i = 0; i < n; i++) { const d = h('i'); if (gems && gems[i]) d.appendChild(hasStoneArt(gems[i]) ? stoneCanvas(gems[i], 20) : icon(gems[i], 2)); row.appendChild(d); }
+    parent.appendChild(row);
+  }
+  buildPick(card) {
+    const list = this.weapons();
+    this.pickCur = Math.min(this.pickCur, list.length - 1);
+    this.head(card, t('gems.pick'), this.sel ? t(`item.${this.sel}`) : t('gems.title'));
+    if (this.sel) { const big = h('div', 'gp-picked'); big.appendChild(stoneCanvas(this.sel, 60)); big.appendChild(h('span', '', t(`item.${this.sel}.d`))); card.appendChild(big); }
+    const grid = h('div', 'gp-weapons');
+    list.forEach((w, i) => {
+      const b = h('button', `gp-weap${i === this.pickCur ? ' sel' : ''}`);
+      const art = document.createElement('canvas'); art.width = art.height = 52; art.className = 'gp-wart';
+      this.weaponArt(art.getContext('2d'), w.id, 26, 26, ANG, null, 0);
+      const worn = ensureChar(this.s.flags).mods.weapon;
+      b.append(art, h('b', '', t(`item.${w.id}`)), h('small', '', t(w.worn ? 'gems.inHand' : 'gems.inBag')));
+      this.dots(b, w.worn && worn ? worn.gems : null, this.items()[w.id].sockets);
+      b.addEventListener('click', () => { play('select'); this.pickCur = i; this.openCard(w.id); });
+      grid.appendChild(b);
+    });
+    card.append(grid, h('div', 'gp-help', t('gems.helpPick')));
+  }
+  buildCard(card) {
+    const socks = this.socks(), list = this.gems(), cur = list.find((g) => g.id === this.sel);
+    if (!cur) this.sel = null;
+    this.head(card, t(`item.${this.wid}`), t('gems.card'));
+    const stage = h('div', 'gp-stage');
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H; this.g = cv.getContext('2d');
+    this.badge = h('span', 'gp-badge', t('gems.preview'));
+    stage.append(cv, this.badge);
+    card.appendChild(stage);
+    card.appendChild(this.summary());
+
+    const slots = h('div', 'gp-slots');
+    socks.forEach((g, i) => {
+      const box = h('button', `gp-slot${i === this.sock ? ' sel' : ''}${g ? ' full' : ''}`); box.dataset.sk = i;
+      const ring = h('span', 'gp-ring');
+      if (g) ring.appendChild(stoneCanvas(g, 40));
+      else if (i === this.sock && this.sel) { const c = stoneCanvas(this.sel, 40); c.classList.add('ghost'); ring.appendChild(c); }
+      box.append(ring, h('small', '', g ? t(`item.${g}`) : t('equip.socketEmpty')));
+      box.addEventListener('click', () => this.clickSock(i));
+      slots.appendChild(box);
+    });
+    card.append(h('div', 'gp-label', t('gems.slots')), slots);
+
+    const tray = h('div', 'gp-tray');
+    list.forEach((gm) => {
+      const b = h('button', `gp-stone${gm.id === this.sel ? ' sel' : ''}`); b.title = `${t(`item.${gm.id}`)} · ${this.gemEffect(gm.def)}`;
+      b.appendChild(stoneCanvas(gm.id, 40));
+      if (gm.n > 1) b.appendChild(h('i', '', `×${gm.n}`));
+      b.addEventListener('click', () => this.pickGem(gm.id));
+      tray.appendChild(b);
+    });
+    if (!list.length) tray.appendChild(h('span', 'gp-none', t('gems.none')));
+    card.appendChild(tray);
+
+    const info = h('div', 'gp-info');
+    const shown = this.sel || socks[this.sock];
+    if (shown) info.append(h('b', '', t(`item.${shown}`)), h('em', '', ` ${this.gemEffect(this.items()[shown])}`), h('small', '', t(`item.${shown}.d`)));
+    else info.appendChild(h('small', '', t('gems.choose')));
+    const notes = [];
+    if (!this.worn()) {
+      notes.push(t('gems.willEquip'));
+      const c = ensureChar(this.s.flags), m = c.mods.weapon;
+      if (c.equip.weapon && m && m.gems.some(Boolean)) notes.push(t('gems.willReturn', { w: t(`item.${c.equip.weapon}`) }));
+    }
+    if (this.items()[this.wid].wtype !== 'sword') notes.push(t('gems.noAura'));
+    if (notes.length) info.appendChild(h('small', 'warn', notes.join(' ')));
+    const acts = h('div', 'gp-acts');
+    const put = h('button', 'gp-btn', `E · ${t('equip.socket')}`); put.disabled = !this.sel; put.addEventListener('click', () => this.insert());
+    const out = h('button', 'gp-btn alt', `Q · ${t('equip.unsocket')}`); out.disabled = !socks[this.sock]; out.addEventListener('click', () => this.remove());
+    acts.append(put, out);
+    card.append(info, acts, h('div', 'gp-help', t('gems.help')));
+  }
+  // co widać na broni: obecne gniazda, a przy podglądzie z wybranym kamieniem w zaznaczonym slocie
+  shownGems() {
+    const list = [...this.socks()];
+    if (this.sel && !this.fly) list[this.sock] = this.sel;
+    return list.filter(Boolean).map((id) => this.items()[id].gem);
+  }
+  look(gems) {
+    const main = gems.filter((q) => !q.support && ELEMS[q.elem]).sort((a, b) => b.power - a.power)[0];
+    const sup = gems.find((q) => q.support);
+    return { elem: main ? main.elem : null, support: sup ? sup.support : null };
   }
   summary() {
-    const items = this.s.hooks.items || {}, pw = {}, sup = [];
-    for (const id of this.socks()) if (id) { const g = items[id].gem; if (g.support) sup.push(g.support); else pw[g.elem] = (pw[g.elem] || 0) + g.power; }
+    const gems = this.shownGems(), pw = {}, sup = [];
+    for (const g of gems) if (g.support) sup.push(g.support); else pw[g.elem] = (pw[g.elem] || 0) + g.power;
     const row = h('div', 'gp-sum');
     row.appendChild(h('span', 'k', t('gems.blade')));
-    const els = Object.keys(pw);
-    if (!els.length) row.appendChild(h('span', 'none', t('gems.plain')));
-    els.forEach((e) => { const b = h('b', '', `${t('elem.' + e)} +${pw[e]}`); b.style.color = gemColors(e).color; row.appendChild(b); });
+    if (!Object.keys(pw).length) row.appendChild(h('span', 'none', t('gems.plain')));
+    for (const e of Object.keys(pw)) { const b = h('b', '', `${t('elem.' + e)} +${pw[e]}`); b.style.color = gemColors(e).color; row.appendChild(b); }
     row.appendChild(h('span', 'k', t('gems.around')));
     if (!sup.length) row.appendChild(h('span', 'none', '—'));
-    sup.forEach((s) => { const b = h('b', '', t('support.' + s)); b.style.color = gemColors(s).color; row.appendChild(b); });
+    for (const s of sup) { const b = h('b', '', t('support.' + s)); b.style.color = gemColors(s).color; row.appendChild(b); }
     return row;
   }
 
   // ───── akcje ─────
-  toggle() { this.variant = this.variant === 'A' ? 'B' : 'A'; localStorage.setItem('vaeldor.gniazda', this.variant); this.parts = []; play('select'); this.build(); }
-  close() { this.hide(); play('close'); this.s.draw(); }
-  clickSock(i) { if (this.sock === i && this.socks()[i]) { this.remove(); return; } this.sock = i; play('tick'); this.build(); }
-  clickGem(k) { if (this.sel === k) { this.insert(); return; } this.sel = k; play('tick'); this.build(); }
+  pickGem(id) { this.sel = this.sel === id ? null : id; this.arrive = null; play('tick'); this.build(); }
+  clickSock(i) {
+    if (this.sock === i && this.sel) { this.insert(); return; }
+    this.sock = i; play('tick'); this.build();
+  }
   insert() {
-    if (this.fly) return;
-    const list = this.gems(), gm = list[this.sel];
-    if (!gm) { play('error'); return; }
-    const from = this.trayPos(this.sel, list.length), to = this.sockPos(this.sock), i = this.sock;
-    this.fly = { kind: gm.kind, from, to, t: 0, done: () => {
-      const old = this.socks()[i];
-      if (!socketGem(this.s.flags, 'weapon', i, gm.id)) { play('error'); return; }
-      play('stamp'); this.burst(to, gm.kind, 34); this.flash.push({ x: to[0], y: to[1], kind: gm.kind, t: 0 });
-      this.after(); const free = this.socks().findIndex((g) => !g); if (free >= 0 && !old) this.sock = free; this.build();
-    } };
+    if (this.fly || !this.sel) { if (!this.sel) play('error'); return; }
+    const id = this.sel, i = this.sock, n = this.socks().length;
+    const slot = this.el.querySelector(`.gp-slot[data-sk="${i}"] .gp-ring`), from = this.el.querySelector('.gp-stone.sel') || slot;
+    const a = from.getBoundingClientRect(), b = slot.getBoundingClientRect();
+    const done = () => {
+      this.fly = null;
+      if (!this.open) return;
+      if (!this.worn() && !equipItem(this.s.flags, this.wid, 'weapon')) { play('error'); this.build(); return; }
+      if (!socketGem(this.s.flags, 'weapon', i, id)) { play('error'); this.build(); return; }
+      this.sel = null; play('stamp');
+      const kind = gemKind(this.items()[id]);
+      this.arrive = { kind, t: 0, support: !!this.items()[id].gem.support };
+      this.burst(CX, CY, kind, 46);
+      const free = this.socks().findIndex((g) => !g); if (free >= 0 && n > 1) this.sock = free;
+      if (this.s.hooks.onEquip) this.s.hooks.onEquip();
+      this.build();
+      this.el.querySelector(`.gp-slot[data-sk="${i}"]`).classList.add('landed');
+    };
+    this.fly = true;
     play('tick');
+    if (!document.body.animate) { done(); return; }
+    const g = h('div', 'eq-fly'); g.appendChild(stoneCanvas(id, 40)); document.body.appendChild(g);
+    const at = (r, s, dy = 0) => `translate(${r.left + r.width / 2 - 20}px, ${r.top + r.height / 2 - 20 + dy}px) scale(${s})`;
+    const mid = { left: (a.left + b.left) / 2, top: Math.min(a.top, b.top) - 90, width: a.width, height: a.height };
+    g.animate([{ transform: at(a, 1) }, { transform: at(mid, 1.9), offset: 0.55 }, { transform: at(b, 1) }], { duration: FLY_T * 1000, easing: 'ease-in-out' }).onfinish = () => { g.remove(); done(); };
   }
   remove() {
     if (this.fly) return;
-    const id = this.socks()[this.sock];
-    if (!id) { play('error'); return; }
-    const kind = gemKind(this.s.hooks.items[id]), from = this.sockPos(this.sock), i = this.sock;
-    unsocketGem(this.s.flags, 'weapon', i);
-    this.after(); this.burst(from, kind, 14); play('tick'); this.build();
-    const list = this.gems(), k = list.findIndex((g) => g.id === id);
-    this.fly = { kind, from, to: this.trayPos(Math.max(0, k), list.length), t: 0, done: () => {} };
-  }
-  after() {
-    this.sel = Math.max(0, Math.min(this.sel, this.gems().length - 1));
+    if (!this.worn() || !this.socks()[this.sock]) { play('error'); return; }
+    const kind = gemKind(this.items()[this.socks()[this.sock]]);
+    unsocketGem(this.s.flags, 'weapon', this.sock);
+    this.sel = null; this.arrive = null; this.burst(CX, CY, kind, 14); play('tick');
     if (this.s.hooks.onEquip) this.s.hooks.onEquip();
+    this.build();
   }
   key(input) {
-    const n = this.gems().length, m = this.socks().length;
-    if (input.wasPressed('Escape', 'KeyK')) { this.close(); return; }
-    if (input.wasPressed('KeyT')) { this.toggle(); return; }
-    if (n && input.wasPressed('KeyA', 'ArrowLeft')) { this.sel = (this.sel + n - 1) % n; play('tick'); this.build(); }
-    if (n && input.wasPressed('KeyD', 'ArrowRight')) { this.sel = (this.sel + 1) % n; play('tick'); this.build(); }
-    if (input.wasPressed('KeyW', 'ArrowUp', 'KeyS', 'ArrowDown')) { this.sock = (this.sock + 1) % m; play('tick'); this.build(); }
-    if (input.wasPressed('KeyE', 'Enter', 'Space')) this.insert();
+    if (input.wasPressed('Escape')) { this.back(); return; }
+    if (input.wasPressed('KeyK')) { this.close(); return; }
+    const left = input.wasPressed('KeyA', 'ArrowLeft'), right = input.wasPressed('KeyD', 'ArrowRight');
+    const ok = input.wasPressed('KeyE', 'Enter', 'Space');
+    if (this.view === 'pick') {
+      const list = this.weapons();
+      const up = input.wasPressed('KeyW', 'ArrowUp'), dn = input.wasPressed('KeyS', 'ArrowDown');
+      if (left || right || up || dn) { this.pickCur = (this.pickCur + (right ? 1 : left ? -1 : dn ? 4 : -4) + list.length * 4) % list.length; play('tick'); this.build(); this.el.querySelector('.gp-weap.sel').scrollIntoView({ block: 'nearest' }); }
+      if (ok) { play('select'); this.openCard(list[this.pickCur].id); }
+      return;
+    }
+    const list = this.gems();
+    if (list.length && (left || right)) {
+      const k = list.findIndex((g) => g.id === this.sel);
+      this.sel = list[k < 0 ? (right ? 0 : list.length - 1) : (k + (right ? 1 : list.length - 1)) % list.length].id;
+      this.arrive = null; play('tick'); this.build();
+    }
+    if (input.wasPressed('KeyW', 'ArrowUp', 'KeyS', 'ArrowDown')) { this.sock = (this.sock + 1) % this.socks().length; play('tick'); this.build(); }
+    if (ok) this.insert();
     if (input.wasPressed('KeyQ', 'Backspace')) this.remove();
   }
 
-  // ───── cząsteczki ─────
-  burst([x, y], kind, n) {
-    for (let i = 0; i < n; i++) { const a = hash(i + this.t0) * 6.283, v = 14 + hash(i * 7) * 46; this.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 30, life: 0.4 + hash(i * 3) * 0.6, age: 0, col: i % 3 ? gemColors(kind).color : gemColors(kind).hi }); }
+  // ───── rysowanie ─────
+  burst(x, y, kind, n) {
+    const C = gemColors(kind);
+    for (let i = 0; i < n; i++) { const a = hash(i + n) * 6.283, v = 20 + hash(i * 7) * 60; this.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 30, life: 0.4 + hash(i * 3) * 0.7, age: 0, col: i % 3 ? C.color : C.hi }); }
   }
-  ambient(x, y, kind, dt) {
-    if (Math.random() > dt * 9) return;
-    const C = gemColors(kind), r = Math.random;
-    const p = { x: x + (r() - 0.5) * 14, y: y + (r() - 0.5) * 8, vx: (r() - 0.5) * 4, vy: 0, g: 0, life: 0.7 + r() * 0.7, age: 0, col: r() < 0.3 ? C.hi : C.color };
-    if (kind === 'fire') p.vy = -10 - r() * 12;
-    else if (kind === 'frost' || kind === 'sakura' || kind === 'piora') { p.vy = 5 + r() * 6; p.y -= 6; }
-    else if (kind === 'storm') { p.vx = (r() - 0.5) * 40; p.vy = (r() - 0.5) * 40; p.life = 0.16 + r() * 0.15; p.arc = true; }
-    else p.vy = -4;
+  ambient(kind, dt) {
+    if (Math.random() > dt * 14) return;
+    const C = gemColors(kind), r = Math.random, k = (r() - 0.3) * 44;
+    const p = { x: CX + Math.cos(ANG) * k + (r() - 0.5) * 16, y: CY + Math.sin(ANG) * k + (r() - 0.5) * 12, vx: (r() - 0.5) * 4, vy: 0, g: 0, life: 0.7 + r() * 0.8, age: 0, col: r() < 0.3 ? C.hi : C.color };
+    if (kind === 'fire') p.vy = -10 - r() * 14;
+    else if (kind === 'frost') p.vy = 6 + r() * 8;
+    else { p.vx = (r() - 0.5) * 60; p.vy = (r() - 0.5) * 60; p.life = 0.14 + r() * 0.14; p.arc = true; }
     this.parts.push(p);
   }
-
-  // ───── rysowanie sceny ─────
+  // broń obrócona o th, środek w (x, y); elem = aura albo null
+  weaponArt(g, wid, x, y, th, elem, time) {
+    if (BIG[wid]) {
+      drawBigSword(g, BIG[wid], x - Math.cos(th) * 17, y - Math.sin(th) * 17, th, elem ? ELEMS[elem] : null, time);
+      return;
+    }
+    const src = icon(wid, 4);                          // zwykła broń: powiększona ikona (ostrze w ikonie idzie pod -45°)
+    g.save(); g.imageSmoothingEnabled = false; g.translate(x, y); g.rotate(th + Math.PI / 4);
+    if (elem) {                                        // aura: kolorowa sylwetka rozsunięta wokół ostrza
+      const sil = document.createElement('canvas'); sil.width = src.width; sil.height = src.height;
+      const s = sil.getContext('2d'); s.drawImage(src, 0, 0); s.globalCompositeOperation = 'source-in'; s.fillStyle = ELEMS[elem].color; s.fillRect(0, 0, sil.width, sil.height);
+      for (let r = 4; r >= 1; r--) { g.globalAlpha = 0.16 + (4 - r) * 0.14 + Math.sin(time * 7 + r) * 0.05; for (let a = 0; a < 8; a++) g.drawImage(sil, Math.round(-src.width / 2 + Math.cos(a * 0.785) * r), Math.round(-src.height / 2 + Math.sin(a * 0.785) * r)); }
+      g.globalAlpha = 1;
+    }
+    g.drawImage(src, -src.width / 2, -src.height / 2); g.restore();
+  }
   frame(now) {
-    const dt = Math.min(0.05, (now - this.last) / 1000), time = (now - this.t0) / 1000, g = this.g;
+    const dt = Math.min(0.05, (now - this.last) / 1000), time = (now - this.t0) / 1000;
     this.last = now;
-    if (!this.s.open || !this.el) return;
-    g.clearRect(0, 0, W, H);
-    if (this.variant === 'A') this.sceneA(g, time, dt); else this.sceneB(g, time, dt);
-    this.drawTray(g, time);
+    if (!this.s.open || !this.el || this.view !== 'card') return;
+    const g = this.g, look = this.look(this.shownGems()), A = this.arrive;
+    this.badge.classList.toggle('on', !!this.sel && !this.fly);
+    if (A) { A.t += dt / ARRIVE_T; if (A.t >= 1) this.arrive = null; }
+    const k = this.arrive ? this.arrive.t : 1, ease = 1 - (1 - k) ** 3;
+    // tło: ciemny aksamit z kręgiem światła w kolorze żywiołu
+    g.fillStyle = '#0e0a16'; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#1b1428'; for (let y = 1; y < H; y += 3) for (let x = (y % 2) * 2 + 1; x < W; x += 5) g.fillRect(x, y, 1, 1);
+    glow(g, CX, CY, 78, look.elem ? gemColors(look.elem).lo : look.support ? gemColors(look.support).lo : '#4a3a70', 0.55 + Math.sin(time * 2) * 0.08);
+    const o = this.off.getContext('2d');
+    o.clearRect(0, 0, 104, 104);
+    const igniting = A && !A.support && look.elem === A.kind;
+    this.weaponArt(o, this.wid, 52, 52, ANG, igniting ? null : look.elem, time);
+    if (igniting) {                                    // aura rozpala się od jelca do czubka
+      const lit = document.createElement('canvas'); lit.width = lit.height = 104;
+      this.weaponArt(lit.getContext('2d'), this.wid, 52, 52, ANG, look.elem, time);
+      const reach = Math.min(1, k * 1.6) * 104;
+      o.drawImage(lit, 0, 104 - reach, reach, reach, 0, 104 - reach, reach, reach);
+    }
+    g.imageSmoothingEnabled = false;
+    g.drawImage(this.off, CX - 104, CY - 104, 208, 208);
+    if (look.elem) this.ambient(look.elem, dt);
+    if (look.support) {                                // efekt wokół broni; po wprawieniu przylatuje / spada z góry
+      o.clearRect(0, 0, 104, 104);
+      const arriving = A && A.support && look.support === A.kind;
+      let dx = 0, dy = 0;
+      if (arriving && look.support === 'motyle') { dx = -(1 - ease) * 80; dy = Math.sin(k * 9) * (1 - ease) * 14; }
+      else if (arriving) dy = -(1 - ease) * 60;
+      drawSupport(o, look.support, 52, 52, time);
+      g.drawImage(this.off, CX - 104 + dx * 2, CY - 104 + dy * 2, 208, 208);
+      if (arriving) {                                  // dodatkowa chmara na powitanie
+        const extra = look.support === 'motyle' ? 5 : look.support === 'sakura' ? 40 : 10;
+        for (let i = 0; i < extra; i++) {
+          const d = Math.min(1, Math.max(0, k * 1.5 - hash(i) * 0.5));
+          if (d <= 0 || d >= 1) continue;
+          const fromX = look.support === 'motyle' ? (i % 2 ? -10 : W + 10) : hash(i * 5) * W;
+          const fromY = look.support === 'motyle' ? hash(i * 3) * H : -8;
+          const toX = look.support === 'motyle' ? CX + (hash(i * 9) - 0.5) * 70 : fromX + Math.sin(d * 8 + i) * 8, toY = look.support === 'motyle' ? CY + (hash(i * 11) - 0.5) * 60 : H + 8;
+          const x = fromX + (toX - fromX) * d, y = fromY + (toY - fromY) * d + Math.sin(d * 14 + i) * 4;
+          if (look.support === 'motyle') { const fl = Math.floor(time * 10 + i) % 2 ? 3 : 2; g.fillStyle = '#be82ff'; g.fillRect(x - fl, y - 2, fl, 3); g.fillRect(x + 1, y - 2, fl, 3); g.fillStyle = '#ffecff'; g.fillRect(x, y - 1, 1, 3); }
+          else if (look.support === 'sakura') { g.fillStyle = i % 2 ? '#ffc4d8' : '#e46ea0'; g.fillRect(x, y, 2, 1); g.fillRect(x + (i % 3) - 1, y + 1, 2, 1); }
+          else { g.fillStyle = '#35285a'; g.fillRect(x, y, 2, 6); g.fillStyle = '#a89ae6'; g.fillRect(x + 1, y, 1, 4); g.fillStyle = '#d9d0ea'; g.fillRect(x, y + 6, 1, 2); }
+        }
+      }
+    }
     for (let i = this.parts.length - 1; i >= 0; i--) {
       const p = this.parts[i];
       p.age += dt; if (p.age > p.life) { this.parts.splice(i, 1); continue; }
@@ -252,132 +365,6 @@ export class GemPanel {
       if (p.arc) g.fillRect(Math.round(p.x - p.vx * 0.02), Math.round(p.y - p.vy * 0.02), 1, 1);
       g.globalAlpha = 1;
     }
-    for (let i = this.flash.length - 1; i >= 0; i--) {
-      const f = this.flash[i];
-      f.t += dt; if (f.t > 0.55) { this.flash.splice(i, 1); continue; }
-      const k = f.t / 0.55, R = 8 + k * 30, C = gemColors(f.kind);
-      g.fillStyle = C.hi; g.globalAlpha = 1 - k;
-      for (let a = 0; a < 6.283; a += 1.6 / R) g.fillRect(Math.round(f.x + Math.cos(a) * R), Math.round(f.y + Math.sin(a) * R), 1, 1);
-      g.globalAlpha = 1;
-      glow(g, f.x, f.y, 36, C.color, 1 - k);
-    }
-    if (this.fly) {
-      const f = this.fly; f.t += dt / DUR;
-      const k = Math.min(1, f.t), e = k < 0.5 ? 2 * k * k : 1 - 2 * (1 - k) * (1 - k);
-      const x = f.from[0] + (f.to[0] - f.from[0]) * e, y = f.from[1] + (f.to[1] - f.from[1]) * e - Math.sin(e * Math.PI) * 26;
-      glow(g, x, y, 18, gemColors(f.kind).color, 0.9);
-      this.parts.push({ x, y, vx: (Math.random() - 0.5) * 10, vy: (Math.random() - 0.5) * 10, g: 0, life: 0.35, age: 0, col: gemColors(f.kind).color });
-      drawGem(g, f.kind, x, y, 1);
-      if (f.t >= 1) { this.fly = null; f.done(); }
-    }
-  }
-
-  // broń w skali 2x, obrócona o th (kąt), środek w (x, y)
-  weapon(g, x, y, th, time) {
-    const wid = ensureChar(this.s.flags).equip.weapon, o = this.off.getContext('2d');
-    const list = this.socks().filter(Boolean).map((id) => this.s.hooks.items[id].gem);
-    const main = list.filter((q) => ELEMS[q.elem] && !q.support).sort((a, b) => b.power - a.power)[0];
-    const sup = list.find((q) => q.support);
-    o.clearRect(0, 0, 96, 96);
-    if (BIG[wid]) {
-      const mid = 17;                                  // środek broni wzdłuż osi (od jelca)
-      drawBigSword(o, BIG[wid], 48 - Math.cos(th) * mid, 48 - Math.sin(th) * mid, th, main ? ELEMS[main.elem] : null, time);
-    } else {
-      const src = icon(wid, 4);                        // zwykła broń: powiększona ikona (ostrze w ikonie idzie pod -45°)
-      o.save(); o.imageSmoothingEnabled = false; o.translate(48, 48); o.rotate(th + Math.PI / 4);
-      o.drawImage(src, -src.width / 2, -src.height / 2); o.restore();
-      if (main) glow(o, 48, 48, 30, ELEMS[main.elem].color, 0.5);
-    }
-    if (sup) drawSupport(o, sup.support, 48, 48, time);
-    g.imageSmoothingEnabled = false;
-    g.drawImage(this.off, Math.round(x - 96), Math.round(y - 96), 192, 192);
-  }
-
-  socket(g, i, time, dt, round) {
-    const [x, y] = this.sockPos(i), id = this.socks()[i], sel = this.sock === i;
-    const kind = id ? gemKind(this.s.hooks.items[id]) : null, C = kind ? gemColors(kind) : null;
-    if (kind) glow(g, x, y, 30, C.color, 0.45 + Math.sin(time * 3 + i) * 0.12);
-    if (round) { disc(g, x, y, 15, '#0b0810'); disc(g, x, y, 14, '#8a6a34'); disc(g, x, y - 1, 13, '#d8b466'); disc(g, x, y, 12, '#5a4220'); disc(g, x, y, 11, '#0e0a14'); disc(g, x, y + 2, 8, '#1a1424'); }
-    else {                                             // ośmiokątna oprawa z czterema łapkami
-      const oct = (r, col) => { g.fillStyle = col; for (let j = -r; j <= r; j++) { const w = Math.min(r, Math.round(r * 1.5) - Math.abs(j)); g.fillRect(x - w, y + j, w * 2 + 1, 1); } };
-      oct(15, '#0b0810'); oct(14, '#7c8098'); oct(13, '#474a60'); oct(11, '#0e0a14'); oct(8, '#171220');
-      for (const [ax, ay] of [[0, -13], [13, 0], [0, 13], [-13, 0]]) { g.fillStyle = '#0b0810'; g.fillRect(x + ax - 3, y + ay - 3, 7, 7); g.fillStyle = '#d8b466'; g.fillRect(x + ax - 2, y + ay - 2, 5, 5); g.fillStyle = '#fff0c0'; g.fillRect(x + ax - 1, y + ay - 1, 2, 2); }
-    }
-    if (kind) { drawGem(g, kind, x, y + Math.round(Math.sin(time * 2.2 + i * 2)), 1, Math.sin(time * 1.4 + i * 3) - 0.93 > 0 ? 1 : 0); this.ambient(x, y, kind, dt); }
-    else { g.fillStyle = `rgba(216, 190, 140, ${0.25 + Math.sin(time * 4) * 0.12})`; g.fillRect(x - 3, y, 7, 1); g.fillRect(x, y - 3, 1, 7); }
-    if (sel) {                                         // kursor: cztery pulsujące narożniki
-      const r = 17 + Math.round((Math.sin(time * 6) + 1));
-      g.fillStyle = '#fff2b8';
-      for (const sx of [-1, 1]) for (const sy of [-1, 1]) { g.fillRect(sx < 0 ? x - r : x + r - 5, y + sy * r, 6, 2); g.fillRect(x + sx * r, sy < 0 ? y - r : y + r - 4, 2, 6); }
-    }
-  }
-
-  // A: warsztat. Deski, ciemny aksamit, broń po skosie, łańcuchy od gniazd do części broni
-  sceneA(g, time, dt) {
-    g.fillStyle = '#1a1018'; g.fillRect(0, 0, W, H);
-    for (let y = 0; y < H; y += 14) {
-      g.fillStyle = y % 28 ? '#24161a' : '#2a1a1c'; g.fillRect(0, y, W, 13);
-      g.fillStyle = '#342224'; g.fillRect(0, y, W, 1);
-      for (let i = 0; i < 9; i++) { g.fillStyle = '#1c1014'; g.fillRect(Math.floor(hash(y + i) * W), y + 3 + Math.floor(hash(y * 3 + i) * 8), 6 + (i % 4) * 3, 1); }
-    }
-    g.fillStyle = '#0c0810'; g.fillRect(12, 6, 216, 90); g.fillStyle = '#1c1630'; g.fillRect(14, 8, 212, 86);
-    g.fillStyle = '#231c3c'; for (let y = 10; y < 92; y += 3) for (let x = 16 + (y % 2) * 2; x < 224; x += 5) g.fillRect(x, y, 1, 1);
-    g.fillStyle = '#a8843c'; g.fillRect(14, 8, 212, 1); g.fillRect(14, 93, 212, 1); g.fillRect(14, 8, 1, 86); g.fillRect(225, 8, 1, 86);
-    for (const [x, y] of [[14, 8], [225, 8], [14, 93], [225, 93]]) { disc(g, x, y, 3, '#0b0810'); disc(g, x, y, 2, '#d8b466'); g.fillStyle = '#fff0c0'; g.fillRect(x - 1, y - 1, 1, 1); }
-    glow(g, 120, 50, 80, '#4a3a70', 0.5);
-    this.weapon(g, 118, 52, -0.42, time);
-    const ends = [[134, 45], [84, 66]];               // gniazdo I -> ostrze, II -> rękojeść
-    this.socks().forEach((id, i) => {
-      const [x, y] = this.sockPos(i), [ex, ey] = ends[i] || ends[0];
-      const C = id ? gemColors(gemKind(this.s.hooks.items[id])) : null;
-      line(g, x, y, ex, ey, (px, py, k, n) => {
-        if (k % 4 < 3) { g.fillStyle = '#0b0810'; g.fillRect(px - 1, py - 1, 3, 3); g.fillStyle = k % 8 < 4 ? '#8a8ea8' : '#5a5e76'; g.fillRect(px, py, 1, 1); }
-        if (C && Math.abs(((time * 0.9) % 1) * n - k) < 3) { g.fillStyle = C.hi; g.fillRect(px - 1, py - 1, 3, 3); }
-      });
-      disc(g, ex, ey, 2, '#0b0810'); disc(g, ex, ey, 1, C ? C.color : '#d8b466');
-    });
-    this.socks().forEach((_, i) => this.socket(g, i, time, dt, false));
-  }
-
-  // B: krąg run w ciemności, broń pionowo, żyły światła od gniazd
-  sceneB(g, time, dt) {
-    g.fillStyle = '#08060e'; g.fillRect(0, 0, W, H);
-    for (let i = 0; i < 70; i++) { g.fillStyle = hash(i + 4) > 0.8 ? '#8a7ab8' : '#372c54'; if (Math.sin(time * 1.5 + i * 2) > -0.7) g.fillRect(Math.floor(hash(i) * W), Math.floor(hash(i + 99) * H), 1, 1); }
-    const cx = 120, cy = 52;
-    glow(g, cx, cy, 70, '#3a2a6a', 0.7);
-    const ring = (R, col, dash, rot) => { g.fillStyle = col; for (let a = 0; a < 6.283; a += 0.9 / R) if (!dash || Math.floor((a + rot) * dash) % 2 === 0) g.fillRect(Math.round(cx + Math.cos(a) * R), Math.round(cy + Math.sin(a) * R), 1, 1); };
-    ring(50, '#a8843c', 0, 0); ring(47, '#5a4a2c', 0, 0); ring(38, '#8a7ac8', 9, time * 0.25); ring(33, '#4a3c7a', 0, 0);
-    const RUNES = [['x.x', '.x.', 'x.x', '.x.'], ['xx.', 'x.x', 'xx.', 'x..'], ['.x.', 'xxx', '.x.', '.x.'], ['x..', 'xx.', 'x.x', 'x..']];
-    for (let i = 0; i < 12; i++) {
-      const a = i / 12 * 6.283 - time * 0.12, x = Math.round(cx + Math.cos(a) * 43) - 1, y = Math.round(cy + Math.sin(a) * 43) - 2;
-      g.fillStyle = Math.floor(time * 3) % 12 === i ? '#fff2b8' : '#b89cf0';
-      RUNES[i % 4].forEach((row, j) => [...row].forEach((ch, k) => { if (ch === 'x') g.fillRect(x + k, y + j, 1, 1); }));
-    }
-    this.socks().forEach((id, i) => {
-      const [x, y] = this.sockPos(i), dir = i === 0 ? 1 : -1;
-      const C = id ? gemColors(gemKind(this.s.hooks.items[id])) : null;
-      for (const off of [-1, 1]) line(g, x + dir * 15, y, cx - dir * 6, y + off * 14, (px, py, k, n) => {
-        const wave = Math.round(Math.sin(k * 0.22 + i) * 3 * off * (1 - k / n));
-        g.fillStyle = C ? C.lo : '#2c2244'; g.fillRect(px, py + wave, 1, 2);
-        if (C && (k - Math.floor(time * 34)) % 17 === 0) { g.fillStyle = C.hi; g.fillRect(px, py + wave, 2, 2); }
-      });
-    });
-    this.weapon(g, cx, cy + Math.round(Math.sin(time * 1.6) * 2), -Math.PI / 2, time);
-    this.socks().forEach((_, i) => this.socket(g, i, time, dt, true));
-  }
-
-  drawTray(g, time) {
-    const list = this.gems();
-    if (this.variant === 'A') {
-      g.fillStyle = '#0b0810'; g.fillRect(14, 101, 212, 25); g.fillStyle = '#5a3a24'; g.fillRect(15, 102, 210, 23); g.fillStyle = '#7a5232'; g.fillRect(15, 102, 210, 1); g.fillStyle = '#2a1414'; g.fillRect(18, 105, 204, 17);
-    }
-    list.forEach((gm, k) => {
-      const [x, y] = this.trayPos(k, list.length), sel = this.sel === k;
-      if (this.variant === 'B') { disc(g, x, y, 10, sel ? '#d8b466' : '#4a3c6a'); disc(g, x, y, 9, '#110c1c'); }
-      else { g.fillStyle = '#1a0c10'; g.fillRect(x - 8, y - 8, 17, 16); g.fillStyle = '#40222a'; g.fillRect(x - 8, y + 7, 17, 1); }
-      const lift = sel ? -2 + Math.round(Math.sin(time * 5)) : 0;
-      if (sel) { glow(g, x, y, 16, gemColors(gm.kind).color, 0.8); g.fillStyle = '#fff2b8'; g.fillRect(x - 3, y - 14 + lift, 7, 1); g.fillRect(x - 2, y - 13 + lift, 5, 1); g.fillRect(x - 1, y - 12 + lift, 3, 1); }
-      drawGem(g, gm.kind, x, y + lift);
-    });
+    if (A && A.t < 0.3) glow(g, CX, CY, 90, gemColors(A.kind).color, 1 - A.t / 0.3);
   }
 }
