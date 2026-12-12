@@ -208,6 +208,31 @@
     <div id="hud-help"></div>
   </div>
 
+  <script>
+  /* Strażnik startu: jeśli główny moduł gry nie ruszy (błąd w którymś pliku, stara kopia w pamięci przeglądarki),
+     najpierw raz pobiera pliki od nowa, a potem pokazuje błąd na ekranie wczytywania zamiast wisieć na 0%. */
+  (function () {
+    var errors = [];
+    window.addEventListener('error', function (e) {
+      var t = e.target;
+      errors.push(e.message ? e.message + ' (' + String(e.filename || '').split('/').pop() + ':' + e.lineno + ')' : 'nie wczytano: ' + ((t && (t.src || t.href)) || '?'));
+    }, true);
+    function refetch() {
+      var urls = Array.prototype.map.call(document.querySelectorAll('link[rel=modulepreload]'), function (l) { return l.href; });
+      return Promise.all(urls.map(function (u) { return fetch(u, { cache: 'reload' }).catch(function () {}); }));
+    }
+    function check() {
+      if (window.__started) { try { sessionStorage.removeItem('vaeldor.retry'); } catch (e) {} return; }
+      var tried = false;
+      try { tried = sessionStorage.getItem('vaeldor.retry') === '1'; sessionStorage.setItem('vaeldor.retry', '1'); } catch (e) { tried = true; }
+      if (!tried) { refetch().then(function () { location.reload(); }); return; }
+      var tip = document.getElementById('boot-tip');
+      if (tip) tip.textContent = 'Gra nie wystartowała. ' + (errors.slice(0, 3).join(' | ') || 'Brak komunikatu błędu.');
+    }
+    window.addEventListener('load', function () { setTimeout(check, 1500); });   // moduły wykonują się przed zdarzeniem load
+    setTimeout(check, 20000);                                                     // gdyby load nigdy nie przyszło
+  })();
+  </script>
   <script type="module" src="src/ui/boot.js"></script>
   <script type="module" src="src/main.js"></script>
 </body>

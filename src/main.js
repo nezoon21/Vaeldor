@@ -74,6 +74,7 @@ const canvas = document.getElementById('game');
 const hud = new Hud();
 
 async function start() {
+  window.__started = true;          // strażnik startu w index.html
   bootProgress(0.08);
   await loadTexts();
   bootProgress(0.18);
