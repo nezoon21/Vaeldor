@@ -56,6 +56,7 @@ import * as FM from './world/farm.js';
 import { Enemy } from './entities/enemy.js';
 import { CombatFx } from './gfx/combat_fx.js';
 import { WEAPONS } from './gfx/combat_fx.js';
+import { MOVESET } from './gfx/great.js';
 import { loadCombat, M, modeId, toggleMode, skillFor, skills as skillDefs, stanceOf, spearCfg, throwMode } from './world/combat_rules.js';
 import { Arrow, Javelin } from './entities/projectile.js';
 import { Skillbar } from './ui/skillbar.js';
@@ -705,10 +706,11 @@ async function start() {
 
   // ---- umiejętności (data/combat.json): Q Doskok, R Wir, G Rozbicie. Koszt kondycji, odnowienie, modyfikatory broni.
   const SKILL_ORDER = ['dash', 'whirl', 'smash', 'throw'];
+  const bigSkills = (kind) => !!(WEAPONS[kind] && WEAPONS[kind].big && player.hero.great && player.hero.great[player.facing][MOVESET[kind] || kind]?.skills);
   function trySkill(id) {
     if (dying || dialogue.open || fadeDir || player.dead || player.seat || player.jump || player.sleep || player.roll || player.dash || whirl || player.stumble > 0) return;
     const kind = weaponKind(), S = skillFor(id, kind), v = ensureVit(flags);
-    if (player.atk && !(player.atk.t / player.atk.dur > 0.5)) return;
+    if (player.atk && !(player.atk.t / player.atk.dur > (player.atk.great && player.atk.skill ? 0.85 : 0.5))) return;
     if (cds[id] > 0) { play('error'); skills_ui.deny(id); return; }
     if (v.sta < S.cost) { warnTired(); skills_ui.deny(id); return; }
     const st = stanceOf(kind, weaponItem());
@@ -725,6 +727,13 @@ async function start() {
         if (d < 90 && (vx * dx + vy * dy) / (d * dl) > 0.6 && (!best || d < best.d)) best = { e, d, vx, vy };
       }
       if (best) { dx = best.vx; dy = best.vy; len = Math.max(10, Math.min(len, best.d - 15)); }
+      if (bigSkills(kind)) {                                                  // duży miecz: wyskok i rąbnięcie, droga = do wroga
+        player.facing = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down');
+        const l = Math.hypot(dx, dy) || 1;
+        player.startAttack(kind, true, { force: true, skill: 'dash', vec: [dx / l, dy / l], xk: (best ? len : S.reach) / 50 });
+        player.lastBig = true; player.lastSkill = 'dash'; play('whoosh');
+        spend(v, S.cost); cds[id] = S.cd; skills_ui.used(id); return;
+      }
       const heavy = () => {
         player.facing = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down');
         player.startAttack(kind, true, { force: true, durMul: 0.8, skill: 'dash' });
@@ -732,13 +741,16 @@ async function start() {
       };
       player.startDash(dx, dy, len, 0.17, M().dashInv, heavy);
       fx.burst(player.x, player.y - 1, 'dust', 10); play('whoosh');
+    } else if (id === 'whirl' && bigSkills(kind)) {
+      player.startAttack(kind, true, { force: true, skill: 'whirl' });
+      player.lastBig = false; player.lastSkill = 'whirl'; play('whoosh');
     } else if (id === 'whirl') {
       whirl = { t: 0, n: 0, hit: false, S, kind, face0: player.facing };
       play('whoosh');
     } else {
       player.startAttack(kind, true, { force: true, durMul: 1.5, skill: 'smash' });
       player.lastBig = true; player.lastSkill = 'smash';
-      fx.cue(player.x, player.y, 'charge'); play('whoosh');
+      if (!bigSkills(kind)) fx.cue(player.x, player.y, 'charge'); play('whoosh');
     }
     spend(v, S.cost); cds[id] = S.cd; skills_ui.used(id);
   }
@@ -894,8 +906,9 @@ async function start() {
     const skId = player.lastSkill, S = skId ? skillFor(skId, kind) : null, st = player.lastStance || stanceOf(kind, null);
     const perfect = player.lastTiming === 'perfect', [fx_, fy_] = FACING[player.facing], cx = player.x, cy = player.y - 8;
     const SP = kind === 'spear' && !skId ? spearCfg() : null;                  // włócznia: pchnięcie (wąski stożek, daleko) i szeroki zamach (finisher)
-    const reach = SP ? w.reach + 8 + (big ? SP.sweepReach : 0) : w.reach + 8 + (big ? 5 : 0) + (skId === 'dash' ? 8 : 0);
-    const cosT = SP ? (big ? SP.sweepCos : SP.thrustCos) : 0.34;
+    const great = !!(skId && w.big), around = great && skId === 'whirl';        // duży miecz: R bije dookoła, G sięga po kolce
+    const reach = around ? S.radius + 16 : SP ? w.reach + 8 + (big ? SP.sweepReach : 0) : w.reach + 8 + (big ? 5 : 0) + (skId === 'dash' ? 8 : 0) + (great && skId === 'smash' ? 22 : 0);
+    const cosT = around ? -1.1 : SP ? (big ? SP.sweepCos : SP.thrustCos) : 0.34;
     for (const e of enemies) {
       if (!e.present) continue;
       const ex = e.x, ey = e.centerY(), vx = ex - cx, vy = ey - cy, dist = Math.hypot(vx, vy) || 1;
@@ -932,6 +945,7 @@ async function start() {
   // Cios z zewnątrz: wręcz (wróg) albo strzała (ranged). atk = siła ataku przed obroną, (ax, ay) = skąd leci, knock = odrzut
   function damagePlayer(e, atk, ax, ay, knock, ranged = false) {
     const tune = M();
+    if (player.atk && player.atk.great && player.atk.skill === 'dash' && player.atk.t < 0.65 && !player.dead) return;   // w wyskoku (Q) nie da się go trafić
     if (player.roll && player.roll.t < player.roll.inv && !player.dead) {          // idealny unik: slow-mo i fala
       slowT = 0.7; fx.wave(player.x, player.y - 14, true); fx.flashWhite(0.2); fx.number(player.x, player.y - 36, '!', '#58c8d8', true); play('crit');
       return 'dodged';

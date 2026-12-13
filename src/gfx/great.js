@@ -2,6 +2,7 @@
 // Klatki ciała i choreografia: tools/art/hero_great.py -> assets/hero_great.json. Tu: stan w czasie ciosu, sklejanie klatki, efekty w świecie.
 import { drawBigSword } from './big_swords.js';
 import { ELEMS } from '../world/elements.js';
+import { skillGround, skillFx } from './skill_fx.js';
 
 // Który ruch dostaje który miecz. Anthony: oba „jako typ A” (Rozpęd); „Ciężar” zostaje w arkuszu: kiel: 'kiel' go przywraca.
 export const MOVESET = { klinga: 'klinga', kiel: 'klinga' };
@@ -20,6 +21,14 @@ export function greatStep(set, step) {
   return { keys, prev, total: t, hitP: (hit.t0 + hit.ms * 0.6) / t };
 }
 
+// Umiejętność Q/R/G: jedna sekwencja kluczy; trafienie w chwili uderzenia o ziemię (R: w środku obrotu)
+export function greatSkill(set, id) {
+  let t = 0;
+  const keys = set.skills[id].map((k) => { const o = { ...k, t0: t }; t += k.ms; return o; });
+  const hit = keys.find((k) => k.ev.some((e) => e === 'qslam' || e === 'ring' || e === 'gslam')) || keys[0];
+  return { keys, prev: set.rest, total: t, hitP: (hit.t0 + hit.ms * 0.6) / t, skill: id };
+}
+
 export function greatState(g, ms) {
   let i = g.keys.findIndex((k) => ms < k.t0 + k.ms);
   if (i < 0) i = g.keys.length - 1;
@@ -34,12 +43,12 @@ export function bladeAt(s, r) { const a = s.ang * Math.PI / 180; return { x: s.h
 
 function smear(c, g, ms, E, type) {
   const heavy = type === 'B', life = heavy ? 120 : 230;
-  for (let back = life; back >= 0; back -= 5) {
+  for (let back = life; back >= 0; back -= g.skill ? 1 : 5) {
     const tt = ms - back;
     if (tt < 0) continue;
     const s = greatState(g, tt);
-    if (!s.k.swing) continue;
-    const age = back / life, a = s.ang * Math.PI / 180, r0 = lerp(heavy ? 28 : 20, 36, age);
+    if (!s.k.swing || (g.skill && s.k.ms > 140)) continue;
+    const age = back / life, a = s.ang * Math.PI / 180, r0 = lerp(heavy || g.skill ? 28 : 20, 37, age);
     for (let r = r0; r <= 41; r += 0.9) {
       const x = Math.round(GM + s.hx + Math.cos(a) * r * s.sq), y = Math.round(GM + s.hy - s.z + Math.sin(a) * r), edge = (r - r0) / Math.max(1, 41 - r0);
       if (heavy && ((r + s.ang * 0.35) % 6 + 6) % 6 > 3.6 && edge > 0.6) continue;     // Kieł: poszarpany brzeg
@@ -80,11 +89,11 @@ export function composeGreat(great, ms, type, elem, time, foot, tint = null) {
 // ---- efekty w świecie: każdy wpis to czysta funkcja wieku (ms)
 export class GreatFx {
   constructor() { this.list = []; this.seed = 1; this.onShake = null; }
-  add(type, o) { this.list.push({ type, age: 0, seed: (this.seed += 37), ...o }); }
+  add(type, o) { const f = { type, age: 0, seed: (this.seed += 37), ...o }; this.list.push(f); return f; }
   clear() { this.list.length = 0; }
   update(dt) {
     for (const f of this.list) f.age += dt * 1000;
-    this.list = this.list.filter((f) => f.age < ({ ground: 900, ribbon: 620, crack: 900, debris: 520, burst: 900, drag: 200, charge: 320, impact: 420, ring: 260, scratch: 180 }[f.type] || 500));
+    this.list = this.list.filter((f) => f.age < ({ qslam: 1400, ring360: 1400, scoop: 1100, gslam: 1900, gtear: 800, load: 340, dust: 800, ground: 900, ribbon: 620, crack: 900, debris: 520, burst: 900, drag: 200, charge: 320, impact: 420, ring: 260, scratch: 180 }[f.type] || 500));
   }
   lights() {
     return this.list.filter((f) => f.elem && (f.type === 'ground' || f.type === 'ribbon' || f.type === 'impact') && f.age < 600)
@@ -110,10 +119,23 @@ export class GreatFx {
     if (ev === 'charge') this.add('charge', { x: hit.x, y: hit.y, E });
     if (support && (ev === 'cut' || ev === 'slam')) this.add('burst', { x: hit.x, y: hit.y, kind: support, big: ev === 'slam' });
   }
+  // zdarzenia umiejętności (skill_fx.js rysuje). o: jak w event() + me = stopy bohatera
+  skill(ev, o) {
+    const { p, me, dir, elem, support } = o, E = elem ? ELEMS[elem] : PLAIN;
+    if (ev === 'jump') this.add('dust', { x: me.x, y: me.y, n: 10, spread: 12 });
+    if (ev === 'load') this.add('load', { x: o.hit.x, y: o.hit.y, fx: me.x, fy: me.y, E });
+    if (ev === 'qslam') { this.add('qslam', { x: p.x, y: p.y, E, elem }); if (this.onShake) this.onShake(3.5); }
+    if (ev === 'ring') { this.add('ring360', { x: me.x, y: me.y, E, elem }); if (this.onShake) this.onShake(1.8); }
+    if (ev === 'scoop') this.add('scoop', { x: me.x, y: me.y, E, elem });
+    if (ev === 'gslam') { this.gfan = this.add('gslam', { x: p.x, y: p.y, dir, E, elem }); if (this.onShake) this.onShake(4); }
+    if (ev === 'gtear' && this.gfan) { this.gfan.torn = this.gfan.age; this.add('gtear', { x: this.gfan.x, y: this.gfan.y, dir, E }); if (this.onShake) this.onShake(2); }
+    if (support && (ev === 'qslam' || ev === 'gslam' || ev === 'ring')) this.add('burst', { x: ev === 'ring' ? me.x : p.x, y: (ev === 'ring' ? me.y : p.y) - 10, kind: support, big: true });
+  }
   ribbon(pts, elem) { if (elem) this.add('ribbon', { pts, elem }); }
 
   drawGround(c) {
     for (const f of this.list) {
+      skillGround(c, f);
       if (f.type === 'crack') {
         c.globalAlpha = 1 - clamp((f.age - 500) / 400);
         c.fillStyle = '#14100c'; const w = f.big ? 22 : 12; c.fillRect(Math.round(f.x - w / 2), Math.round(f.y), w, 2);
@@ -128,6 +150,7 @@ export class GreatFx {
   draw(c, time) {
     for (const f of this.list) {
       if (f.type === 'ground') groundFx(c, f);
+      else if (skillFx(c, f)) continue;
       else if (f.type === 'ribbon') ribbonFx(c, f, time * 1000);
       else if (f.type === 'debris') {
         const t = f.age / 1000, floor = f.floor ?? f.y;

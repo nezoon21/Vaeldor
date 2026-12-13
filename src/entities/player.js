@@ -4,7 +4,7 @@ import { rect } from '../engine/objects.js';
 import { compose, tumble, WEAPONS, MARGIN, HIT_P } from '../gfx/combat_fx.js';
 import { STANCE } from '../world/character.js';
 import { composeRoll, RM } from '../gfx/roll.js';
-import { composeGreat, greatStep, greatState, bladeAt, GM, MOVESET } from '../gfx/great.js';
+import { composeGreat, greatStep, greatSkill, greatState, bladeAt, GM, MOVESET } from '../gfx/great.js';
 
 export const SIT_DRINK_FRAME = 0.32;   // czas jednej klatki picia (8 klatek, sitting.py)
 
@@ -64,6 +64,16 @@ export class Player {
     if (this.jump || this.sleep || this.dash) return false;
     this.crouch = false; this.act = null;
     if (!opts.force && this.atk && this.atk.t / this.atk.dur < 0.7) { this.buffer = 0.18; return false; }
+    const sid = { dash: 'q', whirl: 'r', smash: 'g' }[opts.skill];
+    const sset = sid && WEAPONS[kind].big && this.hero.great && this.hero.great[this.facing][MOVESET[kind] || kind];
+    if (sset && sset.skills) {                            // duży miecz: własne animacje Q/R/G („Młot”)
+      const g = greatSkill(sset, sid);
+      this.atk = { kind, t: 0, dur: g.total / 1000, sign: 1, hit: false, big: true, noMove: true, skill: opts.skill,
+        great: { g, step: sid, dir: this.facing, ms: 0, seen: new Set(), type: WEAPONS[kind].big, move: MOVESET[kind] || kind, vec: opts.vec || DIRS[this.facing], xk: opts.xk ?? 1 } };
+      this.atkGhost = 0;
+      return true;
+    }
+    if (!opts.force && this.atk && this.atk.great && this.atk.skill && this.atk.t / this.atk.dur < 0.85) { this.buffer = 0.18; return false; }
     const set = !opts.skill && WEAPONS[kind].big && this.hero.great && this.hero.great[this.facing][MOVESET[kind] || kind];
     if (set) {                                            // duży miecz: własne 3 ciosy oburącz (src/gfx/great.js)
       const step = opts.step ?? (big ? 2 : 0), g = greatStep(set, step);
@@ -82,22 +92,23 @@ export class Player {
     const G = a.great, g = G.g, before = G.ms, ms = Math.min(g.total, a.t / a.dur * g.total);
     G.ms = ms;
     const s = greatState(g, ms), dx = s.x - greatState(g, before).x, [fx, fy] = DIRS[G.dir];
-    if (dx > 0) { this.tryMove(fx * dx * 0.7, 0, world); this.tryMove(0, fy * dx * 0.7, world); }
+    if (dx > 0) { const [vx, vy] = G.vec || [fx, fy], m = dx * 0.7 * (G.xk ?? 1); this.tryMove(vx * m, 0, world); this.tryMove(0, vy * m, world); }
     const F = this.greatFx;
     if (!F) return;
     const dp = () => ({ x: this.x - this.hero.foot.x, y: this.y - this.hero.foot.y });
     const at = (t, r) => { const q = bladeAt(greatState(g, t), r), o = dp(); return { x: o.x + q.x, y: o.y + q.y }; };
     const onGround = (t) => { const q = at(t, 30); return { x: this.x + Math.max(-30, Math.min(30, q.x - this.x)) + fx * 8, y: this.y + fy * 18 }; };
     g.keys.forEach((k, i) => {
-      if (k.swing && G.move === 'klinga' && !G.seen.has('r' + i) && ms >= k.t0 + k.ms * 0.85) {           // ślad w powietrzu po zamachu
+      if (k.swing && !g.skill && G.move === 'klinga' && !G.seen.has('r' + i) && ms >= k.t0 + k.ms * 0.85) {           // ślad w powietrzu po zamachu
         G.seen.add('r' + i);
         F.ribbon(Array.from({ length: 17 }, (_, n) => at(k.t0 + k.ms * n / 16.5, 34)), this.weaponElem);
       }
       for (const ev of k.ev) {
-        const when = k.t0 + (ev === 'drag' || ev === 'charge' ? 0 : k.ms * (ev === 'rip' || ev === 'tear' ? 0.3 : 0.6));
+        const when = k.t0 + (ev === 'drag' || ev === 'charge' || ev === 'load' || ev === 'jump' ? 0 : k.ms * (ev === 'rip' || ev === 'tear' || ev === 'gtear' ? 0.3 : 0.6));
         if (G.seen.has(i + ev) || ms < when) continue;
         G.seen.add(i + ev);
         const pts = ev === 'drag' ? Array.from({ length: 12 }, (_, n) => ({ x: at(k.t0 + k.ms * n / 11.5, 36).x, y: this.y + 1 + fy * 6 })) : null;
+        if (g.skill) { F.skill(ev, { p: onGround(when), me: { x: this.x, y: this.y }, hit: at(when, 24), dir: [fx, fy], elem: this.weaponElem, support: this.support }); continue; }
         F.event(ev, { p: onGround(when), hit: at(when, ev === 'charge' ? 22 : 30), dir: [fx, fy], elem: this.weaponElem, support: this.support, type: G.type, ms: k.ms, pts });
       }
     });

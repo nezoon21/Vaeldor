@@ -312,7 +312,8 @@ export async function loadAssets(base = 'assets/') {
     for (const [sw, dirs] of Object.entries(gj.moves)) {
       for (const [dir, d] of Object.entries(dirs)) {
         for (const mirror of dir === 'right' ? [false, true] : [false]) {
-          hero.great[mirror ? 'left' : dir][sw] = { rest: cut(d.rest, mirror), steps: d.steps.map((s) => s.map((k) => cut(k, mirror))) };
+          hero.great[mirror ? 'left' : dir][sw] = { rest: cut(d.rest, mirror), steps: d.steps.map((s) => s.map((k) => cut(k, mirror))),
+            skills: d.skills && Object.fromEntries(Object.entries(d.skills).map(([id, s]) => [id, s.map((k) => cut(k, mirror))])) };
         }
       }
     }

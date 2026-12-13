@@ -11,8 +11,8 @@ from hero import render        # export_gear podmienia HA.render, więc render j
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 
 
-def K(ms, ang, hand, view='side', lean=0, drop=0, legs=(-2, 2), swing=False, z=0, x=0, sq=1.0, behind=False, ev=None, h=False):
-    return dict(ms=ms, ang=ang, hand=list(hand), view=view, lean=lean, drop=drop, legs=list(legs), swing=swing, z=z, x=x,
+def K(ms, ang, hand, view='side', lean=0, drop=0, legs=(-2, 2), swing=False, z=0, x=0, sq=1.0, behind=False, ev=None, h=False, flare=0):
+    return dict(flare=flare, ms=ms, ang=ang, hand=list(hand), view=view, lean=lean, drop=drop, legs=list(legs), swing=swing, z=z, x=x,
                 sq=sq, behind=behind, ev=ev or [], h=h)
 
 
@@ -52,6 +52,45 @@ MOVES = {
          K(80, 36, (19, 30), lean=2, drop=4, legs=(-5, 5), x=7),
          K(120, -40, (13, 22), lean=-4, drop=1, legs=(-5, 4), swing=True, x=7, ev=['tear']),
          K(220, -48, (13, 21), lean=-3, legs=(-5, 4), x=7)]]},
+}
+
+# Umiejętności Q/R/G („Młot”, 13.12.2026): czasy jak w koncepcji concept/miecz/skille_2.gif, x = droga do przodu (nie cofa się)
+def _spin(ms, ang, hand, view, **kw):
+    return K(ms, ang, hand, view=view, swing=True, h=True, **kw)
+
+
+SKILLS = {
+    'klinga': {
+        'q': [K(130, 70, (14, 29), lean=2, drop=4, legs=(-4, 4), swing=True),
+              K(110, -120, (14, 14), legs=(-2, 3), z=9, x=12, swing=True, ev=['jump']),
+              K(130, -170, (10, 10), lean=-3, legs=(-1, 4), z=24, x=30, behind=True, swing=True),
+              K(140, -196, (9, 11), lean=-4, legs=(1, 5), z=28, x=46, behind=True),
+              K(80, -100, (14, 9), legs=(-2, 4), z=18, x=58, swing=True),
+              K(70, 46, (19, 30), lean=4, drop=4, legs=(-6, 6), x=66, swing=True, ev=['qslam']),
+              K(130, 46, (19, 31), lean=5, drop=5, legs=(-6, 6), x=72),
+              K(240, 44, (19, 31), lean=4, drop=4, legs=(-6, 6), x=72),
+              K(170, -20, (17, 22), x=72, swing=True)],
+        'r': [K(170, -240, (10, 28), lean=2, drop=4, legs=(-5, 5), swing=True, behind=True, h=True),
+              K(230, -198, (6, 29), lean=4, drop=5, legs=(-6, 5), behind=True, h=True, ev=['load']),
+              _spin(140, -285, (10, 29), 'back', sq=.75, drop=5, behind=True),
+              _spin(105, -375, (5, 28), 'left', drop=5, x=1),
+              _spin(90, -460, (12, 32), 'front', sq=.7, drop=5, x=2, ev=['ring']),
+              _spin(90, -545, (20, 28), 'side', lean=3, drop=6, legs=(-4, 4), x=4, flare=3),
+              _spin(120, -690, (19, 29), 'side', lean=3, drop=5, legs=(-6, 6), x=6, ev=['scoop']),
+              K(130, -820, (16, 14), lean=-2, drop=1, legs=(-4, 4), x=7, swing=True, h=True),
+              K(260, -870, (12, 15), lean=-1, legs=(-3, 3), x=7, behind=True),
+              K(180, -758, (17, 25), x=7, swing=True)],
+        'g': [K(150, -110, (14, 14), legs=(-2, 3), swing=True),
+              K(150, -150, (11, 11), lean=-2, legs=(-4, 2), x=2, swing=True, behind=True),
+              K(300, -186, (9, 12), lean=-4, drop=1, legs=(-3, 7), z=1, x=6, behind=True, ev=['load']),
+              K(70, -60, (15, 8), lean=1, legs=(-4, 6), x=10, swing=True),
+              K(70, 62, (19, 31), lean=4, drop=5, legs=(-6, 6), x=14, swing=True, ev=['gslam']),
+              K(270, 64, (18, 31), lean=3, drop=5, legs=(-6, 6), x=14),
+              K(110, 72, (16, 30), lean=5, drop=5, legs=(-6, 6), x=14),
+              K(100, -45, (15, 20), lean=-4, drop=1, legs=(-5, 5), x=14, swing=True, ev=['gtear']),
+              K(300, -62, (14, 19), lean=-3, legs=(-5, 5), x=14),
+              K(180, -40, (16, 24), x=14, swing=True)],
+    },
 }
 
 SPEED_SWING, SPEED_HOLD = .8, .6     # „troche wolne te animacje” (Anthony): mnożniki czasu z choreografii
@@ -99,7 +138,7 @@ def body(k, facing):
         sx, sy = 11.5 + round(k['lean']), 18 + b
         a = math.degrees(math.atan2((hy - sy) / .9, px - sx))
         HR.body_side(c, b, None, False, lean_px=k['lean'], arm=(a, math.hypot(px - sx, (hy - sy) / .9)), stance=tuple(k['legs']),
-                     flare=max(0, k['lean']) * .5, arm2=p2)
+                     flare=k['flare'] or max(0, k['lean']) * .5, arm2=p2)
         img = render(c)
         if mirror:
             img = img[:, ::-1]
@@ -122,21 +161,32 @@ def keys():
                     yield (sw, f, s, i), k
 
 
+def skill_keys():
+    """Klucze umiejętności, w arkuszu po zwykłych ciosach (żeby stare klatki nie zmieniały miejsca)."""
+    for sw, m in SKILLS.items():
+        for f in ('right', 'down', 'up'):
+            for sk, step in m.items():
+                for i, k in enumerate(step):
+                    yield (sw, f, sk, i), k
+
+
 def frames():
-    return {key: [body(k, key[1])[0]] for key, k in keys()}
+    return {key: [body(k, key[1])[0]] for key, k in [*keys(), *skill_keys()]}
 
 
 def export():
     imgs, meta = [], {}
-    for n, (key, k) in enumerate(keys()):
+    for n, (key, k) in enumerate([*keys(), *skill_keys()]):
         sw, f, s, i = key
         img, m = body(k, f)
-        m['ms'] = round(k['ms'] * (SPEED_SWING if k['swing'] else SPEED_HOLD))       # tempo w grze (przygotowanie i zastygnięcie krócej niż samo cięcie)
+        m['ms'] = k['ms'] if isinstance(s, str) and s != 'rest' else round(k['ms'] * (SPEED_SWING if k['swing'] else SPEED_HOLD))       # tempo w grze (przygotowanie i zastygnięcie krócej niż samo cięcie)
         m['fx'] = n * W
         imgs.append(img)
         d = meta.setdefault(sw, {}).setdefault(f, {'rest': None, 'steps': [[], [], []]})
         if s == 'rest':
             d['rest'] = m
+        elif isinstance(s, str):
+            d.setdefault('skills', {}).setdefault(s, []).append(m)
         else:
             d['steps'][s].append(m)
     Image.fromarray(np.ascontiguousarray(np.concatenate(imgs, axis=1))).save(os.path.join(ROOT, 'assets', 'hero_great.png'))

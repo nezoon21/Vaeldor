@@ -48,8 +48,8 @@ def a_square():
     d.line([(45, 30), (52, 24), (60, 32)], fill=(236, 196, 196)); d.line([(12, 34), (18, 28), (22, 33)], fill=(236, 196, 196))
     for x in (-8, 56, 84):
         p = tint(half(S('pine0')), (50, 30, 66), .72); im.alpha_composite(p, (x, g - p.height + 2)) if x >= 0 else im.alpha_composite(p.crop((-x, 0, p.width, p.height)), (0, g - p.height + 2))
-    tav = tint(half(S('tavern_night')), (70, 36, 80), .16); im.alpha_composite(tav.crop((6, 0, tav.width, tav.height)), (0, g - tav.height - 1))
-    ho = tint(half(S('house_night')), (70, 36, 80), .2); im.alpha_composite(ho.crop((0, 0, min(ho.width, W - 72), ho.height)), (72, g - ho.height + 1) )
+    tav = tint(half(S('tavern_night')), (70, 36, 80), .16); im.alpha_composite(tav.crop((32, 0, tav.width, tav.height)), (0, g - tav.height + 1))
+    ho = tint(half(S('house_night')), (70, 36, 80), .2); im.alpha_composite(ho.crop((0, 0, 20, ho.height)), (78, g - ho.height + 8) )
     d = ImageDraw.Draw(im)
     for i, (x, y) in enumerate(((76, 17), (79, 12), (77, 7), (81, 3))): d.ellipse((x - 2 - i // 2, y - 2, x + 2 + i // 2, y + 2), fill=(150, 120, 150, 255))
     cobbles(d, g, 2, (112, 84, 92))
