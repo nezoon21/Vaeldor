@@ -65,6 +65,46 @@ const FRAMED = {
     art: ['..k....k..', '...k..k...', 'aa..kk..aa', 'aaaakkaaaa', 'abaakkaaba', '.abbkkbba.', '...akka...', '..abkkba..', '..aa..aa..', '..........'] },
   crown_stone: { kind: 'korona', shape: 'legend', rarity: 'legend', core: ['#4a3a78', '#140c2c'], pal: { a: '#fff4c8', b: '#e0c068', c: '#8a6a30', r: '#c83850' },
     art: ['..........', 'a...aa...a', 'b...ab...b', 'bb.abbb.bb', 'bbbbbbbbbb', 'bbrbrrbrbb', 'bbbbbbbbbb', 'cccccccccc', '..........', '..........'] },
+  miod_stone: { kind: 'miod', shape: 'west', rarity: 'common', core: ['#8a5a18', '#2c1a06'], pal: { a: '#c87c10', b: '#f0b028', w: '#fff4b0' },
+    art: ['....aa....', '...abba...', '..abbbba..', '.abwbbbba.', '.abbbbbba.', '.abbbbbba.', '..abbbba..', '...aaaa...'] },
+  wrzos_stone: { kind: 'wrzos', shape: 'west', rarity: 'common', core: ['#5a3a6a', '#1c1024'], pal: { a: '#c898d8', b: '#7a4a90', c: '#5a7438' },
+    art: ['....a.....', '...aba..a.', '.a..a..aba', 'aba.c...a.', '.a..c..c..', '..c.c.c...', '...ccc....', '....c.....', '....c.....'] },
+  dmuchawiec_stone: { kind: 'dmuchawiec', shape: 'elar', rarity: 'common', core: ['#4a6a58', '#14241c'], pal: { a: '#f4f4e8', b: '#c8b060', c: '#7a9a50' },
+    art: ['...a.a....', '.a..a..a..', '..a.a.a...', 'a..aaa..a.', '.aaabaaa..', '...aaa....', '..a.a.a...', '....c.....', '....c...a.', '....c.....'] },
+  zniwa_stone: { kind: 'zniwa', shape: 'west', rarity: 'common', core: ['#7a5a1c', '#2a1c08'], pal: { a: '#f8d870', b: '#c89838', r: '#a83028' },
+    art: ['.a..a..a..', 'aba.a.aba.', '.a.aba.a..', '.ab.a.ba..', '..b.b.b...', '...bbb....', '..rrrrr...', '...bbb....', '..b.b.b...'] },
+  deszcz_stone: { kind: 'deszcz', shape: 'north', rarity: 'common', core: ['#345878', '#0e1c2e'], pal: { a: '#5a90c0', b: '#90c8f0', w: '#ffffff' },
+    art: ['....a.....', '....a.....', '...aba....', '..abbba...', '.abwbbba..', '.abwbbba..', '.abbbbba..', '..abbba...', '...aaa....'] },
+  mgla_stone: { kind: 'mgla', shape: 'veil', rarity: 'common', core: ['#4a6058', '#141e1a'], pal: { a: '#d0e4d8', b: '#8aa898' },
+    art: ['..........', '..aaaa....', '.a....aa..', '....aa....', 'aaaa..aaaa', '..........', '...bbbb...', 'bbb....bb.', '..........'] },
+  swiece_stone: { kind: 'swiece', shape: 'veil', rarity: 'rare', core: ['#6a4420', '#201008'], pal: { a: '#fff0a0', b: '#f08a28', w: '#e8dcc0', d: '#8a6a30' },
+    art: ['.a....a...', '.b.a..b...', '.w.b..w...', '.wwb..ww..', '.wwwa.ww..', '.wwww.ww..', '.wwwwwww..', 'ddddddddd.'] },
+  lancuch_stone: { kind: 'lancuch', shape: 'veil', rarity: 'rare', core: ['#465066', '#12161f'], pal: { a: '#c8d4e4' },
+    art: ['.aaa......', 'a...a.....', 'a...a.....', '.aaaaa....', '...a..a...', '....aaaaa.', '.....a...a', '.....a...a', '......aaa.'] },
+  runy_stone: { kind: 'runy', shape: 'durg', rarity: 'rare', core: ['#4a2c24', '#160a08'], pal: { a: '#ffac40' },
+    art: ['a..a..a..a', '.a.a..a.a.', '..aaaaaa..', '...aaaa...', '....aa....', '....aa....', '...a..a...', '..a....a..'] },
+  grzyby_stone: { kind: 'grzyby', shape: 'elar', rarity: 'common', core: ['#2c5448', '#0a1a16'], pal: { a: '#58b898', w: '#e8fff0', b: '#d8d0b8', c: '#c87858' },
+    art: ['..aaaa....', '.awaawa...', 'aaaaaaaa..', '...bb.....', '...bb..cc.', '...bb.cwcc', '..bbbb.bb.', '.......bb.'] },
+  pajeczyna_stone: { kind: 'pajeczyna', shape: 'veil', rarity: 'common', core: ['#44485a', '#10121a'], pal: { a: '#d0d4dc' },
+    art: ['a...a....a', '.a..a...a.', '..aaaaaa..', '..a.a..a..', 'aaaaaaaaaa', '..a.a..a..', '..aaaaaa..', '.a..a...a.', 'a...a....a'] },
+  sol_stone: { kind: 'sol', shape: 'north', rarity: 'common', core: ['#3a6a74', '#0e2226'], pal: { a: '#ffffff', b: '#8ab8c0' },
+    art: ['....a.....', '...aab....', '...aab....', '.a.aab.a..', 'aabaab.aab', 'aabaabaaab', 'aabaabaab.', '.bbbbbbbb.'] },
+  piasek_stone: { kind: 'piasek', shape: 'durg', rarity: 'rare', core: ['#7a5a30', '#281a0a'], pal: { d: '#a07830', g: '#d8eaf0', s: '#e8c070' },
+    art: ['ddddddddd.', '.gssssg...', '..gssg....', '...gs.....', '...ss.....', '...gsg....', '..g.s.g...', '.gsssssg..', 'ddddddddd.'] },
+  wstegi_stone: { kind: 'wstegi', shape: 'west', rarity: 'common', core: ['#6a2a28', '#220c0c'], pal: { g: '#e0b850', a: '#d85850', b: '#e0b050', c: '#6888c8' },
+    art: ['.ggg......', '.gggaaaa..', '..b.a..aa.', '..b..a....', '..b.bbaa..', '.b....bb..', '.b..cc..b.', 'b..c..c...', '...c...c..'] },
+  karty_stone: { kind: 'karty', shape: 'west', rarity: 'rare', core: ['#5a4a34', '#1c160c'], pal: { p: '#e8d8a8', k: '#5a4430', d: '#a08858' },
+    art: ['pppppppp..', 'pkkkkkpp..', 'pppppppp..', 'pkkkpkkp..', 'pppppppp..', 'pkkkkppp..', 'pppppppp..', 'pkkpppkp..', 'dddddddd..'] },
+  kosci_stone: { kind: 'kosci', shape: 'durg', rarity: 'rare', core: ['#5a3a34', '#1c0e0c'], pal: { a: '#e8dcbc' },
+    art: ['aa......aa', 'aaa....aaa', '.aaa..aaa.', '...aaaa...', '....aa....', '...aaaa...', '.aaa..aaa.', 'aaa....aaa', 'aa......aa'] },
+  gwiazdy_stone: { kind: 'gwiazdy', shape: 'legend', rarity: 'legend', core: ['#2c3470', '#0a0c24'], pal: { a: '#ffffff', b: '#8898e0' },
+    art: ['.......a..', '......aaa.', '..a....a..', '.aaa..b...', '..a..b....', '...b.....a', '....b...b.', '.....a.b..', '....aaa...', '.....a....'] },
+  cien_stone: { kind: 'cien', shape: 'veil', rarity: 'rare', core: ['#3a2a54', '#0e0818'], pal: { a: '#d8d0e8', b: '#8a70b0', c: '#5a4480' },
+    art: ['.......aa.', '.....baaa.', '....baaac.', '...baaacc.', '..baaacc..', '.baaacc...', '.aaacc....', 'aaacc.....', 'a.c.......'] },
+  krysztaly_stone: { kind: 'krysztaly', shape: 'durg', rarity: 'rare', core: ['#22585c', '#081a1c'], pal: { a: '#b8f4e8', b: '#3a98a0' },
+    art: ['....a.....', '...aab....', '...aab..a.', '.a.aab.aab', 'aabaab.aab', 'aabaabaab.', '.abaabab..', '..bbbbbb..'] },
+  dzwonki_stone: { kind: 'dzwonki', shape: 'north', rarity: 'common', core: ['#4a5468', '#141822'], pal: { a: '#c8d0dc', w: '#ffffff', d: '#788090', r: '#b83848' },
+    art: ['....rr....', '....aa....', '...awaa...', '..awaaaa..', '..awaaaa..', '.awaaaaaa.', '.aaaaaaaa.', 'dddddddddd', '....dd....'] },
 };
 // poziom mistrzostwa dla kropek (main podpina zapis gry)
 let levelOfIcon = () => 1;
@@ -87,9 +127,10 @@ function framed(g, S, lvl) {
     if (d <= 7.9) put(x, y, d > 6.9 ? '#140a12' : Math.hypot(x - 9.5, y - 8.5) < 5.6 ? S.core[0] : S.core[1]);
   }
   const at = (i, j) => S.pal[(S.art[j] || '')[i]];
+  const oy = (10 - S.art.length) >> 1;                                  // niższe motywy wyśrodkowane w pionie
   for (let j = -1; j <= 10; j++) for (let i = -1; i <= 10; i++) {
-    if (at(i, j)) put(7 + i, 6 + j, at(i, j));
-    else if ((at(i - 1, j) || at(i + 1, j) || at(i, j - 1) || at(i, j + 1)) && Math.hypot(7 + i - 11.5, 6 + j - 10.5) <= 6.9) put(7 + i, 6 + j, '#160a18');
+    if (at(i, j)) put(7 + i, 6 + oy + j, at(i, j));
+    else if ((at(i - 1, j) || at(i + 1, j) || at(i, j - 1) || at(i, j + 1)) && Math.hypot(7 + i - 11.5, 6 + oy + j - 10.5) <= 6.9) put(7 + i, 6 + oy + j, '#160a18');
   }
   put(8, 5, '#ffffff'); put(7, 6, '#ffffff');
   for (let k = 0; k < 3; k++) {                                         // mistrzostwo: trzy gniazdka, zapalone wg poziomu

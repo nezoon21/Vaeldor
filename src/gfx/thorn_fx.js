@@ -1,3 +1,4 @@
+import { drawTrial, isTrial } from './trial_fx.js';
 // Cierń (kamień ciernia): pnącze rysowane w układzie głowni (od jelca B do czubka T), więc trzyma się ostrza pod każdym kątem.
 // Dwie koncepcje do wyboru: A „Oplot” (ciasno owija głownię) i B „Szpony” (kolczaste gałęzie wyrastają z jelca). ?ciern=B
 export const THORN_VARIANT = typeof location !== 'undefined' && /[?&]ciern=b/i.test(location.search) ? 'B' : 'A';
@@ -75,17 +76,18 @@ export function drawThorn(c, bx, by, tx, ty, t, lvl = 1, variant = THORN_VARIANT
   (variant === 'B' ? claws : wrap)(c, [bx, by], (tx - bx) / len, (ty - by) / len, len, t, Math.max(1, Math.min(3, lvl)));
 }
 
-// Dorysowuje pnącze w klatce bohatera (billboard), więc nie rozjeżdża się z ostrzem w widoku 2.5D. Kanwy z puli, bez nowych tekstur.
+// Dorysowuje efekt na klindze (cierń i kamienie próbne) w klatce bohatera (billboard), więc nie rozjeżdża się z ostrzem w widoku 2.5D.
+// Klatka jest poszerzona o PAD, żeby efekt nie był ucięty; kanwy z puli, bez nowych tekstur.
+export const PAD = 24;
+export const onSprite = (kind) => kind === 'ciern' || isTrial(kind);
 const pool = new Map();
-export function thornFrame(img, t, lvl) {
-  const b = img && img.blade;
-  if (!b) return img;
-  const key = `${img.width}x${img.height}`;
+export function weaponFrame(img, kind, t, lvl, foot) {
+  const b = img.blade, w = img.width + PAD * 2, h = img.height + PAD * 2, key = `${w}x${h}`;
   let cv = pool.get(key);
-  if (!cv) { cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height; pool.set(key, cv); }
+  if (!cv) { cv = document.createElement('canvas'); cv.width = w; cv.height = h; pool.set(key, cv); }
   const c = cv.getContext('2d');
-  c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, cv.width, cv.height); c.drawImage(img, 0, 0);
-  drawThorn(c, b.bx, b.by, b.tx, b.ty, t, lvl);
-  cv.blade = b;
+  c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, w, h); c.drawImage(img, PAD, PAD);
+  if (kind === 'ciern') drawThorn(c, b.bx + PAD, b.by + PAD, b.tx + PAD, b.ty + PAD, t, lvl);
+  else drawTrial(c, kind, b.bx + PAD, b.by + PAD, b.tx + PAD, b.ty + PAD, t, lvl, foot + PAD);
   return cv;
 }

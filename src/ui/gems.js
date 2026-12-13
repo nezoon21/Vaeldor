@@ -182,9 +182,9 @@ export class GemPanel {
     else info.appendChild(h('small', '', t('gems.choose')));
     const sk = shown && this.items()[shown].gem.support;                   // mistrzostwo i bonus kamienia wspomagającego
     if (sk) {
-      const p = stoneProgress(this.s.flags, sk), b = t('stone.bonus.' + sk);
+      const p = stoneProgress(this.s.flags, sk), b = t('stone.bonus.' + sk), has = !b.startsWith('stone.bonus.');
       info.append(h('small', 'mast', `${t('stone.mastery', { l: p.lvl })}${p.next ? ` · ${t('stone.next', { x: p.xp, n: p.next, l: p.lvl + 1 })}` : ''}`),
-        h('small', 'mast', t(p.next ? 'stone.bonus' : 'stone.bonus_on', { b })));
+        has ? h('small', 'mast', t(p.next ? 'stone.bonus' : 'stone.bonus_on', { b })) : h('small', 'mast', t('stone.trial_note')));
     }
     const notes = [];
     if (!this.worn()) {

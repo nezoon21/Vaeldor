@@ -1389,7 +1389,7 @@ body.lay2 #hud-message.leaving { animation: msg-out 260ms steps(5) both; }
 #sheet .gp-cap small { font-size: 12px; color: #a89c84; }
 #sheet .gp-cap.full small { color: #fff0c0; font-weight: 800; }
 #sheet .gp canvas.stone, .eq-fly canvas { image-rendering: pixelated; }
-#sheet .gp-tray { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 5px; background: #24161a; border: 1px solid #5a3a24; box-shadow: inset 0 2px 0 #0c0610; }
+#sheet .gp-tray { max-height: 122px; overflow-y: auto; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 5px; background: #24161a; border: 1px solid #5a3a24; box-shadow: inset 0 2px 0 #0c0610; }
 #sheet .gp-stone { position: relative; width: 54px; height: 54px; display: flex; align-items: center; justify-content: center; background: #1a0c14; border: 2px solid #40222a; padding: 0; }
 #sheet .gp-stone:hover { border-color: #c89a40; }
 #sheet .gp-stone.sel { border-color: #f6d06e; background: #3a2838; transform: translateY(-3px); box-shadow: 0 0 10px 2px rgba(246, 208, 110, .6); }
@@ -1504,3 +1504,23 @@ canvas.scene.door { width: 184px; }
 #sheet .gm.e-szron { background: #a8d0e8; border-color: #1c3858; } #sheet .k.e-szron { color: #2a6088; }
 #sheet .gm.e-cma { background: #c8c4d8; border-color: #2a2640; } #sheet .k.e-cma { color: #54507a; }
 #sheet .gm.e-korona { background: #d8c88a; border-color: #3a3010; } #sheet .k.e-korona { color: #6a5818; }
+#sheet .gm.e-miod { background: #e8a828; border-color: #1a1014; } #sheet .k.e-miod { color: #5a3a2a; }
+#sheet .gm.e-wrzos { background: #a878b8; border-color: #1a1014; } #sheet .k.e-wrzos { color: #5a3a2a; }
+#sheet .gm.e-dmuchawiec { background: #e8e8dc; border-color: #1a1014; } #sheet .k.e-dmuchawiec { color: #5a3a2a; }
+#sheet .gm.e-zniwa { background: #d8b050; border-color: #1a1014; } #sheet .k.e-zniwa { color: #5a3a2a; }
+#sheet .gm.e-deszcz { background: #80b0d8; border-color: #1a1014; } #sheet .k.e-deszcz { color: #5a3a2a; }
+#sheet .gm.e-mgla { background: #a8c0b0; border-color: #1a1014; } #sheet .k.e-mgla { color: #5a3a2a; }
+#sheet .gm.e-swiece { background: #f0c060; border-color: #1a1014; } #sheet .k.e-swiece { color: #5a3a2a; }
+#sheet .gm.e-lancuch { background: #a8b4c4; border-color: #1a1014; } #sheet .k.e-lancuch { color: #5a3a2a; }
+#sheet .gm.e-runy { background: #e09040; border-color: #1a1014; } #sheet .k.e-runy { color: #5a3a2a; }
+#sheet .gm.e-grzyby { background: #80c8a8; border-color: #1a1014; } #sheet .k.e-grzyby { color: #5a3a2a; }
+#sheet .gm.e-pajeczyna { background: #d0d4dc; border-color: #1a1014; } #sheet .k.e-pajeczyna { color: #5a3a2a; }
+#sheet .gm.e-sol { background: #e8f0f0; border-color: #1a1014; } #sheet .k.e-sol { color: #5a3a2a; }
+#sheet .gm.e-piasek { background: #d0a860; border-color: #1a1014; } #sheet .k.e-piasek { color: #5a3a2a; }
+#sheet .gm.e-wstegi { background: #b85048; border-color: #1a1014; } #sheet .k.e-wstegi { color: #5a3a2a; }
+#sheet .gm.e-karty { background: #d8c490; border-color: #1a1014; } #sheet .k.e-karty { color: #5a3a2a; }
+#sheet .gm.e-kosci { background: #d8ccb0; border-color: #1a1014; } #sheet .k.e-kosci { color: #5a3a2a; }
+#sheet .gm.e-gwiazdy { background: #a8b8f0; border-color: #1a1014; } #sheet .k.e-gwiazdy { color: #5a3a2a; }
+#sheet .gm.e-cien { background: #6a5a8a; border-color: #1a1014; } #sheet .k.e-cien { color: #5a3a2a; }
+#sheet .gm.e-krysztaly { background: #78c8c0; border-color: #1a1014; } #sheet .k.e-krysztaly { color: #5a3a2a; }
+#sheet .gm.e-dzwonki { background: #c8d0dc; border-color: #1a1014; } #sheet .k.e-dzwonki { color: #5a3a2a; }

@@ -34,7 +34,8 @@ import { WorldMap, ensureMap } from './ui/worldmap.js';
 import { equipItem, unequipSlot, setItemDefs, ensureChar, derived, prefActive, carried, gainXp, gainProf, addFeat } from './world/character.js';
 import * as ST from './world/stones.js';
 import { setIconLevels } from './ui/stoneart.js';
-import { thornFrame } from './gfx/thorn_fx.js';
+import { weaponFrame, onSprite, PAD } from './gfx/thorn_fx.js';
+import { TRIAL } from './gfx/trial_fx.js';
 import { loadout, onHit as elemOnHit, tick as elemTick, nova as elemNova, CAST as ECAST } from './world/elements.js';
 import { ensureVit, tickVitals, restoreAll, applyUse, maxima } from './world/vitals.js';
 import { Status } from './ui/status.js';
@@ -504,6 +505,22 @@ async function start() {
     if (r.got) { sys('stone.got', 'good', { name: t(`item.${r.got}`) }); play('coin'); giveXp(30); }
     return { lines: r.lines };
   }
+  // do oceny efektów: ] i [ wkładają kolejny kamień próbny (poziom 3) w duży miecz
+  const TRYOUT = params.has('probne') || params.has('wszystko');
+  let trialAt = -1;
+  function cycleTrial(d) {
+    const c = ensureChar(flags);
+    trialAt = trialAt < 0 && d < 0 ? TRIAL.length - 1 : (trialAt + d + TRIAL.length) % TRIAL.length;
+    const k = TRIAL[trialAt];
+    const inv = ensureInv(flags);
+    if (c.equip.weapon !== 'split_blade' && c.equip.weapon !== 'fang_blade') { addItem(inv, 'split_blade', 1); equipItem(flags, 'split_blade', 'weapon'); }   // stara broń i tarcza wracają do plecaka
+    const gems = (c.mods.weapon && c.mods.weapon.gems) || [null, null], old = gems[1];
+    if (old && items[old] && !items[old].trial) addItem(inv, old, 1);       // zdobyty kamień nie ginie
+    c.mods.weapon = { gems: [gems[0] === old ? null : gems[0] || null, `${k}_stone`] };
+    if (!flags.stones) flags.stones = { xp: {} };
+    flags.stones.xp[k] = 600; elemLc = null; elemL();
+    sys('stone.trial', 'good', { n: trialAt + 1, all: TRIAL.length, name: t('support.' + k) });
+  }
   dialogue.onLevelUp = (npc, level) => { sys('sys.relation', 'good', { name: t(npc.def.name), level: t(level.key) }); giveXp(25); };
 
 
@@ -910,9 +927,12 @@ async function start() {
   const elemEnv = () => ({ fx, enemies, dmg: elemDmg, t });
   function playerSortables() {                                              // aura żywiołu przy klindze w spoczynku (oś klingi z gear.js)
     const s = player.sortables(), e0 = s[0], b = e0 && e0.img && e0.img.blade, L = elemLc;
-    fx.setBlade(b && L && (L.main || L.support) && !player.dead && !dying ? { x0: e0.x + b.bx, y0: e0.y + b.by, x1: e0.x + b.tx, y1: e0.y + b.ty, big: b.big, elem: L.main, sub: L.sub, lvl: L.lvl, support: L.support === 'ciern' ? null : L.support } : null);
-    // cierń jest dorysowany w klatce bohatera, żeby trzymał się ostrza
-    if (b && L && L.support === 'ciern' && !player.dead && !dying) e0.img = thornFrame(e0.img, performance.now() / 1000, L.lvl);
+    fx.setBlade(b && L && (L.main || L.support) && !player.dead && !dying ? { x0: e0.x + b.bx, y0: e0.y + b.by, x1: e0.x + b.tx, y1: e0.y + b.ty, big: b.big, elem: L.main, sub: L.sub, lvl: L.lvl, support: onSprite(L.support) ? null : L.support } : null);
+    // cierń i kamienie próbne są dorysowane w klatce bohatera, żeby trzymały się broni
+    if (b && L && onSprite(L.support) && !player.dead && !dying) {
+      e0.img = weaponFrame(e0.img, L.support, performance.now() / 1000, L.lvl, e0.footY - e0.y);
+      e0.x -= PAD; e0.y -= PAD;
+    }
     return s;
   }
   function tryElemCast() {
@@ -1340,6 +1360,7 @@ async function start() {
       input.endFrame();
       return;
     }
+    if (TRYOUT && !dialogue.open && !fadeDir) { const d = input.wasPressed('BracketRight') ? 1 : input.wasPressed('BracketLeft') ? -1 : 0; if (d) cycleTrial(d); }
     if (input.wasPressed('KeyC') && !dialogue.open && !fadeDir) {
       sheet.show(flags, sheetHooks);
       input.endFrame();

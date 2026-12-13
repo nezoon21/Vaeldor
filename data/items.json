@@ -1022,5 +1022,225 @@
   "value": 70,
   "w": 0.1,
   "stock": 1
+ },
+ "miod_stone": {
+  "cat": "gem",
+  "value": 220,
+  "w": 0.1,
+  "gem": {
+   "support": "miod",
+   "power": 0
+  },
+  "rarity": "common",
+  "trial": true
+ },
+ "wrzos_stone": {
+  "cat": "gem",
+  "value": 220,
+  "w": 0.1,
+  "gem": {
+   "support": "wrzos",
+   "power": 0
+  },
+  "rarity": "common",
+  "trial": true
+ },
+ "dmuchawiec_stone": {
+  "cat": "gem",
+  "value": 220,
+  "w": 0.1,
+  "gem": {
+   "support": "dmuchawiec",
+   "power": 0
+  },
+  "rarity": "common",
+  "trial": true
+ },
+ "zniwa_stone": {
+  "cat": "gem",
+  "value": 220,
+  "w": 0.1,
+  "gem": {
+   "support": "zniwa",
+   "power": 0
+  },
+  "rarity": "common",
+  "trial": true
+ },
+ "deszcz_stone": {
+  "cat": "gem",
+  "value": 220,
+  "w": 0.1,
+  "gem": {
+   "support": "deszcz",
+   "power": 0
+  },
+  "rarity": "common",
+  "trial": true
+ },
+ "mgla_stone": {
+  "cat": "gem",
+  "value": 220,
+  "w": 0.1,
+  "gem": {
+   "support": "mgla",
+   "power": 0
+  },
+  "rarity": "common",
+  "trial": true
+ },
+ "swiece_stone": {
+  "cat": "gem",
+  "value": 420,
+  "w": 0.1,
+  "gem": {
+   "support": "swiece",
+   "power": 0
+  },
+  "rarity": "rare",
+  "trial": true
+ },
+ "lancuch_stone": {
+  "cat": "gem",
+  "value": 420,
+  "w": 0.1,
+  "gem": {
+   "support": "lancuch",
+   "power": 0
+  },
+  "rarity": "rare",
+  "trial": true
+ },
+ "runy_stone": {
+  "cat": "gem",
+  "value": 420,
+  "w": 0.1,
+  "gem": {
+   "support": "runy",
+   "power": 0
+  },
+  "rarity": "rare",
+  "trial": true
+ },
+ "grzyby_stone": {
+  "cat": "gem",
+  "value": 220,
+  "w": 0.1,
+  "gem": {
+   "support": "grzyby",
+   "power": 0
+  },
+  "rarity": "common",
+  "trial": true
+ },
+ "pajeczyna_stone": {
+  "cat": "gem",
+  "value": 220,
+  "w": 0.1,
+  "gem": {
+   "support": "pajeczyna",
+   "power": 0
+  },
+  "rarity": "common",
+  "trial": true
+ },
+ "sol_stone": {
+  "cat": "gem",
+  "value": 220,
+  "w": 0.1,
+  "gem": {
+   "support": "sol",
+   "power": 0
+  },
+  "rarity": "common",
+  "trial": true
+ },
+ "piasek_stone": {
+  "cat": "gem",
+  "value": 420,
+  "w": 0.1,
+  "gem": {
+   "support": "piasek",
+   "power": 0
+  },
+  "rarity": "rare",
+  "trial": true
+ },
+ "wstegi_stone": {
+  "cat": "gem",
+  "value": 220,
+  "w": 0.1,
+  "gem": {
+   "support": "wstegi",
+   "power": 0
+  },
+  "rarity": "common",
+  "trial": true
+ },
+ "karty_stone": {
+  "cat": "gem",
+  "value": 420,
+  "w": 0.1,
+  "gem": {
+   "support": "karty",
+   "power": 0
+  },
+  "rarity": "rare",
+  "trial": true
+ },
+ "kosci_stone": {
+  "cat": "gem",
+  "value": 420,
+  "w": 0.1,
+  "gem": {
+   "support": "kosci",
+   "power": 0
+  },
+  "rarity": "rare",
+  "trial": true
+ },
+ "gwiazdy_stone": {
+  "cat": "gem",
+  "value": 600,
+  "w": 0.1,
+  "gem": {
+   "support": "gwiazdy",
+   "power": 0
+  },
+  "rarity": "legend",
+  "trial": true
+ },
+ "cien_stone": {
+  "cat": "gem",
+  "value": 420,
+  "w": 0.1,
+  "gem": {
+   "support": "cien",
+   "power": 0
+  },
+  "rarity": "rare",
+  "trial": true
+ },
+ "krysztaly_stone": {
+  "cat": "gem",
+  "value": 420,
+  "w": 0.1,
+  "gem": {
+   "support": "krysztaly",
+   "power": 0
+  },
+  "rarity": "rare",
+  "trial": true
+ },
+ "dzwonki_stone": {
+  "cat": "gem",
+  "value": 220,
+  "w": 0.1,
+  "gem": {
+   "support": "dzwonki",
+   "power": 0
+  },
+  "rarity": "common",
+  "trial": true
  }
 }

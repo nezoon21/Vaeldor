@@ -3,8 +3,10 @@
 // Stonowane kolory, drobne światło, nic nie błyska.
 
 import { drawThorn } from './thorn_fx.js';
+import { drawTrial, isTrial, TRIAL_COL } from './trial_fx.js';
 export const STONE_COL = { klon: '#c9742e', swietlik: '#e0c060', ciern: '#6f8a4a', iskra: '#e08a3a', popiol: '#9a948e', szron: '#a8d0e8', cma: '#c8c4d8', korona: '#d8c88a' };
 export const isStoneKind = (k) => !!STONE_COL[k];
+Object.assign(STONE_COL, TRIAL_COL);
 
 const rnd = (n) => { const s = Math.sin(n * 91.17 + 3.1) * 43758.5453; return s - Math.floor(s); };
 const clamp = (x) => Math.max(0, Math.min(1, x));
@@ -40,6 +42,7 @@ function glow(c, x, y, r, rgb, a) {
 
 export function drawStone(ctx, kind, mx, my, t, lvl = 1, axis = null) {
   if (!STONE_COL[kind]) return;
+  if (isTrial(kind)) { const a = axis || { dx: 18, dy: -24 }; drawTrial(ctx, kind, mx - a.dx / 2, my - a.dy / 2, mx + a.dx / 2, my + a.dy / 2, t, lvl); return; }
   const L = Math.max(1, Math.min(3, lvl)), n = COUNT[kind][L - 1], old = ctx.globalAlpha;
   if (kind === 'ciern') { const a = axis || { dx: 18, dy: -24 }; drawThorn(ctx, mx - a.dx / 2, my - a.dy / 2, mx + a.dx / 2, my + a.dy / 2, t, L); }
   else if (kind === 'klon') {
@@ -105,7 +108,8 @@ export function drawStone(ctx, kind, mx, my, t, lvl = 1, axis = null) {
 
 // jedna drobina danego motywu (rozsyp po ciosie i przylot w panelu kamieni)
 export function stoneBit(c, kind, x, y, i, t) {
-  if (kind === 'klon') stamp(c, x, y, LEAF[(Math.floor(t * 8) + i) % 2 ? 2 : 1], LEAF_PAL[i % 2], i % 3 === 0);
+  if (isTrial(kind)) { px(c, x, y, TRIAL_COL[kind], 2, 1); px(c, x + (i % 2), y - 1, i % 3 ? TRIAL_COL[kind] : '#fff4e0'); }
+  else if (kind === 'klon') stamp(c, x, y, LEAF[(Math.floor(t * 8) + i) % 2 ? 2 : 1], LEAF_PAL[i % 2], i % 3 === 0);
   else if (kind === 'swietlik') { glow(c, x, y, 4, '224,184,88', 0.3); px(c, x, y, '#f4dc8c'); }
   else if (kind === 'ciern') { px(c, x, y, '#6f8a4a', 2, 1); px(c, x + 1, y - 1, '#d8c4a0'); px(c, x - 1, y + 1, '#3c4c2a'); }
   else if (kind === 'iskra') { px(c, x, y, i % 2 ? '#f8d890' : '#e08a3a'); px(c, x - 1, y - 1, '#a0421e'); }
