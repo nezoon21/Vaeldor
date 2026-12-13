@@ -114,38 +114,13 @@
     }
    ]
   },
-  "hammer": {
-   "npc": "smith",
-   "reward": "hammer_stone",
-   "after": [
-    "furnace"
-   ],
-   "steps": [
-    {
-     "items": {
-      "iron_ingot": 6
-     }
-    },
-    {
-     "items": {
-      "wolf_hide": 3
-     }
-    },
-    {
-     "items": {
-      "ember_shard": 1,
-      "frost_shard": 1
-     }
-    }
-   ]
-  },
   "crown": {
    "npc": "innkeeper",
    "reward": "crown_stone",
    "after": [
     "raven",
     "moth",
-    "hammer"
+    "furnace"
    ],
    "flag": "heard_medallion",
    "steps": [

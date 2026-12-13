@@ -36,8 +36,6 @@ const STONES = {
     art: ['..a.....b..', '...b..a....', '.c...aab..c', '....abbc...', '.....bc....', 'kkkkkkkkk..', '.kkkkkkkkk.', '...ddkkd...', '....ddd....', '...ddddd...', '..ddddddd..'] },
   ash_stone: { shape: 'orb', base: ['#c4beb8', '#66605e', '#201c1e'], pal: { a: '#f4f0ea', b: '#a8a29c', c: '#f09040', d: '#b04a20' },
     art: ['....a......', '.......b...', '..b..a.....', '......bb..a', '.a...b.....', '...........', '....ccc....', '..dcccccd..', '.bbdcdcdbb.', 'aabbbbbbbaa', '...........'] },
-  hammer_stone: { shape: 'hexagon', base: ['#f0d890', '#a07830', '#33200c'], pal: { a: '#d8d4dc', b: '#8a8494', c: '#f8c850', d: '#7a4a24' },
-    art: ['.aaaaaaaaa.', 'aaaaaaaaaab', 'aabcbcbcabb', 'aaacccccabb', 'abbcbcbcbbb', '.bbbbbbbbb.', '.....dd....', '.....dd....', '.....dd....', '....cddc...', '.....cc....'] },
   frost_gleam_stone: { shape: 'shard', base: ['#e8f8ff', '#6aa8cc', '#1c3858'], pal: { a: '#ffffff', b: '#c0e4f8', c: '#4a78a8' },
     art: ['....a....', '...abc...', '...abc...', '.a.abc.b.', 'abcabcabc', 'abcabcabc', '.ccabcbc.', '..cabcc..', '...abc...'] },
   moth_stone: { shape: 'oval', base: ['#9a94b8', '#403a60', '#110e20'], pal: { a: '#eeeaf8', b: '#b4aecc', k: '#3a3450' },

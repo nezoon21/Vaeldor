@@ -1087,3 +1087,7 @@ Zgłoszenie: gra laguje przy śniegu. Pomiar w przeglądarce wbudowanej (pane be
 - Balans ćmy i korony: ćma = nocą wrogowie zauważają z 85% dystansu; korona = +0,3 many/s. Odporność „na naturę” dopięta do żywiołu ziemia (natury w grze nie ma); odporności zadziałają, gdy wrogowie dostaną żywioły.
 - Sprawdzone w WebKit (headless): 9 efektów, panel kamieni, rozmowa z Broganem, tablica zamówień, logika questów/poziomów/opłaty, bez błędów. Nieoglądane: efekty w ruchu i z bliska w Safari przez Anthony'ego, pełne przejście questów rozmowami. Liczby do wyważenia w grze.
 - Testy: ?wszystko=1 albo vaeldor.giveAll(). Porównanie: kamienie_przed_po.png.
+
+## Młot usunięty, cierń przerobiony (13.12.2026)
+- Młot przodków usunięty na życzenie Anthony'ego (przedmiot, quest, teksty, efekt; stare zapisy czyści migrate()). Kamieni jest 11; quest korony wymaga teraz kruka, ćmy i popiołu.
+- Cierń: rysowany w klatce bohatera (src/gfx/thorn_fx.js), więc trzyma się ostrza także w zamachu. DO WYBORU: A „Oplot” (domyślny) i B „Szpony” (?ciern=B); porównanie: ciern_A_B.png. Po wyborze usunąć drugi.

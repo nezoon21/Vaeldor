@@ -26,7 +26,7 @@ Status: propozycja do akceptacji Anthony'ego. Kodu gry nie ruszano. Budowa = oso
 | Cierń | cienkie pnącza owijają głownię | las Elarów, quest Starej Strażniczki | Rzadki | rany krwawią dłużej (bez krwi na ekranie) |
 | Iskra kuźni | żar i opiłki sypią się jak z kowadła | góry Durgów, schemat od mistrza kowala | Zwykły | +trwałość broni |
 | Popiół | szary popiół unosi się, tlące drobiny | góry Durgów, quest wygasłego pieca | Rzadki | +odporność na ogień |
-| Młot przodków | runiczne odłamki spadają przy ciosie | góry Durgów, łańcuch questów | Legendarny | ciężkie ciosy krótko ogłuszają |
+| ~~Młot przodków~~ (usunięty 13.12 na życzenie Anthony'ego) | runiczne odłamki spadają przy ciosie | góry Durgów, łańcuch questów | Legendarny | ciężkie ciosy krótko ogłuszają |
 | Szron | drobne kryształki lodu unoszą się | północ/Mirri, schemat z ekspedycji | Zwykły | +odporność na mróz |
 | Ćma Zasłony | blade ćmy lgną do klingi | pogranicze Zasłony Próżni, quest cichego cmentarza | Rzadki | +cień/ukrycie (nie chodzą za nim strażnicy w nocy? do decyzji) |
 | Echo korony | blada półprzezroczysta korona drży nad głownią | quest główny o Nocy Dwóch Koron | Legendarny | patrz sekcja „Pytania otwarte” |

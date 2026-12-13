@@ -33,6 +33,7 @@ import { CalendarWin } from './ui/calendar.js';
 import { WorldMap, ensureMap } from './ui/worldmap.js';
 import { equipItem, unequipSlot, setItemDefs, ensureChar, derived, prefActive, carried, gainXp, gainProf, addFeat } from './world/character.js';
 import * as ST from './world/stones.js';
+import { thornFrame } from './gfx/thorn_fx.js';
 import { loadout, onHit as elemOnHit, tick as elemTick, nova as elemNova, CAST as ECAST } from './world/elements.js';
 import { ensureVit, tickVitals, restoreAll, applyUse, maxima } from './world/vitals.js';
 import { Status } from './ui/status.js';
@@ -888,7 +889,6 @@ async function start() {
     const lvl = ST.levelOfStone(flags, k);
     if (lvl >= 2 && !(fx.blade && fx.blade.big)) fx.great.add('burst', { x, y, kind: k, big: !!o.big, lvl });
     if (lvl < 3 || killed) return;
-    if (k === 'mlot' && o.big) e.heavyStun(0.6);
     if (k === 'ciern') e.thorn = { t: 3, acc: 0 };
   }
   function thornTick(e, dt) {
@@ -908,7 +908,9 @@ async function start() {
   const elemEnv = () => ({ fx, enemies, dmg: elemDmg, t });
   function playerSortables() {                                              // aura żywiołu przy klindze w spoczynku (oś klingi z gear.js)
     const s = player.sortables(), e0 = s[0], b = e0 && e0.img && e0.img.blade, L = elemLc;
-    fx.setBlade(b && L && (L.main || L.support) && !player.dead && !dying ? { x0: e0.x + b.bx, y0: e0.y + b.by, x1: e0.x + b.tx, y1: e0.y + b.ty, big: b.big, elem: L.main, sub: L.sub, lvl: L.lvl, support: L.support } : null);
+    fx.setBlade(b && L && (L.main || L.support) && !player.dead && !dying ? { x0: e0.x + b.bx, y0: e0.y + b.by, x1: e0.x + b.tx, y1: e0.y + b.ty, big: b.big, elem: L.main, sub: L.sub, lvl: L.lvl, support: L.support === 'ciern' ? null : L.support } : null);
+    // cierń jest dorysowany w klatce bohatera, żeby trzymał się ostrza
+    if (b && L && L.support === 'ciern' && !player.dead && !dying) e0.img = thornFrame(e0.img, performance.now() / 1000, L.lvl);
     return s;
   }
   function tryElemCast() {

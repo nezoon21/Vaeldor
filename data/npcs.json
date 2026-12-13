@@ -477,17 +477,6 @@
     "text": [
      "quest.furnace.again"
     ]
-   },
-   {
-    "id": "q_hammer",
-    "label": "quest.hammer.topic",
-    "action": "stone_quest",
-    "quest": "hammer",
-    "showIf": "stone:hammer",
-    "cat": "talk",
-    "text": [
-     "quest.hammer.again"
-    ]
    }
   ],
   "absent": {

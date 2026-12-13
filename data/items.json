@@ -969,16 +969,6 @@
   },
   "rarity": "rare"
  },
- "hammer_stone": {
-  "cat": "gem",
-  "value": 0,
-  "w": 0.1,
-  "gem": {
-   "support": "mlot",
-   "power": 0
-  },
-  "rarity": "legend"
- },
  "frost_gleam_stone": {
   "cat": "gem",
   "value": 220,
