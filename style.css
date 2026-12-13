@@ -1495,3 +1495,13 @@ canvas.scene.door { width: 184px; }
 .ch-right canvas.scene.door { width: auto; height: min(300px, 40vh); }
 @media (max-height: 700px) { #pause canvas.scene.door { width: 138px; } }
 @media (max-height: 700px) { #title-foot { display: none; } }
+#sheet .gp-info small.mast { color: #d8c48a; }
+#sheet .gm.e-klon { background: #c9742e; border-color: #4a2008; } #sheet .k.e-klon { color: #8a4a10; }
+#sheet .gm.e-swietlik { background: #e0c060; border-color: #3a3010; } #sheet .k.e-swietlik { color: #7a6210; }
+#sheet .gm.e-ciern { background: #6f8a4a; border-color: #1c2810; } #sheet .k.e-ciern { color: #3c5a20; }
+#sheet .gm.e-iskra { background: #e08a3a; border-color: #4a2408; } #sheet .k.e-iskra { color: #9a4a10; }
+#sheet .gm.e-popiol { background: #9a948e; border-color: #2a2624; } #sheet .k.e-popiol { color: #5a5450; }
+#sheet .gm.e-mlot { background: #b89a5a; border-color: #33280c; } #sheet .k.e-mlot { color: #6a5418; }
+#sheet .gm.e-szron { background: #a8d0e8; border-color: #1c3858; } #sheet .k.e-szron { color: #2a6088; }
+#sheet .gm.e-cma { background: #c8c4d8; border-color: #2a2640; } #sheet .k.e-cma { color: #54507a; }
+#sheet .gm.e-korona { background: #d8c88a; border-color: #3a3010; } #sheet .k.e-korona { color: #6a5818; }

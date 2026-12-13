@@ -38,6 +38,7 @@ const ICONS = {
   rope: ['..oooooo..', '.oNnNnNNo.', '.oNooooNo.', '.onoNNonо.'.replace('о', 'o'), '.oNoNNoNo.', '.onoooonо.'.replace('о', 'o'), '.oNnNnNNo.', '..oooooo..', '..........', '..........'],
   torch: ['....yY....', '...yYYy...', '...oyYyo..', '....oyo...', '....owo...', '....owo...', '....owo...', '....owo...', '....owo...', '.....oo...'],
   herb: ['..........', '...og.....', '..oGgo.og.', '.ogGGgoGgo', '..ogGggo..', '...ogggo..', '....og....', '....og....', '....og....', '....oo....'],
+  scheme_sakura: ['.oooooooo.', 'oWWWWWWWWo', '.oWkkkkWo.', '.oWWWWWWo.', '.oWkkWWWo.', '.oWWWRWWo.', '.oWWRRRWo.', '.oWWWRWWo.', 'oWWWWWWWWo', '.oooooooo.'],
   wolf_hide: ['..oo..oo..', '.onNnnNno.', 'onNnNNnNno', 'onnNnnNnno', '.onNnNnNno', '.onnNnnno.', 'onNnnNnNno', 'on.onnno.o', '.o..ono..o', '..........'],
   copper_ore: ['..........', '...oooo...', '..oUUuuo..', '.oUuUUuUo.', '.ouUuuUuo.', '.oUuUUuuo.', '..ouuuuo..', '...oooo...', '..........', '..........'],
   iron_ore: ['..........', '...oooo...', '..oBBbbo..', '.oBbBBbBo.', '.obBbbBbo.', '.oBbBBbbo.', '..obbbbo..', '...oooo...', '..........', '..........'],
@@ -60,6 +61,7 @@ const ICONS = {
 // Monety (tools/art/hud_compass.py -> compassart.js): miedź jak dotąd, srebro z podniesionym rantem, złoto z koroną.
 Object.assign(PAL, COINGFX.pal);
 for (const k of ['copper', 'silver', 'gold']) ICONS['coin_' + k] = COINGFX[k];
+for (const k of ['maple', 'spark', 'frost']) ICONS['scheme_' + k] = ICONS.scheme_sakura;
 
 // Pogoda (kalendarz) i znaczniki dni
 Object.assign(ICONS, {

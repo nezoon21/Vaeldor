@@ -146,6 +146,17 @@
     ],
     "gain": 2,
     "again": "npc.innkeeper.animals_again"
+   },
+   {
+    "id": "q_crown",
+    "label": "quest.crown.topic",
+    "action": "stone_quest",
+    "quest": "crown",
+    "showIf": "stone:crown",
+    "cat": "talk",
+    "text": [
+     "quest.crown.again"
+    ]
    }
   ],
   "room": {
@@ -444,6 +455,39 @@
     ],
     "gain": 2,
     "again": "npc.smith.animals_again"
+   },
+   {
+    "id": "q_anvil",
+    "label": "quest.anvil.topic",
+    "action": "stone_quest",
+    "quest": "anvil",
+    "showIf": "stone:anvil",
+    "cat": "talk",
+    "text": [
+     "quest.anvil.again"
+    ]
+   },
+   {
+    "id": "q_furnace",
+    "label": "quest.furnace.topic",
+    "action": "stone_quest",
+    "quest": "furnace",
+    "showIf": "stone:furnace",
+    "cat": "talk",
+    "text": [
+     "quest.furnace.again"
+    ]
+   },
+   {
+    "id": "q_hammer",
+    "label": "quest.hammer.topic",
+    "action": "stone_quest",
+    "quest": "hammer",
+    "showIf": "stone:hammer",
+    "cat": "talk",
+    "text": [
+     "quest.hammer.again"
+    ]
    }
   ],
   "absent": {
@@ -794,6 +838,17 @@
     ],
     "gain": 2,
     "again": "npc.shopkeeper.animals_again"
+   },
+   {
+    "id": "q_garden",
+    "label": "quest.garden.topic",
+    "action": "stone_quest",
+    "quest": "garden",
+    "showIf": "stone:garden",
+    "cat": "talk",
+    "text": [
+     "quest.garden.again"
+    ]
    }
   ],
   "absent": {
@@ -824,7 +879,9 @@
     "hunting_knife",
     "wooden_shield",
     "short_sword",
-    "copper_ring"
+    "copper_ring",
+    "scheme_sakura",
+    "scheme_frost"
    ],
    "buys": [
     "food",
@@ -1468,6 +1525,17 @@
     ],
     "gain": 2,
     "again": "npc.farmer.animals_again"
+   },
+   {
+    "id": "q_warden",
+    "label": "quest.warden.topic",
+    "action": "stone_quest",
+    "quest": "warden",
+    "showIf": "stone:warden",
+    "cat": "talk",
+    "text": [
+     "quest.warden.again"
+    ]
    }
   ],
   "absent": {
@@ -1721,6 +1789,17 @@
     "gain": 3,
     "minLevel": "rel.acquaintance",
     "sets": "heard_whisper_marks"
+   },
+   {
+    "id": "q_maple",
+    "label": "quest.maple.topic",
+    "action": "stone_quest",
+    "quest": "maple",
+    "showIf": "stone:maple",
+    "cat": "talk",
+    "text": [
+     "quest.maple.again"
+    ]
    }
   ]
  },
@@ -1929,6 +2008,17 @@
     ],
     "gain": 2,
     "again": "npc.guard.animals_again"
+   },
+   {
+    "id": "q_raven",
+    "label": "quest.raven.topic",
+    "action": "stone_quest",
+    "quest": "raven",
+    "showIf": "stone:raven",
+    "cat": "talk",
+    "text": [
+     "quest.raven.again"
+    ]
    }
   ]
  },
@@ -2274,6 +2364,28 @@
     "again": "npc.nightkeeper.light_again",
     "gain": 3,
     "sets": "heard_night_light"
+   },
+   {
+    "id": "q_lanterns",
+    "label": "quest.lanterns.topic",
+    "action": "stone_quest",
+    "quest": "lanterns",
+    "showIf": "stone:lanterns",
+    "cat": "talk",
+    "text": [
+     "quest.lanterns.again"
+    ]
+   },
+   {
+    "id": "q_moth",
+    "label": "quest.moth.topic",
+    "action": "stone_quest",
+    "quest": "moth",
+    "showIf": "stone:moth",
+    "cat": "talk",
+    "text": [
+     "quest.moth.again"
+    ]
    }
   ],
   "room": {

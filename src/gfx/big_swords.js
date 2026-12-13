@@ -1,3 +1,4 @@
+import { drawStone, isStoneKind, STONE_COL } from './stone_fx.js';
 // Duże miecze z żywiołami (szkic Anthony'ego, koncepcje: tools/art/sword_concepts.py). Kształt liczony w układzie broni
 // (u wzdłuż klingi od jelca, v w poprzek), więc rysuje się pod dowolnym kątem: w ręku i w zamachu. Główny żywioł = aura
 // + świecący rdzeń w przecięciu ostrza. A = rozcięta klinga (gładka aura), B = kieł (zębata aura).
@@ -113,7 +114,7 @@ const PAL = {
   sakura: { p: '#e46ea0', P: '#ffc4d8' },
   piora: { o: '#120c1c', B: '#382c54', L: '#8470ba', s: '#d6ceec' },
 };
-export const SUPPORT_COL = { motyle: '#be82ff', sakura: '#ff9ac0', piora: '#8470ba' };
+export const SUPPORT_COL = { motyle: '#be82ff', sakura: '#ff9ac0', piora: '#8470ba', ...STONE_COL };
 
 function stamp(ctx, x, y, rows, pal, flip) {
   x = Math.round(x); y = Math.round(y);
@@ -154,14 +155,14 @@ function feather(c, cx, cy, ang, len, bend, face = 1, alpha = 1, fray = 0, seed 
 }
 
 // A „Lotki”: długie pióra kołyszą się jak liście, raz pokazują połysk, raz spód; kilka drobnych puchów w tle
-function ravenFeathers(c, mx, my, t) {
+function ravenFeathers(c, mx, my, t, n = 5) {
   for (let i = 0; i < 9; i++) {                                          // puch
     const ph = (t / 1.7 + rnd(i + 70)) % 1, x = mx + (rnd(i + 80 + Math.floor(t / 1.7 + rnd(i + 70)) * 9) - 0.5) * 50 + Math.sin(ph * 6 + i) * 3, y = my - 24 + ph * 46;
     c.globalAlpha = Math.sin(ph * Math.PI) * 0.8; c.fillStyle = i % 3 ? COL.sheen : COL.quill2; c.fillRect(Math.round(x), Math.round(y), 1, 1); c.fillRect(Math.round(x) + 1, Math.round(y) - 1, 1, 1);
   }
   c.globalAlpha = 1;
-  for (let i = 0; i < 5; i++) {
-    const tt = t / 3.2 + i / 5, cyc = Math.floor(tt), ph = tt - cyc, sw = Math.sin(ph * 10 + i * 2.1);
+  for (let i = 0; i < n; i++) {
+    const tt = t / 3.2 + i / n, cyc = Math.floor(tt), ph = tt - cyc, sw = Math.sin(ph * 10 + i * 2.1);
     const x = mx + (rnd(i * 13 + cyc * 7) - 0.5) * 34 + sw * 5, y = my - 26 + ph * 46 - Math.abs(sw) * 2;
     const ang = 0.15 + Math.cos(ph * 10 + i * 2.1) * -0.75 + (rnd(i + cyc) < 0.5 ? Math.PI : 0);
     feather(c, x, y, ang, i % 2 ? 10 : 12, 1.1, rnd(i * 3 + cyc) < 0.5 ? 1 : -1, clamp(ph / 0.1) * clamp((1 - ph) / 0.2), 0, i + cyc);
@@ -169,11 +170,12 @@ function ravenFeathers(c, mx, my, t) {
 }
 
 // (mx, my) = środek klingi (wygładzony, więc w zamachu efekty ciągną się za ostrzem)
-export function drawSupport(ctx, kind, mx, my, time) {
-  const pal = PAL[kind];
+export function drawSupport(ctx, kind, mx, my, time, lvl = 1, axis = null) {
+  if (isStoneKind(kind)) { drawStone(ctx, kind, mx, my, time, lvl, axis); return; }
+  const pal = PAL[kind], L = Math.max(1, Math.min(3, lvl)) - 1;
   if (!pal) return;
   if (kind === 'motyle') {
-    [[18, 13, 0.3], [15, 16, 2.5], [21, 9, 4.4]].forEach(([rx, ry, off], i) => {
+    [[18, 13, 0.3], [15, 16, 2.5], [21, 9, 4.4], [13, 8, 5.6], [24, 15, 1.4]].slice(0, 3 + L).forEach(([rx, ry, off], i) => {
       const a = time * (1.5 + i * 0.25) + off, x = mx + Math.cos(a) * rx - 4, y = my + Math.sin(a) * ry - 3;
       for (let k = 1; k < 4; k++) {                                        // pyłek za motylem
         const b = a - k * 0.22;
@@ -183,10 +185,10 @@ export function drawSupport(ctx, kind, mx, my, time) {
     });
     return;
   }
-  if (kind === 'piora') { ravenFeathers(ctx, mx, my, time); return; }
+  if (kind === 'piora') { ravenFeathers(ctx, mx, my, time, [5, 6, 8][L]); return; }
   // płatki: spadają z góry, na dole znikają i rodzą się nowe u góry w innym miejscu
   if (kind !== 'sakura') return;
-  for (let i = 0; i < 18; i++) {
+  for (let i = 0; i < [18, 26, 34][L]; i++) {
     const t = time / 1.9 + hash(i + 1), cyc = Math.floor(t), ph = t - cyc;
     const x = mx + (hash(i * 13 + cyc * 7) - 0.5) * 46 + Math.sin(ph * 7 + i) * 3, y = my - 28 + ph * 48;
     ctx.globalAlpha = ph < 0.12 ? ph / 0.12 : ph > 0.82 ? (1 - ph) / 0.18 : 1;

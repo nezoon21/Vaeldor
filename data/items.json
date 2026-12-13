@@ -896,7 +896,8 @@
   "gem": {
    "support": "motyle",
    "power": 0
-  }
+  },
+  "rarity": "common"
  },
  "sakura_stone": {
   "cat": "gem",
@@ -905,15 +906,131 @@
   "gem": {
    "support": "sakura",
    "power": 0
-  }
+  },
+  "rarity": "common"
  },
  "raven_stone": {
   "cat": "gem",
-  "value": 220,
+  "value": 420,
   "w": 0.1,
   "gem": {
    "support": "piora",
    "power": 0
-  }
+  },
+  "rarity": "rare"
+ },
+ "maple_stone": {
+  "cat": "gem",
+  "value": 220,
+  "w": 0.1,
+  "gem": {
+   "support": "klon",
+   "power": 0
+  },
+  "rarity": "common"
+ },
+ "firefly_stone": {
+  "cat": "gem",
+  "value": 220,
+  "w": 0.1,
+  "gem": {
+   "support": "swietlik",
+   "power": 0
+  },
+  "rarity": "common"
+ },
+ "thorn_stone": {
+  "cat": "gem",
+  "value": 420,
+  "w": 0.1,
+  "gem": {
+   "support": "ciern",
+   "power": 0
+  },
+  "rarity": "rare"
+ },
+ "spark_stone": {
+  "cat": "gem",
+  "value": 220,
+  "w": 0.1,
+  "gem": {
+   "support": "iskra",
+   "power": 0
+  },
+  "rarity": "common"
+ },
+ "ash_stone": {
+  "cat": "gem",
+  "value": 420,
+  "w": 0.1,
+  "gem": {
+   "support": "popiol",
+   "power": 0
+  },
+  "rarity": "rare"
+ },
+ "hammer_stone": {
+  "cat": "gem",
+  "value": 0,
+  "w": 0.1,
+  "gem": {
+   "support": "mlot",
+   "power": 0
+  },
+  "rarity": "legend"
+ },
+ "frost_gleam_stone": {
+  "cat": "gem",
+  "value": 220,
+  "w": 0.1,
+  "gem": {
+   "support": "szron",
+   "power": 0
+  },
+  "rarity": "common"
+ },
+ "moth_stone": {
+  "cat": "gem",
+  "value": 420,
+  "w": 0.1,
+  "gem": {
+   "support": "cma",
+   "power": 0
+  },
+  "rarity": "rare"
+ },
+ "crown_stone": {
+  "cat": "gem",
+  "value": 0,
+  "w": 0.1,
+  "gem": {
+   "support": "korona",
+   "power": 0
+  },
+  "rarity": "legend"
+ },
+ "scheme_sakura": {
+  "cat": "quest",
+  "value": 60,
+  "w": 0.1,
+  "stock": 1
+ },
+ "scheme_maple": {
+  "cat": "quest",
+  "value": 0,
+  "w": 0.1,
+  "stock": 1
+ },
+ "scheme_spark": {
+  "cat": "quest",
+  "value": 0,
+  "w": 0.1,
+  "stock": 1
+ },
+ "scheme_frost": {
+  "cat": "quest",
+  "value": 70,
+  "w": 0.1,
+  "stock": 1
  }
 }

@@ -2,6 +2,7 @@
 // Liczby w data/forge.json. Stan w flags.forge = { orders: [{ id, item, readyAt }], nextId } oraz flags.char.wear / flags.char.sharp.
 import { ensureChar } from './character.js';
 import { count } from './economy.js';
+import { env as stoneEnv } from './stones.js';
 import { levelOf, LEVELS } from './relations.js';
 
 export const NPC_ID = 'smith';
@@ -22,7 +23,7 @@ export function wearHit(flags, kind, cfg) {
   c.wear = c.wear || {};
   if (kind === 'swing') {
     const id = c.equip && c.equip.weapon;
-    if (id) c.wear[id] = Math.min(100, (c.wear[id] || 0) + cfg.wear.hit);
+    if (id) c.wear[id] = Math.min(100, (c.wear[id] || 0) + cfg.wear.hit * (stoneEnv.bonus === 'iskra' ? 0.75 : 1));
     if (c.sharp && c.sharp.hits > 0) c.sharp.hits -= 1;
   } else {
     const worn = ARMOR_SLOTS.map((s) => c.equip && c.equip[s]).filter(Boolean);

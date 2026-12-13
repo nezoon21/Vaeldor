@@ -1,5 +1,6 @@
 // Walka dużych mieczy (oburącz): „Rozpęd” (klinga: żywioł zostaje w powietrzu) i „Ciężar” (kiel: żywioł idzie po ziemi).
 // Klatki ciała i choreografia: tools/art/hero_great.py -> assets/hero_great.json. Tu: stan w czasie ciosu, sklejanie klatki, efekty w świecie.
+import { isStoneKind, drawStoneBurst } from './stone_fx.js';
 import { drawBigSword } from './big_swords.js';
 import { ELEMS } from '../world/elements.js';
 import { skillGround, skillFx } from './skill_fx.js';
@@ -117,7 +118,7 @@ export class GreatFx {
     if (ev === 'tear') this.add('debris', { x: p.x, y: p.y - 3, floor: p.y, n: 28, cols: ['#5c4030', '#8a6434', '#2c3a2a', E.color], v: 100 });
     if (ev === 'drag') this.add('drag', { pts, E, dur: ms });
     if (ev === 'charge') this.add('charge', { x: hit.x, y: hit.y, E });
-    if (support && (ev === 'cut' || ev === 'slam')) this.add('burst', { x: hit.x, y: hit.y, kind: support, big: ev === 'slam' });
+    if (burstOk(support, this.stoneLvl) && (ev === 'cut' || ev === 'slam')) this.add('burst', { x: hit.x, y: hit.y, kind: support, big: ev === 'slam', lvl: this.stoneLvl });
   }
   // zdarzenia umiejętności (skill_fx.js rysuje). o: jak w event() + me = stopy bohatera
   skill(ev, o) {
@@ -129,7 +130,7 @@ export class GreatFx {
     if (ev === 'scoop') this.add('scoop', { x: me.x, y: me.y, E, elem });
     if (ev === 'gslam') { this.gfan = this.add('gslam', { x: p.x, y: p.y, dir, E, elem }); if (this.onShake) this.onShake(4); }
     if (ev === 'gtear' && this.gfan) { this.gfan.torn = this.gfan.age; this.add('gtear', { x: this.gfan.x, y: this.gfan.y, dir, E }); if (this.onShake) this.onShake(2); }
-    if (support && (ev === 'qslam' || ev === 'gslam' || ev === 'ring')) this.add('burst', { x: ev === 'ring' ? me.x : p.x, y: (ev === 'ring' ? me.y : p.y) - 10, kind: support, big: true });
+    if (burstOk(support, this.stoneLvl) && (ev === 'qslam' || ev === 'gslam' || ev === 'ring')) this.add('burst', { x: ev === 'ring' ? me.x : p.x, y: (ev === 'ring' ? me.y : p.y) - 10, kind: support, big: true, lvl: this.stoneLvl });
   }
   ribbon(pts, elem) { if (elem) this.add('ribbon', { pts, elem }); }
 
@@ -261,10 +262,13 @@ function impactFx(c, f) {                                            // finisher
     else { px(c, f.x + dx, f.y - h, E.color, 2, h); px(c, f.x + dx, f.y - h * 0.5, E.hi, 2, Math.ceil(h * 0.5)); }
   }
 }
+// nowe kamienie reagują na cios od poziomu 2 (poziom 1 to sama ozdoba)
+const burstOk = (kind, lvl) => !!kind && (!isStoneKind(kind) || lvl >= 2);
 function burstFx(c, f) {                                             // motyle / płatki / pióra rozsypują się po ciosie
   const dur = f.big ? 900 : 450;
   if (f.age > dur) return;
-  const n = f.big ? 22 : 9, u = f.age / dur, e = 1 - (1 - u) ** 2;
+  if (isStoneKind(f.kind)) { drawStoneBurst(c, f.kind, f.x, f.y, f.age, dur, f.big, f.lvl || 1, f.seed); return; }
+  const n = Math.round((f.big ? 22 : 9) * (f.lvl >= 3 ? 1.5 : 1)), u = f.age / dur, e = 1 - (1 - u) ** 2;
   c.globalAlpha = 1 - clamp((u - 0.6) / 0.4);
   for (let i = 0; i < n; i++) {
     const a = rnd(f.seed + i) * 6.283, v = 12 + rnd(f.seed + i + 20) * (f.big ? 26 : 16);

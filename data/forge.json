@@ -35,6 +35,47 @@
    },
    "fee": 58,
    "days": 5
+  },
+  {
+   "id": "sakura_stone",
+   "scheme": "scheme_sakura",
+   "mats": {
+    "iron_ingot": 1,
+    "plum": 3
+   },
+   "fee": 20,
+   "days": 2
+  },
+  {
+   "id": "maple_stone",
+   "scheme": "scheme_maple",
+   "mats": {
+    "iron_ingot": 1,
+    "apple": 2,
+    "cloth": 1
+   },
+   "fee": 20,
+   "days": 2
+  },
+  {
+   "id": "spark_stone",
+   "scheme": "scheme_spark",
+   "mats": {
+    "iron_ingot": 3,
+    "torch": 2
+   },
+   "fee": 24,
+   "days": 2
+  },
+  {
+   "id": "frost_gleam_stone",
+   "scheme": "scheme_frost",
+   "mats": {
+    "iron_ingot": 2,
+    "frost_shard": 1
+   },
+   "fee": 25,
+   "days": 3
   }
  ],
  "repairRate": 0.35,

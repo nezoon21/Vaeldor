@@ -201,7 +201,7 @@ export class ForgeFloor {
 
   recipeRows(flags) {
     const inv = ensureInv(flags);
-    return this.cfg.recipes.map((r) => {
+    return this.cfg.recipes.filter((r) => !r.scheme || count(inv, r.scheme)).map((r) => {
       const price = Math.max(1, Math.round(r.fee * F.relMult(this.rel())));
       const lacks = Object.entries(r.mats).filter(([id, n]) => count(inv, id) < n);
       const mats = Object.entries(r.mats).map(([id, n]) => `${count(inv, id)}/${n} ${t(`item.${id}`)}`).join(', ');

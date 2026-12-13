@@ -1,0 +1,163 @@
+{
+ "_info": "Kamienie wspomagające: progi mistrzostwa (trafienia), opłata za wyjęcie, zadania z rozmów (items = oddawane rzeczy, night = tylko nocą).",
+ "levels": [
+  0,
+  150,
+  600
+ ],
+ "pullPrice": 10,
+ "quests": {
+  "garden": {
+   "npc": "shopkeeper",
+   "reward": "butterfly_stone",
+   "steps": [
+    {
+     "items": {
+      "apple": 3,
+      "cheese": 1
+     }
+    }
+   ]
+  },
+  "maple": {
+   "npc": "forester",
+   "reward": "scheme_maple",
+   "steps": [
+    {
+     "items": {
+      "rope": 2,
+      "bread": 2
+     }
+    }
+   ]
+  },
+  "lanterns": {
+   "npc": "nightkeeper",
+   "reward": "firefly_stone",
+   "steps": [
+    {
+     "items": {
+      "torch": 3
+     },
+     "night": true
+    }
+   ]
+  },
+  "warden": {
+   "npc": "farmer",
+   "reward": "thorn_stone",
+   "steps": [
+    {
+     "items": {
+      "rope": 2,
+      "cloth": 2
+     }
+    },
+    {
+     "items": {
+      "preserves": 1
+     }
+    }
+   ]
+  },
+  "raven": {
+   "npc": "guard",
+   "reward": "raven_stone",
+   "steps": [
+    {
+     "items": {
+      "bread": 2
+     },
+     "night": true
+    }
+   ]
+  },
+  "moth": {
+   "npc": "nightkeeper",
+   "reward": "moth_stone",
+   "after": [
+    "lanterns"
+   ],
+   "steps": [
+    {
+     "items": {
+      "torch": 1,
+      "cloth": 2
+     },
+     "night": true
+    }
+   ]
+  },
+  "anvil": {
+   "npc": "smith",
+   "reward": "scheme_spark",
+   "steps": [
+    {
+     "items": {
+      "iron_ingot": 2
+     }
+    }
+   ]
+  },
+  "furnace": {
+   "npc": "smith",
+   "reward": "ash_stone",
+   "after": [
+    "anvil"
+   ],
+   "steps": [
+    {
+     "items": {
+      "torch": 2,
+      "iron_ingot": 3
+     }
+    }
+   ]
+  },
+  "hammer": {
+   "npc": "smith",
+   "reward": "hammer_stone",
+   "after": [
+    "furnace"
+   ],
+   "steps": [
+    {
+     "items": {
+      "iron_ingot": 6
+     }
+    },
+    {
+     "items": {
+      "wolf_hide": 3
+     }
+    },
+    {
+     "items": {
+      "ember_shard": 1,
+      "frost_shard": 1
+     }
+    }
+   ]
+  },
+  "crown": {
+   "npc": "innkeeper",
+   "reward": "crown_stone",
+   "after": [
+    "raven",
+    "moth",
+    "hammer"
+   ],
+   "flag": "heard_medallion",
+   "steps": [
+    {
+     "items": {
+      "storm_shard": 1
+     }
+    },
+    {
+     "night": true
+    }
+   ]
+  }
+ }
+}

@@ -6,6 +6,7 @@ import { rect } from '../engine/objects.js';
 import { compose, topple, WEAPONS, HIT_P, MARGIN } from '../gfx/combat_fx.js';
 import { M } from '../world/combat_rules.js';
 import { timeMul } from '../world/elements.js';
+import { env as stoneEnv } from '../world/stones.js';
 import { shieldImg, bowImg } from '../gfx/enemy_props.js';
 
 const FRAME = { idle: 0.55, walk: 0.13, run: 0.1, attack: 0.1 };
@@ -114,7 +115,7 @@ export class Enemy {
       const f = Math.pow(0.0012, dt); this.kx *= f; this.ky *= f;
       if (Math.hypot(this.kx, this.ky) < 6) this.kx = this.ky = 0;
     }
-    const aggro = this.def.aggro * (env.darkness > 0.5 ? 1.25 : 1) * (pl.crouch ? 0.55 : 1);   // skradanie zmniejsza zasięg wykrycia
+    const aggro = this.def.aggro * (env.darkness > 0.5 ? 1.25 : 1) * (pl.crouch ? 0.55 : 1) * (stoneEnv.bonus === 'cma' && stoneEnv.night ? 0.85 : 1);   // skradanie zmniejsza zasięg wykrycia
     const canSee = !pl.dead && dist < aggro && this.lineClear(pl, env.world);
     const tune = M();
     this.t += dt;

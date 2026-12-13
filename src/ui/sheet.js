@@ -12,6 +12,7 @@ import { GemPanel } from './gems.js';
 
 // liczby pochodne bez brzydkich ułamków (2.9888 → 3, 6.4 zostaje)
 import { num, signed } from '../core/format.js';
+import { checkPull } from '../world/stones.js';
 const fmt1 = (v) => num(v);
 
 const $ = (id) => document.getElementById(id);
@@ -304,8 +305,10 @@ export class Sheet {
       if (r && r.def.gem && this.gemPanel.has()) { this.gemPanel.show(r.id); return; }   // kamień do broni: wybór broni i karta
       from = this.rectOf(`.bg-cell[data-bag="${this.bagCur}"]`);
       if (r && r.def.gem) {
-        const tg = this.gemTarget(c);
+        const tg = this.gemTarget(c), old = tg && c.mods[tg.slot] && c.mods[tg.slot].gems[tg.idx], pull = checkPull(this.flags, old);
+        if (!pull.ok) { this.stoneTell(pull.msg, pull.fee); return; }
         if (!tg || !socketGem(this.flags, tg.slot, tg.idx, r.id)) { play('error'); return; }
+        this.stonePay(pull.fee);
         to = `.eq-slot.s-${tg.slot}`;
       } else {
         if (!r || !r.def.slot || !equipItem(this.flags, r.id, SLOTS[this.slotCur])) { play('error'); return; }
@@ -348,9 +351,15 @@ export class Sheet {
   pullGem(slot, idx) {
     const c = ensureChar(this.flags), m = c.mods[slot];
     if (idx === undefined && m) idx = m.gems.map((g, k) => (g ? k : -1)).filter((k) => k >= 0).pop();
+    const pull = checkPull(this.flags, idx !== undefined && m ? m.gems[idx] : null);
+    if (!pull.ok) { this.stoneTell(pull.msg, pull.fee); return; }
     if (idx === undefined || !unsocketGem(this.flags, slot, idx)) { play('error'); return; }
+    this.stonePay(pull.fee);
     play('tick'); this.afterEquip();
   }
+  // wyjęcie kamienia wspomagającego: tylko w kuźni, za opłatą (src/world/stones.js)
+  stoneTell(key, sum) { play('error'); if (this.hooks.stoneMsg) this.hooks.stoneMsg(key, 'bad', { sum }); }
+  stonePay(sum) { if (!sum) return; ensureInv(this.flags).gold -= sum; play('coin'); if (this.hooks.stoneMsg) this.hooks.stoneMsg('stone.pulled', 'good', { sum }); }
 
   // Zmiana wartości po założeniu przedmiotu (porównanie z tym, co nosisz w tym slocie)
   compare(c, id) {

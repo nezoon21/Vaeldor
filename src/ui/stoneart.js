@@ -26,7 +26,26 @@ const STONES = {
     art: ['....aaa....', '....aab....', '.aa.abb.aa.', 'aabbdbdbbaa', 'abbbdcdbbba', '.bb.ccc.bb.', '....dcd....', '...abdba...', '..aab.baa..', '..abb.bba..', '...b...b...'] },
   raven_stone: { shape: 'orb', base: ['#7a64c0', '#35265e', '#100a1e'], pal: { a: '#d8ccff', b: '#8f7ad0', q: '#ffffff' },
     art: ['.........aa..', '.......aaaqa.', '......aaaqbb.', '....aaaaqbbb.', '.....aaqbbb..', '...aaaqbb.b..', '..aaaaqbbb...', '....aqbbb....', '..aaqbb......', '...q.b.......', '..q..........', '.q...........'] },
+  maple_stone: { shape: 'drop', base: ['#d8a060', '#8a4a20', '#2e160c'], pal: { a: '#f0b050', b: '#d06a28', c: '#8a3016' },
+    art: ['.....a.....', '.....a.....', '.a..aab..a.', '.aa.abb.bb.', '..aaabbbb..', 'aaaaacbbbbb', '.aaacbcbbb.', '...acbcb...', '..a..c..b..', '.....c.....', '.....c.....'] },
+  firefly_stone: { shape: 'orb', base: ['#8aa070', '#31482e', '#0e180e'], pal: { a: '#fff4b0', b: '#e0b850', k: '#1c1a10' },
+    art: ['.a.......b.', '...........', '....k.k....', '.b...k...a.', '....kkk....', '...akkka...', '..a.bab.a..', '....bab....', '.a..bbb....', '.....b...b.', '..b........'] },
+  thorn_stone: { shape: 'oval', base: ['#b0b890', '#4e6038', '#172010'], pal: { a: '#9ab868', b: '#56762e', c: '#e8d4a8' },
+    art: ['...c.....a.', '....aaa.ab.', '..aab.bbb..', '.ab....c...', '.ab.c......', '..abb......', '...cabb....', '......ab.c.', '.c.....ab..', '...aaabbb..', '..a.....c..'] },
+  spark_stone: { shape: 'hexagon', base: ['#8a8690', '#48424e', '#17121a'], pal: { a: '#fff0b0', b: '#f09838', c: '#b8481c', k: '#c8c0c8', d: '#77707e' },
+    art: ['..a.....b..', '...b..a....', '.c...aab..c', '....abbc...', '.....bc....', 'kkkkkkkkk..', '.kkkkkkkkk.', '...ddkkd...', '....ddd....', '...ddddd...', '..ddddddd..'] },
+  ash_stone: { shape: 'orb', base: ['#c4beb8', '#66605e', '#201c1e'], pal: { a: '#f4f0ea', b: '#a8a29c', c: '#f09040', d: '#b04a20' },
+    art: ['....a......', '.......b...', '..b..a.....', '......bb..a', '.a...b.....', '...........', '....ccc....', '..dcccccd..', '.bbdcdcdbb.', 'aabbbbbbbaa', '...........'] },
+  hammer_stone: { shape: 'hexagon', base: ['#f0d890', '#a07830', '#33200c'], pal: { a: '#d8d4dc', b: '#8a8494', c: '#f8c850', d: '#7a4a24' },
+    art: ['.aaaaaaaaa.', 'aaaaaaaaaab', 'aabcbcbcabb', 'aaacccccabb', 'abbcbcbcbbb', '.bbbbbbbbb.', '.....dd....', '.....dd....', '.....dd....', '....cddc...', '.....cc....'] },
+  frost_gleam_stone: { shape: 'shard', base: ['#e8f8ff', '#6aa8cc', '#1c3858'], pal: { a: '#ffffff', b: '#c0e4f8', c: '#4a78a8' },
+    art: ['....a....', '...abc...', '...abc...', '.a.abc.b.', 'abcabcabc', 'abcabcabc', '.ccabcbc.', '..cabcc..', '...abc...'] },
+  moth_stone: { shape: 'oval', base: ['#9a94b8', '#403a60', '#110e20'], pal: { a: '#eeeaf8', b: '#b4aecc', k: '#3a3450' },
+    art: ['...k...k...', '....k.k....', 'aa...k...aa', 'aaaa.k.aaaa', 'abaaakaaaba', '.aabbkbbaa.', '..aaakaaa..', '.abbbkbbba.', '.abab.baba.', '..aa...aa..'] },
+  crown_stone: { shape: 'blossom', base: ['#8a84b0', '#332c56', '#0e0a1e'], pal: { a: '#fff4c8', b: '#d8bc70', c: '#8a7040' },
+    art: ['.....a.....', '.a..aba..a.', '.b...b...b.', '.bb.bbb.bb.', '.bbbbabbbb.', '.bbabbbabb.', '.ccccccccc.', '.babababab.', '.ccccccccc.'] },
 };
+
 
 export const hasStoneArt = (id) => !!STONES[id];
 const cache = {};

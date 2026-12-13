@@ -8,6 +8,8 @@ import { ensureInv } from '../world/economy.js';
 import { icon } from './icons.js';
 import { stoneArt, stoneCanvas, hasStoneArt } from './stoneart.js';
 import { drawBigSword, drawSupport, SUPPORT_COL } from '../gfx/big_swords.js';
+import { isStoneKind, stoneBit } from '../gfx/stone_fx.js';
+import { stoneProgress, levelOfStone, checkPull } from '../world/stones.js';
 import { ELEMS } from '../world/elements.js';
 
 const W = 240, H = 124, CX = 120, CY = 58;          // scena (wygląd B „Krąg”) w pikselach logicznych, środek broni
@@ -178,6 +180,12 @@ export class GemPanel {
     const shown = this.sel || socks[this.sock];
     if (shown) info.append(h('b', '', t(`item.${shown}`)), h('em', '', ` ${this.gemEffect(this.items()[shown])}`), h('small', '', t(`item.${shown}.d`)));
     else info.appendChild(h('small', '', t('gems.choose')));
+    const sk = shown && this.items()[shown].gem.support;                   // mistrzostwo i bonus kamienia wspomagającego
+    if (sk) {
+      const p = stoneProgress(this.s.flags, sk), b = t('stone.bonus.' + sk);
+      info.append(h('small', 'mast', `${t('stone.mastery', { l: p.lvl })}${p.next ? ` · ${t('stone.next', { x: p.xp, n: p.next, l: p.lvl + 1 })}` : ''}`),
+        h('small', 'mast', t(p.next ? 'stone.bonus' : 'stone.bonus_on', { b })));
+    }
     const notes = [];
     if (!this.worn()) {
       notes.push(t('gems.willEquip'));
@@ -186,6 +194,7 @@ export class GemPanel {
     }
     if (this.items()[this.wid].wtype !== 'sword') notes.push(t('gems.noAura'));
     if (notes.length) info.appendChild(h('small', 'warn', notes.join(' ')));
+    if (this.note) { info.appendChild(h('small', 'warn', this.note)); this.note = null; }
     const acts = h('div', 'gp-acts');
     const put = h('button', 'gp-btn', `E · ${t('equip.socket')}`); put.disabled = !this.sel; put.addEventListener('click', () => this.insert());
     const out = h('button', 'gp-btn alt', `Q · ${t('equip.unsocket')}`); out.disabled = !socks[this.sock]; out.addEventListener('click', () => this.remove());
@@ -231,7 +240,10 @@ export class GemPanel {
       this.fly = null;
       if (!this.open) return;
       if (!this.worn() && !equipItem(this.s.flags, this.wid, 'weapon')) { play('error'); this.build(); return; }
-      if (!socketGem(this.s.flags, 'weapon', i, id)) { play('error'); this.build(); return; }
+      const old = this.socks()[i], pull = checkPull(this.s.flags, old);        // podmiana = wyjęcie starego kamienia
+      if (!pull.ok) { this.tell(pull.msg, pull.fee); this.build(); return; }
+      if (!socketGem(this.s.flags, 'weapon', i, id)) { if (this.items()[id].gem.support) this.tell('stone.one_only'); else play('error'); this.build(); return; }
+      this.pay(pull.fee);
       this.sel = null; play('stamp');
       const kind = gemKind(this.items()[id]);
       this.arrive = { kind, t: 0, support: !!this.items()[id].gem.support };
@@ -253,12 +265,16 @@ export class GemPanel {
   remove() {
     if (this.fly) return;
     if (!this.worn() || !this.socks()[this.sock]) { play('error'); return; }
-    const kind = gemKind(this.items()[this.socks()[this.sock]]);
-    unsocketGem(this.s.flags, 'weapon', this.sock);
+    const old = this.socks()[this.sock], pull = checkPull(this.s.flags, old);
+    if (!pull.ok) { this.tell(pull.msg, pull.fee); this.build(); return; }
+    const kind = gemKind(this.items()[old]);
+    if (unsocketGem(this.s.flags, 'weapon', this.sock)) this.pay(pull.fee);
     this.sel = null; this.arrive = null; this.burst(CX, CY, kind, 14); play('tick');
     if (this.s.hooks.onEquip) this.s.hooks.onEquip();
     this.build();
   }
+  tell(key, sum) { this.note = t(key, { sum }); play('error'); if (this.s.hooks.stoneMsg) this.s.hooks.stoneMsg(key, 'bad', { sum }); }
+  pay(sum) { if (!sum) return; ensureInv(this.s.flags).gold -= sum; play('coin'); if (this.s.hooks.stoneMsg) this.s.hooks.stoneMsg('stone.pulled', 'good', { sum }); }
   key(input) {
     if (input.wasPressed('Escape')) { this.back(); return; }
     if (input.wasPressed('KeyK')) { this.close(); return; }
@@ -392,10 +408,11 @@ export class GemPanel {
       let dx = 0, dy = 0;
       if (arriving && look.support === 'motyle') { dx = -(1 - ease) * 80; dy = Math.sin(k * 9) * (1 - ease) * 14; }
       else if (arriving) dy = -(1 - ease) * 60;
-      drawSupport(o, look.support, 52, 52, time);
+      const lvl = levelOfStone(this.s.flags, look.support);
+      drawSupport(o, look.support, 52, 52, time, lvl, { dx: 0, dy: -40 });
       g.drawImage(this.off, CX - 104 + dx * 2, CY - 104 + dy * 2, 208, 208);
       if (arriving) {                                  // dodatkowa chmara na powitanie
-        const extra = look.support === 'motyle' ? 5 : look.support === 'sakura' ? 40 : 10;
+        const extra = look.support === 'motyle' ? 5 : look.support === 'sakura' ? 40 : look.support === 'korona' ? 16 : 10;
         for (let i = 0; i < extra; i++) {
           const d = Math.min(1, Math.max(0, k * 1.5 - hash(i) * 0.5));
           if (d <= 0 || d >= 1) continue;
@@ -403,7 +420,8 @@ export class GemPanel {
           const fromY = look.support === 'motyle' ? hash(i * 3) * H : -8;
           const toX = look.support === 'motyle' ? CX + (hash(i * 9) - 0.5) * 70 : fromX + Math.sin(d * 8 + i) * 8, toY = look.support === 'motyle' ? CY + (hash(i * 11) - 0.5) * 60 : H + 8;
           const x = fromX + (toX - fromX) * d, y = fromY + (toY - fromY) * d + Math.sin(d * 14 + i) * 4;
-          if (look.support === 'motyle') { const fl = Math.floor(time * 10 + i) % 2 ? 3 : 2; g.fillStyle = '#be82ff'; g.fillRect(x - fl, y - 2, fl, 3); g.fillRect(x + 1, y - 2, fl, 3); g.fillStyle = '#ffecff'; g.fillRect(x, y - 1, 1, 3); }
+          if (isStoneKind(look.support)) stoneBit(g, look.support, x, y, i, time);
+          else if (look.support === 'motyle') { const fl = Math.floor(time * 10 + i) % 2 ? 3 : 2; g.fillStyle = '#be82ff'; g.fillRect(x - fl, y - 2, fl, 3); g.fillRect(x + 1, y - 2, fl, 3); g.fillStyle = '#ffecff'; g.fillRect(x, y - 1, 1, 3); }
           else if (look.support === 'sakura') { g.fillStyle = i % 2 ? '#ffc4d8' : '#e46ea0'; g.fillRect(x, y, 2, 1); g.fillRect(x + (i % 3) - 1, y + 1, 2, 1); }
           else { g.fillStyle = '#35285a'; g.fillRect(x, y, 2, 6); g.fillStyle = '#a89ae6'; g.fillRect(x + 1, y, 1, 4); g.fillStyle = '#d9d0ea'; g.fillRect(x, y + 6, 1, 2); }
         }

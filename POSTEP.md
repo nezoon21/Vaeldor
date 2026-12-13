@@ -1078,3 +1078,12 @@ Zgłoszenie: gra laguje przy śniegu. Pomiar w przeglądarce wbudowanej (pane be
 - src/gfx/ult_spear.js (podpięty w ult.js). Klawisz U z włócznią w ręku; F10 albo ?wl=1|2 przełącza. ?wl=1 „Grot z Nieba” (pionowy skok, zawis, lej i odłamki), ?wl=2 „Rozłam” (skok o tyczce, trzy pierścienie płyt, lądowanie na drzewcu). ~3,5 s, bez błysku i żywiołów.
 - Test (WebKit): tools/test/ult_spear_test.py port katalog; klatki i nagrania docs/ult/wlocznia_1|2.*
 - 13.12, płynniejszy bohater w ulcie włóczni („stiff” wg Anthony'ego): 16 nowych póz z tools/art/hero_spear.py (prawo/dół/góra, lewo = odbicie) -> assets/hero_spear.*; sprzęt: ONLY=spear python3 export_gear.py i ONLY=spear zsh export_bodies.sh 4. W ult_spear.js pozy z obrotem ciała, rozciąganiem, saltem (Rozłam) i powidokami. Klatki: docs/ult/wlocznia_2_ruch.png (tools/test/ult_spear_strip.py). Claude poleca koncepcję 2 „Rozłam”.
+
+## Kamienie wspomagające: wdrożone (13.12.2026, wg docs/kamienie_efektow.md)
+- 9 nowych kamieni (klon, świetlik, cierń, iskra kuźni, popiół, młot przodków, szron, ćma Zasłony, echo korony), razem 12. Efekty: src/gfx/stone_fx.js (gęstość wg poziomu 1-3, rozsyp po ciosie od poz. 2, motyw finiszera na poz. 3). Ikony: stoneart.js.
+- Logika: src/world/stones.js + data/stones.json. Mistrzostwo przypisane do rodzaju kamienia (flags.stones), progi 150 i 600 trafień. Bonus tylko na poz. 3 we włożonej broni. Jeden kamień wspomagający na broń (dwa kamienie żywiołów nadal można).
+- Wyjęcie/podmiana kamienia wspomagającego tylko w kuźni, 10 sr × poziom. Zdjęcie całej broni nadal oddaje kamienie za darmo.
+- Źródła: nie było systemu questów, więc minimalny: tematy rozmów (action stone_quest, flags.quests), przynieś rzeczy, czasem nocą. Schematy klonu/iskry z questów, sakury/szronu w sklepie Maeve; przepisy w data/forge.json (pole scheme).
+- Balans ćmy i korony: ćma = nocą wrogowie zauważają z 85% dystansu; korona = +0,3 many/s. Odporność „na naturę” dopięta do żywiołu ziemia (natury w grze nie ma); odporności zadziałają, gdy wrogowie dostaną żywioły.
+- Sprawdzone w WebKit (headless): 9 efektów, panel kamieni, rozmowa z Broganem, tablica zamówień, logika questów/poziomów/opłaty, bez błędów. Nieoglądane: efekty w ruchu i z bliska w Safari przez Anthony'ego, pełne przejście questów rozmowami. Liczby do wyważenia w grze.
+- Testy: ?wszystko=1 albo vaeldor.giveAll(). Porównanie: kamienie_przed_po.png.

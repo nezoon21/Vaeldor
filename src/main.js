@@ -32,6 +32,7 @@ import { Sheet } from './ui/sheet.js';
 import { CalendarWin } from './ui/calendar.js';
 import { WorldMap, ensureMap } from './ui/worldmap.js';
 import { equipItem, unequipSlot, setItemDefs, ensureChar, derived, prefActive, carried, gainXp, gainProf, addFeat } from './world/character.js';
+import * as ST from './world/stones.js';
 import { loadout, onHit as elemOnHit, tick as elemTick, nova as elemNova, CAST as ECAST } from './world/elements.js';
 import { ensureVit, tickVitals, restoreAll, applyUse, maxima } from './world/vitals.js';
 import { Status } from './ui/status.js';
@@ -86,12 +87,12 @@ async function start() {
   const MAPS = ['hollowmere', 'tavern_interior', 'tavern_hall', 'tavern_room', 'tavern_room2', 'tavern_room3', 'tavern_room4', 'tavern_room5', 'tavern_room6', 'shop_interior', 'forge_interior', 'farm_interior', 'forester_interior', 'guard_interior', 'guard_jail', 'fence_cellar'];
   const jget = (u) => fetch(u).then((r) => r.json());
   // Wszystkie małe pliki danych naraz (wcześniej część czekała po kolei dalej w starcie)
-  const early = Promise.all(['data/crowd.json', 'data/items.json', 'data/homes.json', 'data/farm.json', 'data/forge.json', 'data/crime.json'].map(jget));
+  const early = Promise.all(['data/crowd.json', 'data/items.json', 'data/homes.json', 'data/farm.json', 'data/forge.json', 'data/crime.json', 'data/stones.json'].map(jget));
   const creatorP = loadCreatorData();
   const [assets, npcData, enemyData, , ...maps] = await Promise.all([
     loadAssets(), jget('data/npcs.json'), jget('data/enemies.json'), loadCombat(), ...MAPS.map((m) => loadMap(`data/maps/${m}.json`)),
   ]);
-  const [crowdCfg, itemsData, homesData, farmData, forgeData, crimeData] = await early;
+  const [crowdCfg, itemsData, homesData, farmData, forgeData, crimeData, stonesData] = await early;
   bootProgress(0.6);
   const worlds = {};
   MAPS.forEach((m, i) => { worlds[m] = buildWorld(maps[i], assets, { testBlockedEntrance: params.get('test') === 'wejscie' }); });
@@ -150,6 +151,7 @@ async function start() {
   bootProgress(0.72);
   const items = itemsData;
   setItemDefs(items);
+  ST.setup(stonesData, items);
   const gear = new Gear(assets.hero); gear.load().catch((e) => console.warn('gear', e));
   const creatorData = await creatorP; gear.addRamps(creatorRamps(creatorData));   // wygląd sprzętu na bohaterze (tools/art/export_gear.py)
   let gearT = 0;
@@ -475,7 +477,7 @@ async function start() {
   }));
   for (const h of homes) h.onEnterWorld(worldId);
   farm.onEnterWorld(worldId);     // start bezpośrednio w domu farmera (?mapa=farm_interior) też podpina animacje
-  dialogue.visible = (k) => (['orderReady', 'hasOrders'].includes(k) ? forge.visible(k) : floor.visible(k));
+  dialogue.visible = (k) => (k.startsWith('stone:') ? ST.questOpen(flags, k.slice(6)) : ['orderReady', 'hasOrders'].includes(k) ? forge.visible(k) : floor.visible(k));
   // ---- paser: skup kradzionych rzeczy i zlecenia (data/crime.json: fence.jobs)
   shop.onFenceSale = (id, n) => { const c = CR.ensureCrime(flags); c.stolen[id] = Math.max(0, (c.stolen[id] || 0) - n); if (c.job) c.job.got += n; CR.cleanStolen(flags); };
   function fenceAction(npc, tp) {
@@ -493,7 +495,12 @@ async function start() {
     c.job = { need: j.need, reward: j.reward, got: 0 };
     return { lines: [{ key: 'fence.job_new', vars: c.job }] };
   }
-  dialogue.onAction = (npc, tp) => (npc.id === 'fence' ? fenceAction(npc, tp) : npc.id === FG.NPC_ID ? forge.onAction(npc, tp) : npc.id === FM.NPC_ID ? farm.onAction(npc, tp) : floor.onAction(npc, tp));
+  dialogue.onAction = (npc, tp) => (tp.action === 'stone_quest' ? stoneQuest(tp) : npc.id === 'fence' ? fenceAction(npc, tp) : npc.id === FG.NPC_ID ? forge.onAction(npc, tp) : npc.id === FM.NPC_ID ? farm.onAction(npc, tp) : floor.onAction(npc, tp));
+  function stoneQuest(tp) {
+    const r = ST.talk(flags, tp.quest);
+    if (r.got) { sys('stone.got', 'good', { name: t(`item.${r.got}`) }); play('coin'); giveXp(30); }
+    return { lines: r.lines };
+  }
   dialogue.onLevelUp = (npc, level) => { sys('sys.relation', 'good', { name: t(npc.def.name), level: t(level.key) }); giveXp(25); };
 
 
@@ -684,7 +691,7 @@ async function start() {
   function tryRoll() {
     const v = ensureVit(flags), tune = M();
     if (player.roll || player.dead || player.dash || whirl || v.sta < tune.rollCost) { if (v.sta < tune.rollCost) play('error'); return; }
-    spend(v, tune.rollCost);
+    spend(v, tune.rollCost * (ST.env.bonus === 'sakura' ? 0.92 : 1));
     let dx = (input.isDown('KeyD', 'ArrowRight') ? 1 : 0) - (input.isDown('KeyA', 'ArrowLeft') ? 1 : 0), dy = (input.isDown('KeyS', 'ArrowDown') ? 1 : 0) - (input.isDown('KeyW', 'ArrowUp') ? 1 : 0);
     if (!dx && !dy) { const f = FACING[player.facing]; dx = -f[0]; dy = -f[1]; }       // bez kierunku: krok w tył
     player.stumble = 0;
@@ -861,6 +868,7 @@ async function start() {
     fx.shake(o.big ? 4.5 : crit || killed ? 3 : 1.6);
     play(o.big ? 'finish' : crit ? 'crit' : 'hit');
     ult.onDeal(!!o.big, !!o.perfect, killed);
+    if (!o.noElem) stoneHit(e, o, ex, ey, killed);
     if (!killed && !o.noElem) {                                              // żywioł broni: statusy i reakcje
       const L = elemL();
       if (L.main) { play('touch_' + L.main); fx.eBlast(ex, ey, L.main); if (L.sub) fx.eBlast(ex, ey, L.sub); fx.boost = Math.max(fx.boost, 0.6); }
@@ -871,7 +879,26 @@ async function start() {
   }
   // ---- żywioły broni (src/world/elements.js): kamienie w gniazdach -> statusy na trafieniu, cząsteczki na dłoni, umiejętność H
   let elemLc = null, elemLt = 0, elemCast = null;
-  function elemL() { if (!elemLc || performance.now() - elemLt > 250) { elemLc = loadout(flags); elemLt = performance.now(); player.weaponElem = elemLc.main; player.support = elemLc.support; } return elemLc; }
+  // kamień wspomagający: mistrzostwo za trafienia, reakcja na cios (poz. 2), bonusy trafień (poz. 3)
+  function stoneHit(e, o, x, y, killed) {
+    const up = ST.addHit(flags);
+    if (up) { sys('stone.level_up', 'good', { name: t('support.' + up.kind), l: up.lvl }); play('select'); elemLc = null; }
+    const k = ST.equippedSupport(flags);
+    if (!k) return;
+    const lvl = ST.levelOfStone(flags, k);
+    if (lvl >= 2 && !(fx.blade && fx.blade.big)) fx.great.add('burst', { x, y, kind: k, big: !!o.big, lvl });
+    if (lvl < 3 || killed) return;
+    if (k === 'mlot' && o.big) e.heavyStun(0.6);
+    if (k === 'ciern') e.thorn = { t: 3, acc: 0 };
+  }
+  function thornTick(e, dt) {
+    const s = e.thorn;
+    if (!e.alive) { e.thorn = null; return; }
+    s.t -= dt; s.acc += dt;
+    if (s.acc >= 1) { s.acc -= 1; elemDmg(e, 1, '#8aa858'); }
+    if (s.t <= 0) e.thorn = null;
+  }
+  function elemL() { if (!elemLc || performance.now() - elemLt > 250) { elemLc = loadout(flags); elemLt = performance.now(); player.weaponElem = elemLc.main; player.support = elemLc.support; elemLc.lvl = elemLc.support ? ST.levelOfStone(flags, elemLc.support) : 1; fx.great.stoneLvl = elemLc.lvl; } return elemLc; }
   function elemDmg(e, n, color) {                                           // obrażenia bez odrzutu (podpalenie, łuk, fala): liczba, błysk, zabójstwo
     if (!e.alive) return;
     e.hp = Math.max(0, e.hp - n); e.flash = 0.1; e.barT = 4;
@@ -881,7 +908,7 @@ async function start() {
   const elemEnv = () => ({ fx, enemies, dmg: elemDmg, t });
   function playerSortables() {                                              // aura żywiołu przy klindze w spoczynku (oś klingi z gear.js)
     const s = player.sortables(), e0 = s[0], b = e0 && e0.img && e0.img.blade, L = elemLc;
-    fx.setBlade(b && L && (L.main || L.support) && !player.dead && !dying ? { x0: e0.x + b.bx, y0: e0.y + b.by, x1: e0.x + b.tx, y1: e0.y + b.ty, big: b.big, elem: L.main, sub: L.sub, support: L.support } : null);
+    fx.setBlade(b && L && (L.main || L.support) && !player.dead && !dying ? { x0: e0.x + b.bx, y0: e0.y + b.by, x1: e0.x + b.tx, y1: e0.y + b.ty, big: b.big, elem: L.main, sub: L.sub, lvl: L.lvl, support: L.support } : null);
     return s;
   }
   function tryElemCast() {
@@ -1114,7 +1141,8 @@ async function start() {
   const sheetHooks = {
     items, hero: assets.hero,
     onApply: (n) => { sys('sheet.applied', 'good'); if (!forced) save(false); },
-    onEquip: () => { ensureVit(flags); if (!forced) save(false); },
+    stoneMsg: (key, kind, vars) => sys(key, kind, vars),
+    onEquip: () => { elemLc = null; ensureVit(flags); if (!forced) save(false); },
   };
   // Przeciążenie zwalnia ruch; sprzęt zmienia maksima zdrowia/many/kondycji
   const speedCheck = () => { player.speedMul = carried(flags) > derived(ensureChar(flags)).carry ? 0.7 : 1; };
@@ -1335,7 +1363,9 @@ async function start() {
     time.update(dt, input.isDown('KeyT') ? 30 : 1);
     weather.update(dt, time);
     if (input.wasPressed('KeyP')) { const i = WX_TYPES.indexOf(weather.forced || weather.type); weather.force(WX_TYPES[(i + 1) % WX_TYPES.length]); sys('wx.forced', 'info', { name: t(`wx.${WX_TYPES[(i + 1) % WX_TYPES.length]}`) }); }
-    tickVitals(flags, dt, { running: player.running, moving: player.moving, noRegen: staLock > 0 || (M().regenMul < 1 && player.guardT >= 0), staMul: M().regenMul });
+    ST.env.forge = worldId === 'forge_interior'; ST.env.night = time.darkness() > 0.5; ST.env.bonus = ST.bonus(flags);
+    if (ST.env.bonus === 'korona') { const v = ensureVit(flags); v.mana = Math.min(maxima(flags).mana, v.mana + 0.3 * dt); }
+    tickVitals(flags, dt, { running: player.running, moving: player.moving, noRegen: staLock > 0 || (M().regenMul < 1 && player.guardT >= 0), staMul: M().regenMul * (ST.env.bonus === 'motyle' ? 1.05 : 1) });
     player.tired = ensureVit(flags).tired;
     wmap.track(flags, world, player);
     if (!dialogue.open && !fadeDir) for (let i = 0; i < 5; i++) if (input.wasPressed(`Digit${i + 1}`)) useSlot(i);
@@ -1359,7 +1389,7 @@ async function start() {
     fx.update(dt);
     const env = { enemies, player, world, worldId, darkness: time.darkness(), frozen: !!fadeDir || dying, onStrike: enemyStrike, onAlert: enemyAlert, onTell: enemyTell, onShoot: enemyShoot, onJaw: enemyJaw, onHowl: enemyHowl };
     for (const e of enemies) e.update(dt, env);
-    if (!env.frozen) { for (const e of enemies) if (e.st) elemTick(e, dt, elemEnv()); elemCastUpdate(dt); }
+    if (!env.frozen) { for (const e of enemies) { if (e.st) elemTick(e, dt, elemEnv()); if (e.thorn) thornTick(e, dt); } elemCastUpdate(dt); }
     { const L = elemL(), B = fx.blade; if (L.main && !dying && Math.random() < dt * (B ? (player.atk ? 70 : 22) : 9)) { const f = Math.random(); if (B) fx.eSpark(B.x0 + (B.x1 - B.x0) * (player.atk ? 0.7 + 0.3 * f : f), B.y0 + (B.y1 - B.y0) * f, Math.random() < 0.3 && L.sub ? L.sub : L.main, 1, Math.random() < 0.5 ? 2 : 1); else { const sd = player.facing === 'right' ? 1 : player.facing === 'left' ? -1 : 0; fx.eSpark(player.x + sd * 6 + (Math.random() - 0.5) * 5, player.y - 15 + (Math.random() - 0.5) * 8, L.main, 1); } } }
     if (player.jaw) {                                                        // szczęka trzyma, dopóki wilk ją zaciska; po uwolnieniu krótki ogon spowolnienia
       const j = player.jaw; j.age += dt;
@@ -1538,7 +1568,7 @@ async function start() {
       world, camX, camY, c: 1, hour: time.hour, time: elapsed,
       // Wnętrza: stały półmrok (światło z kominka i świec), okna jak na zewnątrz
       darkness: world.indoor ? Math.max(world.indoor.ambient, time.darkness()) : Math.max(time.darkness(), weather.dim),
-      nightImages: time.darkness(), dusk: world.indoor ? 0 : time.duskGlow(), gates: gates.view(), lights: [...lights, ...gates.lights(worldId), ...fx.lights(), ...ult.lights(), ...forge.lights(), ...farm.lights(), ...homes.flatMap((h) => h.lights())], fade,
+      nightImages: time.darkness(), dusk: world.indoor ? 0 : time.duskGlow(), gates: gates.view(), lights: [...lights, ...gates.lights(worldId), ...fx.lights(), ...(ST.env.night && ST.env.bonus === 'swietlik' ? [{ x: player.x, y: player.y - 16, r: 70, strength: 0.9 }] : []), ...ult.lights(), ...forge.lights(), ...farm.lights(), ...homes.flatMap((h) => h.lights())], fade,
       sortables: [...playerSortables(), ...ult.sortables(), ...farm.sortables(), ...gates.sortables(worldId), ...npcs.flatMap((n) => n.sortables()), ...crowd.sortables(), ...fauna.sortables(worldId), ...companion.sortables(worldId), ...enemies.flatMap((e) => e.sortables()), ...jawSortable(), ...arrows.flatMap((a) => a.sortables()), ...javs.flatMap((a) => a.sortables())],
       underlay: (ctx) => { if (!world.indoor) gfx.draw(ctx, fxDt, world, weather, camX, camY, renderer.viewW, renderer.viewH, time.darkness()); for (const n of npcs) n.drawUnderlay(ctx); crowd.drawUnderlay(ctx); fauna.drawUnderlay(ctx, worldId); companion.drawUnderlay(ctx, worldId); fx.drawGround(ctx); for (const e of enemies) e.drawUnderlay(ctx); for (const a of arrows) a.drawGround(ctx); for (const a of javs) a.drawGround(ctx); player.drawUnderlay(ctx); fx.drawCue(ctx); },
       wind: world.indoor ? null : { amp: weather.strength * weather.dir * 1.6, t: elapsed },

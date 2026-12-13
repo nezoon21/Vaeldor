@@ -615,7 +615,7 @@ export class CombatFx {
     ctx.globalAlpha = 1;
     if (this.blade) {
       if (!this.blade.big) this.drawBlade(ctx);
-      if (this.blade.support) drawSupport(ctx, this.blade.support, this.sx, this.sy, this.bT);
+      if (this.blade.support) drawSupport(ctx, this.blade.support, this.sx, this.sy, this.bT, this.blade.lvl, { dx: this.blade.x1 - this.blade.x0, dy: this.blade.y1 - this.blade.y0 });
     }
     for (const ar of this.arcs) {                                              // łuk błyskawicy: rdzeń biały, obwódka w kolorze burzy
       if (ar.age < 0) continue;

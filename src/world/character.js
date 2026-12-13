@@ -4,6 +4,7 @@
 // progi rangi rasy, Ludzie jako domyślna rasa (kreatora postaci jeszcze nie ma).
 
 import { addItem, removeItem, count, ensureInv } from './economy.js';
+import { env as stoneEnv } from './stones.js';
 
 // 12 slotów. Przedmiot ma slot logiczny (item.slot); 'ring' pasuje do ring1 i ring2.
 // Wzór przedmiotu (items.json) pod modułowość: wtype (sword/spear/axe/mace/dagger/bow/staff...), hands 1|2 (dwuręczna blokuje tarczę),
@@ -150,6 +151,8 @@ export function unequipSlot(flags, slot) {
 export function socketGem(flags, slot, idx, gemId) {
   const c = ensureChar(flags), inv = ensureInv(flags), m = c.mods[slot];
   if (!m || idx < 0 || idx >= m.gems.length || !ITEMS[gemId] || !ITEMS[gemId].gem || !count(inv, gemId)) return false;
+  // jeden kamień wspomagający na broń
+  if (ITEMS[gemId].gem.support && m.gems.some((g, k) => k !== idx && g && ITEMS[g] && ITEMS[g].gem.support)) return false;
   removeItem(inv, gemId, 1);
   if (m.gems[idx]) addItem(inv, m.gems[idx], 1);
   m.gems[idx] = gemId;
@@ -181,15 +184,18 @@ export function weaponElement(flags) {
 export const prefActive = (c) => !!(c.pref && c.equip && c.equip.weapon && ITEMS[c.equip.weapon] && ITEMS[c.equip.weapon].wtype === c.pref.wtype);
 export function derived(c) {
   const g = gear(c), pm = prefActive(c) ? c.pref.mods : {}, e = (a) => c.attrs[a] + (g.bonus[a] || 0) + (pm[a] || 0);
+  const sb = stoneEnv.bonus, res = { ...g.res };                                  // bonus kamienia wspomagającego (poziom 3)
+  const sr = { klon: 'earth', popiol: 'fire', szron: 'frost' }[sb];
+  if (sr) res[sr] = (res[sr] || 0) + 2;
   return {
     hp: 50 + e('con') * 10 + c.level * 5,
     mana: 20 + e('int') * 6 + c.level * 2,
     stamina: 80 + e('con') * 4 + e('dex') * 2,
     carry: 20 + e('str') * 3,
-    crit: Math.min(50, 2 + e('per') * 0.8 + e('luck') * 0.3),
+    crit: Math.min(50, 2 + e('per') * 0.8 + e('luck') * 0.3 + (sb === 'piora' ? 3 : 0)),
     atk: Math.round((1 + g.atk + e('str') * 0.5) * 10) / 10,
     def: Math.round(g.def * 10) / 10,
-    elem: g.elem, res: g.res,
+    elem: g.elem, res,
     hit: Math.round((1 + g.atk + e('str') * 0.5 + Object.values(g.elem).reduce((a, b) => a + b, 0)) * 10) / 10,   // atak + obrażenia żywiołu (używa walka)
   };
 }
