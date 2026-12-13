@@ -1057,3 +1057,4 @@ Zgłoszenie: gra laguje przy śniegu. Pomiar w przeglądarce wbudowanej (pane be
 
 ## Soundtrack: więcej utworów (13.12.2026)
 - src/audio/theme.js: dzień 5 utworów (forma AABA, 63–91 s), noc 3, tawerna 3 (dłuższe); losowy „worek” bez powtórek zapamiętany w localStorage (vaeldor.mus.*). Sprawdzone tylko w node (bez odsłuchu).
+- Ekran tytułowy gra zawsze losowy utwór dzienny (wcześniej muzykę miejsca z zapisu, więc w tawernie ciągle podobną melodię).
