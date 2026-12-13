@@ -1091,3 +1091,6 @@ Zgłoszenie: gra laguje przy śniegu. Pomiar w przeglądarce wbudowanej (pane be
 ## Młot usunięty, cierń przerobiony (13.12.2026)
 - Młot przodków usunięty na życzenie Anthony'ego (przedmiot, quest, teksty, efekt; stare zapisy czyści migrate()). Kamieni jest 11; quest korony wymaga teraz kruka, ćmy i popiołu.
 - Cierń: rysowany w klatce bohatera (src/gfx/thorn_fx.js), więc trzyma się ostrza także w zamachu. DO WYBORU: A „Oplot” (domyślny) i B „Szpony” (?ciern=B); porównanie: ciern_A_B.png. Po wyborze usunąć drugi.
+
+## Ikony kamieni „Oprawy krain” (13.12.2026)
+- Anthony wybrał A. 11 kamieni wspomagających: oprawa 22x22 (kształt = kraina, metal = rzadkość), ten sam kaboszon, motyw 10x10 i trzy kropki mistrzostwa (z zapisu gry). Odłamki żywiołów bez oprawy. Podgląd: ikony_oprawy.png.

@@ -1,5 +1,5 @@
 # Kamienie: ikony i pomysły na kolejne efekty (13.12.2026)
-Status: plan i próbki (ikony_kamieni_A_B.png), kodu gry nie ruszano.
+Status: wybrana A „Oprawy krain” i wdrożona 13.12 (src/ui/stoneart.js), wszystkie 11 w jednej siatce 24x24.
 
 ## Ikony: dwie koncepcje
 - A „Oprawy krain”: wspólny okrągły kaboszon z motywem w środku. Kształt oprawy mówi o krainie (Elarowie: liście i ostry szczyt, Durgowie: kuty ośmiokąt z nitami, północ: sześciokąt z soplami, legenda: słoneczna obręcz), metal o rzadkości (brąz, srebro, złoto), kropki na dole o mistrzostwie 1-3.

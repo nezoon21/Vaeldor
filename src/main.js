@@ -33,6 +33,7 @@ import { CalendarWin } from './ui/calendar.js';
 import { WorldMap, ensureMap } from './ui/worldmap.js';
 import { equipItem, unequipSlot, setItemDefs, ensureChar, derived, prefActive, carried, gainXp, gainProf, addFeat } from './world/character.js';
 import * as ST from './world/stones.js';
+import { setIconLevels } from './ui/stoneart.js';
 import { thornFrame } from './gfx/thorn_fx.js';
 import { loadout, onHit as elemOnHit, tick as elemTick, nova as elemNova, CAST as ECAST } from './world/elements.js';
 import { ensureVit, tickVitals, restoreAll, applyUse, maxima } from './world/vitals.js';
@@ -153,6 +154,7 @@ async function start() {
   const items = itemsData;
   setItemDefs(items);
   ST.setup(stonesData, items);
+  setIconLevels((kind) => ST.levelOfStone(flags, kind));   // kropki mistrzostwa na ikonach kamieni
   const gear = new Gear(assets.hero); gear.load().catch((e) => console.warn('gear', e));
   const creatorData = await creatorP; gear.addRamps(creatorRamps(creatorData));   // wygląd sprzętu na bohaterze (tools/art/export_gear.py)
   let gearT = 0;

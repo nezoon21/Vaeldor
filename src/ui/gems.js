@@ -258,7 +258,7 @@ export class GemPanel {
     play('tick');
     if (!document.body.animate) { done(); return; }
     const g = h('div', 'eq-fly'); g.appendChild(stoneCanvas(id, 40)); document.body.appendChild(g);
-    const at = (r, s, dy = 0) => `translate(${r.left + r.width / 2 - 20}px, ${r.top + r.height / 2 - 20 + dy}px) scale(${s})`;
+    const at = (r, s, dy = 0) => `translate(${r.left + r.width / 2 - 24}px, ${r.top + r.height / 2 - 24 + dy}px) scale(${s})`;
     const mid = { left: (a.left + b.left) / 2, top: Math.min(a.top, b.top) - 90, width: a.width, height: a.height };
     g.animate([{ transform: at(a, 1) }, { transform: at(mid, 1.9), offset: 0.55 }, { transform: at(b, 1) }], { duration: FLY_T * 1000, easing: 'ease-in-out' }).onfinish = () => { g.remove(); done(); };
   }
@@ -364,7 +364,7 @@ export class GemPanel {
       disc(0, 16, '#0b0810'); disc(0, 15, '#8a6a34'); disc(-1, 14, '#d8b466'); disc(0, 13, '#5a4220'); disc(0, 12, '#0e0a14'); disc(2, 9, '#1a1424');
       if (shown) {
         g.globalAlpha = ghost ? 0.5 + Math.sin(time * 4) * 0.15 : 1;
-        g.drawImage(stoneArt(shown), x - 10, y - 10 + Math.round(Math.sin(time * 2.2 + i * 2)));
+        g.drawImage(stoneArt(shown), x - 12, y - 12 + Math.round(Math.sin(time * 2.2 + i * 2)));
         g.globalAlpha = 1;
         if (!ghost) this.spark(x, y, gemKind(this.items()[shown]));
       } else { g.fillStyle = `rgba(216, 190, 140, ${0.25 + Math.sin(time * 4) * 0.12})`; g.fillRect(x - 3, y, 7, 1); g.fillRect(x, y - 3, 1, 7); }
