@@ -1054,3 +1054,6 @@ Zgłoszenie: gra laguje przy śniegu. Pomiar w przeglądarce wbudowanej (pane be
   (stary pojedynczy zapis jest teraz autozapisem). F6/F7 usunięte, eksport/import w Kronice.
 - Pauza: Wróć, Kronika, Ustawienia (język, dźwięk, sterowanie), Do ekranu tytułowego (autozapis + przeładowanie).
 - Stan: sprawdzona tylko logika w node (atrapa DOM) i składnia; NIE oglądane w przeglądarce. Czeka na ocenę w grze.
+
+## Soundtrack: więcej utworów (13.12.2026)
+- src/audio/theme.js: dzień 5 utworów (forma AABA, 63–91 s), noc 3, tawerna 3 (dłuższe); losowy „worek” bez powtórek zapamiętany w localStorage (vaeldor.mus.*). Sprawdzone tylko w node (bez odsłuchu).
