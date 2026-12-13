@@ -173,59 +173,178 @@ SAVES = [('Autozapis', 'tavern', 'Pod Złamanym Kuflem', 'Dzień 4 · 21:10', '2
          ('Zapis II', 'day', 'Farma Pella', 'Dzień 2 · 11:05', '9 grudnia', 2),
          ('Zapis III', None, '', '', '', 0)]
 
+# ================= wspólne (po krytyce) =================
+def mix(a, b, t): return tuple(int(x + (y - x) * t) for x, y in zip(a, b))
+BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]
+
+def scene(w, h, kind, hero=True):
+    """winieta miejsca: niebo z ditheringiem, plany, dachówki, kominek, poświata"""
+    r = random.Random(w * 7 + len(kind))
+    im = Image.new('RGBA', (w, h)); d = ImageDraw.Draw(im); g = int(h * .72)
+    if kind == 'tavern':
+        for x in range(0, w, 8):
+            d.rectangle((x, 0, x + 7, g), fill=r.choice([(52, 30, 20), (60, 34, 22), (46, 27, 18)])); d.line((x, 0, x, g), fill=(24, 13, 9))
+        d.rectangle((0, 3, w, 7), fill=(34, 19, 12)); d.line((0, 7, w, 7), fill=(92, 58, 34))
+        for yy in range(g - 30, g, 5):                      # kamienny kominek
+            for xx in range(1 + (yy // 5 % 2) * 3, 22, 7):
+                d.rectangle((xx, yy, xx + 5, yy + 3), fill=r.choice([(96, 86, 84), (80, 72, 74), (110, 98, 92)]), outline=(30, 20, 18))
+        d.rectangle((0, g - 33, 25, g - 30), fill=(122, 78, 40), outline=(30, 16, 12)); d.rectangle((6, g - 16, 17, g), fill=(14, 6, 6))
+        for i, col in enumerate([(200, 60, 20), (255, 140, 30), (255, 220, 110)]):
+            d.polygon([(7 + i * 2, g - 1), (9 + i, g - 9 + i * 3), (11, g - 14 + i * 3), (14 - i, g - 7 + i * 2), (16 - i * 2, g - 1)], fill=col)
+        d.rectangle((w - 22, g - 31, w - 2, g - 29), fill=(132, 84, 44)); d.rectangle((w - 22, g - 18, w - 2, g - 16), fill=(132, 84, 44))
+        for i, x in enumerate(range(w - 20, w - 4, 4)):
+            d.rectangle((x, g - 36 + i % 2, x + 2, g - 32), fill=[(90, 130, 100), (150, 60, 50), (170, 160, 130), (80, 90, 140)][i % 4]); d.point((x + 1, g - 37 + i % 2), fill=(220, 210, 180))
+        d.ellipse((w - 18, g - 9, w - 4, g + 6), fill=(110, 68, 34), outline=(30, 16, 12)); d.line((w - 18, g - 3, w - 4, g - 3), fill=(90, 90, 104))
+        d.rectangle((0, g, w, h), fill=(70, 42, 26))
+        for y in range(g + 3, h, 4):
+            d.line((0, y, w, y), fill=(38, 22, 14))
+            for x in range(r.randrange(14), w, 19): d.line((x, y - 3, x, y), fill=(38, 22, 14))
+        d.ellipse((w // 2 - 17, h - 11, w // 2 + 17, h - 1), fill=(112, 32, 36), outline=(196, 146, 66))
+        lx, ly = 11, g - 8
+    else:
+        stops = {'dusk': [(34, 24, 66), (104, 52, 100), (196, 88, 90), (244, 156, 86)], 'night': [(6, 8, 26), (16, 24, 58), (34, 48, 92), (62, 78, 118)],
+                 'day': [(62, 120, 184), (104, 164, 208), (160, 204, 218), (214, 230, 208)]}[kind]
+        for y in range(g):
+            v = y / g * 2.999
+            for x in range(w):
+                i = int(v + (BAYER[y % 4][x % 4] + .5) / 16 - .5); d.point((x, y), fill=stops[max(0, min(3, i))])
+        if kind == 'night':
+            for _ in range(w): d.point((r.randrange(w), r.randrange(max(2, g - 16))), fill=r.choice([(240, 244, 255), (150, 160, 210)]))
+        mx, my = w - 14, (g - 22 if kind == 'dusk' else 10)
+        d.ellipse((mx - 6, my - 6, mx + 6, my + 6), fill=(224, 230, 244) if kind == 'night' else (255, 226, 150))
+        if kind == 'night':
+            for dx, dy in ((-2, -2), (2, 1), (-1, 3)): d.point((mx + dx, my + dy), fill=(160, 172, 204))
+        far = mix(stops[2], (20, 20, 50), .45); near = mix(stops[1], (10, 14, 30), .5)
+        d.polygon([(0, g - 14), (w * .2, g - 30), (w * .38, g - 16), (w * .62, g - 34), (w * .84, g - 18), (w, g - 26), (w, g), (0, g)], fill=far)
+        d.line([(w * .56, g - 27), (w * .62, g - 34), (w * .68, g - 28)], fill=(220, 214, 230))
+        for x in range(-2, w + 4, 5):
+            th = r.randint(7, 16); d.polygon([(x - 3, g - 3), (x, g - 3 - th), (x + 3, g - 3)], fill=near)
+        for bx, bw, bh in ((1, 17, 12), (w - 20, 17, 10), (w - 34, 11, 7)):
+            d.rectangle((bx, g - bh, bx + bw, g), fill=(150, 122, 96) if kind == 'day' else (96, 74, 70), outline=(30, 18, 20))
+            for tx in (bx + 1, bx + bw // 2, bx + bw - 1): d.line((tx, g - bh, tx, g), fill=(52, 30, 24))
+            d.polygon([(bx - 2, g - bh), (bx + bw // 2, g - bh - 10), (bx + bw + 2, g - bh)], fill=(134, 54, 42), outline=(30, 14, 14))
+            for k in range(3, 9, 3): d.line((bx + bw // 2 - k, g - bh - 10 + k, bx + bw // 2 + k, g - bh - 10 + k), fill=(92, 34, 32))
+            d.rectangle((bx + bw // 2 + 4, g - bh - 10, bx + bw // 2 + 6, g - bh - 5), fill=(80, 70, 74))
+            for wx in (bx + 3, bx + bw - 6):
+                d.rectangle((wx, g - bh + 3, wx + 2, g - bh + 6), fill=(255, 204, 104) if kind != 'day' else (70, 100, 130), outline=(30, 16, 12))
+        ground = {'dusk': (74, 66, 42), 'night': (22, 36, 40), 'day': (88, 128, 54)}[kind]
+        d.rectangle((0, g, w, h), fill=ground)
+        d.polygon([(w / 2 - 4, g), (w / 2 + 4, g), (w / 2 + 18, h), (w / 2 - 18, h)], fill=mix(ground, (200, 170, 120), .4))
+        for _ in range(w * 3):
+            x, y = r.randrange(w), r.randrange(g + 1, h); d.line((x, y, x, y - r.randint(0, 2)), fill=mix(ground, r.choice([(0, 0, 0), (220, 230, 140)]), .25))
+        lx, ly = (8, g - 6)
+    if hero:
+        sh = Image.new('RGBA', (w, h)); ImageDraw.Draw(sh).ellipse((w / 2 - 10, h - 9, w / 2 + 12, h - 3), fill=(0, 0, 0, 130)); im.alpha_composite(sh)
+        im.alpha_composite(hero_sprite(), (w // 2 - 12, h - 46))
+    glow_l = Image.new('RGB', (w, h)); gd = ImageDraw.Draw(glow_l)
+    for rad, v in ((30, 16), (20, 30), (11, 50)): gd.ellipse((lx - rad, ly - rad, lx + rad, ly + rad), fill=(v, v * 6 // 10, v // 5))
+    a = im.getchannel('A'); im = ImageChops.add(im.convert('RGB'), glow_l.filter(ImageFilter.GaussianBlur(3))).convert('RGBA'); im.putalpha(a)
+    return im
+vignette = scene
+
+_panel = panel
+def panel(img, x, y, w, h, frame='frame_md', b=8, seal=False):
+    """pergamin przypalony przy brzegach, z plamami i światłem świecy"""
+    _panel(img, x, y, w, h, frame, b, False)
+    e = b * PX; iw, ih = w - 2 * e, h - 2 * e
+    burn = Image.new('L', (iw // 6, ih // 6), 0); bd = ImageDraw.Draw(burn); r = random.Random(w + h)
+    for i in range(10): bd.rectangle((i, i, burn.width - 1 - i, burn.height - 1 - i), outline=int(150 * (1 - i / 10) ** 1.6))
+    for _ in range(9):
+        cx, cy, cr = r.randrange(burn.width), r.randrange(burn.height), r.randint(3, 9); bd.ellipse((cx - cr, cy - cr, cx + cr, cy + cr), outline=34, width=1)
+    burn = burn.resize((iw, ih), Image.NEAREST)
+    base = Image.new('RGBA', (iw, ih), (92, 48, 18, 0)); base.putalpha(burn); img.alpha_composite(base, (x + e, y + e))
+    lit = Image.new('L', (iw, ih), 0); ImageDraw.Draw(lit).ellipse((-iw // 3, -ih // 3, iw * 3 // 4, ih * 3 // 4), fill=255)
+    lit = lit.filter(ImageFilter.GaussianBlur(120))
+    shade = Image.new('RGBA', (iw, ih), (30, 14, 6, 0)); shade.putalpha(lit.point(lambda v: int((255 - v) * .24))); img.alpha_composite(shade, (x + e, y + e))
+    if seal:
+        s = up(ui('seal')); d = ImageDraw.Draw(img); sx, sy = x + w - e - 76, y + e + 2
+        for dx in (12, 40): d.polygon([(sx + dx, sy + 44), (sx + dx + 18, sy + 44), (sx + dx + 16, sy + 98), (sx + dx + 9, sy + 84), (sx + dx + 1, sy + 98)], fill=(132, 30, 40), outline=(30, 16, 12))
+        img.alpha_composite(s, (sx, sy))
+
+def button(img, x, y, w, s, kind='main'):
+    plate(img, x, y, w, 46); d = ImageDraw.Draw(img)
+    if kind == 'main':
+        d.rectangle((x + 9, y + 9, x + w - 9, y + 37), fill=(124, 28, 40)); text(d, (x + w / 2, y + 9), s, 24, (255, 224, 150), 800, 'm')
+    else: text(d, (x + w / 2, y + 9), s, 22, SOFT, anchor='m')
+
+def legend(d, cx, y, pairs, fill=INK, edge=(110, 76, 44)):
+    widths = [max(30, len(k) * 11 + 16) + 8 + int(_F(19, 600)[0].getlength(v.encode('ascii', 'replace').decode())) + 26 for k, v in pairs]
+    x = cx - sum(widths) / 2
+    for (k, v), wd in zip(pairs, widths):
+        kw = max(30, len(k) * 11 + 16)
+        d.rectangle((x, y, x + kw, y + 26), outline=edge, width=2); text(d, (x + kw / 2, y + 2), k, 18, fill, anchor='m')
+        text(d, (x + kw + 8, y + 3), v, 19, fill); x += wd
+
+def bars(d, x, y, w, col_t=SOFT):
+    for i, (lab, cur, mx, col) in enumerate([('Życie', 82, 100, (160, 40, 44)), ('Mana', 22, 40, (50, 80, 170)), ('Kondycja', 94, 100, (90, 130, 50))]):
+        yy = y + i * 24; text(d, (x, yy - 5), lab, 20, col_t); bar(d, x + 90, yy, w, cur / mx, col); text(d, (x + 90 + w + 10, yy - 5), f'{cur}/{mx}', 19, col_t)
+
+def confirm(bg):
+    im = bg.copy(); dim = Image.new('RGBA', im.size, (8, 4, 14, 170)); im.alpha_composite(dim)
+    panel(im, 330, 222, 540, 312); d = ImageDraw.Draw(im)
+    text(d, (600, 252), 'Nadpisać Zapis I?', 40, (74, 26, 22), 800, 'm'); rule(im, 600, 304, 420)
+    text(d, (600, 334), 'Zniknie: Hollowmere, rynek', 26, INK, anchor='m')
+    text(d, (600, 368), 'Dzień 3 · 17:40 · Aren, poziom 3', 21, SOFT, anchor='m')
+    button(im, 374, 420, 200, 'Nie, zostaw'); button(im, 626, 420, 200, 'Tak, nadpisz', 'quiet'); pointer(im, 340, 434)
+    legend(d, 600, 478, [('A D', 'wybór'), ('E', 'zatwierdź'), ('Esc', 'wróć')])
+    return im
+
 # ================= A: karta bohatera =================
 def a_title(shot):
-    im = shot.copy(); d = ImageDraw.Draw(im)
-    panel(im, 240, 396, 720, 330)
-    framed(im, vignette(64, 62, 'tavern'), 282, 436, 4)
-    pointer(im, 560, 438); text(d, (604, 428), 'Kontynuuj', 40, RED)
-    text(d, (604, 474), 'Aren · poziom 3 · Pod Złamanym Kuflem', 20, SOFT)
-    text(d, (604, 500), 'Dzień 4, 21:10 · zapisano 2 min temu', 20, SOFT)
-    rule(im, 742, 530, 310)
+    im = shot.copy()
+    panel(im, 270, 414, 660, 318); d = ImageDraw.Draw(im)
+    framed(im, scene(64, 62, 'tavern'), 308, 450, 4)
+    plate(im, 594, 446, 298, 82); d.rectangle((603, 455, 883, 519), fill=(246, 228, 178))
+    pointer(im, 562, 470); text(d, (612, 452), 'Kontynuuj', 36, RED, 800)
+    text(d, (612, 494), 'Tawerna · dzień 4, 21:10 · poz. 3', 20, SOFT)
     for i, (ic, s) in enumerate([('book', 'Kronika'), ('quill', 'Nowa gra'), ('gear', 'Ustawienia')]):
-        icon(im, ic, 556, 556 + i * 48); text(d, (604, 558 + i * 48), s, 28)
+        icon(im, ic, 590, 548 + i * 46); text(d, (638, 550 + i * 46), s, 28)
+    legend(d, 736, 690, [('W S', 'wybór'), ('E', 'zatwierdź')])
     return im
 
 def a_pause():
-    im = game_bg(); d = ImageDraw.Draw(im)
-    panel(im, 225, 135, 750, 480, seal=True)
-    text(d, (600, 166), 'Pauza', 52, (74, 26, 22), 800, 'm')
-    rule(im, 600, 232, 640)
-    framed(im, vignette(64, 68, 'dusk'), 274, 278, 4)
-    text(d, (402, 562), 'Aren, człowiek · poziom 3', 21, INK, anchor='m')
-    for i, (ic, s, k) in enumerate([('sword', 'Wróć do gry', 'Esc'), ('book', 'Kronika', 'F5'), ('gear', 'Ustawienia', None)]):
-        y = 284 + i * 62
-        icon(im, ic, 626, y + 2); text(d, (676, y), s, 34, RED if i == 0 else INK)
-        if k: kbd(d, 868, y + 5, k)
-    pointer(im, 576, 292)
-    for i, (lab, fr, col) in enumerate([('Życie', .82, (160, 40, 44)), ('Mana', .55, (50, 80, 170)), ('Kondycja', .94, (90, 130, 50))]):
-        y = 484 + i * 24; text(d, (580, y - 5), lab, 18, SOFT); bar(d, 676, y, 226, fr, col)
+    im = game_bg()
+    panel(im, 210, 100, 780, 560, seal=True); d = ImageDraw.Draw(im)
+    text(d, (600, 130), 'Pauza', 52, (74, 26, 22), 800, 'm')
+    text(d, (600, 186), 'Hollowmere, rynek · dzień 3, 17:40 · deszcz', 22, SOFT, anchor='m')
+    rule(im, 600, 216, 660)
+    framed(im, scene(64, 68, 'dusk'), 260, 262, 4)
+    text(d, (388, 544), 'Aren, człowiek · poziom 3', 23, INK, anchor='m')
+    for i, (ic, s, k) in enumerate([('sword', 'Wróć do gry', 'Esc'), ('book', 'Kronika', None), ('gear', 'Ustawienia', None), ('scroll', 'Do ekranu tytułowego', None)]):
+        y = 264 + i * 54
+        if i == 0: d.rectangle((590, y - 4, 940, y + 44), fill=(246, 228, 178), outline=(154, 108, 48), width=3)
+        icon(im, ic, 608, y + 2); text(d, (660, y + 2), s, 30, RED if i == 0 else INK, 800 if i == 0 else 600)
+        if k: kbd(d, 894, y + 5, k)
+    pointer(im, 552, 272)
+    bars(d, 556, 498, 210)
+    legend(d, 600, 600, [('W S', 'wybór'), ('E', 'zatwierdź'), ('F5', 'szybki zapis'), ('F9', 'szybkie wczytanie')])
     return im
 
 def a_chron():
-    im = game_bg(); d = ImageDraw.Draw(im)
-    panel(im, 180, 36, 840, 690, seal=True)
-    text(d, (600, 62), 'Kronika', 50, (74, 26, 22), 800, 'm'); rule(im, 600, 124, 720)
+    im = game_bg()
+    panel(im, 180, 22, 840, 718, seal=True); d = ImageDraw.Draw(im)
+    text(d, (600, 46), 'Kronika', 48, (74, 26, 22), 800, 'm'); rule(im, 600, 106, 700)
     for i, (name, kind, place, when, ago, lvl) in enumerate(SAVES):
-        y = 154 + i * 120
+        y = 136 + i * 118
         if i == 1:
-            d.rectangle((232, y - 6, 968, y + 106), fill=(236, 214, 160), outline=(154, 108, 48), width=3); pointer(im, 196, y + 40)
+            d.rectangle((230, y - 6, 970, y + 106), fill=(246, 228, 178), outline=(154, 108, 48), width=3); pointer(im, 194, y + 40)
         if kind:
-            framed(im, vignette(64, 44, kind, False), 252, y + 6, 2)
-            im.alpha_composite(up(hero_sprite(), 2), (292, y + 14))
-            text(d, (410, y + 4), place, 30, RED if i == 1 else INK)
-            text(d, (410, y + 42), f'{when} · Aren, poziom {lvl}', 21, SOFT)
-            text(d, (410, y + 70), f'{name} · {ago}', 19, SOFT, 400)
+            framed(im, scene(64, 44, kind, False), 250, y + 6, 2)
+            im.alpha_composite(up(hero_sprite(), 2), (290, y + 14))
+            text(d, (404, y + 4), place, 30, RED if i == 1 else INK, 800 if i == 1 else 600)
+            text(d, (404, y + 42), f'{when} · poziom {lvl}', 23, SOFT)
+            text(d, (404, y + 72), f'{name} · {ago}', 20, SOFT)
         else:
-            d.rectangle((246, y + 2, 384, y + 98), outline=(160, 124, 82), width=3)
-            icon(im, 'quill', 297, y + 32)
-            text(d, (410, y + 18), 'Pusta karta', 30, SOFT); text(d, (410, y + 56), 'Zapisz tutaj', 21, SOFT, 400)
+            d.rectangle((244, y + 2, 382, y + 98), outline=(160, 124, 82), width=3)
+            icon(im, 'quill', 295, y + 32)
+            text(d, (404, y + 18), 'Zapis III · pusta karta', 30, SOFT); text(d, (404, y + 58), 'E: zapisz tutaj', 22, SOFT)
         if i == 1:
-            for j, s in enumerate(['Wczytaj', 'Nadpisz']):
-                plate(im, 820, y + 6 + j * 48, 132, 44); text(d, (886, y + 14 + j * 48), s, 22, anchor='m')
-        if i < 3: d.line((250, y + 112, 950, y + 112), fill=(160, 124, 82), width=2)
-    for x, s in ((262, 'Przepisz na zwój'), (622, 'Wczytaj zwój')):
-        plate(im, x, 640, 318, 58); icon(im, 'scroll', x + 34, 652); text(d, (x + 182, 654), s, 25, anchor='m')
+            button(im, 790, y + 2, 160, 'Wczytaj'); button(im, 802, y + 58, 136, 'Nadpisz', 'quiet')
+        if i == 0: text(d, (950, y + 40), 'tylko do wczytania', 19, SOFT, anchor='r')
+        if i < 3: d.line((250, y + 111, 950, y + 111), fill=(160, 124, 82), width=2)
+    for x, s in ((262, 'Eksportuj do pliku'), (622, 'Importuj z pliku')):
+        plate(im, x, 620, 316, 50); icon(im, 'scroll', x + 30, 627); text(d, (x + 180, 630), s, 24, anchor='m')
+    legend(d, 600, 686, [('W S', 'zapis'), ('A D', 'akcja'), ('E', 'zatwierdź'), ('Esc', 'wróć')])
     return im
 
 # ================= B: stół w tawernie =================
@@ -367,66 +486,125 @@ def tag(img, cx, y, s, sub=None, sel=False):
 
 def finish(im): return up(im).crop((0, 0, W, H))
 
+def aged_book_art(d, x, y):
+    """szkice i pismo na stronach"""
+    r = random.Random(x)
+    d.rectangle((x + 10, y + 11, x + 38, y + 31), outline=(110, 78, 48))
+    d.polygon([(x + 13, y + 29), (x + 21, y + 17), (x + 28, y + 26), (x + 32, y + 21), (x + 36, y + 29)], outline=(110, 78, 48))
+    scribble(d, x + 10, y + 36, 28, 5, 3); scribble(d, x + 56, y + 14, 34, 8, 4)
+    d.ellipse((x + 72, y + 55, x + 84, y + 67), fill=(146, 32, 42), outline=O); d.point((x + 78, y + 61), fill=(240, 196, 100))
+    for k in range(3): d.line((x + 13 + k * 3, y + 14, x + 13 + k * 3, y + 16), fill=(146, 32, 42))
+
+def clutter(im, seed=5):
+    """plamy po kuflach, rysy, okruchy, krople wosku"""
+    r = random.Random(seed); s = Image.new('RGBA', im.size); d = ImageDraw.Draw(s)
+    for _ in range(6):
+        x, y, rr = r.randrange(TW), r.randrange(TH), r.randint(9, 15); d.arc((x - rr, y - rr, x + rr, y + rr), r.randrange(180), r.randrange(220, 360), fill=(30, 14, 6, 120), width=2)
+    for _ in range(22):
+        x, y = r.randrange(TW), r.randrange(TH); d.line((x, y, x + r.randint(4, 14), y + r.randint(-4, 4)), fill=(176, 122, 76, 110))
+    for _ in range(90):
+        x, y = r.randrange(TW), r.randrange(TH); d.point((x, y), fill=(214, 170, 100, 255)); d.point((x + 1, y + 1), fill=(30, 14, 6, 180))
+    im.alpha_composite(s)
+
+def parchment_new(im, x, y):
+    shadow(im, (x, y, x + 58, y + 70)); d = ImageDraw.Draw(im)
+    d.polygon([(x, y), (x + 58, y + 2), (x + 56, y + 56), (x + 44, y + 70), (x + 2, y + 68)], fill=(232, 214, 166), outline=O)
+    d.polygon([(x + 56, y + 56), (x + 44, y + 70), (x + 43, y + 57)], fill=(180, 152, 100), outline=O)
+    d.line((x + 8, y + 11, x + 50, y + 11), fill=(146, 32, 42)); scribble(d, x + 8, y + 18, 42, 3, 9)
+    d.ellipse((x + 18, y + 40, x + 36, y + 58), fill=(146, 32, 42), outline=O); d.ellipse((x + 22, y + 44, x + 32, y + 54), outline=(196, 80, 70))
+    d.line([(x + 24, y + 46), (x + 27, y + 52), (x + 30, y + 46)], fill=(240, 196, 90), width=2)
+    d.polygon([(x + 46, y + 40), (x + 54, y + 14), (x + 72, y - 4), (x + 68, y + 20), (x + 54, y + 34)], fill=(238, 232, 214), outline=O); d.line((x + 40, y + 50, x + 70, y - 2), fill=(90, 70, 60))
+
+def lit(t, lx, ly, R, dark):
+    light(t, lx, ly, R, dark)
+    g = Image.new('RGB', (TW, TH)); gd = ImageDraw.Draw(g)
+    for rad, v in ((56, 16), (34, 26), (18, 46)): gd.ellipse((lx - rad, ly - rad, lx + rad, ly + rad), fill=(v, v * 6 // 10, v // 6))
+    out = ImageChops.add(t.convert('RGB'), g.filter(ImageFilter.GaussianBlur(9))).convert('RGBA'); t.paste(out)
+    return t
+
+def label(img, cx, y, s, sel=False, sub=None):
+    w = 228 if len(s) > 10 else 204; plate(img, cx - w // 2, y, w, 54); d = ImageDraw.Draw(img)
+    if sel:
+        d.rectangle((cx - w // 2 + 9, y + 9, cx + w // 2 - 9, y + 45), fill=(124, 28, 40)); text(d, (cx, y + 11), s, 30, (255, 224, 150), 800, 'm')
+        d.polygon([(cx - 12, y - 16), (cx + 12, y - 16), (cx, y - 3)], fill=(255, 214, 96), outline=O)
+    else: text(d, (cx, y + 11), s, 28, INK, anchor='m')
+    if sub: text(d, (cx, y + 62), sub, 20, CREAM, anchor='m', shadow=(0, 0, 0))
+
 def b_title():
-    im = table_base()
-    d = ImageDraw.Draw(im)
-    map_obj(im, 46, 116); candle(ImageDraw.Draw(im), 208, 112); inkwell(im, 334, 176); coins(d, 150, 214); mug(im, 366, 76)
-    shadow(im, (164, 148, 244, 228)); d = ImageDraw.Draw(im)      # pusta karta + pióro (nowa gra)
-    d.rectangle((164, 148, 240, 222), fill=(228, 210, 162), outline=O); d.line((170, 156, 234, 156), fill=(176, 148, 98))
-    d.polygon([(236, 214), (248, 192), (262, 176), (258, 198), (244, 210)], fill=(238, 232, 214), outline=O); d.line((228, 222, 260, 178), fill=O)
-    book = lambda o: open_book(o, 262, 104, 74, 52)
-    book(im); d = ImageDraw.Draw(im); scribble(d, 271, 114, 24, 6, 1); scribble(d, 304, 114, 24, 6, 2)
-    compass(im, 46, 62, 24); glow(lambda o: map_obj(o, 46, 116), im)
-    light(im, 208, 96, 250, .30)
+    im = table_base(); clutter(im)
+    sel = Image.new('RGBA', (TW, TH)); map_obj(sel, 14, 108)
+    im.alpha_composite(sel)
+    open_book(im, 126, 116, 68, 56); d = ImageDraw.Draw(im); scribble(d, 134, 126, 22, 6, 1); scribble(d, 164, 126, 22, 6, 2)
+    parchment_new(im, 214, 108); compass(im, 340, 144, 28)
+    candle(ImageDraw.Draw(im), 200, 90); mug(im, 376, 54); inkwell(im, 24, 60); coins(ImageDraw.Draw(im), 90, 222); coins(ImageDraw.Draw(im), 292, 226)
+    glow(lambda o: map_obj(o, 14, 108), im)
+    lit(im, 200, 62, 265, .20)
     out = finish(im)
-    logo = Image.open('assets/title/logo.png').convert('RGBA')
-    logo = logo.crop(logo.getbbox()); k = 640 / logo.width; logo = logo.resize((640, int(logo.height * k)), Image.NEAREST); out.alpha_composite(logo, (280, 40))
-    tag(out, 282, 572, 'Kontynuuj', 'Aren · dzień 4, 21:10', True); tag(out, 606, 684, 'Nowa gra'); tag(out, 900, 476, 'Kronika'); tag(out, 138, 278, 'Ustawienia')
+    logo = Image.open('assets/title/logo.png').convert('RGBA'); logo = logo.crop(logo.getbbox())
+    logo = logo.resize((520, int(logo.height * 520 / logo.width)), Image.NEAREST); out.alpha_composite(logo, (340, 22))
+    for i, (cx, s) in enumerate(((186, 'Kontynuuj'), (480, 'Kronika'), (737, 'Nowa gra'), (1020, 'Ustawienia'))):
+        label(out, cx, 590, s, i == 0, 'dzień 4, 21:10 · poz. 3' if i == 0 else None)
+    legend(ImageDraw.Draw(out), 600, 712, [('A D', 'wybór'), ('E', 'zatwierdź')], CREAM, (196, 150, 80))
+    return out
+
+def table_over_game(t, box=(90, 70, 1110, 690)):
+    """blat leży na przyciemnionej grze, świat zostaje widoczny"""
+    out = game_bg(); full = finish(t); x0, y0, x1, y1 = box
+    sh = Image.new('RGBA', out.size); ImageDraw.Draw(sh).rectangle((x0 + 12, y0 + 18, x1 + 12, y1 + 18), fill=(0, 0, 0, 180)); out.alpha_composite(sh.filter(ImageFilter.GaussianBlur(16)))
+    out.alpha_composite(full.crop(box), (x0, y0)); d = ImageDraw.Draw(out)
+    d.rectangle(box, outline=(30, 16, 12), width=9); d.rectangle((x0 + 3, y0 + 3, x1 - 3, y1 - 3), outline=(132, 86, 50), width=3)
+    for cx in (x0 - 3, x1 - 21):
+        for cy in (y0 - 3, y1 - 21): d.rectangle((cx, cy, cx + 24, cy + 24), fill=(214, 164, 68), outline=(30, 16, 12), width=4)
     return out
 
 def b_pause():
-    t = table_base()
-    map_obj(t, 56, 100); candle(ImageDraw.Draw(t), 200, 62); mug(t, 356, 196); coins(ImageDraw.Draw(t), 176, 212)
-    open_book(t, 168, 100, 100, 72); d = ImageDraw.Draw(t); scribble(d, 178, 112, 36, 8, 3); scribble(d, 224, 112, 36, 8, 4)
-    compass(t, 324, 134, 30); glow(lambda o: map_obj(o, 56, 100), t)
-    light(t, 200, 66, 270, .34)
-    out = finish(t)
-    text(ImageDraw.Draw(out), (600, 30), 'Pauza', 60, CREAM, 800, 'm', (20, 8, 4))
-    tag(out, 312, 538, 'Wróć do gry', 'mapa · Esc', True); tag(out, 654, 538, 'Kronika', 'księga · F5 / F9'); tag(out, 972, 538, 'Ustawienia', 'kompas')
+    t = table_base(); clutter(t, 8)
+    map_obj(t, 56, 92); open_book(t, 160, 88, 80, 68); d = ImageDraw.Draw(t); scribble(d, 170, 100, 28, 8, 3); scribble(d, 206, 100, 28, 8, 4)
+    compass(t, 296, 124, 30); candle(ImageDraw.Draw(t), 66, 66); mug(t, 334, 64); coins(ImageDraw.Draw(t), 344, 180)
+    glow(lambda o: map_obj(o, 56, 92), t)
+    lit(t, 90, 56, 340, .34)
+    out = table_over_game(t); d = ImageDraw.Draw(out)
+    text(d, (600, 92), 'Pauza', 54, CREAM, 800, 'm', (20, 8, 4))
+    text(d, (600, 156), 'Hollowmere, rynek · dzień 3, 17:40 · deszcz', 22, CREAM, anchor='m', shadow=(0, 0, 0))
+    for i, (cx, s) in enumerate(((312, 'Wróć do gry'), (600, 'Kronika'), (888, 'Ustawienia'))): label(out, cx, 494, s, i == 0)
+    plate(out, 270, 568, 660, 96); framed(out, scene(64, 62, 'dusk').crop((16, 14, 48, 46)), 290, 584, 2)
+    text(d, (372, 586), 'Aren, człowiek', 24); text(d, (372, 616), 'poziom 3', 20, SOFT); bars(d, 540, 586, 210)
+    legend(d, 600, 708, [('A D', 'wybór'), ('E', 'zatwierdź'), ('F5', 'szybki zapis'), ('F9', 'wczytaj'), ('T', 'do tytułu')], CREAM, (196, 150, 80))
     return out
 
 def b_chron():
-    t = table_base()
-    candle(ImageDraw.Draw(t), 24, 50); scroll(t, 46, 222); letter(t, 290, 214)
-    open_book(t, 40, 22, 320, 186)
-    light(t, 40, 30, 420, .55)
-    out = finish(t); d = ImageDraw.Draw(out)
-    text(d, (360, 98), 'Kronika', 46, (74, 26, 22), 800, 'm'); rule(out, 360, 154, 360)
+    t = table_base(); clutter(t, 12)
+    open_book(t, 56, 14, 288, 180)
+    candle(ImageDraw.Draw(t), 27, 54); scroll(t, 66, 200); letter(t, 270, 194); coins(ImageDraw.Draw(t), 368, 150)
+    lit(t, 30, 26, 440, .50)
+    out = table_over_game(t, (30, 18, 1170, 742)); d = ImageDraw.Draw(out)
+    text(d, (396, 66), 'Kronika', 44, (74, 26, 22), 800, 'm'); rule(out, 396, 120, 320)
     for i, (name, kind, place, when, ago, lvl) in enumerate(SAVES):
-        y = 184 + i * 94
+        y = 150 + i * 96
         if i == 1:
-            d.rectangle((150, y - 6, 570, y + 80), fill=(246, 228, 178), outline=(154, 108, 48), width=3); pointer(out, 112, y + 26)
-        # pieczęć z numerem
-        d.ellipse((166, y + 8, 222, y + 64), fill=(146, 32, 42) if kind else None, outline=(60, 14, 18), width=4)
-        text(d, (194, y + 16), ['A', 'I', 'II', 'III'][i], 30, (240, 196, 100) if kind else SOFT, 800, 'm')
-        text(d, (242, y + 4), place or 'Czysta strona', 28, RED if i == 1 else (INK if kind else SOFT))
-        text(d, (242, y + 44), f'{when} · {ago}' if kind else 'Zapisz tutaj', 20, SOFT, 400)
-    framed(out, vignette(80, 56, 'dusk'), 674, 110, 4)
-    text(d, (834, 356), 'Hollowmere, rynek', 34, RED, anchor='m')
-    text(d, (834, 402), 'Aren, człowiek · poziom 3', 22, INK, anchor='m')
-    text(d, (834, 432), 'Dzień 3 · 17:40 · zmierzch, pada', 20, SOFT, 400, 'm')
-    for x, s in ((666, 'Wczytaj'), (846, 'Nadpisz')):
-        plate(out, x, 486, 156, 56); text(d, (x + 78, 498), s, 26, anchor='m')
-    tag(out, 236, 704, 'Przepisz na zwój'); tag(out, 954, 704, 'Wczytaj zwój')
+            d.rectangle((198, y - 6, 582, y + 82), fill=(246, 228, 178), outline=(154, 108, 48), width=3); pointer(out, 160, y + 28)
+        d.ellipse((212, y + 8, 268, y + 64), fill=(146, 32, 42) if kind else None, outline=(60, 14, 18), width=4)
+        text(d, (240, y + 16), ['A', 'I', 'II', 'III'][i], 30, (240, 196, 100) if kind else SOFT, 800, 'm')
+        text(d, (286, y + 4), place or 'Czysta strona', 27, RED if i == 1 else (INK if kind else SOFT), 800 if i == 1 else 600)
+        text(d, (286, y + 44), f'{when} · {ago}' if kind else 'E: zapisz tutaj', 21, SOFT)
+    framed(out, scene(80, 52, 'dusk'), 660, 80, 4)
+    text(d, (820, 310), 'Hollowmere, rynek', 32, RED, 800, 'm')
+    text(d, (820, 354), 'Aren, człowiek · poziom 3', 23, INK, anchor='m')
+    text(d, (820, 386), 'Dzień 3 · 17:40 · zmierzch, pada', 21, SOFT, anchor='m')
+    button(out, 726, 434, 190, 'Wczytaj'); button(out, 752, 496, 138, 'Nadpisz', 'quiet')
+    for cx, s in ((291, 'Eksportuj do pliku'), (891, 'Importuj z pliku')):
+        plate(out, cx - 140, 648, 280, 48); text(d, (cx, 658), s, 24, anchor='m')
+    legend(d, 600, 708, [('W S', 'zapis'), ('A D', 'akcja'), ('E', 'zatwierdź'), ('Esc', 'wróć')], CREAM, (196, 150, 80))
     return out
 
 def sheet(name, title, frames):
-    s = Image.new('RGB', (W, 3 * (H + 56)), (14, 12, 22)); d = ImageDraw.Draw(s)
-    for i, (lab, f) in enumerate(zip(('ekran tytułowy', 'pauza (Esc)', 'Kronika'), frames)):
-        y = i * (H + 56); text(d, (20, y + 10), f'{title}: {lab}', 32, CREAM); s.paste(f.convert('RGB'), (0, y + 56))
-    s.save(OUT + name)
+    s = Image.new('RGB', (W * 2, 2 * (H + 56)), (14, 12, 22)); d = ImageDraw.Draw(s)
+    for i, (lab, f) in enumerate(zip(('ekran tytułowy', 'pauza (Esc)', 'Kronika', 'potwierdzenie nadpisania'), frames)):
+        x, y = (i % 2) * W, (i // 2) * (H + 56); text(d, (x + 20, y + 10), f'{title}: {lab}', 32, CREAM); s.paste(f.convert('RGB'), (x, y + 56))
+    s.resize((W * 2 * 3 // 4, (H + 56) * 3 // 2), Image.LANCZOS).save(OUT + name)
 
 shot = Image.open(sys.argv[1]).convert('RGBA').resize((W, 756), Image.LANCZOS)
 base = Image.new('RGBA', (W, H), (8, 8, 24, 255)); base.alpha_composite(shot)
-sheet('A.png', 'A · Karta bohatera', [a_title(base), a_pause(), a_chron()])
-sheet('B.png', 'B · Stół w tawernie', [b_title(), b_pause(), b_chron()])
+ac, bc = a_chron(), b_chron()
+sheet('A2.png', 'A · Karta bohatera', [a_title(base), a_pause(), ac, confirm(ac)])
+sheet('B2.png', 'B · Stół w tawernie', [b_title(), b_pause(), bc, confirm(bc)])
