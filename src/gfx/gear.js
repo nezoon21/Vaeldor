@@ -74,6 +74,7 @@ export class Gear {
     await Promise.all(look.mods.map((m) => this.need(m.id)));
     if (sig !== this.sig) return false;                 // w międzyczasie zmiana
     this.render(look);
+    this.drawn = sig;
     return true;
   }
 

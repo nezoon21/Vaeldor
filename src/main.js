@@ -1193,7 +1193,8 @@ async function start() {
     // walka: któryś wróg w pobliżu jest czujny; po walce muzyka trzyma się jeszcze chwilę
     if (!player.dead && enemies.some((e) => e.present && e.state !== 'idle' && e.state !== 'return' && Math.hypot(e.x - player.x, e.y - player.y) < 260)) fightT = 4;
     else fightT = Math.max(0, fightT - dt);
-    const mode = fightT > 0 ? 'combat' : id === 'tavern_interior' || id.startsWith('tavern_') ? 'tavern' : nightMusic ? 'night' : 'day';
+    const mode = title.open ? 'day' :      // ekran tytułowy: zawsze któryś z dużych utworów, nie muzyka miejsca z zapisu
+      fightT > 0 ? 'combat' : id === 'tavern_interior' || id.startsWith('tavern_') ? 'tavern' : nightMusic ? 'night' : 'day';
     const muffle = id.startsWith('tavern_room') ? 0.85 : house ? 0.7 : 0;
     const gain = (house ? 0.6 : id.startsWith('tavern_room') ? 0.6 : id === 'tavern_hall' ? 0.8 : 1) * (pause.open ? 0.55 : 1) * (1 - 0.3 * weather.rain);
     music.update(dt, { mode, gain, muffle, rain: weather.rain });
@@ -1206,7 +1207,7 @@ async function start() {
     if (!gear.ready) return;
     const who = flags;
     gear.useRace(ensureChar(who).race).then(() => gear.set(lookOf(ensureChar(who).equip, items, ensureChar(who).look))).then((ch) => {
-      if (who !== flags || !gear.sig) return;
+      if (who !== flags || !gear.sig || gear.drawn !== gear.sig) return;
       if (ch || portraitOf !== who) { portraitOf = who; portrait = assets.hero.anims.down.idle[0].toDataURL(); }
       if (ch) { if (sheet.open) sheet.refresh(); title.refresh(); pause.refresh(); chron.refresh(); }
     });
