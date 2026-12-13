@@ -1065,3 +1065,10 @@ Zgłoszenie: gra laguje przy śniegu. Pomiar w przeglądarce wbudowanej (pane be
 - Koncepcje: concept/miecz/skille_1.gif („Orka”: szarża i cięcie od dołu, obrót z poślizgiem, szczelina) i skille_2.gif („Młot”: wyskok, niski obrót po ziemi, wbicie i wyrwanie płyt). Kod: tools/art/skill_concepts.py + concept/miecz/skille.js (WebKit, tylko widok z boku).
 - Czeka na wybór (można mieszać per skill), potem wdrożenie w 4 kierunkach (hero_great.py, great.js, trySkill/whirlUpdate w main.js). W grze bez zmian.
 - Karta portretu: próg tawerny (wybór B, 13.12.2026), src/ui/scene.js doorCanvas; cudze wnętrza mają kominek.
+
+## Skille Q/R/G dużych mieczy WDROŻONE (13.12.2026)
+- Anthony wybrał „Młot” dla wszystkich trzech (Q wyskok i rąbnięcie, R niski obrót, G wbicie i wyrwanie), z uwagą „poprawić spiki z ziemi”.
+- Klatki: tools/art/hero_great.py SKILLS (q/r/g, 4 kierunki), po zmianach: hero_great.py, potem ONLY=great export_gear.py. Stan: great.js greatSkill, player.js startAttack, main.js trySkill/resolveSwing (R bije dookoła, G sięga 22 px dalej, w wyskoku Q nie da się trafić).
+- Efekty: src/gfx/skill_fx.js; skały src/gfx/spikes.js: A „Skalne ostrza” (domyślne, mój wybór), B „Płyty” (?kolce=B). Czeka na wybór.
+- Test: tools/test/skill_game_test.py katalog [A|B] [nazwa] (WebKit, ok. 2,5 min na przypadek). Bez błędów.
+- Zostało: obrażenia i czasy niewyważone (animacje 1,3–1,9 s), trafienia skilli na wrogach niesprawdzone w walce.
