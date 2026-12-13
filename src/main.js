@@ -12,7 +12,7 @@ import { Player, SIT_DRINK_FRAME } from './entities/player.js';
 import { Hud } from './ui/hud.js';
 import { Renderer3D } from './r3d/renderer3d.js';
 import { drawDebug } from './engine/debug.js';
-import { snapshot, saveLocal, loadLocal, exportFile, importFile } from './core/save.js';
+import { snapshot, saveLocal, loadLocal, exportFile, importFile, SLOT_KEYS } from './core/save.js';
 import { Npc } from './entities/npc.js';
 import { Dialogue } from './ui/dialogue.js';
 import { Shop } from './ui/shop.js';
@@ -24,6 +24,7 @@ import { Fauna } from './entities/fauna.js';
 import { Companion } from './entities/companion.js';
 import { TavernLife } from './ui/tavernlife.js';
 import { PauseMenu } from './ui/pause.js';
+import { Chronicle } from './ui/chronicle.js';
 import { toggleSound, play } from './ui/sfx.js';
 import { Ambience } from './audio/ambience.js';
 import { Music } from './audio/music.js';
@@ -1031,7 +1032,8 @@ async function start() {
 
   // ---- zapis gry
   // Zapis w trakcie siedzenia: pozycja to miejsce, w którym gracz wstanie (nie wnętrze stołka)
-  const currentState = () => snapshot({ worldId, player: player.seat ? { ...standSpot(player.seat), facing: player.facing } : player, time, flags });
+  const placeKey = () => world.regionAt(Math.floor(player.x / TILE), Math.floor(player.y / TILE));
+  const currentState = () => ({ ...snapshot({ worldId, player: player.seat ? { ...standSpot(player.seat), facing: player.facing } : player, time, flags }), place: placeKey(), indoor: !!world.indoor });
   let noSave = false;          // po „Nowej grze” nic nie może nadpisać skasowanego zapisu
   function save(manual) {
     if (noSave) return false;
@@ -1099,7 +1101,26 @@ async function start() {
   // Przeciążenie zwalnia ruch; sprzęt zmienia maksima zdrowia/many/kondycji
   const speedCheck = () => { player.speedMul = carried(flags) > derived(ensureChar(flags)).carry ? 0.7 : 1; };
 
+  // wczytanie dowolnego zapisu (slot Kroniki, plik): staje się też autozapisem
+  function loadState(s) {
+    if (fadeDir || !s || !applySave(s)) return false;
+    noSave = false;
+    save(false);
+    return true;
+  }
+  const afterLoad = (key) => { sys(key, 'good'); if (pause.open) pause.hide(); if (title.open) title.hide(); };
+  const chron = new Chronicle({
+    hero: assets.hero,
+    list: () => [SAVE_KEY, ...SLOT_KEYS].map((key) => ({ key, state: loadLocal(key) })),
+    load: (key) => { if (loadState(loadLocal(key))) { afterLoad('ui.loaded'); return true; } return false; },
+    save: (key) => { if (fadeDir) return false; const ok = saveLocal(currentState(), key); sys(ok ? 'ui.saved' : 'ui.save_failed', ok ? 'good' : 'warn'); return ok; },
+    exportFile: () => actions.exportFile(),
+    importFile: () => actions.importFile(),
+  });
+  const heroInfo = () => ({ flags, state: currentState() });
   const title = new Title({
+    chron, hero: assets.hero,
+    saved: () => saved,
     hasSave: () => !!saved,
     cont: () => {},
     fresh: () => { noSave = true; localStorage.removeItem(SAVE_KEY); sessionStorage.setItem('vaeldor.skiptitle', '1'); sessionStorage.setItem('vaeldor.creator', '1'); location.reload(); },
@@ -1122,21 +1143,17 @@ async function start() {
 
   // ---- akcje wspólne dla klawiszy i menu pauzy
   const actions = {
-    save: () => { if (!fadeDir) save(true); },
-    load: () => {
-      const s = loadLocal();
-      if (s && applySave(s)) { sys('ui.loaded', 'good'); return true; }
-      sys('ui.no_save', 'warn');
-      return false;
-    },
+    save: () => { chron.api.save(SLOT_KEYS[0]); },
+    load: () => { if (!chron.api.load(SLOT_KEYS[0])) sys('ui.no_save', 'warn'); },
     exportFile: () => { if (!fadeDir) { exportFile(currentState()); sys('ui.exported', 'good'); } },
     importFile: () => {
       importFile().then((s) => {
         if (s === undefined) return;
-        if (s && applySave(s)) { save(false); sys('ui.imported', 'good'); if (pause.open) pause.hide(); }
+        if (loadState(s)) { chron.close(); afterLoad('ui.imported'); }
         else sys('ui.bad_file', 'warn');
       });
     },
+    toTitle: () => { if (!forced && !save(false)) { sys('ui.save_failed', 'warn'); return; } location.href = location.pathname; },
     language: () => {
       nextLanguage();
       hud.setStatic();
@@ -1146,11 +1163,12 @@ async function start() {
       sheet.refresh(); calwin.refresh(); wmap.refresh();
       pause.refresh();
       title.refresh();
+      chron.refresh();
       status.refresh();
     },
     sound: () => { toggleSound(); },
   };
-  const pause = new PauseMenu(actions);
+  const pause = new PauseMenu(actions, { chron, hero: assets.hero, info: heroInfo, maxima: () => maxima(flags) });
   const shade = document.getElementById('pause-shade');
 
   // Autozapis przy zamknięciu karty / przełączeniu okna
@@ -1435,13 +1453,11 @@ async function start() {
       else say(away ? away.def.absent.text : target.text, 6);
     }
 
-    // F5 zapis, F9 wczytanie, F6 eksport do pliku, F7 import z pliku
+    // F5 / F9: szybki zapis i wczytanie (Zapis I w Kronice)
     sinceSave += dt;
     if (sinceSave >= AUTOSAVE_EVERY && !fadeDir && !forced) save(false);
     if (input.wasPressed('F5')) actions.save();
     if (input.wasPressed('F9')) actions.load();
-    if (input.wasPressed('F6')) actions.exportFile();
-    if (input.wasPressed('F7')) actions.importFile();
 
     if (input.wasPressed('F3')) {
       debugOn = !debugOn;

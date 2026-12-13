@@ -3,6 +3,8 @@
 // a migrate() uzupełnia stare zapisy, więc zapis z wcześniejszej wersji gry nadal się wczyta.
 
 export const SAVE_KEY = 'vaeldor.save.v1';
+// Kronika: trzy zapisy ręczne obok autozapisu (SAVE_KEY). Pierwszy służy też jako szybki zapis F5/F9.
+export const SLOT_KEYS = ['vaeldor.save.slot1', 'vaeldor.save.slot2', 'vaeldor.save.slot3'];
 export const FORMAT = 'vaeldor-save';
 export const VERSION = 1;
 
@@ -38,9 +40,9 @@ export function migrate(data) {
   };
 }
 
-export function saveLocal(state) {
+export function saveLocal(state, key = SAVE_KEY) {
   try {
-    localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+    localStorage.setItem(key, JSON.stringify(state));
     return true;
   } catch (e) {
     console.warn('Zapis nieudany', e);
@@ -48,9 +50,9 @@ export function saveLocal(state) {
   }
 }
 
-export function loadLocal() {
+export function loadLocal(key = SAVE_KEY) {
   try {
-    const raw = localStorage.getItem(SAVE_KEY);
+    const raw = localStorage.getItem(key);
     return raw ? migrate(JSON.parse(raw)) : null;
   } catch (e) {
     console.warn('Odczyt zapisu nieudany', e);

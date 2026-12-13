@@ -1046,3 +1046,11 @@ Zgłoszenie: gra laguje przy śniegu. Pomiar w przeglądarce wbudowanej (pane be
 - src/r3d/doors3d.js: wallDoor (framuga, próg, klamka, daszek) na ulicy i przy pokojach w tawernie; exitDoor (uchylone dwuskrzydłowe) przy każdym wyjściu z wnętrza.
 - Drzwi budynków: data/buildings3d.json, pola door (piksele sprite'a), frame "wood"/kamień, hood. Nowy budynek z drzwiami wymaga pola door.
 - Układ mapy bez zmian. Test w WebKit: bez błędów. Porównanie: concepts/drzwi_przed_po.png. Czeka na ocenę.
+
+## Menu pauzy i tytułu, Kronika (13.12.2026)
+- Wybór: Anthony „zrób jak uważasz” → A (karta bohatera) z księgą-Kroniką z B; makiety: concepts/menu/.
+- Pliki: src/ui/pause.js, title.js, chronicle.js (księga), scene.js (winiety, ikony); style na końcu style.css.
+- Zapisy: autozapis = vaeldor.save.v1, ręczne vaeldor.save.slot1..3 (core/save.js SLOT_KEYS). F5/F9 = Zapis I
+  (stary pojedynczy zapis jest teraz autozapisem). F6/F7 usunięte, eksport/import w Kronice.
+- Pauza: Wróć, Kronika, Ustawienia (język, dźwięk, sterowanie), Do ekranu tytułowego (autozapis + przeładowanie).
+- Stan: sprawdzona tylko logika w node (atrapa DOM) i składnia; NIE oglądane w przeglądarce. Czeka na ocenę w grze.

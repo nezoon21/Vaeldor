@@ -75,6 +75,8 @@
   <link rel="modulepreload" href="src/ui/notify.js">
   <link rel="modulepreload" href="src/ui/orb.js">
   <link rel="modulepreload" href="src/ui/pause.js">
+  <link rel="modulepreload" href="src/ui/chronicle.js">
+  <link rel="modulepreload" href="src/ui/scene.js">
   <link rel="modulepreload" href="src/ui/prison.js">
   <link rel="modulepreload" href="src/ui/sfx.js">
   <link rel="modulepreload" href="src/ui/sheet.js">
@@ -197,18 +199,27 @@
     <div id="pause" class="frame-md hidden">
       <div id="pause-seal" class="seal-x" title="Esc"></div>
       <div id="pause-title"></div>
+      <div id="pause-sub"></div>
       <div class="rule"></div>
-      <ul id="pause-list" class="choices"></ul>
+      <div id="pause-body">
+        <div id="pause-card"></div>
+        <div id="pause-side">
+          <ul id="pause-list" class="choices"></ul>
+          <div id="pause-bars"></div>
+        </div>
+      </div>
       <div id="pause-controls" class="hidden"></div>
       <div id="pause-back" class="hidden"></div>
+      <div id="pause-keys"></div>
     </div>
     <div id="creator" class="hidden"></div>
     <div id="title" class="hidden">
       <canvas id="title-canvas"></canvas>
       <div id="title-sub"></div>
-      <div id="title-menu" class="frame-md"><ul id="title-list" class="choices"></ul></div>
+      <div id="title-menu" class="frame-md"><div id="title-card"></div><ul id="title-list" class="choices"></ul></div>
       <div id="title-foot"></div>
     </div>
+    <div id="chron" class="hidden"></div>
     <div id="hud-debug" class="hidden"></div>
     <div id="hud-help"></div>
   </div>

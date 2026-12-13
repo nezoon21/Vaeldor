@@ -3,19 +3,21 @@
 import { t, language } from '../core/i18n.js';
 import { play } from './sfx.js';
 import { audioItems, adjustVol, activateAudio } from './audiorows.js';
+import { el, icon, sceneCanvas, sceneKind, placeName, whenInGame, whoIs, keys } from './scene.js';
 
 const CONTROLS = [
   ['WASD / ↑↓←→', 'ctl.move'], ['Shift', 'ctl.sprint'], ['Z / X', 'ctl.crouchjump'], ['V', 'ctl.emotes'], ['E', 'ctl.use'], ['J / Spacja', 'ctl.attack'], ['Q / R / G', 'ctl.skills'], ['F8', 'ctl.combatmode'], ['I', 'ctl.inv'], ['C', 'ctl.sheet'], ['O', 'ctl.cal'], ['M', 'ctl.map'], ['Esc', 'ctl.menu'],
-  ['F5 / F9', 'ctl.saveload'], ['F6 / F7', 'ctl.file'], ['F2', 'ctl.dyncam'], ['N', 'ctl.daynight'], ['T', 'ctl.time'], ['L', 'ctl.lang'], ['F3', 'ctl.debug'],
+  ['F5 / F9', 'ctl.saveload'], ['F2', 'ctl.dyncam'], ['N', 'ctl.daynight'], ['T', 'ctl.time'], ['L', 'ctl.lang'], ['F3', 'ctl.debug'],
 ];
 
 export class PauseMenu {
-  constructor(actions) {
-    this.actions = actions;      // { resume, save, load, exportFile, importFile, language, sound }
+  constructor(actions, ctx) {
+    this.actions = actions;      // { language, sound, toTitle }
+    this.ctx = ctx;              // { chron, hero, info, maxima }
     this.el = document.getElementById('pause');
     this.list = document.getElementById('pause-list');
     this.open = false;
-    this.view = 'main';          // 'main' | 'controls'
+    this.view = 'main';          // 'main' | 'settings' | 'audio' | 'controls'
     this.cursor = 0;
     this.list.addEventListener('mousemove', (e) => {
       const li = e.target.closest('li');
@@ -34,15 +36,19 @@ export class PauseMenu {
   items() {
     if (this.view === 'controls') return [];
     if (this.view === 'audio') return audioItems();
+    if (this.view === 'settings') {
+      return [
+        { id: 'language', label: t('pause.language', { lang: language() === 'pl' ? 'Polski' : 'English' }), key: 'L' },
+        { id: 'sound', label: t('pause.audio') },
+        { id: 'controls', label: t('pause.controls') },
+        { id: 'back', label: t('pause.back') },
+      ];
+    }
     return [
-      { id: 'resume', label: t('pause.resume') },
-      { id: 'save', label: t('pause.save'), key: 'F5' },
-      { id: 'load', label: t('pause.load'), key: 'F9' },
-      { id: 'exportFile', label: t('pause.export'), key: 'F6' },
-      { id: 'importFile', label: t('pause.import'), key: 'F7' },
-      { id: 'language', label: t('pause.language', { lang: language() === 'pl' ? 'Polski' : 'English' }), key: 'L' },
-      { id: 'sound', label: t('pause.audio') },
-      { id: 'controls', label: t('pause.controls') },
+      { id: 'resume', label: t('pause.resume'), ic: 'sword', key: 'Esc' },
+      { id: 'chron', label: t('menu.chron'), ic: 'book' },
+      { id: 'settings', label: t('menu.settings'), ic: 'gear' },
+      { id: 'toTitle', label: t('menu.to_title'), ic: 'door' },
     ];
   }
 
@@ -59,6 +65,7 @@ export class PauseMenu {
   }
 
   hide() {
+    this.ctx.chron.close();
     this.open = false;
     this.el.classList.remove('opening');
     this.el.classList.add('closing');
@@ -66,27 +73,37 @@ export class PauseMenu {
     setTimeout(() => { if (!this.open) this.el.classList.add('hidden'); }, 180);
   }
 
+  go(view, cursor = 0) { this.view = view; this.cursor = cursor; this.fresh = true; this.draw(); }
+
   back() {
-    if (this.view !== 'main') { this.cursor = this.view === 'audio' ? 6 : 7; this.view = 'main'; this.fresh = true; play('select'); this.draw(); } else this.hide();
+    if (this.view === 'main') { this.hide(); return; }
+    play('select');
+    if (this.view === 'settings') this.go('main', 2);
+    else this.go('settings', this.view === 'audio' ? 1 : 2);
   }
 
   activate(i) {
     const it = this.items()[i];
     if (!it) return;
     play('select');
-    if (it.id === 'controls') { this.view = 'controls'; this.fresh = true; this.draw(); return; }
-    if (it.id === 'sound') { this.view = 'audio'; this.cursor = 0; this.fresh = true; this.draw(); return; }
     if (this.view === 'audio') {
       if (activateAudio(it)) this.back(); else this.draw();
       return;
     }
+    if (it.id === 'back') { this.back(); return; }
     if (it.id === 'resume') { this.hide(); return; }
-    const closeAfter = this.actions[it.id]();
-    if (closeAfter) this.hide(); else this.draw();
+    if (it.id === 'chron') { this.ctx.chron.show(true); return; }
+    if (it.id === 'settings') { this.go('settings'); return; }
+    if (it.id === 'sound') { this.go('audio'); return; }
+    if (it.id === 'controls') { this.go('controls'); return; }
+    this.actions[it.id]();
+    this.draw();
   }
 
   update(input) {
     if (!this.open) return false;
+    if (this.ctx.chron.open) return this.ctx.chron.update(input);
+    if (this.view === 'settings' && input.wasPressed('KeyL')) { this.actions.language(); this.draw(); }
     if (input.wasPressed('Escape')) { this.back(); return true; }
     if (this.view === 'audio') {
       const it = this.items()[this.cursor];
@@ -109,57 +126,53 @@ export class PauseMenu {
   refresh() { if (this.open) this.draw(); }
 
   draw() {
-    document.getElementById('pause-title').textContent = t(this.view === 'controls' ? 'pause.controls' : this.view === 'audio' ? 'pause.audio' : 'pause.title');
-    if (this.view === 'main' && window.__bootMs) {                   // ile trwał start (diagnostyka)
-      const small = document.createElement('div');
-      small.style.cssText = 'font-size:.5em;opacity:.75';
-      small.textContent = `wczytano w ${(window.__bootMs / 1000).toFixed(1)} s`;
-      document.getElementById('pause-title').appendChild(small);
-    }
-    if (this.view === 'audio' && window.vaeldor?.amb) {             // co teraz gra w tle (diagnostyka)
-      const small = document.createElement('div');
-      small.style.cssText = 'font-size:.5em;opacity:.75';
-      small.textContent = window.vaeldor.amb.playing();
-      document.getElementById('pause-title').appendChild(small);
-    }
+    const main = this.view === 'main';
+    const titles = { main: 'pause.title', settings: 'menu.settings', audio: 'pause.audio', controls: 'pause.controls' };
+    document.getElementById('pause-title').textContent = t(titles[this.view]);
+    const sub = document.getElementById('pause-sub');
+    const card = document.getElementById('pause-card'), bars = document.getElementById('pause-bars');
+    this.el.classList.toggle('wide', main);
+    card.classList.toggle('hidden', !main);
+    bars.classList.toggle('hidden', !main);
+    card.replaceChildren(); bars.replaceChildren();
+    if (main) {
+      const { flags, state } = this.ctx.info();
+      sub.textContent = `${placeName(state)} · ${whenInGame(state)}`;
+      card.append(sceneCanvas(sceneKind(state), this.ctx.hero), el('div', 'card-name', whoIs(flags)));
+      const max = this.ctx.maxima(), v = flags.vit || max;
+      for (const [k, cls] of [['hp', 'hp'], ['mana', 'mana'], ['sta', 'sta']]) {
+        const row = el('div', 'mbar ' + cls), track = el('i'), fill = el('b');
+        fill.style.width = `${Math.max(0, Math.min(100, (v[k] / max[k]) * 100))}%`;
+        track.append(fill);
+        row.append(el('span', '', t('menu.' + k)), track, el('em', '', `${Math.round(v[k])}/${Math.round(max[k])}`));
+        bars.append(row);
+      }
+    } else if (this.view === 'settings' && window.__bootMs) {        // ile trwał start (diagnostyka)
+      sub.textContent = `wczytano w ${(window.__bootMs / 1000).toFixed(1)} s`;
+    } else sub.textContent = this.view === 'audio' && window.vaeldor?.amb ? window.vaeldor.amb.playing() : '';
+    document.getElementById('pause-keys').replaceChildren(keys(main
+      ? [['W S', t('chron.k_sel')], ['E', t('chron.k_ok')], ['F5 / F9', t('ctl.saveload')]]
+      : [['W S', t('chron.k_sel')], ['E', t('chron.k_ok')], ['Esc', t('chron.k_back')]]));
+
     const ctl = document.getElementById('pause-controls');
     const back = document.getElementById('pause-back');
     back.textContent = t('pause.back');
+    const body = document.getElementById('pause-body');
+    body.classList.toggle('hidden', this.view === 'controls');
+    ctl.classList.toggle('hidden', this.view !== 'controls');
+    back.classList.toggle('hidden', this.view !== 'controls');
     if (this.view === 'controls') {
-      this.list.classList.add('hidden');
-      ctl.classList.remove('hidden');
-      back.classList.remove('hidden');
-      ctl.innerHTML = '';
-      for (const [k, label] of CONTROLS) {
-        const row = document.createElement('div');
-        const kk = document.createElement('kbd');
-        kk.textContent = k;
-        const sp = document.createElement('span');
-        sp.textContent = t(label);
-        row.append(kk, sp);
-        ctl.appendChild(row);
-      }
+      ctl.replaceChildren(...CONTROLS.map(([k, label]) => { const row = el('div'); row.append(el('kbd', '', k), el('span', '', t(label))); return row; }));
       return;
     }
-    ctl.classList.add('hidden');
-    back.classList.add('hidden');
-    this.list.classList.remove('hidden');
     this.list.classList.toggle('still', !this.fresh);
     this.fresh = false;
-    this.list.innerHTML = '';
+    this.list.replaceChildren();
     this.items().forEach((it, i) => {
-      const li = document.createElement('li');
-      li.textContent = it.label;
-      if (it.val) {
-        const k = document.createElement('kbd');
-        k.textContent = it.val;
-        li.appendChild(k);
-      }
-      if (it.key) {
-        const k = document.createElement('kbd');
-        k.textContent = it.key;
-        li.appendChild(k);
-      }
+      const li = el('li', '', it.label);
+      if (it.ic) li.prepend(icon(it.ic));
+      if (it.val) li.append(el('kbd', '', it.val));
+      if (it.key) li.append(el('kbd', '', it.key));
       li.style.animationDelay = `${i * 30}ms`;
       this.list.appendChild(li);
     });
