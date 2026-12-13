@@ -1988,5 +1988,6 @@
  "item.dzwonki_stone": "Kamień: Dzwonki strażnika",
  "item.dzwonki_stone.d": "Na próbę: srebrne dzwonki na sznurku.",
  "stone.trial": "Kamień próbny {n}/{all}: {name}",
- "stone.trial_note": "Kamień na próbę: bez bonusu i bez źródła w grze."
+ "stone.trial_note": "Kamień na próbę: bez bonusu i bez źródła w grze.",
+ "stone.variant": "{name}: koncepcja {v}"
 }

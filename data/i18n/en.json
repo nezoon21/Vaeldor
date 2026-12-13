@@ -1988,5 +1988,6 @@
  "item.dzwonki_stone": "Stone: Warden's bells",
  "item.dzwonki_stone.d": "Trial: silver bells on a cord.",
  "stone.trial": "Trial stone {n}/{all}: {name}",
- "stone.trial_note": "Trial stone: no bonus and no source in the game yet."
+ "stone.trial_note": "Trial stone: no bonus and no source in the game yet.",
+ "stone.variant": "{name}: concept {v}"
 }

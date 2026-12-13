@@ -1102,3 +1102,4 @@ Zgłoszenie: gra laguje przy śniegu. Pomiar w przeglądarce wbudowanej (pane be
 
 - Po 1. ocenie (13.12): 10 Grzybnia usunięta (migracja zapisu), przerobione 5 Deszcz, 8 Łańcuch, 9 Runy, 11 Pajęczyna. Numery z pierwszego arkusza zostają (TRIAL_ALL). Porównanie: efekty_przed_po.png.
 - 15 Kroniki i 16 Kości wróżebne też usunięte (13.12).
+- Runy i łańcuch przerobione drugi raz, po dwie koncepcje (klawisz \ przełącza): runy A „Żar pod stalą” / B „Krąg Durgów”, łańcuch A „Spętana klinga” / B „Widmowy hak”. Czeka na wybór. Porównanie: runy_lancuch_AB.png.

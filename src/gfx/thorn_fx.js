@@ -85,9 +85,9 @@ export function weaponFrame(img, kind, t, lvl, foot) {
   const b = img.blade, w = img.width + PAD * 2, h = img.height + PAD * 2, key = `${w}x${h}`;
   let cv = pool.get(key);
   if (!cv) { cv = document.createElement('canvas'); cv.width = w; cv.height = h; pool.set(key, cv); }
-  const c = cv.getContext('2d');
+  const c = cv.getContext('2d', { willReadFrequently: true });
   c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, w, h); c.drawImage(img, PAD, PAD);
   if (kind === 'ciern') drawThorn(c, b.bx + PAD, b.by + PAD, b.tx + PAD, b.ty + PAD, t, lvl);
-  else drawTrial(c, kind, b.bx + PAD, b.by + PAD, b.tx + PAD, b.ty + PAD, t, lvl, foot + PAD);
+  else drawTrial(c, kind, b.bx + PAD, b.by + PAD, b.tx + PAD, b.ty + PAD, t, lvl, foot + PAD, true);
   return cv;
 }

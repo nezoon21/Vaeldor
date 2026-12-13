@@ -40,9 +40,100 @@ function axis(bx, by, tx, ty) {
 }
 
 const BEE = [['.ww..', 'yky..', 'ykyk.'], ['.....', 'ykyww', 'ykyk.']];
-// kanciaste runy Durgów 5x7, rysowane prosto (bez obracania), żeby po skalowaniu nie rozsypywały się w kropki
-const RUNES = [['r...r', 'rr.rr', 'r.r.r', '..r..', '..r..', '.r.r.', 'r...r'], ['rrrrr', 'r...r', '...r.', '..r..', '.r...', 'r...r', 'rrrrr'], ['..r..', '.rrr.', 'r.r.r', '..r..', 'r.r.r', '.rrr.', '..r..']];
+// dwie koncepcje do wyboru (klawisz \ w trybie próbnym)
+export const VARIANT = { runy: 'A', lancuch: 'A' };
+// kanciaste runy Durgów 5x5, rysowane prosto (bez obracania), żeby po skalowaniu nie rozsypywały się w kropki
+const RUNES = [['r.r.r', '.rrr.', '..r..', '..r..', '..r..'], ['rrrr.', '...r.', '..r..', '.r...', '.rrrr'], ['..r..', '.r.r.', 'r.r.r', '.r.r.', '..r..'], ['r...r', 'rr.rr', 'r.r.r', 'r...r', 'r...r'], ['rrr..', 'r..r.', 'rrr..', 'r.r..', 'r..r.']];
+
+// przemalowanie samej stali: fn(u, v, jasność) zwraca kolor [r,g,b] albo null. Działa tylko na szaroniebieskich pikselach klingi.
+function steel(c, A, fn) {
+  if (!A.mat) return;
+  const x0 = Math.max(0, Math.floor(Math.min(A.bx, A.tx) - 8)), y0 = Math.max(0, Math.floor(Math.min(A.by, A.ty) - 8));
+  const w = Math.min(c.canvas.width - x0, Math.ceil(Math.abs(A.tx - A.bx) + 17)), h = Math.min(c.canvas.height - y0, Math.ceil(Math.abs(A.ty - A.by) + 17));
+  const img = c.getImageData(x0, y0, w, h), d = img.data;
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+    const k = (j * w + i) * 4, r = d[k], g = d[k + 1], b = d[k + 2];
+    if (d[k + 3] < 200 || b < r + 6) continue;
+    const lum = (r * 3 + g * 5 + b * 2) / 10;
+    if (lum < 70) continue;
+    const dx = x0 + i + 0.5 - A.bx, dy = y0 + j + 0.5 - A.by, u = (dx * A.ux + dy * A.uy) / A.len, v = dx * A.nx + dy * A.ny;
+    if (u < 0.06 || u > 1.12 || Math.abs(v) > 6.5) continue;
+    const col = fn(u, v, lum);
+    if (col) { d[k] = col[0]; d[k + 1] = col[1]; d[k + 2] = col[2]; }
+  }
+  c.putImageData(img, x0, y0);
+}
+const shade = (lum, ramp) => ramp[lum > 225 ? 0 : lum > 180 ? 1 : lum > 130 ? 2 : 3];
+// ogniwa co kilka pikseli wzdłuż łamanej; pts = [[x, y, przed]], na przemian pierścień i łącznik
+function chain(c, pts, pal, out) {
+  let acc = 0, n = 0, ox = null, oy = null;
+  const put = (x, y, front, i) => {
+    c.globalCompositeOperation = front ? 'source-over' : 'destination-over';
+    const cells = i % 2 ? [[0, 0], [1, 0], [0, 1], [1, 1]] : [[0, -1], [1, -1], [-1, 0], [2, 0], [-1, 1], [2, 1], [0, 2], [1, 2]];
+    const X = Math.round(x) - 1, Y = Math.round(y) - 1;
+    const cols = cells.map(([a, b]) => [a, b, front ? (b <= 0 ? pal[0] : b >= 2 ? pal[2] : pal[1]) : pal[2]]);
+    const rim = () => { for (const [a, b] of cells) { px(c, X + a - 1, Y + b, out, 3, 1); px(c, X + a, Y + b - 1, out, 1, 3); } };
+    const body = () => { for (const [a, b, col] of cols) px(c, X + a, Y + b, col); if (!(i % 2)) px(c, X, Y, front ? '#0c2a30' : out, 2, 2); };
+    if (front) { rim(); body(); } else { body(); rim(); }
+  };
+  for (let i = 0; i < pts.length; i++) {
+    const [x, y, front = true] = pts[i];
+    if (ox !== null) acc += Math.hypot(x - ox, y - oy);
+    if (ox === null || acc >= 3.4) { put(x, y, front, n++); acc = 0; }
+    ox = x; oy = y;
+  }
+  c.globalCompositeOperation = 'source-over';
+}
+const GHOST = ['#e8fff8', '#6ad8c4', '#2c7884'];
 const BELL = ['.s.', 'shs', 'shss', 'sssss', '..d..'];
+
+// Runy B „Krąg Durgów”: pierścień run obraca się wokół głowni i wędruje od jelca do czubka, hartując stal na złoto
+function runeRing(c, A, t, L) {
+  const rings = L > 2 ? 2 : 1, n = 6;
+  const pos = (k) => 0.12 + 0.86 * (0.5 - 0.5 * Math.cos(t * 1.3 + k * 2.4));
+  steel(c, A, (u, v, lum) => {
+    for (let k = 0; k < rings; k++) if (Math.abs(u - pos(k)) < 0.1) return shade(lum, [[255, 253, 230], [255, 216, 110], [214, 150, 50], [140, 88, 34]]);
+    return shade(lum, [[190, 206, 236], [104, 122, 166], [70, 84, 126], [46, 54, 90]]);
+  });
+  for (let k = 0; k < rings; k++) {
+    const u = pos(k), spin = t * (k ? -1.7 : 1.7);
+    const at = (a) => { const [x, y] = A.at(u, Math.cos(a) * 14); return [x + A.ux * Math.sin(a) * 6, y + A.uy * Math.sin(a) * 6]; };
+    for (let i = 0; i < 70; i++) { const a = i / 70 * 6.283, [x, y] = at(a), front = Math.sin(a) < 0; c.globalCompositeOperation = front ? 'source-over' : 'destination-over'; if (front || i % 2) px(c, x, y, front ? '#ffcc50' : '#8a5418', 2, 1); }
+    for (let i = 0; i < n / rings + (L > 1 ? 1 : 0); i++) {
+      const a = spin + i * 6.283 / (n / rings + (L > 1 ? 1 : 0)), [x, y] = at(a), front = Math.sin(a) < 0;
+      c.globalCompositeOperation = front ? 'source-over' : 'destination-over';
+      const G = RUNES[(i + k * 2) % 5];
+      if (front) sprite(c, x, y, G, { r: '#fff0a0' }, true); else sprite(c, x, y, G, { r: '#a86820' }, false);
+    }
+    c.globalCompositeOperation = 'source-over';
+  }
+  for (let i = 0; i < 5 + L * 2; i++) { const q = t / 1.4 + rnd(i + 40), p2 = q % 1, [x, y] = A.at(pos(i % rings), (rnd(i + Math.floor(q)) - 0.5) * 12); px(c, x, y - p2 * 12, p2 < 0.5 ? '#ffe890' : '#c88028', 1, 2); }
+}
+
+// Łańcuch B „Widmowy hak”: łańcuch z głowicy zwisa i kołysze się, co kilka sekund wystrzeliwuje hak przed klingę i wraca
+function chainHook(c, A, t, L) {
+  const T = 3.2, ph = (t % T) / T, out = ph > 0.55 && ph < 0.9 ? Math.sin((ph - 0.55) / 0.35 * Math.PI) : 0;
+  const P = past(t, A, 0.14), [px0, py0] = A.at(-0.24, 1), [ox, oy] = P.at(-0.24, 1);
+  const lagx = Math.max(-10, Math.min(10, (ox - px0) * 1.6)), lagy = Math.max(-10, Math.min(10, (oy - py0) * 1.6));
+  const sw = Math.sin(t * 2.1) * 4, drop = 8 + L * 4;
+  // spoczynek: pętla pod rękojeścią i koniec uniesiony za plecami; wyrzut: łuk z falą aż za czubek
+  const rest = [[px0, py0], [px0 - 4 + lagx, py0 + drop + lagy], [px0 - 17 + sw + lagx, py0 + drop - 2 + lagy], [px0 - 14 + sw * 1.6 + lagx, py0 - 4 + lagy]];
+  const [tx, ty] = A.at(1.45, 2);
+  const lash = [[px0, py0], [px0 + 8, py0 + 16], [tx - 6, ty + 20], [tx, ty]];
+  const e = Math.min(1, out * 1.15), Q = rest.map(([x, y], i) => [x + (lash[i][0] - x) * e, y + (lash[i][1] - y) * e]);
+  const bez = (f) => { const g = 1 - f, w = [g * g * g, 3 * g * g * f, 3 * g * f * f, f * f * f]; return [0, 1].map((k) => Q.reduce((a, q, i) => a + q[k] * w[i], 0)); };
+  const pts = [];
+  for (let i = 0; i <= 90; i++) { const f = i / 90, [x, y] = bez(f), wave = Math.sin(f * 14 - t * 14) * 3.5 * e * (1 - e) * 2 * Math.sin(f * Math.PI); pts.push([x + wave * A.nx, y + wave * A.ny, true]); }
+  steel(c, A, (u, v, lum) => (Math.abs(v) > 3 ? shade(lum, [[220, 255, 246], [120, 216, 200], [70, 150, 156], [44, 96, 110]]) : null));   // upiorna poświata na ostrzach
+  chain(c, pts, GHOST, '#10343c');
+  const [ex, ey] = pts[90], [bx, by] = pts[82], a = Math.atan2(ey - by, ex - bx), ca = Math.cos(a), sa = Math.sin(a);
+  const R = (x, y) => [ex + x * ca - y * sa, ey + x * sa + y * ca];
+  const hook = [[0, 0], [2, 0], [4, 0], [6, -1], [7, -3], [7, -5], [6, -7], [4, -8], [2, -7], [4, 1], [7, 2], [2, 2]];
+  for (const [x, y] of hook) { const [X, Y] = R(x, y); px(c, X - 1, Y - 1, '#10343c', 4, 4); }
+  for (const [x, y] of hook) { const [X, Y] = R(x, y); px(c, X, Y, y < -2 ? GHOST[0] : y > 0 ? GHOST[2] : GHOST[1], 2, 2); }
+  if (out > 0.6) for (let i = 0; i < 8; i++) { const [X, Y] = R(8 + rnd(i) * 7, (rnd(i + 3) - 0.6) * 16); px(c, X, Y, i % 2 ? GHOST[0] : GHOST[1], 2, 2); }   // błysk na końcu wyrzutu
+  for (let i = 0; i < 3 + L * 2; i++) { const q = t / 1.5 + rnd(i + 8), p2 = q % 1, [x, y] = pts[Math.floor(rnd(i * 5 + Math.floor(q)) * 90)]; px(c, x, y - p2 * 10, p2 < 0.5 ? GHOST[0] : GHOST[2], 1, 2); }
+}
 
 const FX = {
   miod(c, A, t, L) {
@@ -127,31 +218,51 @@ const FX = {
     }
   },
   lancuch(c, A, t, L) {
-    // grube ogniwa (6x6 z otworem) z ciemnym obrysem: czytelne także po przeskalowaniu; dwa zwoje i ciężki koniec z kłódką
-    const RING = ['.lll.', 'l...l', 'm...m', '.ddd.'], BAR = ['ll', 'md', 'md'], pal = { l: '#c4d0ec', m: '#8290b4', d: '#4c5678' };
-    const link = (x, y, i) => sprite(c, x, y, i % 2 ? BAR : RING, pal, true);
-    const wraps = L > 2 ? [0.14, 0.6] : L > 1 ? [0.2, 0.62] : [0.3];
-    for (const u of wraps) {                                               // pasmo w poprzek głowni (ciemne żelazo), na końcach pierścienie
-      const [x0, y0] = A.at(u - 0.06, -4), [x1, y1] = A.at(u + 0.06, 4);
-      line(c, x0, y0, x1, y1, O, 4); line(c, x0 + 1, y0 + 1, x1, y1, '#6674a0', 2); px(c, (x0 + x1) / 2, (y0 + y1) / 2, '#c4d0ec', 2, 2);
-      link(x0, y0, 0); link(x1, y1, 0);
+    if (VARIANT.lancuch === 'B') return chainHook(c, A, t, L);
+    // A „Spętana klinga”: widmowy łańcuch wiruje spiralą wokół głowni (raz przed stalą, raz za nią), stal blednie upiornie
+    const turns = 1.6 + L * 0.4, len = [0.6, 0.82, 1][L - 1];
+    steel(c, A, (u, v, lum) => shade(lum, [[232, 255, 248], [150, 206, 204], [96, 150, 162], [58, 98, 118]]));
+    const pts = [];
+    for (let i = 0; i <= 160; i++) {
+      const f = i / 160, a = f * turns * 6.283 - t * 2.4, amp = 7.5 + Math.sin(t * 2 + f * 5);
+      const [x, y] = A.at(0.06 + f * len, Math.sin(a) * amp);
+      pts.push([x, y, Math.cos(a) > 0]);
     }
-    const [hx, hy] = A.at(0.04, 5), sw = Math.sin(t * 1.8) * 0.35;
-    let x = hx, y = hy;
-    for (let i = 0; i < 1 + L; i++) { x += Math.sin(sw * (1 + i * 0.3)) * 3; y += Math.cos(sw) * 3; link(x, y, i + 1); }
-    sprite(c, x, y + 5, ['.sss.', 's...s', 'bbbbb', 'bbkbb', 'bbkbb', '.bbb.'], { s: '#c4d0ec', b: '#d8a848', k: '#1c1208' });
-    const g = (t * 0.7) % 1.6; if (g < 1) { const [gx, gy] = A.at(0.14 + g * 0.6, 0); px(c, gx - 3, gy, '#ffffff', 7, 1); px(c, gx, gy - 3, '#ffffff', 1, 7); }
+    chain(c, pts, GHOST, '#10343c');
+    const [ex, ey] = pts[pts.length - 1];                                  // grot na końcu spirali
+    sprite(c, ex, ey, ['..a..', '.aab.', 'aabbc', '.bbc.', '..c..'], { a: GHOST[0], b: GHOST[1], c: GHOST[2] });
+    for (let i = 0; i < 4 + L * 3; i++) {                                  // widmowe ogniki uciekają w górę
+      const k = t / 1.7 + rnd(i + 5), p2 = k % 1, [x, y] = A.at(rnd(i * 7 + Math.floor(k)), -3), X = x + Math.sin(p2 * 8 + i) * 3, Y = y - p2 * 18;
+      px(c, X, Y, p2 < 0.5 ? GHOST[0] : GHOST[1], 2, p2 < 0.4 ? 3 : 2); px(c, X, Y + 3, GHOST[2], 1, 2);
+    }
   },
   runy(c, A, t, L) {
-    // duże runy wypalone w głowni, zapalają się od jelca; po ostatniej idzie wyładowanie z czubka
-    const n = Math.min(3, L + 1), lit = (t * 1.5) % (n + 2), U = (i) => (n === 2 ? [0.36, 0.72] : [0.26, 0.54, 0.82])[i];
-    for (let i = 0; i < n; i++) {
-      const on = i < lit, fresh = on && i >= lit - 1, [x, y] = A.at(U(i), 0), G = RUNES[i];
-      sprite(c, x, y, G, { r: fresh ? '#fff0a0' : on ? '#ff9a20' : '#5a2c58' }, true);
-      if (fresh) for (const [a, b] of [[-5, -2], [5, 1], [-3, 5], [3, -5]]) px(c, x + a, y + b, '#ffc050', 2, 2);
-      if (on && L > 1) { const d = (t * 1.1 + i * 0.37) % 1; px(c, x + Math.sin(i + t * 3) * 3, y - 5 - d * 9, d < 0.5 ? '#ffc050' : '#c05820', 2, 2); }
+    if (VARIANT.runy === 'B') return runeRing(c, A, t, L);
+    // A „Żar pod stalą”: głownia czernieje w kuty obsydian, żar płynie od jelca, runy zapalają się po kolei, potem cała klinga wybucha
+    const T = 3.6, ph = (t % T) / T, fill = Math.min(1.05, ph / 0.62), burst = ph > 0.66 && ph < 0.86 ? (ph - 0.66) / 0.2 : -1, cool = ph >= 0.86 ? (ph - 0.86) / 0.14 : 0;
+    const DARK = [[150, 134, 160], [88, 74, 100], [58, 46, 70], [38, 28, 48]], HOT = [[255, 250, 210], [255, 200, 70], [240, 120, 30], [170, 52, 20]];
+    steel(c, A, (u, v, lum) => {
+      const lit = u < fill && cool < 1;
+      if (burst >= 0 && burst < 0.55) return shade(lum, HOT);                                  // cała klinga rozżarzona
+      if (Math.abs(v) > 3.2 && lit) return Math.sin(u * 22 - t * 9 + (v > 0 ? 2 : 0)) > 0.2 - (burst >= 0 ? 0.8 : 0) ? HOT[v > 0 ? 2 : 1] : HOT[3];   // ostrza płoną
+      if (Math.abs(v) < 1.2) return lit ? HOT[u > fill - 0.08 ? 0 : 2] : [24, 14, 30];          // żłobek
+      return shade(lum, DARK);
+    });
+    const U = [0.24, 0.53, 0.82];
+    for (let i = 0; i < Math.min(3, L + 1); i++) {
+      const [x, y] = A.at(U[i], 0), on = fill > U[i] && cool < 0.8, white = burst >= 0 || (on && fill - U[i] < 0.18);
+      sprite(c, x, y, RUNES[i], { r: white ? '#fffbe0' : on ? '#ffb020' : '#8a6aa0' }, true);
+      if (on && fill - U[i] < 0.14) for (const [a, b] of [[-5, 0], [5, 0], [0, -5], [0, 5]]) px(c, x + a, y + b, '#ffc850', 2, 2);
     }
-    if (lit > n && lit < n + 1.2) { const [x, y] = A.at(1.03), r = 2 + (lit - n) * 6; for (let i = 0; i < 8; i++) { const a = i * 0.785; px(c, x + Math.cos(a) * r, y + Math.sin(a) * r, i % 2 ? '#ffc050' : '#fff0b0', 2, 2); } }
+    for (let i = 0; i < 4 + L * 3; i++) {                                                       // skry z rozżarzonej części
+      const k = t / 0.9 + rnd(i), p2 = k % 1, u = rnd(i * 3 + Math.floor(k)) * Math.min(1, fill), [x, y] = A.at(u, -4);
+      if (cool < 0.5) px(c, x + Math.sin(p2 * 6 + i) * 2, y - p2 * 14, p2 < 0.4 ? '#ffe070' : p2 < 0.7 ? '#f07820' : '#8a3018', p2 < 0.5 ? 2 : 1);
+    }
+    if (burst >= 0) {                                                                           // fala z czubka
+      const [x, y] = A.at(1.04), r = 3 + burst * 17;
+      for (let i = 0; i < 28; i++) { const a = i * 0.2244; if (burst < 0.7 || i % 2) px(c, x + Math.cos(a) * r, y + Math.sin(a) * r * 0.8, burst < 0.35 ? '#fff4c0' : '#f08820', 2, 2); }
+      for (let i = 0; i < 6; i++) { const a = i * 1.047 + 0.4, r0 = r * 0.4; line(c, x + Math.cos(a) * r0, y + Math.sin(a) * r0, x + Math.cos(a) * (r0 + 6 * (1 - burst)), y + Math.sin(a) * (r0 + 6 * (1 - burst)), '#ffd860'); }
+    }
   },
   pajeczyna(c, A, t, L) {
     // cienka sieć w kącie pod klingą: promienie z punktu przy jelcu i ugięte nici między nimi
@@ -239,9 +350,10 @@ const FX = {
   },
 };
 
-export function drawTrial(c, kind, bx, by, tx, ty, t, lvl = 1, ground = null) {
+export function drawTrial(c, kind, bx, by, tx, ty, t, lvl = 1, ground = null, mat = false) {
   if (!FX[kind] || Math.hypot(tx - bx, ty - by) < 8) return;
   const A = axis(bx, by, tx, ty), old = c.globalAlpha;
+  A.mat = mat;                                                            // przemalowywać stal tylko w klatce bohatera
   c.globalAlpha = 1;
   FX[kind](c, A, t, Math.max(1, Math.min(3, lvl)), ground ?? Math.max(by, ty) + 14);
   c.globalAlpha = old;
