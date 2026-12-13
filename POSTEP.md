@@ -1059,3 +1059,8 @@ Zgłoszenie: gra laguje przy śniegu. Pomiar w przeglądarce wbudowanej (pane be
 - src/audio/theme.js: dzień 5 utworów (forma AABA, 63–91 s), noc 3, tawerna 3 (dłuższe); losowy „worek” bez powtórek zapamiętany w localStorage (vaeldor.mus.*). Sprawdzone tylko w node (bez odsłuchu).
 - Ekran tytułowy gra zawsze losowy utwór dzienny (wcześniej muzykę miejsca z zapisu, więc w tawernie ciągle podobną melodię).
 - Soundtrack 2 (13.12): dzień 11, noc 6, tawerna 6 utworów (część 4/4 i z bębenkiem). Bez odsłuchu.
+
+## Skille Q/R/G dużych mieczy, koncepcje (13.12.2026)
+- Wybory Anthony'ego: Q podoba się i szarża z wleczoną klingą, i wyskok z rąbnięciem; R jeden ciężki obrót 360; G długi zamach znad głowy i pęknięta ziemia; każdy skill ma własny kształt żywiołu. Bez anime, krwi i migania.
+- Koncepcje: concept/miecz/skille_1.gif („Orka”: szarża i cięcie od dołu, obrót z poślizgiem, szczelina) i skille_2.gif („Młot”: wyskok, niski obrót po ziemi, wbicie i wyrwanie płyt). Kod: tools/art/skill_concepts.py + concept/miecz/skille.js (WebKit, tylko widok z boku).
+- Czeka na wybór (można mieszać per skill), potem wdrożenie w 4 kierunkach (hero_great.py, great.js, trySkill/whirlUpdate w main.js). W grze bez zmian.
