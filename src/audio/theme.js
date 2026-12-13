@@ -47,7 +47,7 @@ const CHORDS = ['D', 'D', 'G', 'A', 'D', 'D', 'C', 'D'];
 const CH = {
   D: [50, 57, 62, 66], G: [43, 55, 59, 62], A: [45, 57, 62, 64], C: [48, 55, 60, 64],
   Dm: [50, 57, 62, 65], Am: [45, 57, 60, 64],
-  Em: [40, 52, 55, 59], Bm: [47, 54, 59, 62], F: [41, 53, 57, 60], E: [40, 52, 56, 59],
+  Em: [40, 52, 55, 59], Bm: [47, 54, 59, 62], F: [41, 53, 57, 60], 'A#': [46, 53, 58, 62], E: [40, 52, 56, 59],
 };
 
 // ---------- utwory dzienne i nocne: własne melodie 3/4, forma A A B A (ok. minuty), różne tempo, prowadzący i akompaniament ----------
@@ -73,6 +73,24 @@ export const DAY = [
     b: sec('Am F C G Am F G C', 'C6 B5 A5 | A5:2 F5 | G5 E5 G5 | D5:2 G5 | A5:1.5 B5:.5 C6 | A5 F5 C5 | D5 G5 B5 | C6:3') },
   { name: 'Stara studnia', bpm: 76, lead: 'harp', comp: 'arp', a: sec('Dm C Dm Am F C G Dm', 'A4 D5 F5 | E5:2 C5 | D5 F5 A5 | E5:3 | F5 A5 C6 | G5:2 E5 | D5 G5 B5 | A5:3'),
     b: sec('F C Dm Am F G A A', 'C6:2 A5 | G5:2 E5 | F5 D5 A4 | C5:3 | A4 C5 F5 | D5 G5 B5 | A5:2 E5 | C#5:3') },
+  { name: 'Wędrowny kupiec', bpm: 108, beats: 4, lead: 'recorder', comp: 'walc', drum: true,
+    a: sec('D G D A D G A D', 'D5 F#5 A5:2 | B5 A5 G5:2 | F#5 E5 D5 F#5 | E5:2 C#5:2 | D5 F#5 A5 D6 | B5:2 G5 B5 | A5 E5 C#5 E5 | D5:4'),
+    b: sec('Bm G D A Bm G A A', 'B4 D5 F#5:2 | G5 F#5 D5:2 | A4 D5 F#5 A5 | E5:4 | F#5:2 D5 B4 | B4 D5 G5:2 | A5 G5 E5 C#5 | A4:4') },
+  { name: 'Brzozowy zagajnik', bpm: 80, lead: 'harp', comp: 'ballada',
+    a: sec('G Em C D G Bm C G', 'B5:2 D6 | G5:2 B5 | C6 G5 E5 | A5:3 | D6:2 B5 | F#5:2 D5 | E5 G5 C6 | B5:3'),
+    b: sec('Em Bm C G Am Em D D', 'E5 G5 B5 | D6:2 B5 | C6:2 G5 | B5:3 | A5 C6 E5 | G5:2 E5 | F#5 A5 D6 | A5:3') },
+  { name: 'Ognisko przy trakcie', bpm: 88, beats: 4, lead: 'psaltery', comp: 'arp',
+    a: sec('Am G F G Am C G Am', 'A4 C5 E5:2 | D5 B4 G4:2 | A4 C5 F5 E5 | D5:4 | E5 A5 G5 E5 | G5:2 C5 E5 | D5 G5 B4 D5 | A4:4'),
+    b: sec('C G Am Em F C G E', 'E5:2 G5 E5 | D5:2 B4:2 | C5 E5 A5:2 | B4:4 | A5 G5 F5 C5 | E5:2 G5:2 | B4 D5 G5 D5 | E5:4') },
+  { name: 'Wieża na wzgórzu', bpm: 66, beats: 4, lead: 'recorder', comp: 'rolka',
+    a: sec('Em C Am Bm Em G D Em', 'E5:3 B4 | G5:2 E5:2 | A5:3 E5 | F#5:4 | G5:2 B5:2 | D5:3 B4 | A4 D5 F#5:2 | E5:4'),
+    b: sec('C D Em Em C Am Bm Bm', 'C5 E5 G5:2 | F#5:2 D5:2 | B5:3 G5 | E5:4 | E5 G5 C6:2 | A5:2 C5:2 | D5:2 F#5:2 | B4:4') },
+  { name: 'Jarmark', bpm: 116, lead: 'psaltery', comp: 'walc', drum: true,
+    a: sec('F A# F C F Dm C F', 'C5 F5 A5 | A#5:2 F5 | A5 F5 C5 | G5:2 E5 | A5 C6 A5 | F5:2 D5 | E5 G5 C6 | A5:3'),
+    b: sec('Dm Am Dm C F Am C C', 'D5 F5 A5 | E5:2 C5 | F5 A5 D5 | E5:3 | F5 G5 A5 | C6:2 A5 | G5 E5 C5 | G5:3') },
+  { name: 'Droga do domu', bpm: 74, beats: 4, lead: 'harp', comp: 'ballada',
+    a: sec('D Bm G A D Em A D', 'F#5:2 A5:2 | D6:2 B5:2 | B5 A5 G5:2 | E5:4 | A5:2 F#5 D5 | G5:2 B5:2 | A5:2 C#5 E5 | D5:4'),
+    b: sec('G D Em Bm G D A A', 'B4 D5 G5:2 | F#5:2 A5:2 | G5 F#5 E5:2 | D5:4 | D5 G5 B5:2 | A5:2 F#5:2 | E5:2 A5:2 | C#5:4') },
 ];
 export const NIGHT = [
   { name: 'Pieśń Hollowmere (noc)', bpm: 60, a: sec('Dm Dm G Am C Dm C Dm', 'A4 D5:1.5 E5:.5 | F5:2 E5 | D5 B4 G4 | A4:3 | G5 E5 C5 | D5:3 | E5 C5 G4 | D5:3'),
@@ -81,28 +99,40 @@ export const NIGHT = [
     b: sec('F G Am Am Dm Am E E', 'A4 C5 F5 | D5:3 | E5:2 C5 | A4:3 | D5:2 F4 | E4 A4 C5 | B4:3 | G#4:3') },
   { name: 'Dwa księżyce', bpm: 66, a: sec('Em C G D Em C D Em', 'B4:2 E5 | G5:2 E5 | D5:2 B4 | A4:3 | G4 B4 E5 | E5:2 C5 | D5 F#5 A4 | B4:3'),
     b: sec('C G Am Em C D Em Em', 'E5 G5 E5 | D5:3 | C5:2 A4 | B4:3 | G4 C5 E5 | F#5:2 D5 | E5 B4 G4 | E4:3') },
+  { name: 'Cicha karczma', bpm: 56, a: sec('C Am F G C Em F C', 'E4:2 G4 | A4:3 | C5:2 A4 | B4:3 | C5 E5 G4 | B4:2 G4 | A4 F4 A4 | C5:3'),
+    b: sec('Am Em F C Dm Am G G', 'E5:2 C5 | B4:3 | A4 C5 F5 | E5:3 | D5:2 A4 | C5:2 E4 | D5 B4 G4 | G4:3') },
+  { name: 'Zasłona', bpm: 46, a: sec('Bm G Em A Bm D A Bm', 'F#4:3 | G4:2 B4 | E5:3 | C#5:3 | D5:2 F#4 | A4:3 | E4 A4 C#5 | B4:3'),
+    b: sec('G D Em Bm G A Bm Bm', 'D5:3 | A4:2 F#4 | G4 B4 E5 | D5:3 | B4:2 G4 | A4 C#5 E5 | D5:2 B4 | B4:3') },
+  { name: 'Nocna straż', bpm: 58, a: sec('Dm F C Dm A# F A Dm', 'D4 F4 A4 | C5:3 | G4 C5 E5 | D5:3 | D5:2 A#4 | A4:2 C5 | C#5:2 E5 | D5:3'),
+    b: sec('F C Dm Am A# C A A', 'A4:2 F4 | G4:3 | A4 D5 F5 | E5:3 | F5:2 D5 | E5:2 C5 | C#5 B4 A4 | A4:3') },
 ];
 
-// akompaniament harfy w jednym takcie
-function harpBar(ev, t, ch, beat, vol, comp) {
+// akompaniament harfy w jednym takcie (3 albo 4 ćwierćnuty)
+function harpBar(ev, t, ch, beat, vol, comp, beats = 3) {
   const c = CH[ch];
   const put = (at, m, dur, v) => ev.push({ at: at + Math.random() * 0.012, inst: 'harp', m, dur, rel: .8, vol: v, pan: .25 });
-  if (comp === 'walc') { put(t, c[0], 1.4, vol * 1.25); [1, 2].forEach((k) => c.slice(1).forEach((m, j) => put(t + k * beat + j * .012, m, .5, vol * .45))); }
-  else if (comp === 'rolka') { c.forEach((m, i) => put(t + i * .07, m, 3 * beat, vol * (i ? .8 : 1.1))); put(t + 2 * beat, c[2], beat, vol * .6); }
-  else [c[0], c[1], c[2], c[3], c[2], c[1]].forEach((m, i) => put(t + i * beat / 2, m, 1.6, vol * (i ? 1 : 1.25)));
+  if (comp === 'walc') {                    // bas i przytupy
+    for (let k = 0; k < beats; k++) {
+      if (k === 0 || (beats === 4 && k === 2)) put(t + k * beat, c[k ? 1 : 0], 1.2, vol * 1.2);
+      else c.slice(1).forEach((m, j) => put(t + k * beat + j * .012, m, .5, vol * .45));
+    }
+  } else if (comp === 'rolka') { c.forEach((m, i) => put(t + i * .07, m, beats * beat, vol * (i ? .8 : 1.1))); put(t + (beats - 1) * beat, c[2], beat, vol * .6); }
+  else if (comp === 'ballada') { put(t, c[0], beats * beat, vol * 1.15); [c[2], c[3], c[1]].forEach((m, i) => put(t + (i + .5) * beat * (beats === 4 ? 1.1 : .8), m, 1.4, vol * .7)); }
+  else (beats === 4 ? [0, 1, 2, 3, 2, 1, 2, 1] : [0, 1, 2, 3, 2, 1]).forEach((k, i) => put(t + i * beat / 2, c[k], 1.6, vol * (i ? 1 : 1.25)));
 }
 
 function day(song) {
-  const ev = [], beat = 60 / song.bpm, bar = 3 * beat;
+  const ev = [], beat = 60 / song.bpm, beats = song.beats || 3, bar = beats * beat;
   let t = 0;
-  for (const ch of [song.a.chords[0], song.a.chords[song.a.chords.length - 1]]) { harpBar(ev, t, ch, beat, .18, song.comp); t += bar; }
+  for (const ch of [song.a.chords[0], song.a.chords[song.a.chords.length - 1]]) { harpBar(ev, t, ch, beat, .18, song.comp, beats); t += bar; }
   [song.a, song.a, song.b, song.a].forEach((part, rep) => {
     // powtórka i finał z wiolonczelą; w środku prowadzenie przejmuje drugi instrument
     const lead = rep === 2 ? (song.lead === 'recorder' ? 'harp' : 'recorder') : song.lead;
     part.bars.forEach((mel, i) => {
       const ch = part.chords[i];
-      harpBar(ev, t, ch, beat, .19, song.comp);
+      harpBar(ev, t, ch, beat, .19, song.comp, beats);
       if (rep === 1 || rep === 3) ev.push({ at: t, inst: 'cello', m: CH[ch][0], dur: bar, att: .35, rel: .7, vol: .15, pan: -.3 });
+      if (song.drum && rep > 0) for (let k = 0; k < beats; k++) ev.push({ at: t + k * beat, inst: 'drum', m: k ? 'tapm' : 'mute', dur: 1, rel: .1, vol: k ? .045 : .08, pan: -.2 });
       let u = t;
       for (const [m, l] of mel) {
         if (lead === 'recorder') ev.push({ at: u + Math.random() * 0.015, inst: lead, m, dur: l * beat * .95, att: .04, rel: .18, vol: .19, pan: -.1 });
@@ -135,7 +165,7 @@ function night(song) {
 
 // ---------- tawerna: trzy skoczne melodie 6/8 (ósemki), własne; grajek robi między nimi przerwy ----------
 const CHT = { D: [50, 57, 62, 66], G: [43, 55, 59, 62], A: [45, 57, 61, 64], C: [48, 55, 60, 64], Em: [40, 52, 55, 59] };
-const TUNES = [
+export const TUNES = [
   { chords: ['D', 'D', 'G', 'D', 'D', 'C', 'G', 'D'], bars: [
     [74, 0, 78, 81, 0, 78], [74, 0, 78, 81, 83, 81], [79, 0, 78, 79, 0, 83], [81, 0, 78, 74, 0, 0],
     [74, 0, 78, 81, 0, 83], [79, 0, 76, 72, 74, 76], [79, 78, 76, 74, 0, 71], [74, 0, 0, 74, 0, 0]] },
@@ -145,6 +175,15 @@ const TUNES = [
   { chords: ['Em', 'D', 'Em', 'D', 'G', 'D', 'C', 'D'], bars: [
     [76, 0, 79, 83, 0, 79], [78, 0, 74, 78, 81, 78], [76, 79, 83, 88, 0, 83], [81, 0, 78, 74, 0, 0],
     [83, 0, 79, 74, 0, 79], [81, 0, 78, 74, 76, 78], [79, 0, 76, 72, 0, 76], [78, 0, 74, 74, 0, 0]] },
+  { chords: ['C', 'G', 'C', 'G', 'C', 'G', 'G', 'C'], bars: [
+    [76, 0, 72, 76, 79, 76], [74, 0, 71, 74, 79, 74], [76, 77, 79, 84, 0, 79], [79, 0, 74, 71, 0, 0],
+    [84, 0, 79, 76, 0, 79], [83, 0, 79, 74, 76, 74], [71, 74, 79, 83, 81, 79], [84, 0, 0, 72, 0, 0]] },
+  { chords: ['D', 'G', 'D', 'A', 'D', 'G', 'A', 'D'], bars: [
+    [69, 74, 78, 81, 0, 78], [79, 83, 79, 74, 0, 79], [78, 81, 78, 74, 78, 81], [76, 0, 73, 69, 0, 73],
+    [74, 0, 74, 78, 0, 81], [83, 0, 79, 86, 0, 83], [81, 0, 76, 73, 76, 79], [78, 0, 74, 74, 0, 0]] },
+  { chords: ['Em', 'G', 'D', 'Em', 'Em', 'G', 'D', 'Em'], bars: [
+    [71, 0, 76, 76, 79, 76], [79, 0, 83, 79, 0, 74], [78, 81, 78, 74, 0, 69], [71, 76, 79, 76, 0, 0],
+    [83, 0, 79, 76, 0, 79], [86, 0, 83, 79, 81, 83], [81, 0, 78, 74, 78, 81], [76, 0, 0, 76, 0, 0]] },
 ];
 
 function tavern(n) {
@@ -199,6 +238,7 @@ export function draw(kind, count) {
   let st = mem[kind];
   if (!st) { try { st = JSON.parse(localStorage.getItem(key)); } catch { /* od nowa */ } }
   if (!st || !Array.isArray(st.bag)) st = { bag: [], last: -1 };
+  if (st.n !== count) { st.bag = []; st.n = count; }      // doszły nowe utwory: od razu wchodzą do puli
   st.bag = st.bag.filter((i) => i < count);
   if (!st.bag.length) {
     st.bag = [...Array(count).keys()].sort(() => Math.random() - .5);
