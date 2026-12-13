@@ -1106,7 +1106,9 @@ async function start() {
   const NOINPUT = { isDown: () => false, wasPressed: () => false, mouse: {} };
   const ult = new Ult({
     player, fx, renderer, enemies: () => enemies, vit: () => ensureVit(flags), say: (m) => hud.showMessage(m, 3), play,
-    weaponOk: () => { const it = weaponItem(); return it && it.wtype === 'staff' ? 'staff' : ['sword', 'klinga', 'kiel'].includes(weaponKind()) ? 'sword' : null; }, facingVec: () => FACING[player.facing],
+    weaponOk: () => { const it = weaponItem(); return it && it.wtype === 'staff' ? 'staff' : weaponKind() === 'spear' ? 'spear' : ['sword', 'klinga', 'kiel'].includes(weaponKind()) ? 'sword' : null; }, facingVec: () => FACING[player.facing],
+    move: (dx, dy) => { player.tryMove(dx, 0, world); player.tryMove(0, dy, world); },
+    blocked: (x, y) => world.collision.hit({ x: x - 4, y: y - 3, w: 8, h: 6 }, player),
     hit: (e, mult, cx, cy) => { hitEnemy(e, { cx, cy, big: true, mult, poise: 40, perfect: false, skill: 'ult', stun: 1.2, push: 90 }); hitstop = 0; slowT = 0; },
   });
   const sheetHooks = {
@@ -1537,7 +1539,7 @@ async function start() {
       // Wnętrza: stały półmrok (światło z kominka i świec), okna jak na zewnątrz
       darkness: world.indoor ? Math.max(world.indoor.ambient, time.darkness()) : Math.max(time.darkness(), weather.dim),
       nightImages: time.darkness(), dusk: world.indoor ? 0 : time.duskGlow(), gates: gates.view(), lights: [...lights, ...gates.lights(worldId), ...fx.lights(), ...ult.lights(), ...forge.lights(), ...farm.lights(), ...homes.flatMap((h) => h.lights())], fade,
-      sortables: [...playerSortables(), ...farm.sortables(), ...gates.sortables(worldId), ...npcs.flatMap((n) => n.sortables()), ...crowd.sortables(), ...fauna.sortables(worldId), ...companion.sortables(worldId), ...enemies.flatMap((e) => e.sortables()), ...jawSortable(), ...arrows.flatMap((a) => a.sortables()), ...javs.flatMap((a) => a.sortables())],
+      sortables: [...playerSortables(), ...ult.sortables(), ...farm.sortables(), ...gates.sortables(worldId), ...npcs.flatMap((n) => n.sortables()), ...crowd.sortables(), ...fauna.sortables(worldId), ...companion.sortables(worldId), ...enemies.flatMap((e) => e.sortables()), ...jawSortable(), ...arrows.flatMap((a) => a.sortables()), ...javs.flatMap((a) => a.sortables())],
       underlay: (ctx) => { if (!world.indoor) gfx.draw(ctx, fxDt, world, weather, camX, camY, renderer.viewW, renderer.viewH, time.darkness()); for (const n of npcs) n.drawUnderlay(ctx); crowd.drawUnderlay(ctx); fauna.drawUnderlay(ctx, worldId); companion.drawUnderlay(ctx, worldId); fx.drawGround(ctx); for (const e of enemies) e.drawUnderlay(ctx); for (const a of arrows) a.drawGround(ctx); for (const a of javs) a.drawGround(ctx); player.drawUnderlay(ctx); fx.drawCue(ctx); },
       wind: world.indoor ? null : { amp: weather.strength * weather.dir * 1.6, t: elapsed },
       effects: (ctx) => {

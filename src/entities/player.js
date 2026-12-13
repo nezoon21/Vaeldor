@@ -389,6 +389,19 @@ export class Player {
       out.push({ footY: bd.y + 0.5, footX: bd.x, id: 0.2, x: bp.x, y: bp.y, img: this.hero.sleep[Math.floor(this.animTime / 1.1) % this.hero.sleep.length] });
       return out;
     }
+    if (this.ultPose && this.hero.extra && !this.dead) {       // ult włóczni: poza, wysokość i włócznia w dłoni z ult_spear.js
+      const u = this.ultPose, X = this.hero.extra[this.facing];
+      const list = u.anim === 'idle' ? this.hero.anims[this.facing].idle : X[u.anim], i = Math.min(list.length - 1, u.idx);
+      let img = list[i], o = 0;
+      if (u.hold !== null) {
+        const hs = this.hero.hands && this.hero.hands[this.facing] && this.hero.hands[this.facing].idle;
+        const hand = hs ? { x: hs[0][0], y: hs[0][1] + (u.anim === 'crouch' ? 5 : 0) } : null;
+        img = compose(img, { foot: this.hero.foot, facing: this.facing, hand, hold: { kind: 'spear', ang: u.hold - { right: 0, down: 90, left: 180, up: 270 }[this.facing], behind: this.facing === 'up' }, elem: this.weaponElem });
+        o = MARGIN;
+      }
+      out.push({ footY: Math.round(this.y), footX: Math.round(this.x), id: 0, x: p.x - o, y: p.y - o - Math.round(u.z), img, alpha: 1 });
+      return out;
+    }
     const still = this.stance && !this.moving && !this.act && !this.jump && !this.seat && !this.sleep && !this.crouch && !this.atk && !this.dead && !this.roll;   // postawa preferowanej broni
     const stGuard = !!still && (this.stance === 'guard' || this.stance === 'reach'), stCrouch = !!still && this.stance === 'crouch';
     const X = this.hero.extra;

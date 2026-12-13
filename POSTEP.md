@@ -1072,3 +1072,8 @@ Zgłoszenie: gra laguje przy śniegu. Pomiar w przeglądarce wbudowanej (pane be
 - Efekty: src/gfx/skill_fx.js; skały src/gfx/spikes.js: A „Skalne ostrza” (domyślne, mój wybór), B „Płyty” (?kolce=B). Czeka na wybór.
 - Test: tools/test/skill_game_test.py katalog [A|B] [nazwa] (WebKit, ok. 2,5 min na przypadek). Bez błędów.
 - Zostało: obrażenia i czasy niewyważone (animacje 1,3–1,9 s), trafienia skilli na wrogach niesprawdzone w walce.
+
+## Ult włóczni: dwie koncepcje (13.12.2026), czeka na wybór
+- Wybory Anthony'ego: skok i rzut włócznią z góry, obrywają wszyscy wokół uderzenia, bohater wyrywa włócznię z ziemi.
+- src/gfx/ult_spear.js (podpięty w ult.js). Klawisz U z włócznią w ręku; F10 albo ?wl=1|2 przełącza. ?wl=1 „Grot z Nieba” (pionowy skok, zawis, lej i odłamki), ?wl=2 „Rozłam” (skok o tyczce, trzy pierścienie płyt, lądowanie na drzewcu). ~3,5 s, bez błysku i żywiołów.
+- Test (WebKit): tools/test/ult_spear_test.py port katalog; klatki i nagrania docs/ult/wlocznia_1|2.*
