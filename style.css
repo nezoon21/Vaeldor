@@ -1490,3 +1490,4 @@ canvas.mi { width: 36px; height: 36px; image-rendering: pixelated; flex: none; }
   #pause-card, #title-card { display: none; }
 }
 @media (max-height: 640px) { #pause-card { --sc: 3; } #title-card { --sc: 2.6; } .ch-row { padding: 3px 8px; } }
+body:has(#chron:not(.hidden)) #pause { visibility: hidden; }   /* księga nie pokazuje pod spodem pauzy */

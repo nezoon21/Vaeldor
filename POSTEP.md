@@ -1053,7 +1053,7 @@ Zgłoszenie: gra laguje przy śniegu. Pomiar w przeglądarce wbudowanej (pane be
 - Zapisy: autozapis = vaeldor.save.v1, ręczne vaeldor.save.slot1..3 (core/save.js SLOT_KEYS). F5/F9 = Zapis I
   (stary pojedynczy zapis jest teraz autozapisem). F6/F7 usunięte, eksport/import w Kronice.
 - Pauza: Wróć, Kronika, Ustawienia (język, dźwięk, sterowanie), Do ekranu tytułowego (autozapis + przeładowanie).
-- Stan: sprawdzona tylko logika w node (atrapa DOM) i składnia; NIE oglądane w przeglądarce. Czeka na ocenę w grze.
+- Stan: tytuł, pauza i Kronika obejrzane w headless WebKit 960x640 (13.12.2026), portret pokazuje wygląd postaci. Czeka na ocenę w grze.
 
 ## Soundtrack: więcej utworów (13.12.2026)
 - src/audio/theme.js: dzień 5 utworów (forma AABA, 63–91 s), noc 3, tawerna 3 (dłuższe); losowy „worek” bez powtórek zapamiętany w localStorage (vaeldor.mus.*). Sprawdzone tylko w node (bez odsłuchu).
