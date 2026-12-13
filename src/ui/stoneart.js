@@ -83,8 +83,6 @@ const FRAMED = {
     art: ['.aaa......', 'a...a.....', 'a...a.....', '.aaaaa....', '...a..a...', '....aaaaa.', '.....a...a', '.....a...a', '......aaa.'] },
   runy_stone: { kind: 'runy', shape: 'durg', rarity: 'rare', core: ['#4a2c24', '#160a08'], pal: { a: '#ffac40' },
     art: ['a..a..a..a', '.a.a..a.a.', '..aaaaaa..', '...aaaa...', '....aa....', '....aa....', '...a..a...', '..a....a..'] },
-  grzyby_stone: { kind: 'grzyby', shape: 'elar', rarity: 'common', core: ['#2c5448', '#0a1a16'], pal: { a: '#58b898', w: '#e8fff0', b: '#d8d0b8', c: '#c87858' },
-    art: ['..aaaa....', '.awaawa...', 'aaaaaaaa..', '...bb.....', '...bb..cc.', '...bb.cwcc', '..bbbb.bb.', '.......bb.'] },
   pajeczyna_stone: { kind: 'pajeczyna', shape: 'veil', rarity: 'common', core: ['#44485a', '#10121a'], pal: { a: '#d0d4dc' },
     art: ['a...a....a', '.a..a...a.', '..aaaaaa..', '..a.a..a..', 'aaaaaaaaaa', '..a.a..a..', '..aaaaaa..', '.a..a...a.', 'a...a....a'] },
   sol_stone: { kind: 'sol', shape: 'north', rarity: 'common', core: ['#3a6a74', '#0e2226'], pal: { a: '#ffffff', b: '#8ab8c0' },

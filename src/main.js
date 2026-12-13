@@ -35,7 +35,7 @@ import { equipItem, unequipSlot, setItemDefs, ensureChar, derived, prefActive, c
 import * as ST from './world/stones.js';
 import { setIconLevels } from './ui/stoneart.js';
 import { weaponFrame, onSprite, PAD } from './gfx/thorn_fx.js';
-import { TRIAL } from './gfx/trial_fx.js';
+import { TRIAL, TRIAL_ALL } from './gfx/trial_fx.js';
 import { loadout, onHit as elemOnHit, tick as elemTick, nova as elemNova, CAST as ECAST } from './world/elements.js';
 import { ensureVit, tickVitals, restoreAll, applyUse, maxima } from './world/vitals.js';
 import { Status } from './ui/status.js';
@@ -519,7 +519,7 @@ async function start() {
     c.mods.weapon = { gems: [gems[0] === old ? null : gems[0] || null, `${k}_stone`] };
     if (!flags.stones) flags.stones = { xp: {} };
     flags.stones.xp[k] = 600; elemLc = null; elemL();
-    sys('stone.trial', 'good', { n: trialAt + 1, all: TRIAL.length, name: t('support.' + k) });
+    sys('stone.trial', 'good', { n: TRIAL_ALL.indexOf(k) + 1, all: TRIAL_ALL.length, name: t('support.' + k) });
   }
   dialogue.onLevelUp = (npc, level) => { sys('sys.relation', 'good', { name: t(npc.def.name), level: t(level.key) }); giveXp(25); };
 

@@ -28,9 +28,10 @@ export function migrate(data) {
   const p = data.player || {};
   if (!Number.isFinite(p.x) || !Number.isFinite(p.y) || typeof data.world !== 'string') return null;
   const t = data.time || {};
-  const fl = data.flags || {};                                            // usunięty kamień (Młot przodków) znika ze starych zapisów
-  if (fl.inv && fl.inv.items) delete fl.inv.items.hammer_stone;
-  for (const m of Object.values((fl.char && fl.char.mods) || {})) if (m && m.gems) m.gems = m.gems.map((g) => (g === 'hammer_stone' ? null : g));
+  const fl = data.flags || {};                                            // usunięte kamienie (Młot przodków, Grzybnia) znikają ze starych zapisów
+  const gone = ['hammer_stone', 'grzyby_stone'];
+  if (fl.inv && fl.inv.items) for (const g of gone) delete fl.inv.items[g];
+  for (const m of Object.values((fl.char && fl.char.mods) || {})) if (m && m.gems) m.gems = m.gems.map((g) => (gone.includes(g) ? null : g));
   return {
     ...data,
     version: VERSION,

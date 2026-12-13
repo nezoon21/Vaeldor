@@ -1122,17 +1122,6 @@
   "rarity": "rare",
   "trial": true
  },
- "grzyby_stone": {
-  "cat": "gem",
-  "value": 220,
-  "w": 0.1,
-  "gem": {
-   "support": "grzyby",
-   "power": 0
-  },
-  "rarity": "common",
-  "trial": true
- },
  "pajeczyna_stone": {
   "cat": "gem",
   "value": 220,

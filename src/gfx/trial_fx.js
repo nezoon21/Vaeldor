@@ -1,7 +1,8 @@
 // 20 efektów „na próbę” (docs/ikony_kamieni.md). Rysowane w układzie klingi (od jelca B do czubka T) w klatce bohatera,
 // więc trzymają się broni pod każdym kątem i w zamachu. Tylko pełne piksele (billboard odcina półprzezroczyste), mgiełki = dithering.
-export const TRIAL = ['miod', 'wrzos', 'dmuchawiec', 'zniwa', 'deszcz', 'mgla', 'swiece', 'lancuch', 'runy', 'grzyby', 'pajeczyna', 'sol', 'piasek', 'wstegi', 'karty', 'kosci', 'gwiazdy', 'cien', 'krysztaly', 'dzwonki'];
-export const TRIAL_COL = { miod: '#e8a828', wrzos: '#a878b8', dmuchawiec: '#e8e8dc', zniwa: '#d8b050', deszcz: '#80b0d8', mgla: '#a8c0b0', swiece: '#f0c060', lancuch: '#a8b4c4', runy: '#e09040', grzyby: '#80c8a8',
+export const TRIAL_ALL = ['miod', 'wrzos', 'dmuchawiec', 'zniwa', 'deszcz', 'mgla', 'swiece', 'lancuch', 'runy', 'grzyby', 'pajeczyna', 'sol', 'piasek', 'wstegi', 'karty', 'kosci', 'gwiazdy', 'cien', 'krysztaly', 'dzwonki'];
+export const TRIAL = TRIAL_ALL.filter((k) => k !== 'grzyby');       // odrzucone po ocenie
+export const TRIAL_COL = { miod: '#e8a828', wrzos: '#a878b8', dmuchawiec: '#e8e8dc', zniwa: '#d8b050', deszcz: '#80b0d8', mgla: '#a8c0b0', swiece: '#f0c060', lancuch: '#a8b4c4', runy: '#e09040',
   pajeczyna: '#d0d4dc', sol: '#e8f0f0', piasek: '#d0a860', wstegi: '#b85048', karty: '#d8c490', kosci: '#d8ccb0', gwiazdy: '#a8b8f0', cien: '#6a5a8a', krysztaly: '#78c8c0', dzwonki: '#c8d0dc' };
 export const isTrial = (k) => !!TRIAL_COL[k];
 
@@ -39,8 +40,8 @@ function axis(bx, by, tx, ty) {
 }
 
 const BEE = [['.ww..', 'yky..', 'ykyk.'], ['.....', 'ykyww', 'ykyk.']];
-const MUSH = ['.cc.', 'cwcc', 'cccw', '.ss.', '.ss.'];
-const RUNES = [['r.r', 'rrr', '.r.', '.r.', 'r.r'], ['rr.', 'r.r', 'rr.', 'r.r', 'r..'], ['.r.', 'r.r', '.r.', '.r.', 'rrr'], ['r..', 'rr.', 'r.r', 'rr.', 'r..']];
+// kanciaste runy Durgów 5x7, rysowane prosto (bez obracania), żeby po skalowaniu nie rozsypywały się w kropki
+const RUNES = [['r...r', 'rr.rr', 'r.r.r', '..r..', '..r..', '.r.r.', 'r...r'], ['rrrrr', 'r...r', '...r.', '..r..', '.r...', 'r...r', 'rrrrr'], ['..r..', '.rrr.', 'r.r.r', '..r..', 'r.r.r', '.rrr.', '..r..']];
 const BELL = ['.s.', 'shs', 'shss', 'sssss', '..d..'];
 const BONE = [['b..b', 'bbbb', 'b..b'], ['.bb.', 'bkbb', 'bbkb', '.bb.']];
 const PAGE = ['pppppp', 'pkkkpp', 'pppppp', 'pkkpkp', 'pppppp', 'pkkkpp', 'dddddd'];
@@ -90,14 +91,22 @@ const FX = {
     }
   },
   deszcz(c, A, t, L, ground) {
-    for (let i = 0; i < 2 + L; i++) {                                     // strużki spływają po głowni ku jelcowi
-      const u = 1 - ((t * 0.7 + rnd(i)) % 1), v = Math.sin(u * 9 + i * 3) * 2;
-      for (let k = 0; k < 4; k++) { const [x, y] = A.at(Math.min(1, u + k * 0.04), v); px(c, x, y, k === 0 ? '#e8f8ff' : k === 1 ? '#90c0e8' : '#5080b0'); }
+    for (let i = 0; i <= A.len; i += 0.7) {                               // mokre ostrze: chłodny połysk na dolnej krawędzi i płynąca struga
+      const u = i / A.len; if (u < 0.12 || u > 0.94) continue;
+      const [x, y] = A.at(u, 2.6); px(c, x, y, '#3870b0');
+      const w = Math.sin(u * 14 + t * 6); const [x2, y2] = A.at(u, w * 1.4); px(c, x2, y2, w > 0.6 ? '#e8f8ff' : '#70b0e8', w > 0 ? 2 : 1, 1);
     }
-    for (let i = 0; i < 4 + L * 3; i++) {
-      const k = t / 0.9 + rnd(i + 4), ph = k % 1, [x, y] = A.at(rnd(i * 7 + Math.floor(k)), 2), gy = ground - 1 - rnd(i) * 3;
-      if (ph < 0.75) { const yy = y + (gy - y) * (ph / 0.75) ** 2; if (yy < gy) { px(c, x, yy, '#a8d0f0', 1, 3); px(c, x, yy + 2, '#e8f8ff'); } }
-      else { const r = 1 + Math.round((ph - 0.75) * 12); px(c, x - r, gy, '#90c0e8', 2, 1); px(c, x + r - 1, gy, '#90c0e8', 2, 1); px(c, x - r + 2, gy - 1, '#c0e0f8'); px(c, x + r - 2, gy + 1, '#c0e0f8'); }
+    const drop = (x, y, big) => sprite(c, x, y, big ? ['.a.', '.a.', 'aba', 'abb', '.a.'] : ['a', 'b', 'a'], { a: '#60a0e0', b: '#e0f4ff' });
+    for (let i = 0; i < 2 + L; i++) {                                     // krople nabrzmiewają pod klingą i spadają z rozbryzgiem
+      const k = t / 1.2 + rnd(i + 4), ph = k % 1, u = 0.18 + ((i * 0.31 + rnd(i + Math.floor(k)) * 0.15) % 0.75), [x, y] = A.at(u, 5), gy = ground - 2;
+      if (ph < 0.4) drop(x, y + ph * 3, ph > 0.2);
+      else if (ph < 0.8) { const f = (ph - 0.4) / 0.4, yy = y + 1 + (gy - y) * f * f; if (yy < gy) drop(x, yy, true); }
+      else { const f = (ph - 0.8) / 0.2, r = 2 + f * 5; for (const d of [-1, 1]) { px(c, x + d * r, gy - Math.sin(f * 3.14) * 4, '#c0e4ff', 2, 2); px(c, x + d * r * 0.6, gy - Math.sin(f * 3.14) * 6, '#70b0e8'); } px(c, x - r, gy + 1, '#70b0e8', 2, 1); px(c, x + r - 2, gy + 1, '#70b0e8', 2, 1); }
+    }
+    for (let i = 0; i < 3 + L * 2; i++) {                                 // ulewa tylko nad bronią: krople uderzają w płaz
+      const k = t / 0.55 + rnd(i + 20), ph = k % 1, [hx, hy] = A.at(0.1 + rnd(i * 7 + Math.floor(k)) * 0.85, -2);
+      if (ph < 0.7) { const f = 1 - ph / 0.7, x = hx + f * 6, y = hy - f * 20; line(c, x, y, x + 1.5, y - 5, '#90c8f8'); px(c, x, y, '#ffffff'); }
+      else { const f = (ph - 0.7) / 0.3; px(c, hx - 1 - f * 3, hy - 1 - f * 2, '#e0f4ff', 2, 1); px(c, hx + 1 + f * 3, hy - 1 - f * 2, '#e0f4ff', 2, 1); px(c, hx, hy - 2 - f * 3, '#90c8f8'); }
     }
   },
   mgla(c, A, t, L) {
@@ -120,42 +129,51 @@ const FX = {
     }
   },
   lancuch(c, A, t, L) {
-    const link = (x, y, i) => { if (i % 2) sprite(c, x, y, ['.l.', 'l.l', 'l.l', '.d.'], { l: '#c8d4e4', d: '#68748c' }); else sprite(c, x, y, ['.ll.', 'l..l', '.dd.'], { l: '#c8d4e4', d: '#68748c' }); };
-    for (let i = 0; i < 3 + L; i++) { const u = i / (3 + L) * (0.2 + L * 0.12), [x, y] = A.at(u + 0.04, Math.sin(u * 22) * 4); link(x, y, i); }
-    for (let s = 0; s < Math.min(2, L); s++) {                            // zwisające końce
-      const [x0, y0] = A.at(0.05 + s * 0.35, 3), sw = Math.sin(t * 2 + s * 2) * 0.35;
-      for (let i = 0; i < 4 + s; i++) link(x0 + Math.sin(sw) * i * 3.2, y0 + 2 + i * 3, i);
+    // grube ogniwa (6x6 z otworem) z ciemnym obrysem: czytelne także po przeskalowaniu; dwa zwoje i ciężki koniec z kłódką
+    const RING = ['.lll.', 'l...l', 'm...m', '.ddd.'], BAR = ['ll', 'md', 'md'], pal = { l: '#c4d0ec', m: '#8290b4', d: '#4c5678' };
+    const link = (x, y, i) => sprite(c, x, y, i % 2 ? BAR : RING, pal, true);
+    const wraps = L > 2 ? [0.14, 0.6] : L > 1 ? [0.2, 0.62] : [0.3];
+    for (const u of wraps) {                                               // pasmo w poprzek głowni (ciemne żelazo), na końcach pierścienie
+      const [x0, y0] = A.at(u - 0.06, -4), [x1, y1] = A.at(u + 0.06, 4);
+      line(c, x0, y0, x1, y1, O, 4); line(c, x0 + 1, y0 + 1, x1, y1, '#6674a0', 2); px(c, (x0 + x1) / 2, (y0 + y1) / 2, '#c4d0ec', 2, 2);
+      link(x0, y0, 0); link(x1, y1, 0);
     }
+    const [hx, hy] = A.at(0.04, 5), sw = Math.sin(t * 1.8) * 0.35;
+    let x = hx, y = hy;
+    for (let i = 0; i < 1 + L; i++) { x += Math.sin(sw * (1 + i * 0.3)) * 3; y += Math.cos(sw) * 3; link(x, y, i + 1); }
+    sprite(c, x, y + 5, ['.sss.', 's...s', 'bbbbb', 'bbkbb', 'bbkbb', '.bbb.'], { s: '#c4d0ec', b: '#d8a848', k: '#1c1208' });
+    const g = (t * 0.7) % 1.6; if (g < 1) { const [gx, gy] = A.at(0.14 + g * 0.6, 0); px(c, gx - 3, gy, '#ffffff', 7, 1); px(c, gx, gy - 3, '#ffffff', 1, 7); }
   },
   runy(c, A, t, L) {
-    const n = 2 + L, lit = (t * 2.2) % (n + 2);
+    // duże runy wypalone w głowni, zapalają się od jelca; po ostatniej idzie wyładowanie z czubka
+    const n = Math.min(3, L + 1), lit = (t * 1.5) % (n + 2), U = (i) => (n === 2 ? [0.36, 0.72] : [0.26, 0.54, 0.82])[i];
     for (let i = 0; i < n; i++) {
-      const [x, y] = A.at(0.2 + i * (0.68 / n)), on = i < lit;
-      sprite(c, x, y, RUNES[i % 4], { r: on ? (i >= lit - 1 ? '#fff0b0' : '#f09030') : '#6a3418' }, true);
-      if (on && L > 1) { const d = (t * 1.3 + i * 0.3) % 1; px(c, x + Math.sin(i + t * 3) * 2, y - 3 - d * 8, d < 0.5 ? '#f8b050' : '#a05020'); }
+      const on = i < lit, fresh = on && i >= lit - 1, [x, y] = A.at(U(i), 0), G = RUNES[i];
+      sprite(c, x, y, G, { r: fresh ? '#fff0a0' : on ? '#ff9a20' : '#5a2c58' }, true);
+      if (fresh) for (const [a, b] of [[-5, -2], [5, 1], [-3, 5], [3, -5]]) px(c, x + a, y + b, '#ffc050', 2, 2);
+      if (on && L > 1) { const d = (t * 1.1 + i * 0.37) % 1; px(c, x + Math.sin(i + t * 3) * 3, y - 5 - d * 9, d < 0.5 ? '#ffc050' : '#c05820', 2, 2); }
     }
-  },
-  grzyby(c, A, t, L) {
-    const spots = [[0.03, 5, 0], [0.1, -5, 1], [0.22, 4, 2], [0.36, -4, 0], [0.5, 4, 1], [0.64, -4, 2], [0.02, -7, 1]].slice(0, 2 + L * 2 - (L === 1 ? 0 : 1));
-    for (const [u, v, k] of spots) {
-      const [x, y] = A.at(u, v), [x0, y0] = A.at(u, v * 0.3);
-      line(c, x0, y0, x, y + 2, '#3a5a40');
-      sprite(c, x, y, k === 2 ? ['ccc', 'cwc', '.s.'] : MUSH, { c: ['#58b898', '#c87858', '#8ad0b0'][k], w: '#e8fff0', s: '#d8d0b8' });
-    }
-    for (let i = 0; i < 5 * L; i++) { const k = t / 2.4 + rnd(i + 8), ph = k % 1, [x, y] = A.at(rnd(i * 3 + Math.floor(k)) * 0.7); px(c, x + Math.sin(ph * 6 + i) * 4, y - ph * 20, ph < 0.5 ? '#b0f8d8' : '#58a890'); }
+    if (lit > n && lit < n + 1.2) { const [x, y] = A.at(1.03), r = 2 + (lit - n) * 6; for (let i = 0; i < 8; i++) { const a = i * 0.785; px(c, x + Math.cos(a) * r, y + Math.sin(a) * r, i % 2 ? '#ffc050' : '#fff0b0', 2, 2); } }
   },
   pajeczyna(c, A, t, L) {
-    const [hx, hy] = A.at(0.02), rays = [[0.3, 0], [0.55, 0], [0.8, 0]].slice(0, L), ex = hx + A.nx * 14 + 2, ey = hy + A.ny * 14;
-    for (const [u] of rays) {                                             // płachta sieci między jelcem a klingą
-      const [x, y] = A.at(u);
-      line(c, x, y, ex, ey, '#c0c4d0');
-      for (const f of [0.35, 0.65]) { const [px0, py0] = A.at(u - 0.25); line(c, x + (ex - x) * f, y + (ey - y) * f, px0 + (ex - px0) * f, py0 + (ey - py0) * f + 1, '#9aa0b0'); }
+    // cienka sieć w kącie pod klingą: promienie z punktu przy jelcu i ugięte nici między nimi
+    const [hx, hy] = A.at(0.12, 3), ends = [A.at(0.82, 3), A.at(0.5, 13 + L), A.at(0.16, 16 + L), A.at(-0.06, 9)];
+    for (const [x, y] of ends) line(c, hx, hy, x, y, '#8c90a4');
+    const rings = [[0.55, 0.95], [0.45, 0.72, 0.98], [0.4, 0.62, 0.82, 1]][L - 1];
+    let dew = 0;
+    for (const f of rings) for (let i = 0; i + 1 < ends.length; i++) {
+      const a = [hx + (ends[i][0] - hx) * f, hy + (ends[i][1] - hy) * f], b = [hx + (ends[i + 1][0] - hx) * f, hy + (ends[i + 1][1] - hy) * f];
+      const m = [(a[0] + b[0]) / 2 * 0.84 + hx * 0.16, (a[1] + b[1]) / 2 * 0.84 + hy * 0.16];
+      line(c, a[0], a[1], m[0], m[1], '#c4c8d8'); line(c, m[0], m[1], b[0], b[1], '#c4c8d8');
+      if (dew++ % 4 === 1) { const tw = Math.floor(t * 2 + dew) % 5 === 0; px(c, m[0], m[1], tw ? '#ffffff' : '#80c0f0', 2, 2); if (tw) { px(c, m[0] - 2, m[1], '#d0ecff', 6, 1); px(c, m[0], m[1] - 2, '#d0ecff', 1, 5); } }
     }
-    line(c, hx, hy, ex, ey, '#c0c4d0');
-    const P = past(t, A, 0.2), [tx, ty] = A.at(1), [ox, oy] = P.at(1), mx = (tx + ox) / 2 - 6, my = Math.max(ty, oy) + 7 + Math.sin(t * 2) * 1.5;
-    line(c, tx, ty, mx, my, '#d8dce8'); line(c, mx, my, ox - 10, oy + 6, '#a8acbc');
-    for (let i = 0; i < 3 + L * 2; i++) { const [x, y] = A.at((i * 0.37) % 0.8, 3 + (i % 3) * 3); const tw = Math.floor(t * 2 + i) % 4; px(c, x, y, tw ? '#a8d0f0' : '#ffffff'); if (!tw) { px(c, x - 1, y, '#d0e8ff', 3, 1); px(c, x, y - 1, '#d0e8ff', 1, 3); } }
-    sprite(c, ex, ey + 3 + Math.sin(t * 2.4) * 2, ['k.k', '.k.', 'kkk', 'k.k'], { k: '#2a2430' }, false);
+    { const [x0, y0] = A.at(0.5, -4), [x1, y1] = A.at(0.62, 4); line(c, x0, y0, x1, y1, '#e0e4f0'); }   // jedno pasmo przez głownię
+    const P = past(t, A, 0.22), [tx, ty] = A.at(1), [ox, oy] = P.at(1);
+    line(c, tx, ty, Math.min(tx, ox) - 1 + Math.sin(t * 1.3) * 3, Math.max(ty, oy) + 11, '#c8ccdc');   // luźna nić z czubka
+    const [sx0, sy0] = A.at(0.82, 3), sy = sy0 + 9 + Math.sin(t * 1.6) * 4, sx = sx0 + 2 + Math.sin(t * 1.1);
+    line(c, sx0, sy0, sx, sy - 2, '#e0e4f0');                              // pająk na nitce
+    const w = Math.floor(t * 6) % 2;
+    sprite(c, sx, sy + 1, w ? ['k.....k', '.k.k.k.', '..kkk..', 'kkrkrkk', '..kkk..', '.k...k.'] : ['.k...k.', 'k.k.k.k', '..kkk..', '.krkrk.', 'k.kkk.k', 'k.....k'], { k: '#241c2c', r: '#e05060' }, false);
   },
   sol(c, A, t, L) {
     for (let i = 0; i < 6 + L * 4; i++) {                                 // kryształy soli narastają na krawędziach

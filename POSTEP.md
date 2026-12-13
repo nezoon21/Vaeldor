@@ -1099,3 +1099,5 @@ Zgłoszenie: gra laguje przy śniegu. Pomiar w przeglądarce wbudowanej (pane be
 - Kamienie z listy w docs/ikony_kamieni.md wdrożone jako gem `trial: true`: efekty w src/gfx/trial_fx.js (rysowane w klatce bohatera wzdłuż klingi), ikony w oprawach (stoneart.js). Bez bonusów, questów i schematów; dostępne przez ?wszystko=1 lub ?probne=1.
 - Ocena: ?probne=1 w adresie, klawisze ] i [ przełączają kamienie (poziom 3, duży miecz). Arkusz: efekty_20_probne.png.
 - Po ocenie: odrzucone usunąć (items, i18n, trial_fx, stoneart, style.css), przyjętym dodać źródła i bonusy.
+
+- Po 1. ocenie (13.12): 10 Grzybnia usunięta (migracja zapisu), przerobione 5 Deszcz, 8 Łańcuch, 9 Runy, 11 Pajęczyna. Numery z pierwszego arkusza zostają (TRIAL_ALL). Porównanie: efekty_przed_po.png.
