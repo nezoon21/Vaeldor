@@ -352,7 +352,7 @@ anims = {}
 for r, d in enumerate(HR.DIRS):
     anims[d] = {}
     c0 = 0
-    for a, n in HR.ANIMS.items():
+    for a, n in HR.PLAYER_ANIMS.items():
         anims[d][a] = [[(c0 + i) * HR.W, r * HR.H] for i in range(n)]
         c0 += n
 manifest['hero'] = {'image': 'hero.png', 'w': HR.W, 'h': HR.H, 'foot': list(HR.FOOT),

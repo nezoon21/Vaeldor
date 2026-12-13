@@ -10,7 +10,21 @@ export const SIT_DRINK_FRAME = 0.32;   // czas jednej klatki picia (8 klatek, si
 
 const WALK_SPEED = 64;   // piksele świata na sekundę
 const RUN_SPEED = 112;
-const FRAME_TIME = { idle: 0.6, walk: 0.15, run: 0.1 };
+const FRAME_TIME = { idle: 0.3, walk: 0.075, run: 0.055 };
+const ATK_STYLE = { sword: 'slash', katana: 'iai', spear: 'thrust', axe: 'heavy', club: 'heavy', cleaver: 'heavy', knife: 'stab', fist: 'punch' };   // style z tools/art/hero_attack.py
+// Rozciąganie klatki od stóp (sq > 1 w górę, < 1 przysiad), jak w ulcie włóczni. ox, oy = stopy w płótnie.
+function squash(img, ox, oy, sq) {
+  if (Math.abs(sq - 1) < 0.02) return img;
+  const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height;
+  const g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
+  g.translate(ox, oy); g.scale(2 - sq, sq); g.drawImage(img, -ox, -oy);
+  cv.blade = img.blade; return cv;
+}
+// sq w czasie: klucze [p, sq], liniowo
+const curve = (keys, p) => { for (let i = 1; i < keys.length; i++) if (p <= keys[i][0]) { const [a, x] = keys[i - 1], [b, y] = keys[i]; return x + (y - x) * (p - a) / (b - a || 1); } return keys[keys.length - 1][1]; };
+const SQ_ATK = [[0, 1], [0.18, 0.92], [0.24, 0.93], [0.34, 1.07], [0.48, 1], [0.6, 0.95], [1, 1]];
+const SQ_JUMP = [[0, 1], [0.1, 0.8], [0.18, 1.18], [0.45, 1.02], [0.75, 1.06], [0.82, 1], [0.86, 0.78], [1, 1]];
+const SQ_ROLL = [[0, 1], [0.08, 0.86], [0.2, 1.04], [0.8, 1], [0.9, 0.84], [1, 1]];
 
 const DIRS = { down: [0, 1], up: [0, -1], left: [-1, 0], right: [1, 0] };
 
@@ -423,7 +437,8 @@ export class Player {
       }
       if (this.act && this.act.name === 'look') idx = Math.floor(this.animTime / 0.6) % list.length;
       const blink2 = this.invuln > 0 && Math.floor(this.invuln / 0.06) % 2 === 0;
-      out.push({ footY: Math.round(this.y), footX: Math.round(this.x), id: 0, x: p.x, y: p.y - lift, img: list[idx], alpha: blink2 ? 0.55 : 1 });
+      const body = this.jump ? squash(list[idx], this.hero.foot.x, this.hero.foot.y, curve(SQ_JUMP, this.jump.t / this.jump.dur)) : list[idx];
+      out.push({ footY: Math.round(this.y), footX: Math.round(this.x), id: 0, x: p.x, y: p.y - lift, img: body, alpha: blink2 ? 0.55 : 1 });
       if (this.crouch && !this.act && !this.jump) carried('idle', 5);
       this.drops.forEach((d, i) => { DROP = DROP || [['#bcd8f0', 1], ['#8a7a68', 2]].map(([col, n]) => { const c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'); g.fillStyle = col; g.fillRect(0, 0, n, n); return c; }); out.push({ footY: this.y + 24, footX: this.x, id: 20 + i, x: Math.round(d.x), y: Math.round(d.y), img: DROP[d.pebble ? 1 : 0], alpha: 0.9 * (1 - d.age / d.life) }); });
       return out;
@@ -466,7 +481,8 @@ export class Player {
     let frame = this.hero.anims[this.facing][this.anim][this.frameIndex()], hand = null;
     const AT = this.hero.attack;
     if (AT && this.atk && !this.dead) {                       // ręcznie rysowana klatka zamachu (faza p -> najbliższa wcześniejsza)
-      const list = AT[this.facing][String(this.atk.sign)], pp = this.atk.t / this.atk.dur;
+      const style = ATK_STYLE[this.atk.kind] || 'slash', A = AT[this.facing];
+      const list = A[style + this.atk.sign] || A[style + '1'] || A[String(this.atk.sign)], pp = this.atk.t / this.atk.dur;
       let i = 0; AT.ps.forEach((v, k) => { if (pp >= v) i = k; });
       frame = list[i].img; hand = list[i].hand;
     } else if (AT && (this.guardT >= 0 || stGuard) && !this.atk && !this.dead) {
@@ -475,7 +491,7 @@ export class Player {
     if (this.roll && !this.dead && this.hero.roll) {          // unik: własne klatki (src/gfx/roll.js)
       const img = composeRoll(this.hero.roll[this.facing], Math.min(1, this.roll.t / this.roll.dur), { foot: this.hero.foot, dir: this.facing, slide: this.roll.slide,
         big: WEAPONS[this.guardKind] && WEAPONS[this.guardKind].big, elem: this.weaponElem, time: performance.now() / 1000 });
-      out.push({ footY: Math.round(this.y), footX: Math.round(this.x), id: 0, x: p.x - RM, y: p.y - RM, img, alpha: 1 });
+      out.push({ footY: Math.round(this.y), footX: Math.round(this.x), id: 0, x: p.x - RM, y: p.y - RM, img: squash(img, RM + this.hero.foot.x, RM + this.hero.foot.y, curve(SQ_ROLL, this.roll.t / this.roll.dur)), alpha: 1 });
       return out;
     }
     if (this.roll && !this.dead) {                            // zapas bez klatek uniku: pełny obrót
@@ -492,7 +508,9 @@ export class Player {
       const p2 = a ? a.t / a.dur : 0;
       const lunge = a && p2 >= 0.24 && p2 < 0.6 ? DIRS[this.facing].map((v) => v * (a.big ? 4 : 3)) : null;
       const img = compose(frame, { foot: this.hero.foot, facing: this.facing, atk: a ? { kind: a.kind, p: p2, sign: a.sign, big: a.big, elem: this.weaponElem } : guard ? { kind: this.guardKind, p: 0.1, sign: 1, elem: this.weaponElem } : null, pose: stum ? { lean: -2.5, shift: -1.5, drop: 1.4 } : guard && !hand ? (this.stance === 'reach' && this.guardT < 0 ? { lean: -2.2, shift: -1.6, drop: 1.1 } : { lean: -1.5, shift: -1, drop: 0.6 }) : null, hand, lunge: hand ? null : lunge, tint: this.flash > 0 ? (this.dead ? '#a02030' : '#ffffff') : stum && Math.floor(this.stumble / 0.07) % 3 === 0 ? '#9aa0b8' : null });
-      out.push({ footY: Math.round(this.y), footX: Math.round(this.x), id: 0, x: p.x - MARGIN, y: p.y - MARGIN, img, alpha: this.dead ? 0.55 : blink ? 0.55 : 1 });
+      // cios: przysiad w zamachu, wyciągnięcie przy trafieniu; blok: spokojny oddech i ugięcie zaraz po przyjęciu gardy
+      const sq = a ? curve(SQ_ATK, p2) : guard && this.guardT >= 0 ? (this.guardT < 0.16 ? 0.9 + this.guardT * 0.6 : 1 - 0.018 * (1 + Math.sin(this.animTime * 5))) : 1;
+      out.push({ footY: Math.round(this.y), footX: Math.round(this.x), id: 0, x: p.x - MARGIN, y: p.y - MARGIN, img: squash(img, MARGIN + this.hero.foot.x, MARGIN + this.hero.foot.y, sq), alpha: this.dead ? 0.55 : blink ? 0.55 : 1 });
     } else {
       out.push({ footY: Math.round(this.y), footX: Math.round(this.x), id: 0, x: p.x, y: p.y, img: frame, alpha: blink ? 0.55 : this.roll ? 0.8 : 1 });
     }

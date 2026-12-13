@@ -20,7 +20,7 @@ STANCES = {
     'reverse':  dict(side=(50, 7.0), front=(17.6, 24.0), ang={'right': 176, 'down': 125, 'up': 125}),
 }
 ORDER = list(STANCES)
-ANIMS = {'idle': 2, 'walk': 4}
+ANIMS = {'idle': 4, 'walk': 8}
 FACE = {'right': 0, 'down': 90, 'up': 270}
 
 
@@ -34,19 +34,20 @@ def frame(facing, st, anim, i):
     c = Canvas()
     if facing == 'right':
         if anim == 'idle':
-            b, ph = i % 2, None
+            b, ph = (i // 2) % 2, None
         else:
-            ph = i * math.pi / 2 + math.pi / 2
-            b = 0 if i % 2 == 0 else 1
+            ph = i * math.pi / 4 + math.pi / 2
+            b = (i // 2) % 2
         HR.body_side(c, b, ph, arm=S['side'], sheath=False)
         hand = c.hand
     else:
         back = facing == 'up'
         if anim == 'idle':
-            b, legs = i % 2, [(8, 0), (12, 0)]
+            b, legs = (i // 2) % 2, [(8, 0), (12, 0)]
         else:
-            b = 1 if i % 2 == 0 else 0
-            legs = [(8, 1), (12, 0)] if i % 4 == 1 else [(8, 0), (12, 1)] if i % 4 == 3 else [(8, 0), (12, 0)]
+            b = 1 - (i // 2) % 2
+            sw = round(math.sin(i * math.pi / 4) * 2) / 2
+            legs = [(8, max(0, sw)), (12, max(0, -sw))]
         hx, hy = S['front']
         hl = S.get('front_l')
         HR.body_front(c, b, 0, 0, legs, back, False, arm_pos=(hx, hy + b), arm_pos_l=(hl[0], hl[1] + b) if hl else None, sheath=False)

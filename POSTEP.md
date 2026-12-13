@@ -1104,3 +1104,9 @@ Zgłoszenie: gra laguje przy śniegu. Pomiar w przeglądarce wbudowanej (pane be
 - 15 Kroniki i 16 Kości wróżebne też usunięte (13.12).
 - Runy i łańcuch przerobione drugi raz, po dwie koncepcje (klawisz \ przełącza): runy A „Żar pod stalą” / B „Krąg Durgów”, łańcuch A „Spętana klinga” / B „Widmowy hak”. Czeka na wybór. Porównanie: runy_lancuch_AB.png.
 - 13.12: Anthony przyjął wszystkie cztery koncepcje i poprosił o nowe nazwy. Osobne kamienie: Serce kuźni (runy), Krąg hartowników (krag), Pęta umarłych (lancuch), Hak przewoźnika (hak). Klawisz \ usunięty. Nadal bez źródeł i bonusów.
+
+## Płynniejsze animacje bohatera: ruch i bronie (13.12.2026)
+- Ruch: chód i bieg po 8 klatek, stanie 4 (hero.py PLAYER_ANIMS; wrogowie zostają przy ANIMS), dłuższy krok, wychylenie w biegu; skok, unik, blok: rozciąganie w player.js (squash, SQ_*).
+- Ciosy: 10 faz, osobny styl per broń w tools/art/hero_attack.py (slash, iai, thrust, heavy, stab, punch), mapowanie ATK_STYLE w player.js. Duże miecze mają własne klatki (bez zmian).
+- Po zmianie klatek: hero.png/attack/stance + wpisy w manifest.json, potem export_gear.py i zsh export_bodies.sh 4 (ok. 45 min). Wychylenie tułowia w ciosach max 3 px, inaczej hełmy wychodzą poza 24 px.
+- Test: tools/test/anim_test.py port plik.png; porównanie docs/anim/przed_po.png.

@@ -320,7 +320,7 @@ export class Creator {
     const gx = 160 + (tx - 160) * k, gy = 208 + (ty + 30 - 208) * k;
     const mv = Math.hypot(gx - this.hx, gy - this.hy); this.hx += (gx - this.hx) * Math.min(1, dt * 3.2); this.hy += (gy - this.hy) * Math.min(1, dt * 3.2);
     const A = this.hero.anims, face = this.hx < tx - 3 ? 'right' : this.hx > tx + 3 ? 'left' : 'up';
-    const an = (A[face] || A.up), sheet = (mv > 0.7 && an.walk) ? an.walk : an.idle, fr = sheet[Math.floor(t * (mv > 0.7 ? 7 : 1.6)) % sheet.length];
+    const an = (A[face] || A.up), sheet = (mv > 0.7 && an.walk) ? an.walk : an.idle, fr = sheet[Math.floor(t * (mv > 0.7 ? 14 : 3.2)) % sheet.length];
     cx.fillStyle = 'rgba(8,6,24,.5)'; cx.beginPath(); cx.ellipse(this.hx, this.hy, 8, 2.4, 0, 0, 7); cx.fill();
     cx.drawImage(fr, g(this.hx - fr.width / 2), g(this.hy - fr.height + 3));
     // pasek wyciągnięcia dłoni

@@ -138,23 +138,24 @@ def build_sheet(name, items):
     """items: lista (key, i, img) w kolejnosci gen_all -> arkusz o ukladzie zgodnym z export_game."""
     W, H = HR.W, HR.H
     if name == 'hero':
-        cols = sum(HR.ANIMS.values())
+        cols = sum(HR.PLAYER_ANIMS.values())
         sh = np.zeros((H * 4, W * cols, 4), np.uint8)
         for (k, i, im) in items:
             d, a = k
             c0 = 0
-            for aa, n in HR.ANIMS.items():
+            for aa, n in HR.PLAYER_ANIMS.items():
                 if aa == a:
                     break
                 c0 += n
             sh[HR.DIRS.index(d) * H:(HR.DIRS.index(d) + 1) * H, (c0 + i) * W:(c0 + i + 1) * W] = im
         return sh
     if name == 'attack':
-        sh = np.zeros((H * 3, W * 17, 4), np.uint8)
+        cols, at = HA.columns()
+        sh = np.zeros((H * 3, W * cols, 4), np.uint8)
         for (k, i, im) in items:
             f, v = k
             r = ('right', 'down', 'up').index(f)
-            col = {1: 0, -1: 8, 'guard': 16}[v]
+            col = at[v]
             sh[r * H:(r + 1) * H, (col + i) * W:(col + i + 1) * W] = im
         return sh
     if name == 'stance':

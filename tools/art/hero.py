@@ -295,10 +295,10 @@ def head_front(c, b, back):
             c.part[15 + b, x] = c.part[14 + b, x]
 
 
-def body_side(c, b, ph, run=False, lean_px=None, arm=None, stance=None, flare=0.0, lifts=None, sheath=None, arm2=None, arm_z=6):
+def body_side(c, b, ph, run=False, lean_px=None, arm=None, stance=None, flare=0.0, lifts=None, sheath=None, arm2=None, arm_z=6, stride=None, swing=None):
     """Widok z prawego boku. ph = faza kroku (radiany) albo None (stanie)."""
     s = 0 if ph is None else math.sin(ph)
-    stride = 3.2 if run else 2.3
+    stride = stride or (3.2 if run else 2.3)
     lean = int(round(lean_px)) if lean_px is not None else (1 if run else 0)
     hipx, hipy = 11.8, 26 + (b if stance else 0)
     # peleryna z tylu (po lewej), faluje
@@ -362,7 +362,7 @@ def body_side(c, b, ph, run=False, lean_px=None, arm=None, stance=None, flare=0.
         m, v = capsule(7.2 + lean, 12.6 + b, 11.0 + lean, 13.6 + b, .8)
         c.draw(m, 'gold', v, 2.8)
     # blizsza reka
-    a = s * (.75 if run else .5) if ph is not None else 0
+    a = s * (swing or (.75 if run else .5)) if ph is not None else 0
     if arm:
         ang, ln = math.radians(arm[0]), arm[1]
         hx, hy = sx + ln * math.cos(ang), sy + ln * math.sin(ang) * .9
@@ -467,60 +467,63 @@ def render(c):
     return out
 
 
-def pose(direction, anim, i):
+def pose(direction, anim, i, n=None):
+    """n = liczba klatek cyklu (domyślnie jak u wrogów: ANIMS; bohater ma PLAYER_ANIMS, płynniejszy)."""
+    n = n or ANIMS[anim]
+    smooth = n > ANIMS[anim]
+    ph = i * 2 * math.pi / n
     c = Canvas()
     if direction in ('down', 'up'):
         back = direction == 'up'
         if anim == 'idle':
-            b = i % 2
+            b = (i * 2 // n) % 2
             body_front(c, b, 0, 0, [(8, 0), (12, 0)], back)
         else:
             run = anim == 'run'
             k = 2 if run else 1
-            b = 1 if i % 2 == 0 else 0           # nizej przy kontakcie stopy
-            if i % 4 == 1:
-                legs, al, ar = [(8, k), (12, 0)], k, -k
-            elif i % 4 == 3:
-                legs, al, ar = [(8, 0), (12, k)], -k, k
-            else:
-                legs, al, ar = [(8, 0), (12, 0)], 0, 0
+            b = 1 if (i * 4 // n) % 2 == 0 else 0        # nizej przy kontakcie stopy
+            sw = round(math.sin(ph) * k * 2) / 2
+            legs = [(8, max(0, sw)), (12, max(0, -sw))]
+            al, ar = sw, -sw
             if back:
                 al, ar = -al, -ar
             body_front(c, b, al, ar, legs, back, run)
     else:
         if anim == 'idle':
-            body_side(c, i % 2, None)
+            body_side(c, (i * 2 // n) % 2, None, flare=(0, .5, .9, .5)[i % 4] if smooth else 0.0)
         else:
             run = anim == 'run'
-            ph = i * math.pi / 2 + math.pi / 2
-            b = 0 if i % 2 == 0 else 1
-            body_side(c, b if not run else 1 - b, ph, run)
+            b = 0 if (i * 4 // n) % 2 == 0 else 1
+            body_side(c, b if not run else 1 - b, ph + math.pi / 2, run, lean_px=(3 if run else 1) if smooth else None,
+                      stride=(4.2 if run else 3.2) if smooth else None, swing=(1.15 if run else .75) if smooth else None,
+                      flare=abs(math.cos(ph)) * (1.6 if run else .8) if smooth else 0.0)
     img = render(c)
     # bryly stoja na ziemi: nic ponizej wiersza 39
     return img
 
 
 ANIMS = {'idle': 2, 'walk': 4, 'run': 4}
+PLAYER_ANIMS = {'idle': 4, 'walk': 8, 'run': 8}
 DIRS = ('down', 'up', 'right', 'left')
 
 
 def frames():
     out = {}
     for d in ('down', 'up', 'right'):
-        for a, n in ANIMS.items():
-            out[(d, a)] = [pose(d, a, i) for i in range(n)]
-    for a in ANIMS:
+        for a, n in PLAYER_ANIMS.items():
+            out[(d, a)] = [pose(d, a, i, n) for i in range(n)]
+    for a in PLAYER_ANIMS:
         out[('left', a)] = [np.ascontiguousarray(f[:, ::-1]) for f in out[('right', a)]]
     return out
 
 
 def sheet(fr):
     """Arkusz: wiersz = kierunek, kolumny = idle(2) walk(4) run(4)."""
-    cols = sum(ANIMS.values())
+    cols = sum(PLAYER_ANIMS.values())
     img = canvas(W * cols, H * len(DIRS))
     for r, d in enumerate(DIRS):
         c0 = 0
-        for a, n in ANIMS.items():
+        for a, n in PLAYER_ANIMS.items():
             for i in range(n):
                 img[r * H:(r + 1) * H, (c0 + i) * W:(c0 + i + 1) * W] = fr[(d, a)][i]
             c0 += n
