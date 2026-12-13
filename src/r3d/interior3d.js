@@ -7,6 +7,7 @@
 //   B „Kamienne żebra”: ciosany kamień, płyty podłogi, dwa łuki-żebra nad salą, latarnie i zioła
 //     na żebrach, okna w głębokich wnękach; ściany przed bohaterem ścinane do przekroju (cokół).
 // 1 jednostka = 1 kafelek (16 px), oś X = x mapy, oś Z = y mapy.
+import { exitDoor } from './doors3d.js';
 import * as THREE from './three.js';
 
 const T = 16;
@@ -340,11 +341,13 @@ export class Interior3D {
     this.cutMats = [back, side, outer, top];
     // Drzwi w murze od kamery: nadproże i ościeżnice
     const door = this.world.exits && this.world.exits[0];
-    if (door && this.Hf > 2.4) {
+    if (door) {
       const rr = door.rect, [dx, dw] = Array.isArray(rr) ? [rr[0], rr[2]] : [rr.x, rr.w], x0 = dx / T, x1 = (dx + dw) / T, zf = lastFloor + 1;
-      const mat = A ? this.M.beam : this.M.rib;
-      const lint = new THREE.Mesh(boxGeo(x1 - x0 + 0.5, this.Hf - 2.3, 1.1), mat); lint.position.set((x0 + x1) / 2, 2.3 + (this.Hf - 2.3) / 2, zf + 0.5); lint.castShadow = true; this.root.add(lint);
-      for (const x of [x0 - 0.12, x1 + 0.12]) { const p = new THREE.Mesh(boxGeo(0.24, 2.3, 1.1), mat); p.position.set(x, 1.15, zf + 0.5); this.root.add(p); }
+      if (this.Hf > 2.4) {
+        const mat = A ? this.M.beam : this.M.rib;
+        const lint = new THREE.Mesh(boxGeo(x1 - x0 + 0.5, this.Hf - 2.3, 1.1), mat); lint.position.set((x0 + x1) / 2, 2.3 + (this.Hf - 2.3) / 2, zf + 0.5); lint.castShadow = true; this.root.add(lint);
+      }
+      this.root.add(exitDoor(x0, x1, zf, Math.min(1.6, Math.max(1.3, this.Hf - 0.2))));
     }
   }
 

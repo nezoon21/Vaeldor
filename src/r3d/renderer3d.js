@@ -16,6 +16,7 @@ import { Interior3D, interiorVariant } from './interior3d.js';
 import { atlasImage } from '../gfx/assets.js';
 import { waterWheel } from './waterwheel.js';
 import { Walls3D } from './walls3d.js';
+import { wallDoor } from './doors3d.js';
 import { CAM } from './camtest.js';
 
 const T = 16;
@@ -406,6 +407,12 @@ export class Renderer3D {
       const m = new THREE.Mesh(gableGeo(d, rise, x, flip, sideC.width, sideC.height), new THREE.MeshLambertMaterial({ map: gt, transparent: true }));
       m.position.y = h; m.castShadow = m.receiveShadow = true; g.add(m);
     }
+    if (cfg.door) {
+      const [x0, y0, x1, y1] = cfg.door;
+      const door = wallDoor(crop(day, x0, y0, x1, y1), (x1 - x0) / T, (y1 - y0) / T, { frame: cfg.frame, hood: cfg.hood ? crop(day, ...cfg.roof) : null });
+      door.position.set(((x0 + x1) / 2 - (wx0 + wx1) / 2) / T, (cfg.wall[3] - y1) / T, d / 2);
+      g.add(door);
+    }
     if (def.smoke) {
       const sx = def.smoke[0];
       const ch = crop(day, Math.max(0, sx - 5), 1, sx + 6, 18);
@@ -474,10 +481,11 @@ export class Renderer3D {
       return;
     }
     if (def.kind === 'door_side') {
-      // Drzwi pokoi: płasko na tylnej ścianie (odchylony billboard chował się w niej)
-      holder.position.z = this.backY / T + 0.09; mesh.castShadow = false;
-      holder.userData = { obj: o, mesh, wall: true, fade: 1 };
-      this.statics.push(holder); this.scene.add(holder);
+      // Drzwi pokoi: bryła z framugą przed tylną ścianą, lekko rozświetlona, żeby nie ginęła w drewnie
+      const img = def.frames[0], door = wallDoor(crop(img, 0, 0, def.w, def.h), def.w / T, def.h / T, { frame: 'wood', glow: 0.3 });
+      door.position.set(o.x / T, 0, this.backY / T + 0.07);
+      door.userData = { obj: o };
+      this.scene.add(door);
       return;
     }
     if (def.kind === 'wall') {

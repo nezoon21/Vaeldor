@@ -1041,3 +1041,8 @@ Zgłoszenie: gra laguje przy śniegu. Pomiar w przeglądarce wbudowanej (pane be
 - NAPRAWIONE: assets/manifest.json nie miał sprite'ów piętra, zagród, pochodni i beczek. UWAGA: tools/art/export_game.py nadpisuje manifest od zera; po nim uruchom export_upper.py i export_props_a.py. export_pens.py i export_props_a.py zmieniają też mapę hollowmere (stare współrzędne zagród!), więc po nich sprawdź różnice w mapie.
 
 - 12.12, poprawki po teście: drzwi pokoi płasko na ścianie (kind door_side w renderer3d), [E] woła strażnika przy bramie o każdej porze (pies nie przechwytuje), koszary: sypialnia po lewej, jadalnia i cele po prawej, drzwi na środku.
+
+## Drzwi jako bryły (13.12.2026)
+- src/r3d/doors3d.js: wallDoor (framuga, próg, klamka, daszek) na ulicy i przy pokojach w tawernie; exitDoor (uchylone dwuskrzydłowe) przy każdym wyjściu z wnętrza.
+- Drzwi budynków: data/buildings3d.json, pola door (piksele sprite'a), frame "wood"/kamień, hood. Nowy budynek z drzwiami wymaga pola door.
+- Układ mapy bez zmian. Test w WebKit: bez błędów. Porównanie: concepts/drzwi_przed_po.png. Czeka na ocenę.
