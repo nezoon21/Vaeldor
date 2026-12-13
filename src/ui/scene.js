@@ -10,13 +10,80 @@ const SKY = {
 
 export function sceneKind(state) {
   if (!state) return 'night';
-  if (state.indoor) return 'tavern';
+  if (state.indoor && !String(state.world).startsWith('tavern')) return 'tavern';   // cudze wnętrze; w tawernie pokazujemy jej próg
   const h = state.time.minutes / 60;
   return h < 5 || h >= 20 ? 'night' : h >= 17 || h < 7 ? 'dusk' : 'day';
 }
 
 // portrait: obrazek postaci z zapisu (data URL); bez niego rysujemy bieżącego bohatera
-export function sceneCanvas(kind, hero, w = 64, H = 68, portrait = null) {
+// Próg tawerny „Pod Złamanym Kuflem”: kadr z prawdziwego sprite'a budynku (drzwi w osi postaci,
+// okna po bokach, szyld, latarnia, chodnik). short = niższy kadr na ekran tytułowy.
+const imgCache = {};
+function loadImg(src) {
+  return (imgCache[src] ||= new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = src; }));
+}
+const DOOR_W = 116, DOOR_X = 26;                                  // drzwi w sprite'ie: środek x = 84
+export function doorCanvas(kind, hero, portrait, short) {
+  const W = DOOR_W, H = short ? 96 : 150, gy = H - 16, top = gy - (short ? 80 : 136);
+  const cv = document.createElement('canvas');
+  cv.width = W; cv.height = H;
+  cv.className = 'scene door';
+  const g = cv.getContext('2d');
+  g.imageSmoothingEnabled = false;
+  const R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+  const E = (x, y, rx, ry, c) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 7); g.fill(); };
+  const glow = (x, y, r, a) => {
+    const gl = g.createRadialGradient(x, y, 1, x, y, r);
+    gl.addColorStop(0, `rgba(255,150,50,${a})`); gl.addColorStop(1, 'rgba(255,150,50,0)');
+    g.globalCompositeOperation = 'lighter'; g.fillStyle = gl; g.fillRect(x - r, y - r, r * 2, r * 2); g.globalCompositeOperation = 'source-over';
+  };
+  let seed = 41;
+  const rnd = (n) => { seed = (seed * 16807) % 2147483647; return seed % n; };
+  const lit = kind !== 'day';
+  const sky = SKY[kind] || SKY.night;
+  for (let y = 0; y < gy; y++) {
+    const v = (y / (short ? gy : 60)) * 2.999;
+    for (let x = 0; x < W; x++) R(x, y, 1, 1, sky[Math.max(0, Math.min(3, Math.floor(v + (BAYER[y % 4][x % 4] + 0.5) / 16 - 0.5)))]);
+  }
+  if (kind === 'night') for (let i = 0; i < 50; i++) R(rnd(W), rnd(30), 1, 1, i % 3 ? '#96a0d2' : '#f0f4ff');
+  if (!short) { E(W - 13, 13, 7, 7, lit ? '#f6e8c8' : '#fff4be'); if (lit) for (const [x, y] of [[W - 15, 10], [W - 11, 15], [W - 13, 17]]) R(x, y, 2, 1, '#ccbcac'); }
+
+  const hx = 84 - DOOR_X;
+  const paintHero = (img) => {
+    E(hx + 1, H - 5, 12, 3, 'rgba(0,0,0,.5)');
+    g.drawImage(img, Math.round(hx - img.width / 2), H - 4 - img.height);
+  };
+  Promise.all([loadImg(`assets/sprites/tavern${lit ? '_night' : ''}.png`), loadImg(`assets/sprites/lamp_0.png`),
+    typeof portrait === 'string' && portrait.startsWith('data:image/png;base64,') ? loadImg(portrait) : hero?.anims?.down?.idle?.[0]]).then(([tav, lamp, who]) => {
+    g.drawImage(tav, DOOR_X, tav.height - (gy - top), W, gy - top, 0, top, W, gy - top);   // od dołu budynku
+    const sy = gy - 62;                                               // szyld z kuflem na kowanym ramieniu
+    R(0, sy - 4, 27, 2, '#1e100c'); R(4, sy - 2, 1, 4, '#968c82'); R(20, sy - 2, 1, 4, '#968c82');
+    g.drawImage(tav, 0, 76, 25, 26, 0, sy, 25, 26);
+    R(0, gy - 3, W, 3, '#605c68'); R(0, gy - 3, W, 1, '#a09aaa');    // próg i bruk
+    R(0, gy, W, H - gy, '#342c3a');
+    for (let y = gy, row = 0; y < H; row++) {
+      const h = 3 + (row >> 1);
+      for (let x = -rnd(6); x < W;) {
+        const w = 5 + rnd(3) + (row >> 1), c = ['#5c5060', '#544a5a', '#665868'][rnd(3)];
+        R(x, y, w - 1, h - 1, c); R(x + 1, y, w - 3, 1, '#807084'); x += w;
+      }
+      y += h;
+    }
+    const rug = (a, b, col) => { g.fillStyle = col; g.beginPath(); g.moveTo(hx - a, gy); g.lineTo(hx + a, gy); g.lineTo(hx + b, H); g.lineTo(hx - b, H); g.fill(); };
+    rug(18, 32, '#d6a446'); rug(17, 30, '#922428'); rug(13, 23, '#a83238'); rug(12, 21, '#922428');
+    if (lit) R(0, 0, W, H, 'rgba(16,10,34,.22)');
+    if (lit) { glow(hx, gy - 26, 38, 0.3); glow(16, gy - 22, 24, 0.32); glow(W - 14, gy - 22, 24, 0.3); }
+    const lx = W - 14;
+    E(lx + 7, H - 5, 7, 2, 'rgba(0,0,0,.45)');
+    g.drawImage(lamp, lx, H - 5 - lamp.height);
+    if (lit) { glow(lx + 7, H - 5 - lamp.height + 8, 22, 0.5); for (let i = 0; i < 16; i++) R(rnd(W), top + 20 + rnd(gy - top - 24), 1, 1, '#ffd66e'); }
+    if (who) paintHero(who);
+  }).catch((e) => console.warn('winieta', e));
+  return cv;
+}
+
+export function sceneCanvas(kind, hero, w = 64, H = 68, portrait = null, short = false) {
+  if (kind !== 'tavern') return doorCanvas(kind, hero, portrait, short);
   const cv = document.createElement('canvas');
   cv.width = w; cv.height = H;
   cv.className = 'scene';

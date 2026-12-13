@@ -1453,7 +1453,7 @@ canvas.mi { width: 36px; height: 36px; image-rendering: pixelated; flex: none; }
 .mbar.mana b { background: #3250aa; } .mbar.sta b { background: #5a8232; }
 .keys { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; font-size: 14px; margin-top: 8px; }
 .keys kbd { font-family: var(--font-body); font-size: 12px; border: 1px solid currentColor; border-bottom-width: 2px; padding: 0 6px; margin-right: 6px; }
-#title-menu.wide { display: flex; gap: 16px; align-items: center; width: min(660px, calc(100vw - 24px)); }
+#title-menu.wide { display: flex; gap: 16px; align-items: center; width: min(700px, calc(100vw - 24px)); }
 #title-card { flex: none; --sc: 3.4; }
 #title-menu #title-list { flex: 1; }
 #title-list li.cont { flex-wrap: wrap; row-gap: 0; font-size: 1.45em; font-weight: 800; }
@@ -1491,3 +1491,6 @@ canvas.mi { width: 36px; height: 36px; image-rendering: pixelated; flex: none; }
 }
 @media (max-height: 640px) { #pause-card { --sc: 3; } #title-card { --sc: 2.6; } .ch-row { padding: 3px 8px; } }
 body:has(#chron:not(.hidden)) #pause { visibility: hidden; }   /* księga nie pokazuje pod spodem pauzy */
+canvas.scene.door { width: 232px; }
+.ch-right canvas.scene.door { width: auto; height: min(300px, 40vh); }
+@media (max-height: 700px) { #pause canvas.scene.door { width: 174px; } }
