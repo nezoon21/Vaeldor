@@ -111,7 +111,7 @@ function runeRing(c, A, t, L) {
 }
 
 // Łańcuch B „Widmowy hak”: łańcuch z głowicy zwisa i kołysze się, co kilka sekund wystrzeliwuje hak przed klingę i wraca
-function chainHook(c, A, t, L) {
+function chainHook(c, A, t, L, ground) {
   const T = 3.2, ph = (t % T) / T, out = ph > 0.55 && ph < 0.9 ? Math.sin((ph - 0.55) / 0.35 * Math.PI) : 0;
   const P = past(t, A, 0.14), [px0, py0] = A.at(-0.24, 1), [ox, oy] = P.at(-0.24, 1);
   const lagx = Math.max(-10, Math.min(10, (ox - px0) * 1.6)), lagy = Math.max(-10, Math.min(10, (oy - py0) * 1.6));
@@ -123,11 +123,11 @@ function chainHook(c, A, t, L) {
   const e = Math.min(1, out * 1.15), Q = rest.map(([x, y], i) => [x + (lash[i][0] - x) * e, y + (lash[i][1] - y) * e]);
   const bez = (f) => { const g = 1 - f, w = [g * g * g, 3 * g * g * f, 3 * g * f * f, f * f * f]; return [0, 1].map((k) => Q.reduce((a, q, i) => a + q[k] * w[i], 0)); };
   const pts = [];
-  for (let i = 0; i <= 90; i++) { const f = i / 90, [x, y] = bez(f), wave = Math.sin(f * 14 - t * 14) * 3.5 * e * (1 - e) * 2 * Math.sin(f * Math.PI); pts.push([x + wave * A.nx, y + wave * A.ny, true]); }
+  for (let i = 0; i <= 90; i++) { const f = i / 90, [x, y] = bez(f), wave = Math.sin(f * 14 - t * 14) * 3.5 * e * (1 - e) * 2 * Math.sin(f * Math.PI); pts.push([x + wave * A.nx, Math.min(y + wave * A.ny, ground - 3), true]); }   // nadmiar łańcucha wlecze się po ziemi
   steel(c, A, (u, v, lum) => (Math.abs(v) > 3 ? shade(lum, [[220, 255, 246], [120, 216, 200], [70, 150, 156], [44, 96, 110]]) : null));   // upiorna poświata na ostrzach
   chain(c, pts, GHOST, '#10343c');
   const [ex, ey] = pts[90], [bx, by] = pts[82], a = Math.atan2(ey - by, ex - bx), ca = Math.cos(a), sa = Math.sin(a);
-  const R = (x, y) => [ex + x * ca - y * sa, ey + x * sa + y * ca];
+  const R = (x, y) => [ex + x * ca - y * sa, Math.min(ey + x * sa + y * ca, ground - 2)];
   const hook = [[0, 0], [2, 0], [4, 0], [6, -1], [7, -3], [7, -5], [6, -7], [4, -8], [2, -7], [4, 1], [7, 2], [2, 2]];
   for (const [x, y] of hook) { const [X, Y] = R(x, y); px(c, X - 1, Y - 1, '#10343c', 4, 4); }
   for (const [x, y] of hook) { const [X, Y] = R(x, y); px(c, X, Y, y < -2 ? GHOST[0] : y > 0 ? GHOST[2] : GHOST[1], 2, 2); }
@@ -217,8 +217,8 @@ const FX = {
       const d = (t * 0.8 + i * 0.4) % 1; px(c, x, y + 6 + d * d * 10, '#e8dcc0', 1, 2);
     }
   },
-  lancuch(c, A, t, L) {
-    if (VARIANT.lancuch === 'B') return chainHook(c, A, t, L);
+  lancuch(c, A, t, L, ground) {
+    if (VARIANT.lancuch === 'B') return chainHook(c, A, t, L, ground);
     // A „Spętana klinga”: widmowy łańcuch wiruje spiralą wokół głowni (raz przed stalą, raz za nią), stal blednie upiornie
     const turns = 1.6 + L * 0.4, len = [0.6, 0.82, 1][L - 1];
     steel(c, A, (u, v, lum) => shade(lum, [[232, 255, 248], [150, 206, 204], [96, 150, 162], [58, 98, 118]]));
