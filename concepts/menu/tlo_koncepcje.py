@@ -51,8 +51,6 @@ def a_square():
     tav = tint(half(S('tavern_night')), (70, 36, 80), .16); im.alpha_composite(tav.crop((32, 0, tav.width, tav.height)), (0, g - tav.height + 1))
     ho = tint(half(S('house_night')), (70, 36, 80), .2); im.alpha_composite(ho.crop((0, 0, 20, ho.height)), (78, g - ho.height + 8) )
     d = ImageDraw.Draw(im)
-    for i, (x, y) in enumerate(((76, 17), (79, 12), (77, 7), (81, 3))): d.ellipse((x - 2 - i // 2, y - 2, x + 2 + i // 2, y + 2), fill=(150, 120, 150, 255))
-    cobbles(d, g, 2, (112, 84, 92))
     wl = half(S('well')); shadow(im, 80, 84, 12); im.alpha_composite(wl, (71, 84 - wl.height + 2))
     lp = S('lamp_0'); shadow(im, 11, 92, 7); im.alpha_composite(lp, (4, 92 - lp.height))
     glow(im, 11, 92 - lp.height + 8, 30); glow(im, 24, 66, 18, k=.3); glow(im, 74, 62, 14, k=.3)
