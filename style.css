@@ -1517,8 +1517,6 @@ canvas.scene.door { width: 184px; }
 #sheet .gm.e-sol { background: #e8f0f0; border-color: #1a1014; } #sheet .k.e-sol { color: #5a3a2a; }
 #sheet .gm.e-piasek { background: #d0a860; border-color: #1a1014; } #sheet .k.e-piasek { color: #5a3a2a; }
 #sheet .gm.e-wstegi { background: #b85048; border-color: #1a1014; } #sheet .k.e-wstegi { color: #5a3a2a; }
-#sheet .gm.e-karty { background: #d8c490; border-color: #1a1014; } #sheet .k.e-karty { color: #5a3a2a; }
-#sheet .gm.e-kosci { background: #d8ccb0; border-color: #1a1014; } #sheet .k.e-kosci { color: #5a3a2a; }
 #sheet .gm.e-gwiazdy { background: #a8b8f0; border-color: #1a1014; } #sheet .k.e-gwiazdy { color: #5a3a2a; }
 #sheet .gm.e-cien { background: #6a5a8a; border-color: #1a1014; } #sheet .k.e-cien { color: #5a3a2a; }
 #sheet .gm.e-krysztaly { background: #78c8c0; border-color: #1a1014; } #sheet .k.e-krysztaly { color: #5a3a2a; }

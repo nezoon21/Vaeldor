@@ -1166,28 +1166,6 @@
   "rarity": "common",
   "trial": true
  },
- "karty_stone": {
-  "cat": "gem",
-  "value": 420,
-  "w": 0.1,
-  "gem": {
-   "support": "karty",
-   "power": 0
-  },
-  "rarity": "rare",
-  "trial": true
- },
- "kosci_stone": {
-  "cat": "gem",
-  "value": 420,
-  "w": 0.1,
-  "gem": {
-   "support": "kosci",
-   "power": 0
-  },
-  "rarity": "rare",
-  "trial": true
- },
  "gwiazdy_stone": {
   "cat": "gem",
   "value": 600,

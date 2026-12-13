@@ -1101,3 +1101,4 @@ Zgłoszenie: gra laguje przy śniegu. Pomiar w przeglądarce wbudowanej (pane be
 - Po ocenie: odrzucone usunąć (items, i18n, trial_fx, stoneart, style.css), przyjętym dodać źródła i bonusy.
 
 - Po 1. ocenie (13.12): 10 Grzybnia usunięta (migracja zapisu), przerobione 5 Deszcz, 8 Łańcuch, 9 Runy, 11 Pajęczyna. Numery z pierwszego arkusza zostają (TRIAL_ALL). Porównanie: efekty_przed_po.png.
+- 15 Kroniki i 16 Kości wróżebne też usunięte (13.12).

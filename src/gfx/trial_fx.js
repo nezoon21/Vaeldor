@@ -1,9 +1,9 @@
 // 20 efektów „na próbę” (docs/ikony_kamieni.md). Rysowane w układzie klingi (od jelca B do czubka T) w klatce bohatera,
 // więc trzymają się broni pod każdym kątem i w zamachu. Tylko pełne piksele (billboard odcina półprzezroczyste), mgiełki = dithering.
 export const TRIAL_ALL = ['miod', 'wrzos', 'dmuchawiec', 'zniwa', 'deszcz', 'mgla', 'swiece', 'lancuch', 'runy', 'grzyby', 'pajeczyna', 'sol', 'piasek', 'wstegi', 'karty', 'kosci', 'gwiazdy', 'cien', 'krysztaly', 'dzwonki'];
-export const TRIAL = TRIAL_ALL.filter((k) => k !== 'grzyby');       // odrzucone po ocenie
+export const TRIAL = TRIAL_ALL.filter((k) => !['grzyby', 'karty', 'kosci'].includes(k));       // odrzucone po ocenie
 export const TRIAL_COL = { miod: '#e8a828', wrzos: '#a878b8', dmuchawiec: '#e8e8dc', zniwa: '#d8b050', deszcz: '#80b0d8', mgla: '#a8c0b0', swiece: '#f0c060', lancuch: '#a8b4c4', runy: '#e09040',
-  pajeczyna: '#d0d4dc', sol: '#e8f0f0', piasek: '#d0a860', wstegi: '#b85048', karty: '#d8c490', kosci: '#d8ccb0', gwiazdy: '#a8b8f0', cien: '#6a5a8a', krysztaly: '#78c8c0', dzwonki: '#c8d0dc' };
+  pajeczyna: '#d0d4dc', sol: '#e8f0f0', piasek: '#d0a860', wstegi: '#b85048', gwiazdy: '#a8b8f0', cien: '#6a5a8a', krysztaly: '#78c8c0', dzwonki: '#c8d0dc' };
 export const isTrial = (k) => !!TRIAL_COL[k];
 
 const rnd = (n) => { const s = Math.sin(n * 91.17 + 3.1) * 43758.5453; return s - Math.floor(s); };
@@ -43,8 +43,6 @@ const BEE = [['.ww..', 'yky..', 'ykyk.'], ['.....', 'ykyww', 'ykyk.']];
 // kanciaste runy Durgów 5x7, rysowane prosto (bez obracania), żeby po skalowaniu nie rozsypywały się w kropki
 const RUNES = [['r...r', 'rr.rr', 'r.r.r', '..r..', '..r..', '.r.r.', 'r...r'], ['rrrrr', 'r...r', '...r.', '..r..', '.r...', 'r...r', 'rrrrr'], ['..r..', '.rrr.', 'r.r.r', '..r..', 'r.r.r', '.rrr.', '..r..']];
 const BELL = ['.s.', 'shs', 'shss', 'sssss', '..d..'];
-const BONE = [['b..b', 'bbbb', 'b..b'], ['.bb.', 'bkbb', 'bbkb', '.bb.']];
-const PAGE = ['pppppp', 'pkkkpp', 'pppppp', 'pkkpkp', 'pppppp', 'pkkkpp', 'dddddd'];
 
 const FX = {
   miod(c, A, t, L) {
@@ -203,20 +201,6 @@ const FX = {
       }
     });
     const [x, y] = A.at(0.03); sprite(c, x, y, ['ggg', 'ghg', 'ggg'], { g: '#c8a048', h: '#fff0b0' });
-  },
-  karty(c, A, t, L) {
-    const [mx, my] = A.at(0.55), n = 2 + L;
-    for (let i = 0; i < n; i++) {
-      const a = t * 0.8 + i * 6.283 / n, x = mx + Math.cos(a) * 18, y = my + Math.sin(a) * 11 + Math.sin(t * 2 + i) * 2, w = Math.max(2, Math.round(Math.abs(Math.cos(t * 2.2 + i * 1.7)) * 6));
-      sprite(c, x, y, PAGE.map((r) => (r.slice(0, w - 1) + r[5]).slice(0, w)), { p: Math.cos(t * 2.2 + i * 1.7) > 0 ? '#e8d8a8' : '#c0a870', k: '#5a4430', d: '#a08858' });
-    }
-  },
-  kosci(c, A, t, L) {
-    const [mx, my] = A.at(0.55), n = 3 + L, cyc = t % 6, settle = cyc > 4.2 ? Math.min(1, (cyc - 4.2) * 3) * Math.min(1, (6 - cyc) * 3) : 0;
-    for (let i = 0; i < n; i++) {
-      const a = t * 1.1 + i * 6.283 / n, ox = mx + Math.cos(a) * 16, oy = my + Math.sin(a) * 10, [lx, ly] = A.at(0.12 + i * (0.82 / n), 8);
-      sprite(c, ox + (lx - ox) * settle, oy + (ly - oy) * settle, BONE[i % 2], { b: '#e0d4b4', k: '#7a3428' });
-    }
   },
   gwiazdy(c, A, t, L) {
     const P = [[0.02, 9], [0.22, -11], [0.42, 10], [0.62, -9], [0.82, 9], [1.08, -3], [0.5, -16]].slice(0, 3 + L + (L > 2 ? 1 : 0))
