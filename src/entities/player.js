@@ -389,17 +389,20 @@ export class Player {
       out.push({ footY: bd.y + 0.5, footX: bd.x, id: 0.2, x: bp.x, y: bp.y, img: this.hero.sleep[Math.floor(this.animTime / 1.1) % this.hero.sleep.length] });
       return out;
     }
-    if (this.ultPose && this.hero.extra && !this.dead) {       // ult włóczni: poza, wysokość i włócznia w dłoni z ult_spear.js
-      const u = this.ultPose, X = this.hero.extra[this.facing];
-      const list = u.anim === 'idle' ? this.hero.anims[this.facing].idle : X[u.anim], i = Math.min(list.length - 1, u.idx);
-      let img = list[i], o = 0;
-      if (u.hold !== null) {
-        const hs = this.hero.hands && this.hero.hands[this.facing] && this.hero.hands[this.facing].idle;
-        const hand = hs ? { x: hs[0][0], y: hs[0][1] + (u.anim === 'crouch' ? 5 : 0) } : null;
-        img = compose(img, { foot: this.hero.foot, facing: this.facing, hand, hold: { kind: 'spear', ang: u.hold - { right: 0, down: 90, left: 180, up: 270 }[this.facing], behind: this.facing === 'up' }, elem: this.weaponElem });
-        o = MARGIN;
-      }
-      out.push({ footY: Math.round(this.y), footX: Math.round(this.x), id: 0, x: p.x - o, y: p.y - o - Math.round(u.z), img, alpha: 1 });
+    if (this.ultPose && this.hero.spear && !this.dead) {       // ult włóczni: pozy z hero_spear.py, ruch i obrót z ult_spear.js
+      const u = this.ultPose, fr = this.hero.spear[this.facing][u.n], foot = this.hero.foot, M = 34;
+      const body = u.hold === null ? fr.img : compose(fr.img, { foot, facing: this.facing, hand: fr.hand, hold: { kind: 'spear', ang: u.hold - { right: 0, down: 90, left: 180, up: 270 }[this.facing], behind: this.facing === 'up' }, elem: this.weaponElem });
+      const o = u.hold === null ? 0 : MARGIN;
+      const cv = this.ultCv && this.ultCv.width === fr.img.width + M * 2 ? document.createElement('canvas') : (this.ultCv = document.createElement('canvas'));
+      cv.width = fr.img.width + M * 2; cv.height = fr.img.height + M * 2;
+      const g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
+      const cx = M + foot.x, fy = M + foot.y, hip = fy - 11;            // rozciąganie od stóp, obrót wokół bioder
+      g.translate(cx, hip); g.rotate(u.rot * Math.PI / 180); g.translate(0, fy - hip); g.scale(2 - u.sq, u.sq); g.drawImage(body, -foot.x - o, -foot.y - o);
+      const q = { footY: Math.round(this.y), footX: Math.round(this.x), x: p.x - M, y: p.y - M - Math.round(u.z) };
+      const last = this.ultTrail && this.ultTrail[this.ultTrail.length - 1];
+      if (!last || Math.abs(last.y - q.y) + Math.abs(last.x - q.x) + Math.abs(last.rot - u.rot) / 8 > 5) this.ultTrail = [...(this.ultTrail || []).slice(-3), { ...q, rot: u.rot, img: cv, age: performance.now() }];
+      this.ultTrail.forEach((tr, i) => { const a = 1 - (performance.now() - tr.age) / 160; if (a > 0 && tr.img !== cv) out.push({ footY: tr.footY - 0.5, footX: tr.footX, id: -30 - i, x: tr.x, y: tr.y, img: tr.img, alpha: 0.3 * a }); });
+      out.push({ ...q, id: 0, img: cv, alpha: 1 });
       return out;
     }
     const still = this.stance && !this.moving && !this.act && !this.jump && !this.seat && !this.sleep && !this.crouch && !this.atk && !this.dead && !this.roll;   // postawa preferowanej broni

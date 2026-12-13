@@ -144,7 +144,7 @@ def leg_down(c, x, lift, z, dark=0.0):
     c.draw(m, 'boot', v, z + .1, dark)
 
 
-def body_front(c, b, arm_l, arm_r, legs, back=False, run=False, arm_pos=None, arm_pos_l=None, sheath=None):
+def body_front(c, b, arm_l, arm_r, legs, back=False, run=False, arm_pos=None, arm_pos_l=None, sheath=None, up_z=None):
     """Widok z przodu (back=False) albo z tylu (back=True). b = bob (0/1), arm_* = wychylenie dloni."""
     # peleryna za postacia (z przodu widac ja po bokach), z tylu zakrywa plecy
     flare = 1.0 if run else 0.0
@@ -207,6 +207,7 @@ def body_front(c, b, arm_l, arm_r, legs, back=False, run=False, arm_pos=None, ar
             hx, hy = arm_pos_l
         m, v = capsule(sx, 18 + b, hx, hy - 1.5, *((1.6, 1.3) if fem else (1.9, 1.6)))
         zc = 2 if back else 4
+        if up_z and hy < 18: zc = up_z - (6 if back else 0)      # uniesiona ręka przed głową (ulty włóczni)
         c.draw(m, 'cloak', v, zc + (6 if back else 0))
         m, v = ellipsoid(hx, hy, *((1.35, 1.45) if fem else (1.55, 1.6)))
         c.draw(m, 'hand', v, zc + 6.1 if back else zc + .1)
@@ -294,7 +295,7 @@ def head_front(c, b, back):
             c.part[15 + b, x] = c.part[14 + b, x]
 
 
-def body_side(c, b, ph, run=False, lean_px=None, arm=None, stance=None, flare=0.0, lifts=None, sheath=None, arm2=None):
+def body_side(c, b, ph, run=False, lean_px=None, arm=None, stance=None, flare=0.0, lifts=None, sheath=None, arm2=None, arm_z=6):
     """Widok z prawego boku. ph = faza kroku (radiany) albo None (stanie)."""
     s = 0 if ph is None else math.sin(ph)
     stride = 3.2 if run else 2.3
@@ -369,7 +370,7 @@ def body_side(c, b, ph, run=False, lean_px=None, arm=None, stance=None, flare=0.
         m, v = capsule(sx, sy, hx - .6 * math.cos(ang), hy - .6 * math.sin(ang), AR0 + .1, AR1 + .1)
     else:
         m, v = capsule(sx, sy, sx + 8.5 * math.sin(a), sy + 8.5 * math.cos(a) - 1, AR0 + .1, AR1 + .1)
-    az = 6
+    az = arm_z
     c.draw(m, 'cloak', v, az)
     if not arm:
         hx, hy = sx + 9.2 * math.sin(a), sy + 9.2 * math.cos(a) - .5

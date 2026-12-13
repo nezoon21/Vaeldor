@@ -319,6 +319,22 @@ export async function loadAssets(base = 'assets/') {
     }
   }
 
+  // Pozy ultów włóczni (tools/art/hero_spear.py): spear[kierunek][nazwa] = { img, hand }; lewy = odbicie prawego
+  const pj = await fetch(`${base}hero_spear.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  if (pj) {
+    const sheetP = toCanvas(await loadImage(base + pj.image));
+    hero.spear = {};
+    for (const [dir, src, mirror] of [['right', 'right'], ['left', 'right', true], ['down', 'down'], ['up', 'up']]) {
+      hero.spear[dir] = Object.fromEntries(pj.dirs[src].map((k) => {
+        const [c, ctx] = makeCanvas(pj.w, pj.h);
+        if (mirror) { ctx.translate(pj.w, 0); ctx.scale(-1, 1); }
+        ctx.drawImage(sheetP, k.fx, 0, pj.w, pj.h, 0, 0, pj.w, pj.h);
+        hero._cuts.push({ cv: c, sheet: 'spear', x: k.fx, y: 0, mirror: !!mirror });
+        return [k.n, { img: c, hand: { x: mirror ? pj.w - k.hand[0] : k.hand[0], y: k.hand[1] } }];
+      }));
+    }
+  }
+
   // Unik (tools/art/hero_roll.py): roll[kierunek] = { dive, rise, slide }
   const rj = await fetch(`${base}hero_roll.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
   if (rj) {

@@ -25,7 +25,6 @@ export const SPEAR_KF = {
     [3.6, 1, 1, 0, 40, 0, 1, 0, 1, 1, 1, 1, 0, 0, 0, 0]],
 };
 const rnd = (a, b) => a + Math.random() * (b - a), cl = (v) => Math.max(0, Math.min(1, v)), sm = (v) => v * v * (3 - 2 * v), mix = (a, b, k) => a + (b - a) * k;
-const FA = { right: 0, down: 90, left: 180, up: 270 };
 const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 
 // Włócznia „w świecie” (większa niż w dłoni), grot w stronę kąta ang (ekran: PI/2 = w dół). bury = ile pikseli od grotu schowane w ziemi.
@@ -80,10 +79,15 @@ export class SpearUlt {
   step(c, dt, fx) {
     const h = this.h, p = h.player, t = c.t, one = c.style === 'W1', s = c.fired;
     const fire = (k, at, fn) => { if (!s[k] && t >= at) { s[k] = 1; fn(); } };
-    const down = FA[p.facing], side = c.dx < 0 ? -1 : 1, sx = c.ox, sy = c.oy;
+    const side = c.dx < 0 ? -1 : 1, sx = c.ox, sy = c.oy;
     const aimAng = (x, y, z) => Math.atan2((c.ty - y) + z, c.tx - x || 0.01);   // kąt na ekranie od (x, y - z) do celu
     const at = (k, x, y) => this.moveTo(mix(sx, x, k), mix(sy, y, k));
-    const pose = (anim, idx, z, hold) => { p.ultPose = { anim, idx, z, hold }; };
+    // pozy z hero_spear.py: n = nazwa, hold = kąt włóczni w dłoni (ekran, stopnie) lub null, rot = obrót ciała, sq = rozciągnięcie w pionie
+    const pose = (n, z, hold, rot = 0, sq = 1) => { p.ultPose = { n, z, hold, rot, sq }; };
+    const seq = (a, list) => { let n = list[0][1]; for (const [at, name] of list) if (a >= at) n = name; return n; };
+    const back = side < 0 ? 0 : 180, fwd = side < 0 ? 180 : 0;           // włócznia w tył / w przód (ekran)
+    const ang = (deg) => (side < 0 ? 180 - deg : deg);                    // kąty zapisane dla skoku w prawo
+    const spin = (k) => Math.round(k * 8) * 45 * side;
     const impact = () => {
       fx.damageAll(120, 5.5, c.tx, c.ty - 8);
       fx.ring(c.tx, c.ty, 320, 'dust'); fx.dust(c.tx, c.ty, one ? 60 : 110, 190);
@@ -99,13 +103,13 @@ export class SpearUlt {
       fire('land', 1.98, () => { fx.dust(p.x, p.y, 36, 90); h.fx.shake(3); h.play('finish'); });
       fire('yank', 2.62, () => { this.burst(c.tx, c.ty, 14, 70, 150); fx.ring(c.tx, c.ty, 200, 'dust'); fx.dust(c.tx, c.ty, 30, 90); fx.damageAll(55, 1.0, c.tx, c.ty - 8); h.fx.shake(5); h.play('shatter'); });
       const bx = c.tx - c.dx * 11, by = c.ty - c.dy * 11, hx = mix(sx, c.tx, 0.4), hy = mix(sy, c.ty, 0.4);
-      if (t < 0.3) { pose('crouch', 0, 0, down); }
-      else if (t < 0.95) { const k = sm(cl((t - 0.3) / 0.65)); at(k, hx, hy); pose('jump', k < 0.4 ? 1 : 2, 42 * Math.sin(k * Math.PI / 2), mix(down, down - side * 100, k)); }
-      else if (t < 1.34) { const z = 42 + Math.sin((t - 0.95) * 4) * 2; pose('jump', 2, z, aimAng(p.x, p.y, z) * 180 / Math.PI); this.spear = null; }
-      else if (t < 1.5) { const k = cl((t - 1.34) / 0.16), z = 42; pose('jump', 3, z, null); this.spear = { x: mix(p.x, embedded.x, k), y: mix(p.y, embedded.y, k), z: mix(z + 18, embedded.z, k), ang: aimAng(p.x, p.y, z), bury: 0 }; }
-      else if (t < 1.98) { const k = cl((t - 1.5) / 0.48); this.moveTo(mix(p.x, bx, k * 0.25), mix(p.y, by, k * 0.25)); pose('jump', 3, 42 * (1 - k * k), null); this.spear = embedded; }
-      else if (t < 2.62) { this.moveTo(mix(p.x, bx, cl(dt * 9)), mix(p.y, by, cl(dt * 9))); pose('crouch', 0, 0, null); this.spear = { ...embedded, x: embedded.x + (t > 2.3 ? Math.sin(t * 90) * 0.7 : 0) }; }
-      else { this.spear = null; pose(t < 2.95 ? 'jump' : 'idle', t < 2.95 ? 1 : 0, t < 2.95 ? 10 * Math.sin(cl((t - 2.62) / 0.33) * Math.PI) : 0, t < 2.95 ? -90 - side * 20 : down); }
+      if (t < 0.3) pose(t < 0.1 ? 'ready' : 'coil', 0, ang(t < 0.1 ? -10 : 8), 0, 1 - 0.14 * sm(cl((t - 0.1) / 0.18)));
+      else if (t < 0.95) { const k = sm(cl((t - 0.3) / 0.65)); at(k, hx, hy); pose(seq(t, [[0.3, 'launch'], [0.48, 'rise'], [0.75, 'wind']]), 42 * Math.sin(k * Math.PI / 2), ang(mix(-30, -5, k)), side * mix(12, -8, k), mix(1.18, 1, cl(k * 2.5))); }
+      else if (t < 1.34) { const z = 42 + Math.sin((t - 0.95) * 4) * 2, k = cl((t - 0.95) / 0.39); pose(t < 1.16 ? 'wind' : 'wind2', z, aimAng(p.x, p.y, z) * 180 / Math.PI - side * mix(30, 0, k), -side * mix(8, 18, k)); this.spear = null; }
+      else if (t < 1.5) { const k = cl((t - 1.34) / 0.16), z = 42; pose(k < 0.4 ? 'release' : 'follow', z, null, side * mix(0, 24, k)); this.spear = { x: mix(p.x, embedded.x, k), y: mix(p.y, embedded.y, k), z: mix(z + 18, embedded.z, k), ang: aimAng(p.x, p.y, z), bury: 0 }; }
+      else if (t < 1.98) { const k = cl((t - 1.5) / 0.48); this.moveTo(mix(p.x, bx, k * 0.25), mix(p.y, by, k * 0.25)); pose(t < 1.68 ? 'follow' : 'fall', 42 * (1 - k * k), null, side * mix(24, -6, sm(k))); this.spear = embedded; }
+      else if (t < 2.62) { this.moveTo(mix(p.x, bx, cl(dt * 9)), mix(p.y, by, cl(dt * 9))); const k = cl((t - 1.98) / 0.12); pose(seq(t, [[1.98, 'land'], [2.16, 'recover'], [2.28, 'grip'], [2.44, 'strain']]), 0, null, 0, t < 2.1 ? mix(0.76, 1, k) : 1); this.spear = { ...embedded, x: embedded.x + (t > 2.4 ? Math.sin(t * 90) * 0.7 : 0) }; }
+      else { this.spear = null; const k = cl((t - 2.62) / 0.33); if (t < 2.95) pose('rip', 11 * Math.sin(k * Math.PI), ang(mix(70, -115, sm(k))), -side * 14 * Math.sin(k * Math.PI), 1 + 0.12 * Math.sin(k * Math.PI)); else pose(t < 3.15 ? 'settle' : 'ready', 0, ang(t < 3.15 ? mix(-115, -15, cl((t - 2.95) / 0.2)) : -10), 0, t < 3.05 ? 0.9 : 1); }
     } else {
       const px = sx + c.dx * 16, py = sy + c.dy * 16;                       // miejsce wbicia „tyczki”
       const top = { x: c.tx, y: c.ty, z: 17, ang: Math.PI / 2, bury: 6 };    // włócznia stoi pionowo w celu
@@ -120,14 +124,16 @@ export class SpearUlt {
       fire('perch', 1.92, () => { h.play('cue'); h.fx.shake(2); });
       fire('yank', 2.72, () => { this.burst(c.tx, c.ty, 10, 60, 140); fx.ring(c.tx, c.ty, 190, 'dust'); fx.dust(c.tx, c.ty, 40, 100); fx.damageAll(80, 1.0, c.tx, c.ty - 8); h.fx.shake(6); h.play('shatter'); });
       const vx = mix(sx, c.tx, 0.6), vy = mix(sy, c.ty, 0.6);
-      if (t < 0.3) pose('crouch', 0, 0, down);
-      else if (t < 0.7) { const k = sm(cl((t - 0.3) / 0.4)); at(k, px - c.dx * 6, py - c.dy * 6); pose('jump', 1, 30 * k, null); this.spear = { x: px, y: py, z: 18 + k * 4, ang: Math.PI / 2 + side * mix(0.55, -0.15, k), bury: 4 }; }
-      else if (t < 1.26) { const k = cl((t - 0.7) / 0.56); at(1, mix(px - c.dx * 6, vx, sm(k)), mix(py - c.dy * 6, vy, sm(k))); const z = 30 + 22 * Math.sin(k * Math.PI / 2); pose('jump', 2, z, k < 0.5 ? mix(90, -90 - side * 50, k * 2) : aimAng(p.x, p.y, z) * 180 / Math.PI); this.spear = null; }
-      else if (t < 1.4) { const k = cl((t - 1.26) / 0.14); pose('jump', 3, 52, null); this.spear = { x: mix(p.x, c.tx, k), y: mix(p.y, c.ty, k), z: mix(70, top.z, k), ang: aimAng(p.x, p.y, 52), bury: 0 }; }
-      else if (t < 1.92) { const k = cl((t - 1.4) / 0.52); at(1, mix(p.x, c.tx, k), mix(p.y, c.ty, k)); pose('jump', 3, mix(52, 36, k * k), null); this.spear = top; }
-      else if (t < 2.4) { pose('crouch', 0, 36 + Math.sin(t * 9) * 0.6, null); this.spear = { ...top, ang: Math.PI / 2 + Math.sin((t - 1.92) * 26) * 0.07 * cl(1 - (t - 1.92) * 2) }; }
-      else if (t < 2.72) { const k = cl((t - 2.4) / 0.32); this.moveTo(mix(p.x, c.tx - side * 11, cl(dt * 12)), mix(p.y, c.ty + 1, cl(dt * 12))); pose(k < 0.8 ? 'jump' : 'crouch', k < 0.8 ? 3 : 0, mix(36, 0, k) + 22 * Math.sin(k * Math.PI), null); this.spear = top; }
-      else { this.spear = null; pose(t < 3.05 ? 'jump' : 'idle', t < 3.05 ? 1 : 0, t < 3.05 ? 12 * Math.sin(cl((t - 2.72) / 0.33) * Math.PI) : 0, t < 3.05 ? -90 - side * 25 : down); }
+      if (t < 0.3) pose(t < 0.12 ? 'ready' : 'coil', 0, ang(t < 0.12 ? -10 : 40), 0, 1 - 0.12 * sm(cl((t - 0.12) / 0.16)));
+      else if (t < 0.7) { const k = sm(cl((t - 0.3) / 0.4)); at(k, px - c.dx * 6, py - c.dy * 6); pose(k < 0.45 ? 'launch' : 'rise', 30 * k, null, side * mix(-15, 40, k), mix(1.16, 1, k)); this.spear = { x: px, y: py, z: 18 + k * 4, ang: Math.PI / 2 + side * mix(0.55, -0.15, k), bury: 4 }; }
+      else if (t < 1.26) { const k = cl((t - 0.7) / 0.56); at(1, mix(px - c.dx * 6, vx, sm(k)), mix(py - c.dy * 6, vy, sm(k))); const z = 30 + 22 * Math.sin(k * Math.PI / 2); this.spear = null;
+        if (k < 0.6) pose('tuck', z + 4, back, spin(k / 0.6));                          // salto z włócznią
+        else pose(k < 0.82 ? 'wind' : 'wind2', z, aimAng(p.x, p.y, z) * 180 / Math.PI, -side * mix(6, 20, cl((k - 0.6) / 0.4))); }
+      else if (t < 1.4) { const k = cl((t - 1.26) / 0.14); pose(k < 0.4 ? 'release' : 'follow', 52, null, side * mix(0, 28, k)); this.spear = { x: mix(p.x, c.tx, k), y: mix(p.y, c.ty, k), z: mix(70, top.z, k), ang: aimAng(p.x, p.y, 52), bury: 0 }; }
+      else if (t < 1.92) { const k = cl((t - 1.4) / 0.52); at(1, mix(p.x, c.tx, k), mix(p.y, c.ty, k)); pose(t < 1.6 ? 'follow' : 'fall', mix(52, 36, k * k) + 10 * Math.sin(k * Math.PI), null, side * mix(28, -8, sm(k))); this.spear = top; }
+      else if (t < 2.4) { const w = cl(1 - (t - 1.92) * 2.4); pose(t < 2.08 ? 'land' : t < 2.3 ? 'recover' : 'coil', 36, null, Math.sin((t - 1.92) * 22) * 7 * w, t < 2.04 ? mix(0.78, 1, cl((t - 1.92) / 0.12)) : 1); this.spear = { ...top, ang: Math.PI / 2 + Math.sin((t - 1.92) * 26) * 0.07 * w }; }
+      else if (t < 2.72) { const k = cl((t - 2.4) / 0.32); this.moveTo(mix(p.x, c.tx - side * 11, cl(dt * 12)), mix(p.y, c.ty + 1, cl(dt * 12))); pose(k < 0.6 ? 'tuck' : k < 0.82 ? 'fall' : 'strain', mix(36, 0, k) + 22 * Math.sin(k * Math.PI), null, k < 0.6 ? -spin(k / 0.6) : 0, k > 0.82 ? 0.85 : 1); this.spear = top; }
+      else { this.spear = null; const k = cl((t - 2.72) / 0.33); if (t < 3.05) pose('rip', 12 * Math.sin(k * Math.PI), ang(mix(70, -115, sm(k))), -side * 14 * Math.sin(k * Math.PI), 1 + 0.12 * Math.sin(k * Math.PI)); else pose(t < 3.3 ? 'settle' : 'ready', 0, ang(t < 3.3 ? mix(-115, -15, cl((t - 3.05) / 0.25)) : -10), 0, t < 3.15 ? 0.9 : 1); }
     }
   }
   fade(dt) {

@@ -2,7 +2,7 @@
 // Generuje tools/art/export_gear.py. Klatki bohatera (canvasy w assets.hero) są przerysowywane w miejscu, więc reszta gry nic nie wie.
 // Wygląd z przedmiotu (data/items.json -> look): { mods: ['A_helm'], mats: { metal: 'blacksteel' }, body: { shirt: 'gamb' } }.
 
-const SHEETS = ['hero', 'attack', 'extra', 'sit', 'stance', 'great', 'roll'];   // great: walka dużych mieczy (hero_great.py)   // stance: postawy z bronią (hero_stance.py)
+const SHEETS = ['hero', 'attack', 'extra', 'sit', 'stance', 'great', 'roll', 'spear'];   // great: walka dużych mieczy (hero_great.py)   // stance: postawy z bronią (hero_stance.py)
 
 function loadImage(src) {
   return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error(src)); i.src = src; });
@@ -98,7 +98,7 @@ export class Gear {
         o[i + 3] = 255;
       }
       for (const m of mods) {
-        if (m.weapon && (s === 'attack' || s === 'stance' || s === 'great')) continue;       // w ataku i w postawie broń rysuje combat_fx
+        if (m.weapon && (s === 'attack' || s === 'stance' || s === 'great' || s === 'spear')) continue;       // w ataku i w postawie broń rysuje combat_fx
         if (!this.mods[m.id][s]) continue;
         const ov = this.mods[m.id][s].data, rm = {};
         if (m.weapon && !masks[s]) masks[s] = new Uint8Array(B.width * B.height);
