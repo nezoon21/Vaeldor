@@ -1,9 +1,10 @@
 // 20 efektów „na próbę” (docs/ikony_kamieni.md). Rysowane w układzie klingi (od jelca B do czubka T) w klatce bohatera,
 // więc trzymają się broni pod każdym kątem i w zamachu. Tylko pełne piksele (billboard odcina półprzezroczyste), mgiełki = dithering.
-export const TRIAL_ALL = ['miod', 'wrzos', 'dmuchawiec', 'zniwa', 'deszcz', 'mgla', 'swiece', 'lancuch', 'runy', 'grzyby', 'pajeczyna', 'sol', 'piasek', 'wstegi', 'karty', 'kosci', 'gwiazdy', 'cien', 'krysztaly', 'dzwonki'];
+export const TRIAL_ALL = ['miod', 'wrzos', 'dmuchawiec', 'zniwa', 'deszcz', 'mgla', 'swiece', 'lancuch', 'runy', 'grzyby', 'pajeczyna', 'sol', 'piasek', 'wstegi', 'karty', 'kosci', 'gwiazdy', 'cien', 'krysztaly', 'dzwonki', 'krag', 'hak'];
 export const TRIAL = TRIAL_ALL.filter((k) => !['grzyby', 'karty', 'kosci'].includes(k));       // odrzucone po ocenie
 export const TRIAL_COL = { miod: '#e8a828', wrzos: '#a878b8', dmuchawiec: '#e8e8dc', zniwa: '#d8b050', deszcz: '#80b0d8', mgla: '#a8c0b0', swiece: '#f0c060', lancuch: '#a8b4c4', runy: '#e09040',
-  pajeczyna: '#d0d4dc', sol: '#e8f0f0', piasek: '#d0a860', wstegi: '#b85048', gwiazdy: '#a8b8f0', cien: '#6a5a8a', krysztaly: '#78c8c0', dzwonki: '#c8d0dc' };
+  pajeczyna: '#d0d4dc', sol: '#e8f0f0', piasek: '#d0a860', wstegi: '#b85048', gwiazdy: '#a8b8f0', cien: '#6a5a8a', krysztaly: '#78c8c0', dzwonki: '#c8d0dc',
+  krag: '#f0b840', hak: '#50b8a8' };
 export const isTrial = (k) => !!TRIAL_COL[k];
 
 const rnd = (n) => { const s = Math.sin(n * 91.17 + 3.1) * 43758.5453; return s - Math.floor(s); };
@@ -40,8 +41,6 @@ function axis(bx, by, tx, ty) {
 }
 
 const BEE = [['.ww..', 'yky..', 'ykyk.'], ['.....', 'ykyww', 'ykyk.']];
-// dwie koncepcje do wyboru (klawisz \ w trybie próbnym)
-export const VARIANT = { runy: 'A', lancuch: 'A' };
 // kanciaste runy Durgów 5x5, rysowane prosto (bez obracania), żeby po skalowaniu nie rozsypywały się w kropki
 const RUNES = [['r.r.r', '.rrr.', '..r..', '..r..', '..r..'], ['rrrr.', '...r.', '..r..', '.r...', '.rrrr'], ['..r..', '.r.r.', 'r.r.r', '.r.r.', '..r..'], ['r...r', 'rr.rr', 'r.r.r', 'r...r', 'r...r'], ['rrr..', 'r..r.', 'rrr..', 'r.r..', 'r..r.']];
 
@@ -87,7 +86,7 @@ function chain(c, pts, pal, out) {
 const GHOST = ['#e8fff8', '#6ad8c4', '#2c7884'];
 const BELL = ['.s.', 'shs', 'shss', 'sssss', '..d..'];
 
-// Runy B „Krąg Durgów”: pierścień run obraca się wokół głowni i wędruje od jelca do czubka, hartując stal na złoto
+// „Krąg hartowników”: pierścień run obraca się wokół głowni i wędruje od jelca do czubka, hartując stal na złoto
 function runeRing(c, A, t, L) {
   const rings = L > 2 ? 2 : 1, n = 6;
   const pos = (k) => 0.12 + 0.86 * (0.5 - 0.5 * Math.cos(t * 1.3 + k * 2.4));
@@ -110,7 +109,7 @@ function runeRing(c, A, t, L) {
   for (let i = 0; i < 5 + L * 2; i++) { const q = t / 1.4 + rnd(i + 40), p2 = q % 1, [x, y] = A.at(pos(i % rings), (rnd(i + Math.floor(q)) - 0.5) * 12); px(c, x, y - p2 * 12, p2 < 0.5 ? '#ffe890' : '#c88028', 1, 2); }
 }
 
-// Łańcuch B „Widmowy hak”: łańcuch z głowicy zwisa i kołysze się, co kilka sekund wystrzeliwuje hak przed klingę i wraca
+// „Hak przewoźnika”: łańcuch z głowicy zwisa i kołysze się, co kilka sekund wystrzeliwuje hak przed klingę i wraca
 function chainHook(c, A, t, L, ground) {
   const T = 3.2, ph = (t % T) / T, out = ph > 0.55 && ph < 0.9 ? Math.sin((ph - 0.55) / 0.35 * Math.PI) : 0;
   const P = past(t, A, 0.14), [px0, py0] = A.at(-0.24, 1), [ox, oy] = P.at(-0.24, 1);
@@ -136,6 +135,8 @@ function chainHook(c, A, t, L, ground) {
 }
 
 const FX = {
+  krag: runeRing,
+  hak: chainHook,
   miod(c, A, t, L) {
     for (let i = 0; i < 2 + L; i++) {                                     // krople nabrzmiewają na ostrzu i spadają
       const k = t / 1.8 + rnd(i), ph = k % 1, u = 0.2 + rnd(i + Math.floor(k) * 7) * 0.7, [x, y] = A.at(u, 2);
@@ -217,9 +218,8 @@ const FX = {
       const d = (t * 0.8 + i * 0.4) % 1; px(c, x, y + 6 + d * d * 10, '#e8dcc0', 1, 2);
     }
   },
-  lancuch(c, A, t, L, ground) {
-    if (VARIANT.lancuch === 'B') return chainHook(c, A, t, L, ground);
-    // A „Spętana klinga”: widmowy łańcuch wiruje spiralą wokół głowni (raz przed stalą, raz za nią), stal blednie upiornie
+  lancuch(c, A, t, L) {
+    // „Pęta umarłych”: widmowy łańcuch wiruje spiralą wokół głowni (raz przed stalą, raz za nią), stal blednie upiornie
     const turns = 1.6 + L * 0.4, len = [0.6, 0.82, 1][L - 1];
     steel(c, A, (u, v, lum) => shade(lum, [[232, 255, 248], [150, 206, 204], [96, 150, 162], [58, 98, 118]]));
     const pts = [];
@@ -237,8 +237,7 @@ const FX = {
     }
   },
   runy(c, A, t, L) {
-    if (VARIANT.runy === 'B') return runeRing(c, A, t, L);
-    // A „Żar pod stalą”: głownia czernieje w kuty obsydian, żar płynie od jelca, runy zapalają się po kolei, potem cała klinga wybucha
+    // „Serce kuźni”: głownia czernieje w kuty obsydian, żar płynie od jelca, runy zapalają się po kolei, potem cała klinga wybucha
     const T = 3.6, ph = (t % T) / T, fill = Math.min(1.05, ph / 0.62), burst = ph > 0.66 && ph < 0.86 ? (ph - 0.66) / 0.2 : -1, cool = ph >= 0.86 ? (ph - 0.86) / 0.14 : 0;
     const DARK = [[150, 134, 160], [88, 74, 100], [58, 46, 70], [38, 28, 48]], HOT = [[255, 250, 210], [255, 200, 70], [240, 120, 30], [170, 52, 20]];
     steel(c, A, (u, v, lum) => {

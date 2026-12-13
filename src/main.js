@@ -35,7 +35,7 @@ import { equipItem, unequipSlot, setItemDefs, ensureChar, derived, prefActive, c
 import * as ST from './world/stones.js';
 import { setIconLevels } from './ui/stoneart.js';
 import { weaponFrame, onSprite, PAD } from './gfx/thorn_fx.js';
-import { TRIAL, TRIAL_ALL, VARIANT } from './gfx/trial_fx.js';
+import { TRIAL, TRIAL_ALL } from './gfx/trial_fx.js';
 import { loadout, onHit as elemOnHit, tick as elemTick, nova as elemNova, CAST as ECAST } from './world/elements.js';
 import { ensureVit, tickVitals, restoreAll, applyUse, maxima } from './world/vitals.js';
 import { Status } from './ui/status.js';
@@ -1360,9 +1360,7 @@ async function start() {
       input.endFrame();
       return;
     }
-    if (TRYOUT && !dialogue.open && !fadeDir) { const d = input.wasPressed('BracketRight') ? 1 : input.wasPressed('BracketLeft') ? -1 : 0; if (d) cycleTrial(d);
-      const k = TRIAL[trialAt];                                             // \\ : druga koncepcja (runy, łańcuch)
-      if (input.wasPressed('Backslash') && VARIANT[k]) { VARIANT[k] = VARIANT[k] === 'A' ? 'B' : 'A'; sys('stone.variant', 'good', { name: t('support.' + k), v: VARIANT[k] }); } }
+    if (TRYOUT && !dialogue.open && !fadeDir) { const d = input.wasPressed('BracketRight') ? 1 : input.wasPressed('BracketLeft') ? -1 : 0; if (d) cycleTrial(d); }
     if (input.wasPressed('KeyC') && !dialogue.open && !fadeDir) {
       sheet.show(flags, sheetHooks);
       input.endFrame();

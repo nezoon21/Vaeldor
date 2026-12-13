@@ -1209,5 +1209,27 @@
   },
   "rarity": "common",
   "trial": true
+ },
+ "krag_stone": {
+  "cat": "gem",
+  "value": 600,
+  "w": 0.1,
+  "gem": {
+   "support": "krag",
+   "power": 0
+  },
+  "rarity": "legend",
+  "trial": true
+ },
+ "hak_stone": {
+  "cat": "gem",
+  "value": 420,
+  "w": 0.1,
+  "gem": {
+   "support": "hak",
+   "power": 0
+  },
+  "rarity": "rare",
+  "trial": true
  }
 }

@@ -99,6 +99,10 @@ const FRAMED = {
     art: ['....a.....', '...aab....', '...aab..a.', '.a.aab.aab', 'aabaab.aab', 'aabaabaab.', '.abaabab..', '..bbbbbb..'] },
   dzwonki_stone: { kind: 'dzwonki', shape: 'north', rarity: 'common', core: ['#4a5468', '#141822'], pal: { a: '#c8d0dc', w: '#ffffff', d: '#788090', r: '#b83848' },
     art: ['....rr....', '....aa....', '...awaa...', '..awaaaa..', '..awaaaa..', '.awaaaaaa.', '.aaaaaaaa.', 'dddddddddd', '....dd....'] },
+  krag_stone: { kind: 'krag', shape: 'durg', rarity: 'legend', core: ['#6a4a1c', '#221404'], pal: { a: '#fff0a0', b: '#f0a020' },
+    art: ['...aaaa...', '.aa....aa.', '.a..bb..a.', 'a..b..b..a', 'a.bbbbbb.a', 'a..b..b..a', 'a..b..b..a', '.a..bb..a.', '.aa....aa.', '...aaaa...'] },
+  hak_stone: { kind: 'hak', shape: 'veil', rarity: 'rare', core: ['#1c5a60', '#061c22'], pal: { a: '#e8fff8', b: '#6ad8c4' },
+    art: ['...aaaa...', '..aa..aa..', '..a....a..', '..b....a..', '.......a..', '......aa..', '.....ab...', '...bb.....', '..b..b....', '.bb.bb....'] },
 };
 // poziom mistrzostwa dla kropek (main podpina zapis gry)
 let levelOfIcon = () => 1;

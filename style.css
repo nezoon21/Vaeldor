@@ -1521,3 +1521,5 @@ canvas.scene.door { width: 184px; }
 #sheet .gm.e-cien { background: #6a5a8a; border-color: #1a1014; } #sheet .k.e-cien { color: #5a3a2a; }
 #sheet .gm.e-krysztaly { background: #78c8c0; border-color: #1a1014; } #sheet .k.e-krysztaly { color: #5a3a2a; }
 #sheet .gm.e-dzwonki { background: #c8d0dc; border-color: #1a1014; } #sheet .k.e-dzwonki { color: #5a3a2a; }
+#sheet .gm.e-krag { background: #f0b840; border-color: #1a1014; } #sheet .k.e-krag { color: #5a3a2a; }
+#sheet .gm.e-hak { background: #50b8a8; border-color: #1a1014; } #sheet .k.e-hak { color: #5a3a2a; }
