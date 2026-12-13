@@ -1033,7 +1033,8 @@ async function start() {
   // ---- zapis gry
   // Zapis w trakcie siedzenia: pozycja to miejsce, w którym gracz wstanie (nie wnętrze stołka)
   const placeKey = () => world.regionAt(Math.floor(player.x / TILE), Math.floor(player.y / TILE));
-  const currentState = () => ({ ...snapshot({ worldId, player: player.seat ? { ...standSpot(player.seat), facing: player.facing } : player, time, flags }), place: placeKey(), indoor: !!world.indoor });
+  const currentState = () => ({ ...snapshot({ worldId, player: player.seat ? { ...standSpot(player.seat), facing: player.facing } : player, time, flags }), place: placeKey(), indoor: !!world.indoor, portrait: portraitOf === flags ? portrait : loadedPortrait });
+  let portrait = null, portraitOf = null, loadedPortrait = saved?.portrait;
   let noSave = false;          // po „Nowej grze” nic nie może nadpisać skasowanego zapisu
   function save(manual) {
     if (noSave) return false;
@@ -1053,6 +1054,7 @@ async function start() {
     time.day = s.time.day;
     time.minutes = s.time.minutes;
     flags = { ...s.flags };
+    loadedPortrait = s.portrait;
     ensureInv(flags);
     ensureChar(flags);
     ensureVit(flags);
@@ -1197,8 +1199,22 @@ async function start() {
     music.update(dt, { mode, gain, muffle, rain: weather.rain });
   }
 
+  // wygląd sprzętu na bohaterze; odświeża otwarte okna, gdy się zmienił.
+  // Portret idzie do zapisu, żeby „Kontynuuj” i Kronika pokazywały postać z tego zapisu.
+  function syncGear() {
+    gearT = 0.08;
+    if (!gear.ready) return;
+    const who = flags;
+    gear.useRace(ensureChar(who).race).then(() => gear.set(lookOf(ensureChar(who).equip, items, ensureChar(who).look))).then((ch) => {
+      if (who !== flags || !gear.sig) return;
+      if (ch || portraitOf !== who) { portraitOf = who; portrait = assets.hero.anims.down.idle[0].toDataURL(); }
+      if (ch) { if (sheet.open) sheet.refresh(); title.refresh(); pause.refresh(); chron.refresh(); }
+    });
+  }
+
   function update(dt) {
     audioTick(dt);
+    if ((title.open || pause.open) && (gearT -= dt) <= 0) syncGear();
     if (slowT > 0) { slowT -= dt; dt *= 0.35; }
     comboT = Math.max(0, comboT - dt); riposteT = Math.max(0, riposteT - dt);
     staLock = Math.max(0, staLock - dt); if (!player.atk) sinceSwing += dt; else sinceSwing = 0;
@@ -1242,10 +1258,7 @@ async function start() {
       hud.update(dt); input.endFrame();
       return;
     }
-    if ((gearT -= dt) <= 0) {           // wygląd sprzętu na bohaterze; przy otwartym oknie postaci odświeża podgląd od razu
-      gearT = 0.08;
-      gear.useRace(ensureChar(flags).race).then(() => gear.set(lookOf(ensureChar(flags).equip, items, ensureChar(flags).look))).then((ch) => { if (ch && sheet.open) sheet.refresh(); });
-    }
+    if ((gearT -= dt) <= 0) syncGear();
     if (sheet.open) {
       hud.setHint('');
       hud.hideMessage();

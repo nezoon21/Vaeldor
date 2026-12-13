@@ -119,7 +119,7 @@ export class Title {
     card.classList.toggle('hidden', !save);
     document.getElementById('title-menu').classList.toggle('wide', !!save);
     card.replaceChildren();
-    if (save) card.append(sceneCanvas(sceneKind(save), this.actions.hero, 64, 62));
+    if (save) card.append(sceneCanvas(sceneKind(save), this.actions.hero, 64, 62, save.portrait));
     this.list.replaceChildren();
     this.items().forEach((it, i) => {
       const li = el('li', it.id, it.label);

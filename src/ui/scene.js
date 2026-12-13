@@ -15,7 +15,8 @@ export function sceneKind(state) {
   return h < 5 || h >= 20 ? 'night' : h >= 17 || h < 7 ? 'dusk' : 'day';
 }
 
-export function sceneCanvas(kind, hero, w = 64, H = 68) {
+// portrait: obrazek postaci z zapisu (data URL); bez niego rysujemy bieżącego bohatera
+export function sceneCanvas(kind, hero, w = 64, H = 68, portrait = null) {
   const cv = document.createElement('canvas');
   cv.width = w; cv.height = H;
   cv.className = 'scene';
@@ -68,7 +69,12 @@ export function sceneCanvas(kind, hero, w = 64, H = 68) {
     for (let i = 0; i < w * 3; i++) R(rnd(w), gy + 1 + rnd(H - gy - 1), 1, 1 + rnd(2), rnd(2) ? 'rgba(0,0,0,.25)' : 'rgba(220,230,140,.22)');
   }
   const frame = hero?.anims?.down?.idle?.[0];
-  if (frame) {
+  if (typeof portrait === 'string' && portrait.startsWith('data:image/png;base64,')) {
+    E(w / 2 + 1, H - 6, 11, 3, 'rgba(0,0,0,.5)');
+    const im = new Image();
+    im.onload = () => g.drawImage(im, Math.round(w / 2 - im.width / 2), H - 6 - im.height);
+    im.src = portrait;
+  } else if (frame) {
     E(w / 2 + 1, H - 6, 11, 3, 'rgba(0,0,0,.5)');
     if (frame instanceof HTMLCanvasElement || frame instanceof HTMLImageElement) g.drawImage(frame, Math.round(w / 2 - frame.width / 2), H - 6 - frame.height);
     else if (hero.img) g.drawImage(hero.img, frame[0], frame[1], hero.w, hero.h, Math.round(w / 2 - hero.w / 2), H - 6 - hero.h, hero.w, hero.h);

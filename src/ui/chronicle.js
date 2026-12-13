@@ -107,7 +107,7 @@ export class Chronicle {
       left.append(row);
     });
     if (s) {
-      right.append(sceneCanvas(sceneKind(s), this.api.hero, 80, 56), el('div', 'ch-place', placeName(s)),
+      right.append(sceneCanvas(sceneKind(s), this.api.hero, 80, 56, s.portrait), el('div', 'ch-place', placeName(s)),
         el('div', 'ch-who', whoIs(s.flags)), el('div', 'ch-when', whenInGame(s)));
     } else right.append(el('div', 'ch-blank', t('chron.nothing')));
     if (sel === 0) right.append(el('div', 'ch-note', t('chron.auto_note')));
