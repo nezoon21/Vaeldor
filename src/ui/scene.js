@@ -22,9 +22,9 @@ const imgCache = {};
 function loadImg(src) {
   return (imgCache[src] ||= new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = src; }));
 }
-const DOOR_W = 116, DOOR_X = 26;                                  // drzwi w sprite'ie: środek x = 84
+const DOOR_W = 92, DOOR_X = 38;                                   // pionowy kadr; drzwi w sprite'ie: środek x = 84
 export function doorCanvas(kind, hero, portrait, short) {
-  const W = DOOR_W, H = short ? 96 : 150, gy = H - 16, top = gy - (short ? 80 : 136);
+  const W = DOOR_W, H = short ? 104 : 144, gy = H - 16, top = gy - (short ? 88 : 130);
   const cv = document.createElement('canvas');
   cv.width = W; cv.height = H;
   cv.className = 'scene door';

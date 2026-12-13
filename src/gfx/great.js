@@ -42,7 +42,7 @@ export function greatState(g, ms) {
 export function bladeAt(s, r) { const a = s.ang * Math.PI / 180; return { x: s.hx + Math.cos(a) * r * s.sq, y: s.hy - s.z + Math.sin(a) * r }; }
 
 function smear(c, g, ms, E, type) {
-  const heavy = type === 'B', life = heavy ? 120 : 230;
+  const heavy = type === 'B', life = g.skill ? 110 : heavy ? 120 : 230;
   for (let back = life; back >= 0; back -= g.skill ? 1 : 5) {
     const tt = ms - back;
     if (tt < 0) continue;
