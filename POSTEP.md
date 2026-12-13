@@ -1064,3 +1064,4 @@ Zgłoszenie: gra laguje przy śniegu. Pomiar w przeglądarce wbudowanej (pane be
 - Wybory Anthony'ego: Q podoba się i szarża z wleczoną klingą, i wyskok z rąbnięciem; R jeden ciężki obrót 360; G długi zamach znad głowy i pęknięta ziemia; każdy skill ma własny kształt żywiołu. Bez anime, krwi i migania.
 - Koncepcje: concept/miecz/skille_1.gif („Orka”: szarża i cięcie od dołu, obrót z poślizgiem, szczelina) i skille_2.gif („Młot”: wyskok, niski obrót po ziemi, wbicie i wyrwanie płyt). Kod: tools/art/skill_concepts.py + concept/miecz/skille.js (WebKit, tylko widok z boku).
 - Czeka na wybór (można mieszać per skill), potem wdrożenie w 4 kierunkach (hero_great.py, great.js, trySkill/whirlUpdate w main.js). W grze bez zmian.
+- Karta portretu: próg tawerny (wybór B, 13.12.2026), src/ui/scene.js doorCanvas; cudze wnętrza mają kominek.

@@ -1494,3 +1494,4 @@ body:has(#chron:not(.hidden)) #pause { visibility: hidden; }   /* księga nie po
 canvas.scene.door { width: 232px; }
 .ch-right canvas.scene.door { width: auto; height: min(300px, 40vh); }
 @media (max-height: 700px) { #pause canvas.scene.door { width: 174px; } }
+@media (max-height: 700px) { #title-foot { display: none; } }
