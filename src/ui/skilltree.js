@@ -20,6 +20,8 @@ const $ = (id) => document.getElementById(id);
 const h = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 const L = (o) => (o ? o[language()] || o.pl : '');
 const KIND_SIZE = SIZE;
+const box = (x, y, w, h, id) => ({ x0: x - w / 2, y0: y - h / 2, x1: x + w / 2, y1: y + h / 2, id });
+const hit = (a, b) => a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
 const calm = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 export class SkillTree {
@@ -251,7 +253,7 @@ export class SkillTree {
       else if ((onPath.has(ia) || have.has(ia)) && (onPath.has(ib) || have.has(ib))) { line(a, b, '#0c2a30', 8); line(a, b, '#4fc0cc', 3); }
       else { line(a, b, '#1a141c', 7); line(a, b, have.has(ia) || have.has(ib) ? '#a8823c' : '#66545a', 3); }
     }
-    const names = [];
+    const names = [], boxes = [];
     let fx = null;
     for (const n of D.nodes) {
       if (!seen.has(n.id)) continue;
@@ -267,12 +269,24 @@ export class SkillTree {
         const d = size / 2 + 5 + (now ? Math.sin(now * 5) * 2 : 0), k = Math.max(4, size / 4);
         for (const sx of [-1, 1]) for (const sy of [-1, 1]) { g.fillRect(x + sx * d - (sx > 0 ? k : 0), y + sy * d - 1, k, 2); g.fillRect(x + sx * d - 1, y + sy * d - (sy > 0 ? k : 0), 2, k); }
       }
-      if (n.t !== 'small' && (n.t === 'title' || n.t === 'great' ? z > .55 : z > 1.05)) names.push([n, x, y + size / 2 + 11, state]);
+      boxes.push(box(x, y, size * (n.t === 'title' || n.t === 'spec' ? 1.5 : 1.12), size * (n.t === 'title' || n.t === 'spec' ? 1.5 : 1.12), n.id));
+      const focus = n.id === this.sel || n.id === this.hover;
+      if (n.t !== 'small' && (focus || (n.t === 'title' || n.t === 'great' ? z > .55 : z > 1.05))) names.push({ n, x, y, size, state, rank: focus ? 0 : n.t === 'title' ? 1 : n.t === 'great' ? 2 : 3 });
     }
-    for (const [n, x, y, state] of names) {
-      const k = z > 1.45 ? 2 : 1;
-      wrap(L(n.name), 16).forEach((l, i) => label(g, l, x, y + i * 11 * k, k, state === 'locked' ? '#cfc6da' : '#fff3c8', state === 'locked' ? '#877e98' : '#e8ac38'));
+    // nazwy węzłów: pod, nad, z prawej albo z lewej — tam, gdzie nic nie zasłonią; bez wolnego miejsca nazwa czeka na najechanie
+    const placed = [];
+    for (const { n, x, y, size, state, rank } of names.sort((a, b) => a.rank - b.rank)) {
+      const k = z > 1.45 ? 2 : 1, lines = wrap(L(n.name), 16), w = Math.max(...lines.map((l) => l.length)) * 6 * k + 2 * k, hh = lines.length * 11 * k;
+      const gap = size * (n.t === 'title' || n.t === 'spec' ? .8 : .58) + 4;
+      const spots = [[x, y + gap + hh / 2], [x, y - gap - hh / 2], [x + gap + w / 2, y], [x - gap - w / 2, y]];
+      let spot = spots.find(([a, b]) => { const r = box(a, b, w, hh); return !boxes.some((o) => o.id !== n.id && hit(r, o)) && !placed.some((o) => hit(r, o)); });
+      if (!spot && rank) continue;
+      spot = spot || spots[0];
+      placed.push(box(spot[0], spot[1], w, hh));
+      if (!rank) { g.fillStyle = 'rgba(14,10,22,.92)'; g.fillRect(spot[0] - w / 2 - 4, spot[1] - hh / 2 - 3, w + 8, hh + 6); }
+      lines.forEach((l, i) => label(g, l, spot[0], spot[1] - hh / 2 + 11 * k * i + 5.5 * k, k, state === 'locked' ? '#cfc6da' : '#fff3c8', state === 'locked' ? '#877e98' : '#e8ac38'));
     }
+    this.boxes = boxes.concat(placed);
     // mgła nad rejonami, których jeszcze nie widać
     for (const R of D.regions) {
       const hidden = !D.nodes.some((n) => n.r === R.id && seen.has(n.id));
@@ -284,11 +298,32 @@ export class SkillTree {
         g.fillStyle = gr; g.fillRect(X(fx) - size * z, Y(fy) - size * z, size * 2 * z, size * 2 * z);
       }
     }
+    this.plate = null;
     this.segmentName(g, W, H, X, Y, seen);
     if (A && fx) {
       burst(g, fx.x, fx.y, fx.size, at - TRAVEL, A.big);
       if (A.big) { const n = ST.treeNode(A.id); banner(g, W, H, t(n.t === 'title' ? 'tree.got.title' : 'tree.got.skill'), L(n.name), treeIcon(iconFor(n)), at - TRAVEL, 2.5); }
     }
+  }
+
+  // Miejsce na plakietkę segmentu: jak najbliżej jego zewnętrznej krawędzi, bez zasłaniania węzłów i paneli okna.
+  // Raz wybrane trzyma się, dopóki widok się nie zmieni (nie skacze przy najeżdżaniu na węzły).
+  plateSpot(R, w, hh, W, H, X, Y) {
+    const key = [R.id, this.zoom.toFixed(3), Math.round(this.cam.x), Math.round(this.cam.y), W, H].join();
+    const ui = ['tree-head', 'tree-side', 'tree-close', 'tree-note', 'tree-help'].map($).filter((e) => !e.classList.contains('hidden'))
+      .map((e) => (e.id === 'tree-help' ? box(W / 2, H - 22, 700, 24) : box(e.offsetLeft + e.offsetWidth / 2 - (e.id === 'tree-note' ? e.offsetWidth / 2 : 0), e.offsetTop + e.offsetHeight / 2, e.offsetWidth + 12, e.offsetHeight + 12)));
+    const free = (p) => !ui.some((o) => hit(box(p[0], p[1], w, hh), o));
+    if (this.plateKey === key && free(this.plateAt)) return this.plateAt;
+    const ax = Math.max(w / 2, Math.min(W - w / 2, X(Math.cos(R.angle) * 1215))), ay = Math.max(hh / 2 + 8, Math.min(H - 50, Y(Math.sin(R.angle) * 1215)));
+    let best = null, score = Infinity;
+    for (let y = hh / 2 + 8; y <= H - 50; y += 12) for (let x = w / 2 + 8; x <= W - w / 2 - 8; x += 16) {
+      if (!free([x, y])) continue;
+      const r = box(x, y, w + 10, hh + 10);
+      const v = this.boxes.reduce((a, o) => a + (hit(r, o) ? 1 : 0), 0) * 5000 + Math.hypot(x - ax, y - ay);
+      if (v < score) { score = v; best = [x, y]; }
+    }
+    this.plateKey = key; this.plateAt = best || [ax, ay];
+    return this.plateAt;
   }
 
   // Nazwa wskazanego segmentu: przy jego zewnętrznej krawędzi, a gdy ta jest poza ekranem — dosunięta do brzegu okna
@@ -299,11 +334,9 @@ export class SkillTree {
       const l = this.lift[R.id] || 0;
       if (this.seg !== R.id || l < .05) continue;
       const known = D.nodes.some((n) => n.r === R.id && seen.has(n.id)), name = known ? t('cls.' + R.id) : '? ? ?';
-      const k = 4, half = name.length * 3 * k + 20, rr = 1215 + 40 * l;
-      let x = Math.max(half, Math.min(W - half, X(Math.cos(R.angle) * rr))), y = Math.max(44, Math.min(H - 70, Y(Math.sin(R.angle) * rr)));
-      if (x < 420 && y < 130) y = 130;                                        // nie pod nagłówkiem okna
-      const side = $('tree-side');                                            // ani pod panelem opisu
-      if (!side.classList.contains('hidden') && y < side.offsetTop + side.offsetHeight + 30) x = Math.min(x, side.offsetLeft - half - 14);
+      const k = 4, w = name.length * 6 * k + 40, hh = 48;
+      const spot = this.plateSpot(R, w, hh, W, H, X, Y), x = spot[0], y = spot[1], half = w / 2;
+      this.plate = box(x, y, w, hh);
       g.globalAlpha = l;
       g.fillStyle = 'rgba(14,10,22,.92)'; g.fillRect(x - half, y - 24, half * 2, 48);
       g.strokeStyle = '#c8923a'; g.lineWidth = 3; g.strokeRect(x - half, y - 24, half * 2, 48);
