@@ -2,6 +2,7 @@
 // Zwykły węzeł: krótki — błyskawica po drodze, krąg run, błysk i odłamki.
 // Tytuł / wielka umiejętność: światło biegnie całą zdobytą drogą, ikona unosi się na środek i ładuje runami,
 // chwila bezruchu, wybuch z falą po całej sieci, nazwa wpada litera po literze, ikona wraca na swoje miejsce.
+// Trzy warianty do wyboru (VARIANTS): 1 Wybuch run, 2 Cień (powstaje z mroku), 3 Gwiazdy (składa się z gwiazd). Ten sam rytm.
 // o = {x,y,size,px,py,W,H,art,head,name,sub,big, path:[punkty od startu do węzła], stars:[punkty widocznych węzłów]}
 import { label } from './treefx.js';
 import { wrap, pixelText } from './pixelfont.js';
@@ -167,6 +168,12 @@ function title(g, o, h, t) {                               // wstęga pod ikoną
   if (shine > 0 && shine < 1) { const x = o.W / 2 - w * .4 + w * .8 * shine, sg = g.createLinearGradient(x - 40, 0, x + 40, 0); sg.addColorStop(0, 'rgba(255,255,255,0)'); sg.addColorStop(.5, 'rgba(255,250,220,.35)'); sg.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = sg; g.fillRect(x - 40, y - 18, 80, hh - 8); }
   g.globalAlpha = a * clamp((k - 1) / .3); label(g, o.sub, o.W / 2, y + hh - 40, 2, '#d8ccf0', '#9a8ab8'); g.globalAlpha = 1;
 }
+function landing(g, o, t, c1, c2) {                       // ikona ląduje na swoim węźle
+  const land = t - (BACK + .45); if (land < 0) return;
+  const q = land / .15; if (q < 1) glow(g, o.x, o.y, o.size * 4, '255,240,190', 1 - q);
+  for (const [d, col, far] of [[0, c1, 3], [.08, c2, 2]]) { const r = (land - d) / .4; if (r > 0 && r < 1) ring(g, o.x, o.y, o.size * (.4 + out(r) * far), 6 * (1 - r), col, 1 - r); }
+  shards(g, o.x, o.y, o.size, land, 16, 2.4);
+}
 function grand(g, o, t) {
   const h = hero(o, t);
   const dark = .78 * clamp(t / .5) * clamp((END - .2 - t) / .5);
@@ -183,18 +190,164 @@ function grand(g, o, t) {
   const k = t - BOOM;
   if (k >= 0 && k < .35) { g.fillStyle = `rgba(255,248,225,${.9 * (1 - k / .35) ** 2})`; g.fillRect(-40, -40, o.W + 80, o.H + 80); }
   title(g, o, h, t);
-  const land = t - (BACK + .45);                            // ikona ląduje na swoim węźle
-  if (land >= 0) { const q = land / .15; if (q < 1) glow(g, o.x, o.y, o.size * 4, '255,240,190', 1 - q); for (const [d, col, far] of [[0, '#ffe8a0', 3], [.08, '#8ff6ff', 2]]) { const r = (land - d) / .4; if (r > 0 && r < 1) ring(g, o.x, o.y, o.size * (.4 + out(r) * far), 6 * (1 - r), col, 1 - r); } shards(g, o.x, o.y, o.size, land, 16, 2.4); }
+  landing(g, o, t, '#ffe8a0', '#8ff6ff');
 }
+
+// ---- wariant 2: Cień — mrok wylewa się od dołu, z kałuży cienia wstaje ikona, płomienie
+function flame(g, x, y, w, h, t, seed, col) {             // jęzor ognia: falujący płomień z jaśniejszym rdzeniem i iskrami
+  if (h < 3) return;
+  const beat = .78 + .22 * Math.sin(t * 13 + seed * 2.3), top = h * beat;
+  for (const [sw, sh, c, a] of [[1, 1, col, .8], [.55, .66, col, .9], [.26, .42, '#e6dcff', .75]]) {
+    const n = 8, sway = (k) => Math.sin(k * 5 - t * 9 + seed) * w * .5 * k, half = (k) => w * .75 * sw * Math.sin(Math.PI * (.18 + k * .82));
+    g.globalAlpha = a; g.fillStyle = c; g.beginPath();
+    for (let i = 0; i <= n; i++) { const k = i / n; g.lineTo(x + sway(k) - half(k), y - top * sh * k); }
+    for (let i = n; i >= 0; i--) { const k = i / n; g.lineTo(x + sway(k) + half(k), y - top * sh * k); }
+    g.fill();
+  }
+  for (let i = 0; i < 4; i++) { const p = (t * (1.1 + rnd(seed, 2)) + rnd(i, seed)) % 1; g.globalAlpha = 1 - p; sq(g, x + Math.sin(p * 7 + i) * w, y - h * (.6 + p), 3, col); }
+  g.globalAlpha = 1;
+}
+function smoke(g, o, t, level) {                           // fale cienia przy dolnej krawędzi
+  for (let j = 0; j < 3; j++) {
+    g.fillStyle = ['rgba(34,12,70,.75)', 'rgba(16,6,40,.85)', 'rgba(4,1,12,.95)'][j]; g.beginPath(); g.moveTo(-40, o.H + 40);
+    for (let x = -40; x <= o.W + 48; x += 24) g.lineTo(x, o.H - level * (1 - j * .24) * o.H - Math.sin(x * .019 + t * (2 + j) + j * 2) * 16 - rnd(Math.floor(x / 24), j + 3) * 22);
+    g.lineTo(o.W + 48, o.H + 40); g.fill();
+  }
+}
+function shadow(g, o, t) {
+  const cx = o.W / 2, cy = o.H * .4, big = Math.min(HERO, o.H * .26), pool = cy + big * .62;
+  const dim = clamp(t / .5) * clamp((END - .15 - t) / .5), back_ = inOut(clamp((t - BACK) / .45));
+  g.fillStyle = `rgba(3,1,9,${.9 * dim})`; g.fillRect(-40, -40, o.W + 80, o.H + 80);
+  if (t < RUN + .3) {                                       // ciemna żyła pełznie drogą
+    const n = o.path.length - 1, head = inOut(clamp(t / RUN)) * n;
+    for (let i = 1; i <= n && i - 1 < head; i++) { const a = o.path[i - 1], b = o.path[i], k = clamp(head - i + 1); g.globalAlpha = clamp((RUN + .3 - t) / .3); bolt(g, a.x, a.y, lerp(a.x, b.x, k), lerp(a.y, b.y, k), i + Math.floor(t * 20), 12, '#5a22b8'); bolt(g, a.x, a.y, lerp(a.x, b.x, k), lerp(a.y, b.y, k), i + Math.floor(t * 20), 3, '#c9a8ff'); g.globalAlpha = 1; flame(g, b.x, b.y, o.size * .5, o.size * 1.4, t, i + 5, '#8a4ae0'); }
+  }
+  const fade = clamp((BACK + .35 - t) / .4);
+  g.globalAlpha = fade; smoke(g, o, t, .05 + .2 * inOut(clamp((t - .3) / 1.4)) + (t > BOOM ? .1 * Math.exp(-(t - BOOM) * 3) : 0)); g.globalAlpha = 1;
+  const grow = out(clamp((t - .45) / .6)) * fade;
+  if (grow > 0) {                                           // kałuża cienia
+    g.save(); g.translate(cx, pool); g.scale(1, .24); glow(g, 0, 0, big * 2.2 * grow, '130,60,255', .85);
+    g.fillStyle = '#020008'; g.beginPath(); g.arc(0, 0, big * .95 * grow, 0, 7); g.fill();
+    for (let i = 0; i < 3; i++) ring(g, 0, 0, big * (.95 + ((t * .9 + i / 3) % 1) * .8) * grow, 6, '#7a3ad8', 1 - ((t * .9 + i / 3) % 1));
+    g.restore();
+    for (let i = 0; i < 46; i++) { const p = (t * (.4 + rnd(i, 31) * .7) + rnd(i, 32)) % 1; g.globalAlpha = (1 - p) * grow; sq(g, cx + (rnd(i, 33) - .5) * big * 2.4, pool - p * p * o.H * .5 - p * 40, i % 5 ? 3 : 6, i % 3 ? '#9a5cff' : '#000000'); g.globalAlpha = 1; }
+  }
+  const k = t - BOOM;
+  if (k > 0 && fade > 0) {                                  // słup cienia i ściana płomieni
+    const w = big * (1.5 - clamp(k / 1.2)) * 1.1, gr = g.createLinearGradient(cx - w, 0, cx + w, 0);
+    gr.addColorStop(0, 'rgba(90,30,200,0)'); gr.addColorStop(.5, `rgba(190,140,255,${.8 * Math.exp(-k * 1.6) * fade})`); gr.addColorStop(1, 'rgba(90,30,200,0)');
+    g.fillStyle = gr; g.fillRect(cx - w, -40, w * 2, pool + 40);
+    for (let i = 0; i < 22; i++) { const x = cx + (i - 10.5) * big * .17, h = big * (1.7 - Math.abs(i - 10.5) * .11) * (.5 + .8 * Math.exp(-k * 1.5)) * fade; flame(g, x, pool + 6, big * .14, h, t, i + 40, i % 3 ? '#6a28d0' : '#3ad8ff'); }
+    for (let i = 0; i < 3; i++) { const q = (k - i * .12) / .7; if (q > 0 && q < 1) { g.save(); g.translate(cx, pool); g.scale(1, .3); ring(g, 0, 0, out(q) * o.W * .6, 30 * (1 - q), i % 2 ? '#c9a8ff' : '#6a28d0', 1 - q); g.restore(); } }
+    for (const [i, p] of o.stars.entries()) { const q = (k - rnd(i, 91) * .9) / 1.1; if (q > 0 && q < 1) flame(g, p.x, p.y, 9, 34 * (1 - q), t, i, '#7a3ad8'); }   // cała sieć staje w cieniu
+  }
+  // ikona: wynurza się z kałuży jako czarny kształt, przy wybuchu się zapala
+  const rise = inOut(clamp((t - .9) / (BOOM - .9)));
+  if (t > .9 && t < END - .45) {
+    const s = lerp(big * (t >= BOOM ? 1 + .45 * Math.exp(-k * 7) * Math.cos(k * 16) : .95), o.size, back_);
+    const x = lerp(cx, o.x, back_), y = lerp(lerp(pool + big * .55, cy, rise), o.y, back_), jit = t < BOOM ? rise * 4 : 0;
+    g.save(); if (t < BOOM) { g.beginPath(); g.rect(-40, -40, o.W + 80, pool + 40); g.clip(); }
+    g.drawImage(o.art(t >= BOOM ? 'own' : 'locked'), x - s / 2 + Math.sin(t * 70) * jit, y - s / 2, s, s);
+    if (t < BOOM) { g.globalAlpha = .75 * (1 - rise * .5); g.fillStyle = '#05010f'; g.beginPath(); g.arc(x, y, s * .47, 0, 7); g.fill(); g.globalAlpha = 1; }
+    g.restore();
+    if (t > HOLD && t < BACK) for (const e of [-1, 1]) {     // oczy w mroku
+      const a = clamp((t - HOLD) / .08) * clamp((BOOM + .25 - t) / .2); if (a <= 0) continue;
+      g.globalAlpha = a; glow(g, cx + e * big * .16, y - big * .04, big * .2, '120,230,255', .9); g.fillStyle = '#e8fdff'; g.fillRect(cx + e * big * .16 - 9, y - big * .04 - 2, 18, 4); g.globalAlpha = 1;
+    }
+  }
+  if (k >= 0 && k < .3) { g.fillStyle = `rgba(190,150,255,${.75 * (1 - k / .3) ** 2})`; g.fillRect(-40, -40, o.W + 80, o.H + 80); }
+  const q = t - BOOM - .35;                                 // nazwa płonie błękitnym ogniem
+  if (q > 0 && t < BACK + .2) {
+    const a = clamp((BACK + .2 - t) / .3), lines = wrap(o.name, 18), px = Math.max(2, Math.min(7, Math.floor((o.W - 60) / (Math.max(...lines.map((l) => l.length)) * 6)))), y0 = pool + big * .32 + px * 6;
+    g.globalAlpha = a * clamp(q / .3); label(g, o.head, cx, y0 - px * 6, 2, '#ffffff', '#9a6cff'); g.globalAlpha = 1;
+    lines.forEach((l, j) => {
+      const full = l.length * 6 * px, ly = y0 + 8 + j * px * 11;
+      [...l].forEach((ch, i) => {
+        const x = cx - full / 2 + i * 6 * px + px * 3, p = clamp((q - .15 - (i + j * l.length) * .045) / .3); if (p <= 0 || ch === ' ') return;
+        g.globalAlpha = a; flame(g, x, ly, px * 1.8, px * (10 + 14 * (1 - p)), t, i + j * 20, '#5a2ad0'); g.globalAlpha = a * p; label(g, ch, x, ly, px, '#ffffff', '#8fd8ff'); g.globalAlpha = 1;
+      });
+    });
+    g.globalAlpha = a * clamp((q - .8) / .3); label(g, o.sub, cx, y0 + 18 + lines.length * px * 11, 2, '#c8b0ff', '#8a6ac8'); g.globalAlpha = 1;
+  }
+  landing(g, o, t, '#c9a8ff', '#6a28d0');
+}
+
+// ---- wariant 3: Gwiazdy — punkty z całej sieci zlatują się i piksel po pikselu składają ikonę
+const dots = new WeakMap();
+function pixels(img) {
+  if (!dots.has(img)) {
+    const d = img.getContext('2d').getImageData(0, 0, img.width, img.height).data, list = [];
+    for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200) list.push({ x: (i / 4) % img.width, y: Math.floor(i / 4 / img.width), col: `rgb(${d[i]},${d[i + 1]},${d[i + 2]})` });
+    dots.set(img, list);
+  }
+  return dots.get(img);
+}
+function star4(g, x, y, r, col, a) { g.globalAlpha = clamp(a); g.fillStyle = col; g.beginPath(); for (let i = 0; i < 8; i++) { const q = i * Math.PI / 4, l = i % 2 ? r * .14 : r; g.lineTo(x + Math.cos(q) * l, y + Math.sin(q) * l); } g.fill(); g.globalAlpha = 1; }
+function constellation(g, o, t) {
+  const cx = o.W / 2, cy = o.H * .4, big = Math.min(HERO, o.H * .26) * 1.15, k = t - BOOM;
+  const dim = clamp(t / .5) * clamp((END - .15 - t) / .5), back_ = inOut(clamp((t - BACK) / .45)), fade = clamp((BACK + .3 - t) / .4);
+  g.fillStyle = `rgba(2,6,22,${.85 * dim})`; g.fillRect(-40, -40, o.W + 80, o.H + 80);
+  for (let i = 0; i < 120; i++) { const x = rnd(i, 1) * o.W, y = rnd(i, 2) * o.H; g.globalAlpha = dim * (.3 + .5 * Math.abs(Math.sin(t * 2 + i))); sq(g, x, y, i % 11 ? 2 : 3, '#cfe0ff'); g.globalAlpha = 1; }
+  if (t < RUN + .2) {                                       // gwiazda biegnie drogą i zostawia gwiazdozbiór
+    const n = o.path.length - 1, head = inOut(clamp(t / RUN)) * n;
+    g.globalAlpha = clamp((RUN + .2 - t) / .2); g.strokeStyle = '#9fc0ff'; g.lineWidth = 2;
+    for (let i = 1; i <= n && i - 1 < head; i++) { const a = o.path[i - 1], b = o.path[i], q = clamp(head - i + 1); g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(lerp(a.x, b.x, q), lerp(a.y, b.y, q)); g.stroke(); }
+    g.globalAlpha = 1;
+    o.path.forEach((p, i) => { if (head >= i) star4(g, p.x, p.y, o.size * .8, '#ffffff', clamp((RUN + .2 - t) / .2)); });
+  }
+  if (k > 0 && fade > 0) {                                  // słup światła z góry, aureola i powolne promienie
+    const w = big * (.5 + .5 * out(clamp(k / .6))), gr = g.createLinearGradient(cx - w, 0, cx + w, 0);
+    gr.addColorStop(0, 'rgba(255,220,140,0)'); gr.addColorStop(.5, `rgba(255,240,200,${(.22 + .6 * Math.exp(-k * 3)) * fade})`); gr.addColorStop(1, 'rgba(255,220,140,0)');
+    g.fillStyle = gr; g.fillRect(cx - w, -40, w * 2, cy + big * .7 + 40);
+    g.save(); g.translate(cx, cy); g.rotate(k * .15);
+    for (let i = 0; i < 16; i++) { g.rotate(Math.PI / 8); star4(g, 0, -big * (i % 2 ? .95 : 1.15), i % 2 ? 7 : 12, '#ffe8a0', fade * clamp(k / .5)); }
+    for (const [r, wd] of [[.78, 3], [.86, 1], [1.32, 1]]) ring(g, 0, 0, big * r * out(clamp(k / .5)), wd, '#ffd878', fade * .9);
+    g.restore();
+    for (const [i, p] of o.stars.entries()) { const q = (k - Math.hypot(p.x - cx, p.y - cy) / 900) / .8; if (q > 0 && q < 1) star4(g, p.x, p.y, 16 * Math.sin(Math.PI * q), i % 3 ? '#ffffff' : '#ffe8a0', 1); }
+    for (let i = 0; i < 40; i++) { const p = (k * (.18 + rnd(i, 44) * .25) + rnd(i, 45)) % 1; star4(g, rnd(i, 46) * o.W, p * o.H, 3 + rnd(i, 47) * 6, '#fff0c0', Math.sin(Math.PI * p) * fade * clamp(k / .6)); }
+  }
+  const art = o.art('own'), list = pixels(art), cell = big / art.width;
+  if (t < BOOM) {                                           // piksele lecą po łukach i siadają na miejscu
+    list.forEach((p, i) => {
+      const start = RUN * .5 + rnd(i, 51) * .55, q = inOut(clamp((t - start) / (BOOM - .12 - start))); if (t < start) return;
+      const tx = cx - big / 2 + p.x * cell, ty = cy - big / 2 + p.y * cell, src = o.stars.length ? o.stars[i % o.stars.length] : { x: o.x, y: o.y };
+      const sx = i % 3 ? src.x : rnd(i, 52) * o.W, sy = i % 3 ? src.y : rnd(i, 53) * o.H, swirl = Math.sin(Math.PI * q) * (i % 2 ? 1 : -1) * (60 + rnd(i, 54) * 120), a = Math.atan2(ty - sy, tx - sx) + Math.PI / 2;
+      const x = lerp(sx, tx, q) + Math.cos(a) * swirl, y = lerp(sy, ty, q) + Math.sin(a) * swirl;
+      g.fillStyle = q > .93 ? p.col : i % 4 ? '#dfeaff' : '#ffe8a0'; const s = q > .93 ? Math.ceil(cell) : i % 13 ? 3 : 5; g.fillRect(Math.round(x), Math.round(y), s, s);
+    });
+    if (t > HOLD) glow(g, cx, cy, big, '255,250,230', clamp((t - HOLD) / (BOOM - HOLD)));
+  } else if (t < END - .45) {
+    const s = lerp(big * (1 + .18 * Math.exp(-k * 6)) * (1 + .015 * Math.sin(k * 3)), o.size, back_), x = lerp(cx, o.x, back_), y = lerp(cy, o.y, back_);
+    glow(g, x, y, s * 1.1, '255,215,130', .55 * (1 - back_)); g.drawImage(art, x - s / 2, y - s / 2, s, s);
+    const sh = (k - .9) / .5; if (sh > 0 && sh < 1) star4(g, x - s * .35 + s * .7 * sh, y - s * .3, s * .3 * Math.sin(Math.PI * sh), '#ffffff', 1);
+  }
+  if (k >= 0 && k < .5) { g.fillStyle = `rgba(255,252,235,${.85 * (1 - k / .5) ** 2})`; g.fillRect(-40, -40, o.W + 80, o.H + 80); star4(g, cx, cy, big * 3 * out(clamp(k / .5)), '#ffffff', 1 - k / .5); }
+  const q = t - BOOM - .3;                                  // nazwa odsłaniana przez przelatujące światło
+  if (q > 0 && t < BACK + .2) {
+    const a = clamp((BACK + .2 - t) / .3), lines = wrap(o.name, 18), px = Math.max(2, Math.min(6, Math.floor((o.W - 120) / (Math.max(...lines.map((l) => l.length)) * 6)))), y0 = cy + big * .92 + 20;
+    const full = Math.max(...lines.map((l) => l.length)) * 6 * px, wipe = inOut(clamp((q - .15) / .8)), left = cx - full / 2 - 20, edge = left + (full + 40) * wipe;
+    for (const [dy, len] of [[-16, 1], [lines.length * px * 11 + 12, 1]]) { const w = (full / 2 + 50) * out(clamp(q / .5)) * len; const gr = g.createLinearGradient(cx - w, 0, cx + w, 0); gr.addColorStop(0, 'rgba(255,216,120,0)'); gr.addColorStop(.5, `rgba(255,232,170,${a})`); gr.addColorStop(1, 'rgba(255,216,120,0)'); g.fillStyle = gr; g.fillRect(cx - w, y0 + dy, w * 2, 2); star4(g, cx, y0 + dy + 1, 9, '#fff6d0', a); }
+    g.save(); g.beginPath(); g.rect(left, y0 - 14, edge - left, lines.length * px * 11 + 24); g.clip(); g.globalAlpha = a;
+    lines.forEach((l, j) => label(g, l, cx, y0 + px * 4 + j * px * 11, px, '#ffffff', '#ffd878'));
+    g.restore(); g.globalAlpha = 1;
+    if (wipe > 0 && wipe < 1) { glow(g, edge, y0 + lines.length * px * 5, 60, '255,240,200', .9); star4(g, edge, y0 + lines.length * px * 5, 34, '#ffffff', a); }
+    g.globalAlpha = a * clamp((q - .5) / .3); label(g, o.head, cx, y0 - 34, 2, '#ffffff', '#ffd878'); label(g, o.sub, cx, y0 + lines.length * px * 11 + 34, 2, '#cfe0ff', '#8aa0d0'); g.globalAlpha = 1;
+  }
+  landing(g, o, t, '#ffe8a0', '#cfe0ff');
+}
+
+export const VARIANTS = [grand, shadow, constellation];
+export const VARIANT_NAMES = ['Wybuch run', 'Cień', 'Gwiazdy'];
+export const TIMES = { RUN, HOLD, BOOM, BACK, END };
 
 export const FX = {
   reveal: (big) => (big ? BOOM : POP),
   end: (big) => (big ? END : POP + 1.2),
   sounds: (big) => (big
-    ? [[0, 'rune1'], [.18, 'rune2'], [.36, 'rune3'], [.54, 'rune4'], [RUN, 'veil_charge'], [RUN + .5, 'veil_charge'], [HOLD, 'tick'], [BOOM, 'veil_burst'], [BOOM, 'fanfare'], [BOOM + .5, 'text'], [BOOM + .65, 'text'], [BOOM + .8, 'text'], [BOOM + .95, 'text'], [BACK + .45, 'anvil']]
+    ? [[0, 'run'], [RUN, 'charge'], [HOLD, 'hold'], [BOOM, 'boom'], [BOOM + .5, 'letters'], [BACK + .45, 'land']]
     : [[0, 'tick'], [TRAVEL, 'veil_charge'], [POP, 'veil_burst']]),
   // wstrząs i „uderzenie kamerą” (przybliżenie) przy wybuchu
   shake: (t, big) => (big ? (t >= BOOM ? 16 * Math.max(0, 1 - (t - BOOM) / .5) : t > HOLD ? 0 : Math.max(0, t - RUN) * 2.5) : 4 * Math.max(0, t >= POP ? 1 - (t - POP) / .4 : 0)),
   zoom: (t, big) => (!big ? 1 : t < HOLD ? 1 + .05 * inOut(clamp((t - RUN) / (HOLD - RUN))) : t < BOOM ? 1.05 : 1 + .09 * Math.exp(-(t - BOOM) * 5)),
-  draw: (g, o, t) => (o.big ? grand(g, o, t) : small(g, o, t)),
+  draw: (g, o, t, variant = 0) => (o.big ? VARIANTS[variant](g, o, t) : small(g, o, t)),
 };

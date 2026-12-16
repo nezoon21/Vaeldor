@@ -1,11 +1,12 @@
 // Okno „Sieć Zasłony” (P lub przycisk na karcie postaci). Przeciąganie / WASD = przesuwanie, kółko / +− = zoom,
 // klik = wybór (podświetla drogę), przycisk / Enter = odblokowanie, Spacja = powrót na start, P / Esc = zamknij.
 import { t, language } from '../core/i18n.js';
-import { play } from './sfx.js';
+import { play, playWith } from './sfx.js';
 import { ensureChar } from '../world/character.js';
 import * as ST from '../world/skilltree.js';
 import { SIZE, sky, drawNode, nodeArt, label } from './treefx.js';
-import { FX } from './unlockfx.js';
+import { FX, VARIANT_NAMES } from './unlockfx.js';
+import { PACKS, PACK_NAMES } from './unlocksounds.js';
 import { treeIcon, iconFor } from './treeicons.js';
 import { pixelText, wrap } from './pixelfont.js';
 
@@ -65,6 +66,7 @@ export class SkillTree {
     this.zoom = .8; this.home(); this.panel(); this.draw();
     document.fonts?.ready.then(() => { if (this.open) this.draw(); });
     play('system');
+    this.testBar();
   }
   hide() { this.open = false; this.el.classList.add('hidden'); play('close'); }
   refresh() { if (this.open) { this.panel(); this.draw(); } }
@@ -137,11 +139,12 @@ export class SkillTree {
     if (input.wasPressed('Minus', 'NumpadSubtract')) this.zoomAt(1 / 1.2);
     if (input.wasPressed('Space')) { this.home(); this.draw(); }
     if (input.wasPressed('Enter', 'KeyE')) this.buy();
+    if (input.wasPressed('KeyR')) this.demo();
     const a = this.anim;
     if (a) {
       const t = performance.now() / 1000 - a.t0;
       const fx = FX, sounds = fx.sounds(a.big);
-      while (a.played < sounds.length && t >= sounds[a.played][0]) play(sounds[a.played++][1]);
+      while (a.played < sounds.length && t >= sounds[a.played][0]) { const name = sounds[a.played++][1]; if (a.big) playWith(PACKS[this.pref('snd')][name]); else play(name); }
       if (t > fx.end(a.big)) { this.anim = null; if (a.big) this.panel(); }
     }
     this.draw();                       // niebo, poświaty i animacje żyją cały czas
@@ -204,7 +207,7 @@ export class SkillTree {
     const X = (x) => Math.round(W / 2 + (x - this.cam.x) * z), Y = (y) => Math.round(H / 2 + (y - this.cam.y) * z);
     this.easeLift();
     const now = calm() ? 0 : performance.now() / 1000, A = this.anim, at = A ? now - A.t0 : 0, F = A && FX, reveal = F ? F.reveal(A.big) : 0;
-    const shake = F ? F.shake(at, A.big) : 0, punch = F ? F.zoom(at, A.big) : 1;
+    const shake = F ? F.shake(at, A.big) * (A.big && this.pref('fx') === 2 ? .35 : 1) : 0, punch = F ? F.zoom(at, A.big) : 1;
     g.save(); if (shake) g.translate(Math.round(Math.sin(at * 83) * shake), Math.round(Math.cos(at * 61) * shake));
     if (punch !== 1) { g.translate(W / 2, H / 2); g.scale(punch, punch); g.translate(-W / 2, -H / 2); }
     sky(g, W, H, this.cam, z, now);
@@ -289,11 +292,29 @@ export class SkillTree {
     if (tip) this.nodeTip(g, W, H, tip);
     if (A && fx) {
       const n = ST.treeNode(A.id), P = (m) => { const q = this.place(m); return { x: X(q.x), y: Y(q.y) }; }, p = P(ST.treeNode(A.from) || n);
-      F.draw(g, { ...fx, px: p.x, py: p.y, W, H, big: A.big, name: L(n.name), art: (state) => nodeArt(n, state), path: A.big ? this.route(A.id).map((id) => P(ST.treeNode(id))) : [],
+      F.draw(g, { ...fx, px: p.x, py: p.y, W, H, big: A.big, name: L(n.name), art: (state) => nodeArt(n, state), path: A.big ? (A.path || this.route(A.id)).map((id) => P(ST.treeNode(id))) : [],
         stars: A.big ? D.nodes.filter((m) => seen.has(m.id) && m.id !== A.id).map(P) : [],
-        head: t(n.t === 'title' ? 'tree.got.title' : 'tree.got.skill'), sub: `${t('tree.kind.' + n.t)} · ${n.r === 'core' ? t('tree.core') : t('cls.' + n.r)}` }, at);
+        head: t(n.t === 'title' ? 'tree.got.title' : 'tree.got.skill'), sub: `${t('tree.kind.' + n.t)} · ${n.r === 'core' ? t('tree.core') : t('cls.' + n.r)}` }, at, this.pref('fx'));
     }
     g.restore();
+  }
+
+  // tymczasowe: próba wariantów animacji i dźwięku bez wydawania punktów (do usunięcia po wyborze)
+  pref(k) { return Math.min(2, Math.max(0, +localStorage.getItem('vaeldor.tree.' + k) || 0)); }
+  demo() {
+    const c = this.char, id = `${c.cls || 'mage'}.title0`, n = ST.treeNode(id), start = ST.startId(c);
+    this.sel = null; this.hover = null; this.cam = { x: n.x, y: n.y }; this.zoom = .9;
+    this.anim = { id, from: start, t0: performance.now() / 1000, big: true, played: 0, path: ST.owned(c).has(id) ? null : [start, ...ST.pathTo(c, id)].filter(Boolean) };
+    this.panel(); this.draw();
+  }
+  testBar() {
+    const el = $('tree-test'); el.innerHTML = '';
+    for (const [k, title, names] of [['fx', 'Animacja', VARIANT_NAMES], ['snd', 'Dźwięk', PACK_NAMES]]) {
+      const row = h('div', 'tt-row'); row.append(h('span', '', title));
+      names.forEach((name, i) => { const b = h('button', this.pref(k) === i ? 'on' : '', `${i + 1}. ${name}`); b.addEventListener('click', () => { localStorage.setItem('vaeldor.tree.' + k, i); this.testBar(); this.demo(); }); row.append(b); });
+      el.append(row);
+    }
+    const go = h('button', 'tt-go', '▶ Pokaż (R)'); go.addEventListener('click', () => this.demo()); el.append(go);
   }
 
   // zdobyta droga od początku sieci do węzła (dla światła w animacji)

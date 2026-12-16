@@ -19,8 +19,9 @@ Ostatnia aktualizacja: 10.12.2026 (kreator postaci 2: płeć, budowa, postawy z 
   Wygląd przyjęty przez Anthony'ego (16.12, „genialna robota”); dodane: segment klasy pod kursorem unosi się i dopiero wtedy ma nazwę.
   Układ napisów przyjęty (17.12): mapa na całą szerokość, nazwa segmentu tylko na tabliczce nad mapą (wersję z łukiem i kolumnę z opisem
   klasy usunięto), na mapie tylko nazwa wskazanego węzła; opis węzła wyskakuje po przeciwnej stronie.
-  Animacja odblokowania (ui/unlockfx.js), po uwagach 17.12: zwykły węzeł krótki (przyjęty); tytuł/wielka umiejętność — droga światła, ładowanie
-  runami, wybuch z falą po sieci, litery, powrót ikony. Kuźnię i okno „System” odrzucono. Czeka na ocenę.
+  Animacja odblokowania (ui/unlockfx.js): zwykły węzeł krótki (przyjęty). Tytuł/wielka umiejętność — 3 warianty (Wybuch run, Cień, Gwiazdy)
+  i 3 zestawy dźwięków (ui/unlocksounds.js: Runy, Głębia, Kryształ). W drzewku tymczasowy przełącznik i klawisz R (pokaz bez punktów).
+  Po wyborze usunąć przełącznik (#tree-test, demo/pref/testBar) i niewybrane warianty.
   Debug pogody przeniesiony z P na F4. Test: tools/test/skilltree_test.py (WebKit, OK), zrzut docs/drzewka_okno.png.
 
 - Woda i mosty (15.12.2026): src/r3d/bridges.js. Woda: pętla 16 klatek (assets/water_strip.png z zatwierdzonego GIF-a, 10 kl/s) na meshu nad kaflami w/b strumienia, brzegi z odsadzeniem 3 px. Mosty z brył jak koło wodne: C2 kamienny niski łuk z kutą balustradą i lampionami na istniejącej drodze wschodniej (rzędy 37-38), C1 drewniany wysoki łuk z lampionami na NOWYM szlaku północnym (rzędy 8-9, od drogi głównej x=41 do krawędzi mapy; tools/bridges_layout.py, usunięto 33 drzewa/dekoracje z pasa). Pokład jest przechodni; bohater i NPC wchodzą po łuku (deckLift w player.js drawPos i npc.js sortables), lampiony świecą nocą (emissive + słabe światło w worldLights). ?stary=1 wyłącza mosty (porównania). Test: tools/test/bridges_test.py (WebKit, ±35°, przejście przez oba mosty, bez błędów); zrzuty docs/mosty/, porównanie mosty_przed_po.png, mapa z góry odświeżona (w ścianach: 0). Uwaga: nocą po 21 brama wschodnia jest zamknięta, więc test przejścia nocą na wschodzie nie przechodzi (to zamierzone). Nie zrobione: rozpryski wody pod mostem i kamienie z koncepcji, odbicia lampionów w wodzie.

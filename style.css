@@ -1601,6 +1601,12 @@ canvas.scene.door { width: 184px; }
 #tree-points b.q { color: #7fe4ec; }
 #tree-close { position: absolute; top: 14px; right: 14px; cursor: pointer; font-size: 18px; padding: 2px 11px; color: #ffd978; }
 #tree-note { position: absolute; left: 50%; bottom: 44px; transform: translateX(-50%); white-space: nowrap; font-size: 15px; padding: 4px 14px; }
+/* tymczasowy przełącznik wariantów animacji i dźwięku */
+#tree-test { position: absolute; left: 12px; bottom: 44px; display: flex; flex-direction: column; gap: 5px; padding: 8px 10px; background: rgba(14,10,22,.92); border: 2px solid #6a4c22; font-size: 13px; }
+#tree-test .tt-row { display: flex; gap: 5px; align-items: center; }
+#tree-test .tt-row span { width: 70px; color: #a699b8; }
+#tree-test button { font: inherit; color: #e9dcc0; background: #1b1430; border: 2px solid #4a3a60; padding: 2px 8px; cursor: pointer; }
+#tree-test button.on { border-color: #ffd878; color: #fff6d0; background: #3a2a10; }
 #tree-side.left { left: 14px; right: auto; }
 #tree-side { position: absolute; right: 14px; top: 112px; width: 268px; max-height: calc(100% - 156px); overflow-y: auto; box-sizing: border-box; padding: 12px 14px; font-size: 15px; line-height: 1.35; text-align: center; }
 #tree-side::before, #tree-side::after { display: none; }
