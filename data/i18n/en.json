@@ -2318,5 +2318,7 @@
  "title.tree_mage_title0": "Lord of the Dead",
  "title.tree_mage_title1": "Archmage of Five Crowns",
  "title.tree_guardian_title0": "Saint of Westerdale",
- "title.tree_guardian_title1": "Voice of the Wild"
+ "title.tree_guardian_title1": "Voice of the Wild",
+ "tree.got.title": "New title",
+ "tree.got.skill": "Skill unlocked"
 }

@@ -2318,5 +2318,7 @@
  "title.tree_mage_title0": "Pan Umarłych",
  "title.tree_mage_title1": "Arcymag Pięciu Koron",
  "title.tree_guardian_title0": "Święty Westerdale",
- "title.tree_guardian_title1": "Głos Puszczy"
+ "title.tree_guardian_title1": "Głos Puszczy",
+ "tree.got.title": "Nowy tytuł",
+ "tree.got.skill": "Umiejętność zdobyta"
 }

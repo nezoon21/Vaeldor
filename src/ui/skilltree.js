@@ -4,58 +4,23 @@ import { t, language } from '../core/i18n.js';
 import { play } from './sfx.js';
 import { ensureChar } from '../world/character.js';
 import * as ST from '../world/skilltree.js';
+import { SIZE, sky, drawNode, label, burst, banner, TRAVEL } from './treefx.js';
+import { treeIcon, iconFor } from './treeicons.js';
+import { pixelText, wrap } from './pixelfont.js';
+
+// pikselowy napis jako element strony (nagłówek okna, nazwa węzła)
+function pix(text, k, top, bottom) {
+  const src = pixelText(text, top, bottom), cv = document.createElement('canvas');
+  cv.width = src.width; cv.height = src.height; cv.getContext('2d').drawImage(src, 0, 0);
+  cv.className = 'tx-pix'; cv.style.width = `${src.width * k}px`; cv.setAttribute('aria-label', text);
+  return cv;
+}
 
 const $ = (id) => document.getElementById(id);
 const h = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 const L = (o) => (o ? o[language()] || o.pl : '');
-const KIND_SIZE = { start: 22, small: 14, active: 22, mod: 16, key: 28, bridge: 20, mastery: 24, spec: 30, notable: 21, great: 30, title: 34 };   // bok w pikselach świata
-
-// ---- piksele: kształt węzła (światło z lewej-góry) i glif rejonu
-const SHAPE = {
-  circle: (x, y) => Math.hypot(x, y), square: (x, y) => Math.max(Math.abs(x), Math.abs(y)) * 1.08,
-  diamond: (x, y) => (Math.abs(x) + Math.abs(y)) * .9, octagon: (x, y) => Math.max(Math.abs(x), Math.abs(y), (Math.abs(x) + Math.abs(y)) * .72),
-  arch: (x, y) => (y < 0 ? Math.hypot(x, y) : Math.max(Math.abs(x), y)), star: (x, y) => { const a = Math.atan2(y, x) + Math.PI / 2; return Math.hypot(x, y) * (1 + .22 * -Math.cos(a * 8)); },
-};
-const KIND_SHAPE = { start: 'star', small: 'circle', active: 'square', mod: 'diamond', key: 'octagon', bridge: 'arch', mastery: 'star', spec: 'octagon', notable: 'circle', great: 'diamond', title: 'star' };
-const GLYPH = {   // 7x7
-  defender: ['1111111', '1221221', '1222221', '1122211', '0122210', '0012100', '0001000'],
-  warrior: ['0000011', '0000111', '0001110', '1011100', '0111000', '0110000', '1101000'],
-  rogue: ['0001000', '0011100', '0011100', '0001000', '0111110', '0001000', '0001000'],
-  hunter: ['0100010', '1101011', '0000000', '0011100', '0111110', '0111110', '0010100'],
-  archer: ['0011100', '0000110', '0000011', '1111111', '0000011', '0000110', '0011100'],
-  mage: ['0001000', '0001100', '0011100', '0111110', '1110111', '1100011', '0111110'],
-  guardian: ['0000111', '0011111', '0111101', '1111011', '1110110', '0101100', '1000000'],
-  core: ['0011100', '0100010', '1001001', '1010101', '1001101', '0100000', '0011110'],
-};
-const cache = new Map();
-function sprite(kind, color, state) {
-  const key = `${kind}|${color}|${state}`;
-  if (cache.has(key)) return cache.get(key);
-  const n = KIND_SIZE[kind], cv = document.createElement('canvas'); cv.width = cv.height = n;
-  const g = cv.getContext('2d'), f = SHAPE[KIND_SHAPE[kind]], R = n / 2 - .2;
-  const ramp = state === 'own' ? ['#3a2410', '#fff0b8', '#e6b344', '#8a5a1c'] : state === 'can' ? ['#1c1410', '#e8cf8e', '#a9833c', '#54391a']
-    : ['#0e0b0d', '#b09a80', '#76655c', '#40343a'];
-  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
-    const x = i + .5 - n / 2, y = j + .5 - n / 2, d = f(x, y) / R;
-    if (d > 1) continue;
-    const lit = (-x - y) / n;                    // >0 lewa-góra
-    let c;
-    if (d > .84) c = ramp[0];
-    else if (d > .6) c = lit > .18 ? ramp[1] : lit < -.18 ? ramp[3] : ramp[2];
-    else if (d > .48) c = ramp[0];
-    else c = state === 'locked' ? (n > 15 ? '#241c22' : '#3a2e34') : (i + j) % 2 && lit < -.08 ? '#141016' : color;
-    g.fillStyle = c; g.fillRect(i, j, 1, 1);
-  }
-  cache.set(key, cv);
-  return cv;
-}
-function glyph(g, rows, x, y, s, c1, c2) {
-  rows.forEach((row, j) => [...row].forEach((v, i) => {
-    if (v === '0') return;
-    g.fillStyle = v === '2' ? c2 : c1;
-    g.fillRect(Math.round(x + (i - 3.5) * s), Math.round(y + (j - 3.5) * s), Math.ceil(s), Math.ceil(s));
-  }));
-}
+const KIND_SIZE = SIZE;
+const calm = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 export class SkillTree {
   constructor() {
@@ -90,7 +55,7 @@ export class SkillTree {
     if (!ST.treeData()) return;
     this.flags = flags; this.hooks = hooks; this.char = ensureChar(flags);
     ST.ensureTree(this.char);
-    this.open = true; this.sel = null; this.hover = null;
+    this.open = true; this.sel = null; this.hover = null; this.anim = null;
     this.el.classList.remove('hidden');
     this.zoom = .8; this.home(); this.panel(); this.draw();
     document.fonts?.ready.then(() => { if (this.open) this.draw(); });
@@ -124,7 +89,12 @@ export class SkillTree {
 
   buy() {
     if (!this.sel) return;
-    if (ST.allocate(this.char, this.sel)) { play('stamp'); this.hooks.onApply?.(); } else play('error');
+    const id = this.sel, from = ST.neighbours(id).find((x) => ST.owned(this.char).has(x));
+    if (!ST.allocate(this.char, id)) { play('error'); this.panel(); return; }
+    const n = ST.treeNode(id), big = ['great', 'title', 'spec', 'key', 'mastery'].includes(n.t);
+    this.anim = calm() ? null : { id, from, t0: performance.now() / 1000, big, hit: false };
+    play(this.anim ? 'tick' : 'stamp');
+    this.hooks.onApply?.();
     this.panel(); this.draw();
   }
 
@@ -138,12 +108,19 @@ export class SkillTree {
     if (input.wasPressed('Minus', 'NumpadSubtract')) this.zoomAt(1 / 1.2);
     if (input.wasPressed('Space')) { this.home(); this.draw(); }
     if (input.wasPressed('Enter', 'KeyE')) this.buy();
+    const a = this.anim;
+    if (a) {
+      const t = performance.now() / 1000 - a.t0;
+      if (!a.hit && t >= TRAVEL) { a.hit = true; play('stamp'); if (a.big) play('system'); }
+      if (t > TRAVEL + (a.big ? 2.6 : 1.3)) this.anim = null;
+    }
+    this.draw();                       // niebo, poświaty i animacje żyją cały czas
   }
 
   // ---- panel: punkty i opis wskazanego węzła
   panel() {
     const c = this.char, D = ST.treeData(), p = ST.points(c);
-    $('tree-title').textContent = t('tree.title');
+    const title = $('tree-title'); title.innerHTML = ''; title.append(pix(t('tree.title'), 3));
     const head = $('tree-points');
     head.innerHTML = '';
     head.append(h('b', '', `${t('tree.points')}: ${p.level}`), h('b', 'q', `${t('tree.qpoints')}: ${p.quest}`), h('span', '', `${t('tree.lvl')} ${c.level}${c.cls ? ' · ' + t('cls.' + c.cls) : ''}`));
@@ -154,7 +131,9 @@ export class SkillTree {
     side.classList.toggle('hidden', !n);
     side.innerHTML = '';
     if (!n) return;
-    side.append(h('div', 'tn-name', L(n.name)), h('div', 'tn-kind', `${t('tree.kind.' + n.t)} · ${n.r === 'core' ? t('tree.core') : t('cls.' + n.r)}`));
+    const ic = h('canvas', 'tn-icon'); ic.width = ic.height = 24; ic.getContext('2d').drawImage(treeIcon(iconFor(n)), 0, 0);
+    const name = h('div', 'tn-name'); for (const line of wrap(L(n.name), 17)) name.append(pix(line, 2));
+    side.append(ic, name, h('div', 'tn-kind', `${t('tree.kind.' + n.t)} · ${n.r === 'core' ? t('tree.core') : t('cls.' + n.r)}`));
     if (n.desc) side.append(h('p', '', L(n.desc)));
     if (n.spec) side.append(h('p', '', t('tree.spec.hint')));
     if (n.t === 'mod') side.append(h('p', '', t('tree.needs', { name: L(ST.treeNode(n.needs).name) })));
@@ -186,26 +165,29 @@ export class SkillTree {
   draw() {
     const cv = this.cv, g = this.g, W = cv.clientWidth, H = cv.clientHeight;
     if (!W || !H) return;
-    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
     const D = ST.treeData(), c = this.char, z = this.zoom, have = ST.owned(c), seen = ST.visible(c);
     const X = (x) => Math.round(W / 2 + (x - this.cam.x) * z), Y = (y) => Math.round(H / 2 + (y - this.cam.y) * z);
-    g.imageSmoothingEnabled = false;
-    g.fillStyle = '#0f0c12'; g.fillRect(0, 0, W, H);
-    // kamienny pył w tle (stały względem świata)
-    for (let i = 0; i < 1400; i++) {
-      const x = ((i * 7919) % 2600) - 1300, y = ((i * 104729) % 2600) - 1300;
-      g.fillStyle = i % 11 ? '#1c1720' : '#3a2e2a'; g.fillRect(X(x), Y(y), i % 5 ? 2 : 3, i % 7 ? 2 : 3);
+    const now = calm() ? 0 : performance.now() / 1000, A = this.anim, at = A ? now - A.t0 : 0;
+    sky(g, W, H, this.cam, z, now);
+    // Zasłona w środku: świetlisty wir i obracające się kręgi run
+    const veil = g.createRadialGradient(X(0), Y(0), 0, X(0), Y(0), 250 * z);
+    veil.addColorStop(0, 'rgba(120,230,240,.34)'); veil.addColorStop(.4, 'rgba(110,80,210,.16)'); veil.addColorStop(1, 'rgba(110,80,210,0)');
+    g.fillStyle = veil; g.fillRect(X(-260), Y(-260), 520 * z, 520 * z);
+    for (const [r, col, dash, spin] of [[60, '#57c4d0', [2, 7], .25], [132, '#a8823a', [12, 8], -.12], [225, '#6a54a0', [3, 11], .07], [1160, '#8a6a30', [16, 12], .006]]) {
+      g.strokeStyle = col; g.lineWidth = Math.max(1, 3 * z); g.setLineDash(dash.map((v) => v * z)); g.lineDashOffset = now * spin * r * z;
+      g.beginPath(); g.arc(X(0), Y(0), r * z, 0, 7); g.stroke();
     }
-    // Zasłona: kręgi run w środku
-    for (const [r, col, dash] of [[60, '#2f6d78', [2, 5]], [132, '#6a5424', [10, 6]], [225, '#3a2f4a', [3, 9]], [1160, '#4a3a20', [14, 10]]]) {
-      g.strokeStyle = col; g.lineWidth = Math.max(1, 3 * z); g.setLineDash(dash.map((v) => v * z)); g.beginPath(); g.arc(X(0), Y(0), r * z, 0, 7); g.stroke();
-    }
-    g.setLineDash([]);
-    // barwa rejonu: blada poświata klina
+    g.setLineDash([]); g.lineDashOffset = 0;
+    // barwa rejonu: łuna klina
     const half = Math.PI / D.regions.length;
     for (const R of D.regions) {
-      const lit = D.nodes.some((n) => n.r === R.id && seen.has(n.id));
-      g.fillStyle = R.color + (lit ? (R.id === c.cls ? '16' : '0d') : '05');
+      const lit = D.nodes.some((n) => n.r === R.id && seen.has(n.id)), mine = R.id === c.cls;
+      const gr = g.createRadialGradient(X(0), Y(0), 150 * z, X(0), Y(0), 1160 * z);
+      gr.addColorStop(0, R.color + '00'); gr.addColorStop(.75, R.color + (lit ? (mine ? '2a' : '18') : '08')); gr.addColorStop(1, R.color + (lit ? '0a' : '03'));
+      g.fillStyle = gr;
       g.beginPath(); g.moveTo(X(0), Y(0)); g.arc(X(0), Y(0), 1160 * z, R.angle - half + .006, R.angle + half - .006); g.closePath(); g.fill();
     }
     const path = this.sel ? ST.pathTo(c, this.sel) : [], onPath = new Set(path);
@@ -217,29 +199,39 @@ export class SkillTree {
         const [p, q] = sa ? [a, b] : [b, a];
         line(p, { x: p.x + (q.x - p.x) * .35, y: p.y + (q.y - p.y) * .35 }, '#2c2430', 4); continue;
       }
-      if (have.has(ia) && have.has(ib)) { line(a, b, '#3a2410', 9); line(a, b, '#c88a2a', 5); line(a, b, '#ffe6a0', 1.5); }
+      if (A && at < TRAVEL && (ia === A.id && ib === A.from || ib === A.id && ia === A.from)) {      // światło w drodze
+        const p = ST.treeNode(A.from), q = ST.treeNode(A.id), k = at / TRAVEL, m = { x: p.x + (q.x - p.x) * k, y: p.y + (q.y - p.y) * k };
+        line(a, b, '#1a141c', 7); line(p, m, '#3a2410', 11); line(p, m, '#ffc850', 6); line(p, m, '#fffbe8', 2.5);
+        g.fillStyle = '#fffbe8'; g.beginPath(); g.arc(X(m.x), Y(m.y), Math.max(3, 9 * z), 0, 7); g.fill();
+      }
+      else if (have.has(ia) && have.has(ib)) {
+        line(a, b, '#3a2410', 9); line(a, b, '#d8982c', 5); line(a, b, '#ffeab0', 1.5);
+        if (now) { const k = (now * .55 + (a.x + b.y) * .0021) % 1; g.fillStyle = '#fffbe8'; g.fillRect(X(a.x + (b.x - a.x) * k) - 2, Y(a.y + (b.y - a.y) * k) - 2, 4, 4); }
+      }
       else if ((onPath.has(ia) || have.has(ia)) && (onPath.has(ib) || have.has(ib))) { line(a, b, '#0c2a30', 8); line(a, b, '#4fc0cc', 3); }
       else { line(a, b, '#1a141c', 7); line(a, b, have.has(ia) || have.has(ib) ? '#a8823c' : '#66545a', 3); }
     }
+    const names = [];
+    let fx = null;
     for (const n of D.nodes) {
       if (!seen.has(n.id)) continue;
-      const R = D.regions.find((r) => r.id === n.r), color = R ? R.color : '#2f8a94';
-      const state = have.has(n.id) ? 'own' : ST.canAllocate(c, n.id).ok ? 'can' : 'locked';
-      const size = KIND_SIZE[n.t] * z * 1.5, x = X(n.x), y = Y(n.y);
-      if (x < -40 || y < -40 || x > W + 40 || y > H + 40) continue;
-      if (state === 'can') { g.fillStyle = 'rgba(255,214,120,.16)'; g.beginPath(); g.arc(x, y, size * .85, 0, 7); g.fill(); }
-      g.drawImage(sprite(n.t, color, state), Math.round(x - size / 2), Math.round(y - size / 2), Math.round(size), Math.round(size));
-      if (['active', 'mastery', 'spec', 'key', 'start', 'great', 'title', 'notable'].includes(n.t) && size > 13) {
-        const s = Math.max(1, size / 17);
-        glyph(g, GLYPH[n.r], x + s / 2, y + s / 2, s, '#140e12', '#140e12');
-        glyph(g, GLYPH[n.r], x, y, s, state === 'locked' ? '#8a7a72' : '#fff2cc', state === 'locked' ? '#5a4c4c' : '#d9a840');
-      }
+      const pending = A && A.id === n.id && at < TRAVEL;
+      const state = have.has(n.id) && !pending ? 'own' : pending || ST.canAllocate(c, n.id).ok ? 'can' : 'locked';
+      let size = KIND_SIZE[n.t] * z * 1.18;
+      const x = X(n.x), y = Y(n.y);
+      if (A && A.id === n.id) { fx = { x, y, size }; const k = (at - TRAVEL) / .45; if (k > 0 && k < 1) size *= 1 + .7 * Math.sin(Math.PI * k) * (1 - k * .4); }
+      if (x < -60 || y < -60 || x > W + 60 || y > H + 60) continue;
+      drawNode(g, n, state, x, y, size, now);
       if (n.id === this.sel || n.id === this.hover) {
         g.fillStyle = n.id === this.sel ? '#8ff0f4' : '#f4e2b0';
-        const d = size / 2 + 4, k = Math.max(3, size / 5);
+        const d = size / 2 + 5 + (now ? Math.sin(now * 5) * 2 : 0), k = Math.max(4, size / 4);
         for (const sx of [-1, 1]) for (const sy of [-1, 1]) { g.fillRect(x + sx * d - (sx > 0 ? k : 0), y + sy * d - 1, k, 2); g.fillRect(x + sx * d - 1, y + sy * d - (sy > 0 ? k : 0), 2, k); }
       }
-      if ((n.t === 'title' || n.t === 'great' ? z > .55 : z > 1.05) && n.t !== 'small') this.label(L(n.name), x, y + size / 2 + 12, '13px', state === 'locked' ? '#9a8a80' : '#f0dcae');
+      if (n.t !== 'small' && (n.t === 'title' || n.t === 'great' ? z > .55 : z > 1.05)) names.push([n, x, y + size / 2 + 11, state]);
+    }
+    for (const [n, x, y, state] of names) {
+      const k = z > 1.45 ? 2 : 1;
+      wrap(L(n.name), 16).forEach((l, i) => label(g, l, x, y + i * 11 * k, k, state === 'locked' ? '#cfc6da' : '#fff3c8', state === 'locked' ? '#877e98' : '#e8ac38'));
     }
     // mgła nad rejonami, których jeszcze nie widać
     for (const R of D.regions) {
@@ -251,14 +243,12 @@ export class SkillTree {
         gr.addColorStop(0, 'rgba(92,84,110,.30)'); gr.addColorStop(1, 'rgba(92,84,110,0)');
         g.fillStyle = gr; g.fillRect(X(fx) - size * z, Y(fy) - size * z, size * 2 * z, size * 2 * z);
       }
-      this.label(hidden ? '? ? ?' : t('cls.' + R.id), X(Math.cos(R.angle) * 1215), Y(Math.sin(R.angle) * 1215), `${Math.round(Math.max(18, 40 * z))}px`, hidden ? '#6a6076' : R.color);
+      label(g, hidden ? '? ? ?' : t('cls.' + R.id), X(Math.cos(R.angle) * 1220), Y(Math.sin(R.angle) * 1220), z > .7 ? 4 : z > .4 ? 3 : 2, hidden ? '#8a80a0' : '#fff6dc', hidden ? '#5a5070' : R.color);
     }
-    if (this.zoom > .5) this.label(t('tree.core'), X(0), Y(0), `${Math.round(19 * z)}px`, '#7fd0d8');
-  }
-  label(text, x, y, size, color) {
-    const g = this.g;
-    g.font = `${size} Grenze, Georgia, serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillStyle = '#0a070c'; g.fillText(text, x + 2, y + 2);
-    g.fillStyle = color; g.fillText(text, x, y);
+    if (z > .5) label(g, t('tree.core'), X(0), Y(0), z > 1.1 ? 2 : 1, '#e8ffff', '#63ccd8');
+    if (A && fx) {
+      burst(g, fx.x, fx.y, fx.size, at - TRAVEL, A.big);
+      if (A.big) { const n = ST.treeNode(A.id); banner(g, W, H, t(n.t === 'title' ? 'tree.got.title' : 'tree.got.skill'), L(n.name), treeIcon(iconFor(n)), at - TRAVEL, 2.5); }
+    }
   }
 }

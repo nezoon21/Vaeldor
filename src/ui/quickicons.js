@@ -1,6 +1,6 @@
 // Bogate ikony koła szybkiego plecaka (24x24). Rysowane z brył: światło z lewej góry, na końcu ciemny obrys.
 const O = '#140c12';
-const R = {                                   // rampy: cień, środek, światło, błysk
+export const R = {                            // rampy: cień, środek, światło, błysk
   crust: ['#6e3a18', '#a8652a', '#d8984a', '#f6cf86'], cheese: ['#a86a14', '#d99a22', '#f6c838', '#fff0a0'], red: ['#6e1420', '#b0242c', '#e24a3c', '#ffb09a'],
   leaf: ['#1f4a22', '#3a7a30', '#6ab044', '#c0e488'], pear: ['#6a6a14', '#a8a828', '#d6d04a', '#f8f4a8'], plum: ['#2e1240', '#57246e', '#8440a0', '#c890e0'],
   spud: ['#5a3a1e', '#8a6030', '#b88a4c', '#e0bc80'], orange: ['#8a3408', '#c85a10', '#f08a20', '#ffd070'], bulb: ['#8a5a14', '#c08a2a', '#e8bc50', '#fbe8a0'],
@@ -10,7 +10,7 @@ const R = {                                   // rampy: cień, środek, światł
   cyan: ['#0e4a5a', '#1f8a9c', '#58d0dc', '#dcffff'], cloth: ['#5a4a38', '#8a7658', '#c0aa84', '#eee0bc'],
 };
 
-function pad() {
+export function pad() {
   const g = Array.from({ length: 24 }, () => Array(24).fill(null));
   const P = (x, y, c) => { x = Math.round(x); y = Math.round(y); if (x >= 0 && y >= 0 && x < 24 && y < 24) g[y][x] = c; };
   const tone = (r, l) => r[l > 0.86 ? 3 : l > 0.52 ? 2 : l > 0.14 ? 1 : 0];
