@@ -102,9 +102,11 @@ const SOUNDS = {
   chain: () => { for (let i = 0; i < 14; i++) noise(0.05, 2600 + (i % 3) * 500, 6, 0.05, i * 0.13); noise(0.25, 180, 1, 0.09, 1.8); },
   torch: () => noise(0.3, 900, 0.8, 0.05),
   door: () => { noise(0.18, 320, 2, 0.08); tone(140, 0.14, 'sine', 0.08, 0.16, 0.6); },
+  rune1: () => tone(523, 0.16, 'triangle', 0.06), rune2: () => tone(659, 0.16, 'triangle', 0.065),          // światło mija kolejne węzły
+  rune3: () => tone(784, 0.16, 'triangle', 0.07), rune4: () => tone(1047, 0.22, 'triangle', 0.075),
+  fanfare: () => { for (const [f, w] of [[523, 0], [659, 0.06], [784, 0.12], [1047, 0.2], [1319, 0.3]]) { tone(f, 1.3 - w, 'triangle', 0.05, w, 0.995); tone(f * 2, 0.6, 'sine', 0.012, w + 0.05); } tone(131, 1.1, 'sine', 0.1, 0, 0.98); },
   veil_charge: () => { tone(110, 0.7, 'sawtooth', 0.02, 0, 3); tone(220, 0.7, 'sine', 0.04, 0, 3); noise(0.6, 2400, 3, 0.02, 0.1); },   // Zasłona wciąga
   veil_burst: () => { tone(70, 0.5, 'sine', 0.16, 0, 0.5); noise(0.3, 1200, 0.7, 0.09); tone(1976, 0.4, 'sine', 0.03, 0.03); tone(2960, 0.5, 'sine', 0.02, 0.1); },
-  pour: () => { noise(0.55, 500, 1.5, 0.07); noise(0.4, 3800, 4, 0.02, 0.2); },                      // lany metal
   anvil: () => { tone(1244, 0.45, 'triangle', 0.07, 0, 0.99); tone(1661, 0.3, 'square', 0.02); tone(96, 0.14, 'sine', 0.16, 0, 0.6); noise(0.05, 4200, 2, 0.08); },
   error: () => tone(220, 0.15, 'square', 0.04, 0, 0.7),
   lock_set: () => { tone(1500, 0.025, 'square', 0.03); tone(2300, 0.04, 'triangle', 0.035, 0.02); noise(0.03, 3500, 3, 0.03); },   // zapadka wskakuje

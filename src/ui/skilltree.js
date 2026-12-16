@@ -4,8 +4,8 @@ import { t, language } from '../core/i18n.js';
 import { play } from './sfx.js';
 import { ensureChar } from '../world/character.js';
 import * as ST from '../world/skilltree.js';
-import { SIZE, sky, drawNode, label } from './treefx.js';
-import { FX, fxStyle } from './unlockfx.js';
+import { SIZE, sky, drawNode, nodeArt, label } from './treefx.js';
+import { FX } from './unlockfx.js';
 import { treeIcon, iconFor } from './treeicons.js';
 import { pixelText, wrap } from './pixelfont.js';
 
@@ -28,7 +28,8 @@ export class SkillTree {
     this.el = $('tree'); this.cv = $('tree-cv'); this.g = this.cv.getContext('2d');
     this.open = false; this.cam = { x: 0, y: 0 }; this.zoom = .8; this.sel = null; this.hover = null;
     let drag = null;
-    this.cv.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, moved: false }; this.cv.setPointerCapture(e.pointerId); });
+    this.cv.addEventListener('pointerdown', (e) => { if (this.anim?.big && performance.now() / 1000 - this.anim.t0 > 2.6) { this.anim = null; this.panel(); }   // klik pomija końcówkę
+      drag = { x: e.clientX, y: e.clientY, moved: false }; this.cv.setPointerCapture(e.pointerId); });
     this.cv.addEventListener('pointermove', (e) => {
       if (!this.open) return;
       if (drag) {
@@ -59,7 +60,6 @@ export class SkillTree {
     this.flags = flags; this.hooks = hooks; this.char = ensureChar(flags);
     ST.ensureTree(this.char);
     this.open = true; this.sel = null; this.hover = null; this.anim = null; this.seg = null; this.lift = {}; this.liftAt = 0; this.plaqueKey = '';
-    this.style = fxStyle();
     $('tree-name').classList.remove('on', 'pop');
     this.el.classList.remove('hidden');
     this.zoom = .8; this.home(); this.panel(); this.draw();
@@ -140,9 +140,9 @@ export class SkillTree {
     const a = this.anim;
     if (a) {
       const t = performance.now() / 1000 - a.t0;
-      const fx = FX[this.style], sounds = fx.sounds(a.big);
+      const fx = FX, sounds = fx.sounds(a.big);
       while (a.played < sounds.length && t >= sounds[a.played][0]) play(sounds[a.played++][1]);
-      if (t > fx.end(a.big)) this.anim = null;
+      if (t > fx.end(a.big)) { this.anim = null; this.panel(); }
     }
     this.draw();                       // niebo, poświaty i animacje żyją cały czas
   }
@@ -157,7 +157,7 @@ export class SkillTree {
     const note = !ST.startId(c) ? t('tree.noclass') : c.level < D.openLevel ? t('tree.locked', { n: D.openLevel }) : '';
     $('tree-note').textContent = note; $('tree-note').classList.toggle('hidden', !note);
     $('tree-help').textContent = t('tree.help');
-    const side = $('tree-side'), n = ST.treeNode(this.sel || this.hover);
+    const side = $('tree-side'), n = this.anim?.big ? null : ST.treeNode(this.sel || this.hover);   // wielka animacja ma ekran dla siebie
     side.classList.toggle('hidden', !n);
     side.innerHTML = '';
     if (!n) return;
@@ -203,9 +203,10 @@ export class SkillTree {
     const D = ST.treeData(), c = this.char, z = this.zoom, have = ST.owned(c), seen = ST.visible(c);
     const X = (x) => Math.round(W / 2 + (x - this.cam.x) * z), Y = (y) => Math.round(H / 2 + (y - this.cam.y) * z);
     this.easeLift();
-    const now = calm() ? 0 : performance.now() / 1000, A = this.anim, at = A ? now - A.t0 : 0, F = A && FX[this.style], reveal = F ? F.reveal(A.big) : 0;
-    const shake = F ? F.shake(at, A.big) : 0;
+    const now = calm() ? 0 : performance.now() / 1000, A = this.anim, at = A ? now - A.t0 : 0, F = A && FX, reveal = F ? F.reveal(A.big) : 0;
+    const shake = F ? F.shake(at, A.big) : 0, punch = F ? F.zoom(at, A.big) : 1;
     g.save(); if (shake) g.translate(Math.round(Math.sin(at * 83) * shake), Math.round(Math.cos(at * 61) * shake));
+    if (punch !== 1) { g.translate(W / 2, H / 2); g.scale(punch, punch); g.translate(-W / 2, -H / 2); }
     sky(g, W, H, this.cam, z, now);
     // Zasłona w środku: świetlisty wir i obracające się kręgi run
     const veil = g.createRadialGradient(X(0), Y(0), 0, X(0), Y(0), 250 * z);
@@ -263,7 +264,7 @@ export class SkillTree {
       const state = have.has(n.id) && !pending ? 'own' : pending || ST.canAllocate(c, n.id).ok ? 'can' : 'locked';
       let size = KIND_SIZE[n.t] * z * 1.18;
       const q = this.place(n), x = X(q.x), y = Y(q.y);
-      if (A && A.id === n.id) { fx = { x, y, size }; F.under(g, { x, y, size, W, H, big: A.big }, at); const k = (at - reveal) / .45; if (k > 0 && k < 1) size *= 1 + .7 * Math.sin(Math.PI * k) * (1 - k * .4); }
+      if (A && A.id === n.id) { fx = { x, y, size }; const k = (at - reveal) / .45; if (k > 0 && k < 1) size *= 1 + .7 * Math.sin(Math.PI * k) * (1 - k * .4); }
       if (x < -60 || y < -60 || x > W + 60 || y > H + 60) continue;
       drawNode(g, n, state, x, y, size, now);
       if (n.id === this.sel || n.id === this.hover) {
@@ -287,11 +288,20 @@ export class SkillTree {
     this.plaque(seen);
     if (tip) this.nodeTip(g, W, H, tip);
     if (A && fx) {
-      const n = ST.treeNode(A.id), p = this.place(ST.treeNode(A.from) || n);
-      F.over(g, { ...fx, px: X(p.x), py: Y(p.y), W, H, big: A.big, icon: treeIcon(iconFor(n)), name: L(n.name),
+      const n = ST.treeNode(A.id), P = (m) => { const q = this.place(m); return { x: X(q.x), y: Y(q.y) }; }, p = P(ST.treeNode(A.from) || n);
+      F.draw(g, { ...fx, px: p.x, py: p.y, W, H, big: A.big, name: L(n.name), art: (state) => nodeArt(n, state), path: A.big ? this.route(A.id).map((id) => P(ST.treeNode(id))) : [],
+        stars: A.big ? D.nodes.filter((m) => seen.has(m.id) && m.id !== A.id).map(P) : [],
         head: t(n.t === 'title' ? 'tree.got.title' : 'tree.got.skill'), sub: `${t('tree.kind.' + n.t)} · ${n.r === 'core' ? t('tree.core') : t('cls.' + n.r)}` }, at);
     }
     g.restore();
+  }
+
+  // zdobyta droga od początku sieci do węzła (dla światła w animacji)
+  route(id) {
+    const have = ST.owned(this.char), start = ST.startId(this.char), prev = new Map([[start, null]]), queue = [start];
+    for (const a of queue) for (const b of ST.neighbours(a)) if (have.has(b) && !prev.has(b)) { prev.set(b, a); queue.push(b); }
+    const way = []; for (let a = prev.has(id) ? id : null; a; a = prev.get(a)) way.unshift(a);
+    return way;
   }
 
   // Jedna nazwa na mapie: wskazanego węzła, rysowana na samym wierzchu we własnej ramce
