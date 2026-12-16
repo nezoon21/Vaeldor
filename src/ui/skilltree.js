@@ -35,6 +35,8 @@ export class SkillTree {
         if (drag.moved || Math.hypot(dx, dy) > 4) { drag.moved = true; this.cam.x -= dx / this.zoom; this.cam.y -= dy / this.zoom; drag.x = e.clientX; drag.y = e.clientY; this.clamp(); this.draw(); }
         return;
       }
+      const seg = this.segment(e);
+      if (seg !== this.seg) { this.seg = seg; if (seg) play('tick'); this.draw(); }
       const n = this.pick(e);
       if (n !== this.hover) { this.hover = n; if (n) play('tick'); if (!this.sel) this.panel(); this.draw(); }
     });
@@ -42,7 +44,7 @@ export class SkillTree {
       if (drag && !drag.moved && this.open) { const n = this.pick(e); this.sel = n; this.hover = n; if (n) play('select'); this.panel(); this.draw(); }
       drag = null;
     });
-    this.cv.addEventListener('pointerleave', () => { if (this.hover && !drag) { this.hover = null; if (!this.sel) this.panel(); this.draw(); } });
+    this.cv.addEventListener('pointerleave', () => { if (!drag) this.seg = null; if (this.hover && !drag) { this.hover = null; if (!this.sel) this.panel(); this.draw(); } });
     this.cv.addEventListener('wheel', (e) => { e.preventDefault(); if (this.open) this.zoomAt(Math.exp(-e.deltaY * .0015), e); }, { passive: false });
     $('tree-close').addEventListener('click', () => { if (this.open) this.hide(); });
     $('tree-side').addEventListener('click', (e) => { if (e.target.closest('#tree-buy')) this.buy();
@@ -55,7 +57,7 @@ export class SkillTree {
     if (!ST.treeData()) return;
     this.flags = flags; this.hooks = hooks; this.char = ensureChar(flags);
     ST.ensureTree(this.char);
-    this.open = true; this.sel = null; this.hover = null; this.anim = null;
+    this.open = true; this.sel = null; this.hover = null; this.anim = null; this.seg = null; this.lift = {}; this.liftAt = 0;
     this.el.classList.remove('hidden');
     this.zoom = .8; this.home(); this.panel(); this.draw();
     document.fonts?.ready.then(() => { if (this.open) this.draw(); });
@@ -76,12 +78,36 @@ export class SkillTree {
     }
     this.zoom = z; this.clamp(); this.draw();
   }
+  // segment pod kursorem: rejon klasy, 'core' w środku albo null
+  segment(e) {
+    const r = this.cv.getBoundingClientRect(), x = (e.clientX - r.left - r.width / 2) / this.zoom + this.cam.x, y = (e.clientY - r.top - r.height / 2) / this.zoom + this.cam.y;
+    const d = Math.hypot(x, y), D = ST.treeData(), half = Math.PI / D.regions.length;
+    if (d < 232) return 'core';
+    if (d > 1170) return null;
+    const a = Math.atan2(y, x);
+    return D.regions.find((R) => Math.abs(Math.atan2(Math.sin(a - R.angle), Math.cos(a - R.angle))) <= half)?.id || null;
+  }
+  // podniesiony segment wysuwa się od środka i lekko rośnie; węzły jadą razem z nim
+  place(n) {
+    const l = this.lift[n.r];
+    if (!l || n.r === 'core') return n;
+    const a = ST.treeData().regions.find((R) => R.id === n.r).angle, c = Math.cos(a), s = Math.sin(a), k = 1 + .025 * l;
+    return { x: c * 700 + (n.x - c * 700) * k + c * 22 * l, y: s * 700 + (n.y - s * 700) * k + s * 22 * l };
+  }
+  easeLift() {
+    const now = performance.now(), dt = Math.min(.05, (now - (this.liftAt || now)) / 1000); this.liftAt = now;
+    for (const R of ST.treeData().regions) {
+      const to = this.seg === R.id ? 1 : 0, v = this.lift[R.id] || 0;
+      this.lift[R.id] = calm() || Math.abs(to - v) < .01 ? to : v + (to - v) * (1 - Math.exp(-dt * 14));
+    }
+  }
+
   pick(e) {
     const r = this.cv.getBoundingClientRect(), x = (e.clientX - r.left - r.width / 2) / this.zoom + this.cam.x, y = (e.clientY - r.top - r.height / 2) / this.zoom + this.cam.y;
     const seen = ST.visible(this.char);
     let best = null, bd = 1e9;
     for (const n of ST.treeData().nodes) {
-      const d = Math.hypot(n.x - x, n.y - y);
+      const q = this.place(n), d = Math.hypot(q.x - x, q.y - y);
       if (seen.has(n.id) && d < Math.max(KIND_SIZE[n.t] * .75, 9 / this.zoom) && d < bd) { best = n.id; bd = d; }
     }
     return best;
@@ -170,6 +196,7 @@ export class SkillTree {
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     const D = ST.treeData(), c = this.char, z = this.zoom, have = ST.owned(c), seen = ST.visible(c);
     const X = (x) => Math.round(W / 2 + (x - this.cam.x) * z), Y = (y) => Math.round(H / 2 + (y - this.cam.y) * z);
+    this.easeLift();
     const now = calm() ? 0 : performance.now() / 1000, A = this.anim, at = A ? now - A.t0 : 0;
     sky(g, W, H, this.cam, z, now);
     // Zasłona w środku: świetlisty wir i obracające się kręgi run
@@ -181,32 +208,45 @@ export class SkillTree {
       g.beginPath(); g.arc(X(0), Y(0), r * z, 0, 7); g.stroke();
     }
     g.setLineDash([]); g.lineDashOffset = 0;
-    // barwa rejonu: łuna klina
+    // segmenty klas: łuna klina; wskazany ma grubość, cień i złotą krawędź
     const half = Math.PI / D.regions.length;
-    for (const R of D.regions) {
-      const lit = D.nodes.some((n) => n.r === R.id && seen.has(n.id)), mine = R.id === c.cls;
-      const gr = g.createRadialGradient(X(0), Y(0), 150 * z, X(0), Y(0), 1160 * z);
-      gr.addColorStop(0, R.color + '00'); gr.addColorStop(.75, R.color + (lit ? (mine ? '2a' : '18') : '08')); gr.addColorStop(1, R.color + (lit ? '0a' : '03'));
-      g.fillStyle = gr;
-      g.beginPath(); g.moveTo(X(0), Y(0)); g.arc(X(0), Y(0), 1160 * z, R.angle - half + .006, R.angle + half - .006); g.closePath(); g.fill();
+    for (const R of [...D.regions].sort((a, b) => (this.lift[a.id] || 0) - (this.lift[b.id] || 0))) {
+      const l = this.lift[R.id] || 0, lit = D.nodes.some((n) => n.r === R.id && seen.has(n.id)), mine = R.id === c.cls;
+      const k = 1 + .025 * l, co = Math.cos(R.angle), si = Math.sin(R.angle);
+      const cx = X(co * 700 * (1 - k) + co * 22 * l), cy = Y(si * 700 * (1 - k) + si * 22 * l);      // środek klina po przesunięciu
+      const wedge = (dy = 0) => { g.beginPath(); g.arc(cx, cy + dy, 1160 * z * k, R.angle - half + .006, R.angle + half - .006); g.arc(cx, cy + dy, 236 * z * k, R.angle + half - .02, R.angle - half + .02, true); g.closePath(); };
+      if (l > .01) {
+        g.save(); g.shadowColor = 'rgba(0,0,0,.75)'; g.shadowBlur = 34 * l; g.shadowOffsetY = 18 * l; g.fillStyle = '#0c0914'; wedge(16 * l * Math.max(.5, z)); g.fill(); g.restore();
+        for (let d = Math.round(16 * l * Math.max(.5, z)); d > 0; d -= 2) { g.fillStyle = d > 9 * l ? '#171024' : '#4a3418'; wedge(d); g.fill(); }   // bok płyty
+        g.fillStyle = '#1b1430'; wedge(); g.fill();
+      }
+      const gr = g.createRadialGradient(cx, cy, 150 * z, cx, cy, 1160 * z * k);
+      const hex = (v) => Math.round(Math.min(255, v)).toString(16).padStart(2, '0');
+      gr.addColorStop(0, R.color + hex(40 * l)); gr.addColorStop(.75, R.color + hex((lit ? (mine ? 42 : 24) : 8) + 46 * l)); gr.addColorStop(1, R.color + hex((lit ? 10 : 3) + 34 * l));
+      g.fillStyle = gr; wedge(); g.fill();
+      if (l > .01) {
+        g.globalAlpha = l; g.lineJoin = 'round';
+        g.strokeStyle = R.color; g.lineWidth = 6; wedge(); g.stroke();
+        g.strokeStyle = '#ffeab0'; g.lineWidth = 2; wedge(); g.stroke(); g.globalAlpha = 1;
+      }
     }
     const path = this.sel ? ST.pathTo(c, this.sel) : [], onPath = new Set(path);
-    const line = (a, b, col, w) => { g.strokeStyle = col; g.lineWidth = Math.max(1, Math.round(w * z)); g.beginPath(); g.moveTo(X(a.x), Y(a.y)); g.lineTo(X(b.x), Y(b.y)); g.stroke(); };
+    const line = (p0, p1, col, w) => { const a = this.place(p0), b = this.place(p1); g.strokeStyle = col; g.lineWidth = Math.max(1, Math.round(w * z)); g.beginPath(); g.moveTo(X(a.x), Y(a.y)); g.lineTo(X(b.x), Y(b.y)); g.stroke(); };
     for (const [ia, ib] of D.edges) {
       const a = ST.treeNode(ia), b = ST.treeNode(ib), sa = seen.has(ia), sb = seen.has(ib);
       if (!sa && !sb) continue;
       if (!sa || !sb) {                              // droga ginąca we mgle
         const [p, q] = sa ? [a, b] : [b, a];
-        line(p, { x: p.x + (q.x - p.x) * .35, y: p.y + (q.y - p.y) * .35 }, '#2c2430', 4); continue;
+        const P = this.place(p), Q = this.place(q); line({ x: P.x, y: P.y }, { x: P.x + (Q.x - P.x) * .35, y: P.y + (Q.y - P.y) * .35 }, '#2c2430', 4); continue;
       }
       if (A && at < TRAVEL && (ia === A.id && ib === A.from || ib === A.id && ia === A.from)) {      // światło w drodze
-        const p = ST.treeNode(A.from), q = ST.treeNode(A.id), k = at / TRAVEL, m = { x: p.x + (q.x - p.x) * k, y: p.y + (q.y - p.y) * k };
+        const p = this.place(ST.treeNode(A.from)), q = this.place(ST.treeNode(A.id)), k = at / TRAVEL, m = { x: p.x + (q.x - p.x) * k, y: p.y + (q.y - p.y) * k };
         line(a, b, '#1a141c', 7); line(p, m, '#3a2410', 11); line(p, m, '#ffc850', 6); line(p, m, '#fffbe8', 2.5);
         g.fillStyle = '#fffbe8'; g.beginPath(); g.arc(X(m.x), Y(m.y), Math.max(3, 9 * z), 0, 7); g.fill();
       }
       else if (have.has(ia) && have.has(ib)) {
         line(a, b, '#3a2410', 9); line(a, b, '#d8982c', 5); line(a, b, '#ffeab0', 1.5);
-        if (now) { const k = (now * .55 + (a.x + b.y) * .0021) % 1; g.fillStyle = '#fffbe8'; g.fillRect(X(a.x + (b.x - a.x) * k) - 2, Y(a.y + (b.y - a.y) * k) - 2, 4, 4); }
+        if (now) { const k = (now * .55 + (a.x + b.y) * .0021) % 1, P = this.place(a), Q = this.place(b); g.fillStyle = '#fffbe8'; g.fillRect(X(P.x + (Q.x - P.x) * k) - 2, Y(P.y + (Q.y - P.y) * k) - 2, 4, 4); }
       }
       else if ((onPath.has(ia) || have.has(ia)) && (onPath.has(ib) || have.has(ib))) { line(a, b, '#0c2a30', 8); line(a, b, '#4fc0cc', 3); }
       else { line(a, b, '#1a141c', 7); line(a, b, have.has(ia) || have.has(ib) ? '#a8823c' : '#66545a', 3); }
@@ -218,7 +258,7 @@ export class SkillTree {
       const pending = A && A.id === n.id && at < TRAVEL;
       const state = have.has(n.id) && !pending ? 'own' : pending || ST.canAllocate(c, n.id).ok ? 'can' : 'locked';
       let size = KIND_SIZE[n.t] * z * 1.18;
-      const x = X(n.x), y = Y(n.y);
+      const q = this.place(n), x = X(q.x), y = Y(q.y);
       if (A && A.id === n.id) { fx = { x, y, size }; const k = (at - TRAVEL) / .45; if (k > 0 && k < 1) size *= 1 + .7 * Math.sin(Math.PI * k) * (1 - k * .4); }
       if (x < -60 || y < -60 || x > W + 60 || y > H + 60) continue;
       drawNode(g, n, state, x, y, size, now);
@@ -243,12 +283,33 @@ export class SkillTree {
         gr.addColorStop(0, 'rgba(92,84,110,.30)'); gr.addColorStop(1, 'rgba(92,84,110,0)');
         g.fillStyle = gr; g.fillRect(X(fx) - size * z, Y(fy) - size * z, size * 2 * z, size * 2 * z);
       }
-      label(g, hidden ? '? ? ?' : t('cls.' + R.id), X(Math.cos(R.angle) * 1220), Y(Math.sin(R.angle) * 1220), z > .7 ? 4 : z > .4 ? 3 : 2, hidden ? '#8a80a0' : '#fff6dc', hidden ? '#5a5070' : R.color);
     }
-    if (z > .5) label(g, t('tree.core'), X(0), Y(0), z > 1.1 ? 2 : 1, '#e8ffff', '#63ccd8');
+    this.segmentName(g, W, H, X, Y, seen);
     if (A && fx) {
       burst(g, fx.x, fx.y, fx.size, at - TRAVEL, A.big);
       if (A.big) { const n = ST.treeNode(A.id); banner(g, W, H, t(n.t === 'title' ? 'tree.got.title' : 'tree.got.skill'), L(n.name), treeIcon(iconFor(n)), at - TRAVEL, 2.5); }
+    }
+  }
+
+  // Nazwa wskazanego segmentu: przy jego zewnętrznej krawędzi, a gdy ta jest poza ekranem — dosunięta do brzegu okna
+  segmentName(g, W, H, X, Y, seen) {
+    const D = ST.treeData(), z = this.zoom;
+    if (this.seg === 'core') { label(g, t('tree.core'), Math.max(120, Math.min(W - 120, X(0))), Math.max(40, Math.min(H - 60, Y(0))), 3, '#e8ffff', '#63ccd8'); return; }
+    for (const R of D.regions) {
+      const l = this.lift[R.id] || 0;
+      if (this.seg !== R.id || l < .05) continue;
+      const known = D.nodes.some((n) => n.r === R.id && seen.has(n.id)), name = known ? t('cls.' + R.id) : '? ? ?';
+      const k = 4, half = name.length * 3 * k + 20, rr = 1215 + 40 * l;
+      let x = Math.max(half, Math.min(W - half, X(Math.cos(R.angle) * rr))), y = Math.max(44, Math.min(H - 70, Y(Math.sin(R.angle) * rr)));
+      if (x < 420 && y < 130) y = 130;                                        // nie pod nagłówkiem okna
+      const side = $('tree-side');                                            // ani pod panelem opisu
+      if (!side.classList.contains('hidden') && y < side.offsetTop + side.offsetHeight + 30) x = Math.min(x, side.offsetLeft - half - 14);
+      g.globalAlpha = l;
+      g.fillStyle = 'rgba(14,10,22,.92)'; g.fillRect(x - half, y - 24, half * 2, 48);
+      g.strokeStyle = '#c8923a'; g.lineWidth = 3; g.strokeRect(x - half, y - 24, half * 2, 48);
+      g.strokeStyle = R.color; g.lineWidth = 1; g.strokeRect(x - half + 5, y - 19, half * 2 - 10, 38);
+      label(g, name, x, y + (1 - l) * 10, k, '#fff6dc', known ? R.color : '#8a80a0');
+      g.globalAlpha = 1;
     }
   }
 }

@@ -21,7 +21,10 @@ with sync_playwright() as p:
         pg.goto('http://vaeldor.test/' + q)
         pg.wait_for_function('window.vaeldor && window.vaeldor.time && window.vaeldorTree', timeout=90000, polling=300); W(2000)
     def click(node):
-        x, y = V(f"const t = v.tree, D = t.cv.getBoundingClientRect(); const n = window.__n('{node}'); t.cam = {{ x: n.x - 120 / t.zoom, y: n.y }}; t.draw(); return [D.left + D.width / 2 + 120, D.top + D.height / 2]")
+        V(f"const t = v.tree; const n = window.__n('{node}'); t.cam = {{ x: n.x - 120 / t.zoom, y: n.y }}; t.draw();")
+        for _ in range(2):   # po najechaniu segment unosi się, więc celujemy w węzeł na nowym miejscu
+            x, y = V(f"const t = v.tree, D = t.cv.getBoundingClientRect(), q = t.place(window.__n('{node}')); return [D.left + D.width / 2 + (q.x - t.cam.x) * t.zoom, D.top + D.height / 2 + (q.y - t.cam.y) * t.zoom]")
+            pg.mouse.move(x, y); W(450)
         pg.mouse.click(x, y); W(150)
     def buy(node):
         click(node); btn = pg.query_selector('#tree-buy')
