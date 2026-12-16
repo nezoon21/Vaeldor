@@ -1596,7 +1596,7 @@ canvas.scene.door { width: 184px; }
 #tree-side .tn-own { color: #2f5a22; font-weight: 800; margin-top: 8px; }
 #tree-side .tn-bar { height: 8px; background: #3a2a20; border: 2px solid #6a4a2a; margin: 4px 0 2px; }
 #tree-side .tn-bar i { display: block; height: 100%; background: #1f7f8c; }
-#tree-buy { display: block; width: 100%; margin-top: 8px; padding: 5px; font: 800 16px var(--font-body); background: #6a1622; color: #f6e2b0; border: 3px solid #c88a2a; cursor: pointer; }
-#tree-buy:disabled { background: #7a6a56; border-color: #5c4026; cursor: default; }
+#tree-buy, #tree-wear { display: block; width: 100%; margin-top: 8px; padding: 5px; font: 800 16px var(--font-body); background: #6a1622; color: #f6e2b0; border: 3px solid #c88a2a; cursor: pointer; }
+#tree-buy:disabled, #tree-wear:disabled { background: #7a6a56; border-color: #5c4026; cursor: default; }
 #tree-help { position: absolute; bottom: 10px; left: 0; right: 0; text-align: center; font-size: 13px; color: #b9a27a; pointer-events: none; text-shadow: 1px 1px 0 #000; }
 .tree-link { color: #1f6a74 !important; }

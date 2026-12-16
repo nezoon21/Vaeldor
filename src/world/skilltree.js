@@ -18,7 +18,7 @@ export function ensureTree(c) {
   s.nodes = Array.isArray(s.nodes) ? s.nodes.filter((id) => !DATA || NODES.has(id)) : [];
   s.quest = Array.isArray(s.quest) ? s.quest : [];
   s.trials = s.trials || {};
-  if (s.cls !== c.cls) { if (s.cls) s.nodes = []; s.cls = c.cls; }
+  if (s.cls !== c.cls) { if (s.cls) { s.nodes = []; if (String(c.title).startsWith('tree_')) c.title = null; } s.cls = c.cls; }
   if (DATA) for (const q of DATA.questPoints) if (q.feat && !s.quest.includes(q.id) && (c.feats || []).some((f) => f.id === q.feat)) s.quest.push(q.id);
   return s;
 }
@@ -35,7 +35,7 @@ export function points(c) {
 
 export const isForeign = (c, n) => n.r !== 'core' && n.r !== c.cls;
 // cudze podstawowe skille i cudze specjalizacje nie są dostępne wcale
-export const barred = (c, n) => isForeign(c, n) && (n.basic || n.t === 'spec' || (n.needs && NODES.get(n.needs).basic));
+export const barred = (c, n) => isForeign(c, n) && (n.basic || n.t === 'spec' || n.t === 'title' || (n.needs && NODES.get(n.needs).basic));
 
 // Lista warunków węzła: [{ k, ok, v }] (do podpowiedzi i do decyzji)
 export function requirements(c, n) {
@@ -46,8 +46,9 @@ export function requirements(c, n) {
     out.push({ k: 'attr', attr: R.attr, v: DATA.foreign.attr, ok: effAttr(c, R.attr) >= DATA.foreign.attr });
     out.push({ k: 'trial', region: n.r, ok: !!s.trials[n.r] });
   }
+  if (n.level) out.push({ k: 'level', v: n.level, ok: c.level >= n.level });
+  for (const id of n.needsAll || []) out.push({ k: 'skill', node: id, ok: s.nodes.includes(id) });
   if (n.t === 'spec') {
-    out.push({ k: 'level', v: n.level, ok: c.level >= n.level });
     const other = s.nodes.find((id) => id !== n.id && NODES.get(id)?.spec === n.spec);
     if (other) out.push({ k: 'specother', node: other, ok: false });
   }
@@ -72,10 +73,14 @@ export function canAllocate(c, id) {
 export function allocate(c, id) {
   if (!canAllocate(c, id).ok) return false;
   c.tree.nodes.push(id);
+  if (NODES.get(id).t === 'title') wearTitle(c, id);
   return true;
 }
 // Reset (Mikstura Zapomnienia lub quest): punkty wracają, Próby i punkty z questów zostają
-export function resetTree(c) { ensureTree(c).nodes = []; }
+export function resetTree(c) { ensureTree(c).nodes = []; if (String(c.title).startsWith('tree_')) c.title = null; }
+// Tytuł na karcie postaci (klucz i18n title.tree_<węzeł>)
+export const titleKey = (id) => `tree_${id.replace('.', '_')}`;
+export function wearTitle(c, id) { if (owned(c).has(id) && NODES.get(id)?.t === 'title') c.title = titleKey(id); }
 export function passTrial(c, region) { ensureTree(c).trials[region] = true; }
 export function grantQuestPoint(c, id) {
   const s = ensureTree(c);

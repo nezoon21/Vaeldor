@@ -8,7 +8,7 @@ import * as ST from '../world/skilltree.js';
 const $ = (id) => document.getElementById(id);
 const h = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 const L = (o) => (o ? o[language()] || o.pl : '');
-const KIND_SIZE = { start: 22, small: 14, active: 22, mod: 16, key: 28, bridge: 20, mastery: 24, spec: 30 };   // bok w pikselach świata
+const KIND_SIZE = { start: 22, small: 14, active: 22, mod: 16, key: 28, bridge: 20, mastery: 24, spec: 30, notable: 21, great: 30, title: 34 };   // bok w pikselach świata
 
 // ---- piksele: kształt węzła (światło z lewej-góry) i glif rejonu
 const SHAPE = {
@@ -16,7 +16,7 @@ const SHAPE = {
   diamond: (x, y) => (Math.abs(x) + Math.abs(y)) * .9, octagon: (x, y) => Math.max(Math.abs(x), Math.abs(y), (Math.abs(x) + Math.abs(y)) * .72),
   arch: (x, y) => (y < 0 ? Math.hypot(x, y) : Math.max(Math.abs(x), y)), star: (x, y) => { const a = Math.atan2(y, x) + Math.PI / 2; return Math.hypot(x, y) * (1 + .22 * -Math.cos(a * 8)); },
 };
-const KIND_SHAPE = { start: 'star', small: 'circle', active: 'square', mod: 'diamond', key: 'octagon', bridge: 'arch', mastery: 'star', spec: 'octagon' };
+const KIND_SHAPE = { start: 'star', small: 'circle', active: 'square', mod: 'diamond', key: 'octagon', bridge: 'arch', mastery: 'star', spec: 'octagon', notable: 'circle', great: 'diamond', title: 'star' };
 const GLYPH = {   // 7x7
   defender: ['1111111', '1221221', '1222221', '1122211', '0122210', '0012100', '0001000'],
   warrior: ['0000011', '0000111', '0001110', '1011100', '0111000', '0110000', '1101000'],
@@ -80,7 +80,9 @@ export class SkillTree {
     this.cv.addEventListener('pointerleave', () => { if (this.hover && !drag) { this.hover = null; if (!this.sel) this.panel(); this.draw(); } });
     this.cv.addEventListener('wheel', (e) => { e.preventDefault(); if (this.open) this.zoomAt(Math.exp(-e.deltaY * .0015), e); }, { passive: false });
     $('tree-close').addEventListener('click', () => { if (this.open) this.hide(); });
-    $('tree-side').addEventListener('click', (e) => { if (e.target.closest('#tree-buy')) this.buy(); });
+    $('tree-side').addEventListener('click', (e) => { if (e.target.closest('#tree-buy')) this.buy();
+      if (e.target.closest('#tree-wear')) { ST.wearTitle(this.char, this.sel || this.hover); play('stamp'); this.hooks.onApply?.(); this.panel(); }
+    });
     window.addEventListener('resize', () => { if (this.open) this.draw(); });
   }
 
@@ -156,14 +158,18 @@ export class SkillTree {
     if (n.desc) side.append(h('p', '', L(n.desc)));
     if (n.spec) side.append(h('p', '', t('tree.spec.hint')));
     if (n.t === 'mod') side.append(h('p', '', t('tree.needs', { name: L(ST.treeNode(n.needs).name) })));
-    if (!['small', 'start'].includes(n.t)) side.append(h('p', 'tn-soon', t('tree.soon')));
+    if (!['small', 'start', 'notable'].includes(n.t)) side.append(h('p', 'tn-soon', t('tree.soon')));
     const have = ST.owned(c).has(n.id);
-    if (have) { side.append(h('div', 'tn-own', t('tree.owned'))); return; }
+    if (have) {
+      side.append(h('div', 'tn-own', t('tree.owned')));
+      if (n.t === 'title') { const b = h('button', '', t(c.title === ST.titleKey(n.id) ? 'tree.worn' : 'tree.wear')); b.id = 'tree-wear'; b.disabled = c.title === ST.titleKey(n.id); side.append(b); }
+      return;
+    }
     side.append(h('div', 'tn-row', t(n.t === 'bridge' || n.t === 'mastery' ? 'tree.costq' : 'tree.cost', { n: n.cost })));
     if (ST.barred(c, n)) { side.append(h('div', 'tn-req no', t('tree.barred'))); return; }
     for (const r of ST.requirements(c, n)) {
       const text = r.k === 'level' ? t('tree.req.level', { n: r.v }) : r.k === 'attr' ? t('tree.req.attr', { a: t('attr.' + r.attr), n: r.v })
-        : r.k === 'rank' ? t('tree.req.rank', { w: t('wtype.' + r.w), n: ['I', 'II', 'III'][r.v - 1] }) : r.k === 'specother' ? t('tree.req.specother', { name: L(ST.treeNode(r.node).name) })
+        : r.k === 'skill' ? t('tree.req.skill', { name: L(ST.treeNode(r.node).name) }) : r.k === 'rank' ? t('tree.req.rank', { w: t('wtype.' + r.w), n: ['I', 'II', 'III'][r.v - 1] }) : r.k === 'specother' ? t('tree.req.specother', { name: L(ST.treeNode(r.node).name) })
           : L(D.regions.find((x) => x.id === r.region).trial);
       side.append(h('div', `tn-req ${r.ok ? 'ok' : 'no'}`, `${r.ok ? '✓' : '✗'} ${text}`));
       if (r.k === 'trial') { const bar = h('div', 'tn-bar'); const i = h('i'); i.style.width = r.ok ? '100%' : '0%'; bar.append(i); side.append(bar, h('div', 'tn-small', t(r.ok ? 'tree.trial.done' : 'tree.trial.none'))); }
@@ -223,7 +229,7 @@ export class SkillTree {
       if (x < -40 || y < -40 || x > W + 40 || y > H + 40) continue;
       if (state === 'can') { g.fillStyle = 'rgba(255,214,120,.16)'; g.beginPath(); g.arc(x, y, size * .85, 0, 7); g.fill(); }
       g.drawImage(sprite(n.t, color, state), Math.round(x - size / 2), Math.round(y - size / 2), Math.round(size), Math.round(size));
-      if (['active', 'mastery', 'spec', 'key', 'start'].includes(n.t) && size > 13) {
+      if (['active', 'mastery', 'spec', 'key', 'start', 'great', 'title', 'notable'].includes(n.t) && size > 13) {
         const s = Math.max(1, size / 17);
         glyph(g, GLYPH[n.r], x + s / 2, y + s / 2, s, '#140e12', '#140e12');
         glyph(g, GLYPH[n.r], x, y, s, state === 'locked' ? '#8a7a72' : '#fff2cc', state === 'locked' ? '#5a4c4c' : '#d9a840');
@@ -233,7 +239,7 @@ export class SkillTree {
         const d = size / 2 + 4, k = Math.max(3, size / 5);
         for (const sx of [-1, 1]) for (const sy of [-1, 1]) { g.fillRect(x + sx * d - (sx > 0 ? k : 0), y + sy * d - 1, k, 2); g.fillRect(x + sx * d - 1, y + sy * d - (sy > 0 ? k : 0), 2, k); }
       }
-      if (z > 1.05 && n.t !== 'small') this.label(L(n.name), x, y + size / 2 + 12, '13px', state === 'locked' ? '#9a8a80' : '#f0dcae');
+      if ((n.t === 'title' || n.t === 'great' ? z > .55 : z > 1.05) && n.t !== 'small') this.label(L(n.name), x, y + size / 2 + 12, '13px', state === 'locked' ? '#9a8a80' : '#f0dcae');
     }
     // mgła nad rejonami, których jeszcze nie widać
     for (const R of D.regions) {

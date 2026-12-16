@@ -60,5 +60,18 @@ with sync_playwright() as p:
     boot(''); print('po wczytaniu:', V("return v.flags.char.tree.nodes.length"), '== ', n, '| trials', V("return v.flags.char.tree.trials"))
     V("v.tree.show(v.flags); v.tree.zoom = .4; v.tree.cam = { x: 0, y: 0 }; v.tree.draw();"); W(500)
     pg.screenshot(path=f'{out}/po_probie.png')
+    # ścieżka nekromanty: wielkie umiejętności i tytuł
+    boot('?mapa=hollowmere&czas=10&nowa=1')
+    pg.evaluate("async () => { const m = await import('/src/world/skilltree.js'); window.__n = m.treeNode; }")
+    V("v.flags.char.cls = 'mage'; v.flags.char.level = 60;")
+    r = pg.evaluate("""async () => { const T = await import('/src/world/skilltree.js'), c = window.vaeldor.flags.char;
+      const early = T.canAllocate(c, 'mage.title0').ok;
+      for (const goal of ['mage.great0a', 'mage.great0b', 'mage.title0']) for (const id of T.pathTo(c, goal)) T.allocate(c, id);
+      return { early, title: c.title, owned: ['mage.great0a', 'mage.great0b', 'mage.title0'].map((i) => T.owned(c).has(i)), foreignTitle: T.barred(c, T.treeNode('warrior.title0')) }; }""")
+    print('nekromanta:', r)
+    pg.keyboard.press('KeyP'); W(600)
+    V("v.tree.zoom = .95; v.tree.sel = 'mage.title0'; const n = window.__n('mage.great0b'); v.tree.cam = { x: n.x + 40, y: n.y }; v.tree.panel(); v.tree.draw();"); W(400)
+    pg.screenshot(path=f'{out}/nekromanta.png')
+    pg.keyboard.press('Escape'); W(); pg.keyboard.press('KeyC'); W(700); pg.screenshot(path=f'{out}/karta.png')
     b.close()
 print('błędy:', errs[:5])
