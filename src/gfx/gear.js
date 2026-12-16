@@ -124,6 +124,7 @@ export class Gear {
     for (const cut of this.hero._cuts) {
       const ctx = cut.cv.getContext('2d'), w = cut.cv.width, h = cut.cv.height;
       ctx.setTransform(1, 0, 0, 1, 0, 0);
+      cut.cv.ver = (cut.cv.ver | 0) + 1;                      // renderer 3D wgra klatkę ponownie
       ctx.clearRect(0, 0, w, h);
       if (cut.mirror) ctx.setTransform(-1, 0, 0, 1, w, 0);
       ctx.drawImage(sheets[cut.sheet], cut.x, cut.y, w, h, 0, 0, w, h);

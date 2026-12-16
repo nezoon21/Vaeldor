@@ -462,6 +462,7 @@ export class Player {
       const o = u.hold === null ? 0 : MARGIN;
       const cv = this.ultCv && this.ultCv.width === fr.img.width + M * 2 ? document.createElement('canvas') : (this.ultCv = document.createElement('canvas'));
       cv.width = fr.img.width + M * 2; cv.height = fr.img.height + M * 2;
+      cv.ver = (cv.ver | 0) + 1;
       const g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
       const cx = M + foot.x, fy = M + foot.y, hip = fy - 11;            // rozciąganie od stóp, obrót wokół bioder
       g.translate(cx, hip); g.rotate(u.rot * Math.PI / 180); g.translate(0, fy - hip); g.scale(2 - u.sq, u.sq); g.drawImage(body, -foot.x - o, -foot.y - o);

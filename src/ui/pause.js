@@ -182,7 +182,9 @@ export class PauseMenu {
         bars.append(row);
       }
     } else if (this.view === 'settings' && window.__bootMs) {        // ile trwał start (diagnostyka)
-      sub.textContent = `wczytano w ${(window.__bootMs / 1000).toFixed(1)} s`;
+      const r = window.vaeldor?.renderer, gl = r?.three?.getContext(), dbg = gl?.getExtension('WEBGL_debug_renderer_info');
+      const gpu = dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL).replace(/^ANGLE \((.*)\)$/, '$1') : '';
+      sub.textContent = `wczytano w ${(window.__bootMs / 1000).toFixed(1)} s${r?.lastFps ? ` · ${Math.round(r.lastFps)} kl/s` : ''}${gpu ? ` · karta: ${gpu}` : ''}`;
     } else if (this.view === 'keys') sub.textContent = this.note || t('kb.hint');
     else sub.textContent = this.view === 'audio' && window.vaeldor?.amb ? window.vaeldor.amb.playing() : '';
     document.getElementById('pause-keys').replaceChildren(keys(main

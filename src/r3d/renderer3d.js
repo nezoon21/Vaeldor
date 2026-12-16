@@ -236,6 +236,19 @@ export class Renderer3D {
     return t;
   }
 
+  // Tekstura billboardu z płótna: każde miejsce w puli ma własne (po jednej na rozmiar) i wgrywa je na kartę tylko,
+  // gdy zmienił się obraz. Postać z bronią jest składana od nowa co klatkę, więc pamięć podręczna po płótnie
+  // (tex) tworzyłaby kilkadziesiąt tekstur na sekundę, których nikt nie zwalnia. Płótno przerysowane w miejscu: ver++.
+  slotTex(hd, img) {
+    const u = hd.userData, key = img.width * 8192 + img.height;
+    const map = u.texBySize || (u.texBySize = new Map());
+    let t = map.get(key);
+    if (!t) map.set(key, t = pixTex(img));
+    else if (t.image !== img || t.userData.ver !== img.ver) { t.image = img; t.needsUpdate = true; }
+    t.userData.ver = img.ver;
+    return t;
+  }
+
   // ---------- budowa świata (raz na mapę) ----------
   build(world) {
     // Raz zbudowana mapa zostaje w pamięci: wejście do domu to podmiana sceny, bez składania i kompilacji shaderów
@@ -746,11 +759,11 @@ export class Renderer3D {
       const img = night && obj.def.night ? obj.def.night : obj.def.frames[f];
       const t = this.tex(world.indoor || !scene.season ? img : seasonSprite(img, obj.def.name, scene.season));
       if (mesh.material.map !== t) {
+        if (!mesh.material.map) mesh.material.needsUpdate = true;
         mesh.material.map = t;
         // Latarnie i pochodnie: świecące piksele z gry (def.emis) jako własne światło sprite'a
         const em = night && obj.def.emisNight ? obj.def.emisNight : (obj.def.emis ? obj.def.emis[f] : null);
-        if (em) { mesh.material.emissiveMap = this.tex(em); mesh.material.emissive.set(0xffffff); mesh.material.emissiveIntensity = 1.2; }
-        mesh.material.needsUpdate = true;
+        if (em) { if (!mesh.material.emissiveMap) mesh.material.needsUpdate = true; mesh.material.emissiveMap = this.tex(em); mesh.material.emissive.set(0xffffff); mesh.material.emissiveIntensity = 1.2; }
       }
       const back = hd.userData.back;
       if (back && back.map !== t) { back.map = t; back.needsUpdate = true; }
@@ -769,12 +782,11 @@ export class Renderer3D {
       hd.visible = !!(d && d.img);
       if (!hd.visible) continue;
       const m = hd.userData.mesh, img = d.img;
-      const t = this.tex(img);
-      if (img instanceof HTMLCanvasElement) t.needsUpdate = true;   // klatki składane co chwilę (sprzęt na postaci)
-      if (m.material.map !== t) { m.material.map = t; m.material.needsUpdate = true; }
+      const t = img instanceof HTMLCanvasElement ? this.slotTex(hd, img) : this.tex(img);
+      if (m.material.map !== t) { if (!m.material.map) m.material.needsUpdate = true; m.material.map = t; }
       m.material.opacity = d.alpha ?? 1;
       const gl = d.glow ? this.tex(d.glow) : null;                  // świecące billboardy (lampiony)
-      if (m.material.emissiveMap !== gl) { m.material.emissiveMap = gl; m.material.needsUpdate = true; }
+      if (m.material.emissiveMap !== gl) { if (!m.material.emissiveMap !== !gl) m.material.needsUpdate = true; m.material.emissiveMap = gl; }
       m.material.emissive.setScalar(gl ? 0.3 + 0.85 * scene.nightImages : 0);
       m.castShadow = !gl;
       m.scale.set(img.width / T, img.height / T, 1);

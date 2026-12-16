@@ -1294,3 +1294,9 @@ Zgłoszenie: gra laguje przy śniegu. Pomiar w przeglądarce wbudowanej (pane be
 - Test ręczny: ?aura=sakura|klon|kruk&alvl=1..3. Podpięcie do mistrzostwa broni i nowe bronie (katana, topór, sztylet) jeszcze nie zrobione.
 - Test w WebKit (WKWebView, tawerna): płatki krążą wokół postaci przód i tył, subtelnie; bez broni w ręce nie ma połysku ostrza. Do zrobienia: test z bronią i ±35°, katana, topór, sztylet.
 - docs/bronie_aury.md sekcja 7: tabelka inspiracji do dopisywania.
+
+## Wydajność na PC (16.12.2026, zgłoszenie: ok. 5 FPS na PC z RTX 3060)
+- Znaleziony wyciek pamięci karty: z bronią w ręce postać jest składana co klatkę w nowe płótno i powstawało ok. 65 tekstur/s, żadna nie zwalniana (po 15 s: +800). Naprawione: billboardy z płótna mają tekstury per miejsce w puli (renderer3d.js slotTex), wgrywane tylko przy zmianie obrazu. Płótno przerysowane w miejscu musi dostać `cv.ver++` (gear.js, player.js ultCv).
+- Wgrania tekstur na klatkę: ok. 30 -> 3; usunięte zbędne material.needsUpdate. Draw calls bez zmian (ok. 860 z cieniami). Start to 5,5 MB w 222 plikach, pliki nie są problemem.
+- Esc -> Ustawienia pokazuje teraz FPS i nazwę karty (SwiftShader/Basic Render/Intel = przeglądarka nie używa RTX).
+- Na PC jeszcze niepotwierdzone.
