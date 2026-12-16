@@ -4,7 +4,8 @@ import { t, language } from '../core/i18n.js';
 import { play } from './sfx.js';
 import { ensureChar } from '../world/character.js';
 import * as ST from '../world/skilltree.js';
-import { SIZE, sky, drawNode, label, burst, banner, TRAVEL } from './treefx.js';
+import { SIZE, sky, drawNode, label } from './treefx.js';
+import { FX, fxStyle } from './unlockfx.js';
 import { treeIcon, iconFor } from './treeicons.js';
 import { pixelText, wrap } from './pixelfont.js';
 
@@ -36,7 +37,7 @@ export class SkillTree {
         return;
       }
       const seg = this.segment(e);
-      if (seg !== this.seg) { this.seg = seg; if (seg) play('tick'); if (!this.sel && !this.hover) this.panel(); this.draw(); }
+      if (seg !== this.seg) { this.seg = seg; if (seg) play('tick'); this.draw(); }
       const n = this.pick(e);
       if (n !== this.hover) { this.hover = n; if (n) play('tick'); if (!this.sel) this.panel(); this.draw(); }
     });
@@ -44,7 +45,7 @@ export class SkillTree {
       if (drag && !drag.moved && this.open) { const n = this.pick(e); this.sel = n; this.hover = n; if (n) play('select'); this.panel(); this.draw(); }
       drag = null;
     });
-    this.cv.addEventListener('pointerleave', () => { if (!drag && this.seg) { this.seg = null; if (!this.sel) this.panel(); } if (this.hover && !drag) { this.hover = null; if (!this.sel) this.panel(); this.draw(); } });
+    this.cv.addEventListener('pointerleave', () => { if (!drag) this.seg = null; if (this.hover && !drag) { this.hover = null; if (!this.sel) this.panel(); this.draw(); } });
     this.cv.addEventListener('wheel', (e) => { e.preventDefault(); if (this.open) this.zoomAt(Math.exp(-e.deltaY * .0015), e); }, { passive: false });
     $('tree-close').addEventListener('click', () => { if (this.open) this.hide(); });
     $('tree-side').addEventListener('click', (e) => { if (e.target.closest('#tree-buy')) this.buy();
@@ -58,7 +59,7 @@ export class SkillTree {
     this.flags = flags; this.hooks = hooks; this.char = ensureChar(flags);
     ST.ensureTree(this.char);
     this.open = true; this.sel = null; this.hover = null; this.anim = null; this.seg = null; this.lift = {}; this.liftAt = 0; this.plaqueKey = '';
-    this.arc = new URLSearchParams(location.search).get('napis') === 'luk';
+    this.style = fxStyle();
     $('tree-name').classList.remove('on', 'pop');
     this.el.classList.remove('hidden');
     this.zoom = .8; this.home(); this.panel(); this.draw();
@@ -120,8 +121,8 @@ export class SkillTree {
     const id = this.sel, from = ST.neighbours(id).find((x) => ST.owned(this.char).has(x));
     if (!ST.allocate(this.char, id)) { play('error'); this.panel(); return; }
     const n = ST.treeNode(id), big = ['great', 'title', 'spec', 'key', 'mastery'].includes(n.t);
-    this.anim = calm() ? null : { id, from, t0: performance.now() / 1000, big, hit: false };
-    play(this.anim ? 'tick' : 'stamp');
+    this.anim = calm() ? null : { id, from, t0: performance.now() / 1000, big, played: 0 };
+    if (!this.anim) play('stamp');
     this.hooks.onApply?.();
     this.panel(); this.draw();
   }
@@ -139,8 +140,9 @@ export class SkillTree {
     const a = this.anim;
     if (a) {
       const t = performance.now() / 1000 - a.t0;
-      if (!a.hit && t >= TRAVEL) { a.hit = true; play('stamp'); if (a.big) play('system'); }
-      if (t > TRAVEL + (a.big ? 2.6 : 1.3)) this.anim = null;
+      const fx = FX[this.style], sounds = fx.sounds(a.big);
+      while (a.played < sounds.length && t >= sounds[a.played][0]) play(sounds[a.played++][1]);
+      if (t > fx.end(a.big)) this.anim = null;
     }
     this.draw();                       // niebo, poświaty i animacje żyją cały czas
   }
@@ -156,8 +158,11 @@ export class SkillTree {
     $('tree-note').textContent = note; $('tree-note').classList.toggle('hidden', !note);
     $('tree-help').textContent = t('tree.help');
     const side = $('tree-side'), n = ST.treeNode(this.sel || this.hover);
+    side.classList.toggle('hidden', !n);
     side.innerHTML = '';
-    if (!n) { this.about(side); return; }
+    if (!n) return;
+    const q = this.place(n);                                                 // opis po przeciwnej stronie niż węzeł, żeby go nie przykrył
+    side.classList.toggle('left', (q.x - this.cam.x) * this.zoom > 0);
     const ic = h('canvas', 'tn-icon'); ic.width = ic.height = 24; ic.getContext('2d').drawImage(treeIcon(iconFor(n)), 0, 0);
     const name = h('div', 'tn-name'); for (const line of wrap(L(n.name), 17)) name.append(pix(line, 2));
     side.append(ic, name, h('div', 'tn-kind', `${t('tree.kind.' + n.t)} · ${n.r === 'core' ? t('tree.core') : t('cls.' + n.r)}`));
@@ -198,7 +203,9 @@ export class SkillTree {
     const D = ST.treeData(), c = this.char, z = this.zoom, have = ST.owned(c), seen = ST.visible(c);
     const X = (x) => Math.round(W / 2 + (x - this.cam.x) * z), Y = (y) => Math.round(H / 2 + (y - this.cam.y) * z);
     this.easeLift();
-    const now = calm() ? 0 : performance.now() / 1000, A = this.anim, at = A ? now - A.t0 : 0;
+    const now = calm() ? 0 : performance.now() / 1000, A = this.anim, at = A ? now - A.t0 : 0, F = A && FX[this.style], reveal = F ? F.reveal(A.big) : 0;
+    const shake = F ? F.shake(at, A.big) : 0;
+    g.save(); if (shake) g.translate(Math.round(Math.sin(at * 83) * shake), Math.round(Math.cos(at * 61) * shake));
     sky(g, W, H, this.cam, z, now);
     // Zasłona w środku: świetlisty wir i obracające się kręgi run
     const veil = g.createRadialGradient(X(0), Y(0), 0, X(0), Y(0), 250 * z);
@@ -240,11 +247,7 @@ export class SkillTree {
         const [p, q] = sa ? [a, b] : [b, a];
         const P = this.place(p), Q = this.place(q); line({ x: P.x, y: P.y }, { x: P.x + (Q.x - P.x) * .35, y: P.y + (Q.y - P.y) * .35 }, '#2c2430', 4); continue;
       }
-      if (A && at < TRAVEL && (ia === A.id && ib === A.from || ib === A.id && ia === A.from)) {      // światło w drodze
-        const p = this.place(ST.treeNode(A.from)), q = this.place(ST.treeNode(A.id)), k = at / TRAVEL, m = { x: p.x + (q.x - p.x) * k, y: p.y + (q.y - p.y) * k };
-        line(a, b, '#1a141c', 7); line(p, m, '#3a2410', 11); line(p, m, '#ffc850', 6); line(p, m, '#fffbe8', 2.5);
-        g.fillStyle = '#fffbe8'; g.beginPath(); g.arc(X(m.x), Y(m.y), Math.max(3, 9 * z), 0, 7); g.fill();
-      }
+      if (A && at < reveal && (ia === A.id && ib === A.from || ib === A.id && ia === A.from)) { line(a, b, '#1a141c', 7); line(a, b, '#66545a', 3); }
       else if (have.has(ia) && have.has(ib)) {
         line(a, b, '#3a2410', 9); line(a, b, '#d8982c', 5); line(a, b, '#ffeab0', 1.5);
         if (now) { const k = (now * .55 + (a.x + b.y) * .0021) % 1, P = this.place(a), Q = this.place(b); g.fillStyle = '#fffbe8'; g.fillRect(X(P.x + (Q.x - P.x) * k) - 2, Y(P.y + (Q.y - P.y) * k) - 2, 4, 4); }
@@ -256,11 +259,11 @@ export class SkillTree {
     let fx = null;
     for (const n of D.nodes) {
       if (!seen.has(n.id)) continue;
-      const pending = A && A.id === n.id && at < TRAVEL;
+      const pending = A && A.id === n.id && at < reveal;
       const state = have.has(n.id) && !pending ? 'own' : pending || ST.canAllocate(c, n.id).ok ? 'can' : 'locked';
       let size = KIND_SIZE[n.t] * z * 1.18;
       const q = this.place(n), x = X(q.x), y = Y(q.y);
-      if (A && A.id === n.id) { fx = { x, y, size }; const k = (at - TRAVEL) / .45; if (k > 0 && k < 1) size *= 1 + .7 * Math.sin(Math.PI * k) * (1 - k * .4); }
+      if (A && A.id === n.id) { fx = { x, y, size }; F.under(g, { x, y, size, W, H, big: A.big }, at); const k = (at - reveal) / .45; if (k > 0 && k < 1) size *= 1 + .7 * Math.sin(Math.PI * k) * (1 - k * .4); }
       if (x < -60 || y < -60 || x > W + 60 || y > H + 60) continue;
       drawNode(g, n, state, x, y, size, now);
       if (n.id === this.sel || n.id === this.hover) {
@@ -281,12 +284,14 @@ export class SkillTree {
         g.fillStyle = gr; g.fillRect(X(fx) - size * z, Y(fy) - size * z, size * 2 * z, size * 2 * z);
       }
     }
-    this.rimName(g, W, H, X, Y, seen);
+    this.plaque(seen);
     if (tip) this.nodeTip(g, W, H, tip);
     if (A && fx) {
-      burst(g, fx.x, fx.y, fx.size, at - TRAVEL, A.big);
-      if (A.big) { const n = ST.treeNode(A.id); banner(g, W, H, t(n.t === 'title' ? 'tree.got.title' : 'tree.got.skill'), L(n.name), treeIcon(iconFor(n)), at - TRAVEL, 2.5); }
+      const n = ST.treeNode(A.id), p = this.place(ST.treeNode(A.from) || n);
+      F.over(g, { ...fx, px: X(p.x), py: Y(p.y), W, H, big: A.big, icon: treeIcon(iconFor(n)), name: L(n.name),
+        head: t(n.t === 'title' ? 'tree.got.title' : 'tree.got.skill'), sub: `${t('tree.kind.' + n.t)} · ${n.r === 'core' ? t('tree.core') : t('cls.' + n.r)}` }, at);
     }
+    g.restore();
   }
 
   // Jedna nazwa na mapie: wskazanego węzła, rysowana na samym wierzchu we własnej ramce
@@ -299,33 +304,9 @@ export class SkillTree {
     lines.forEach((l, i) => label(g, l, cx, cy - hh / 2 + 17 + i * 22, k));
   }
 
-  // Wersja B (?napis=luk): litery wyryte po łuku za obrzeżem koła. Poza kołem nie ma węzłów, więc nic nie zasłaniają.
-  rimName(g, W, H, X, Y, seen) {
-    const D = ST.treeData(), z = this.zoom, R = D.regions.find((r) => r.id === this.seg);
-    let onRim = false;
-    if (this.arc && R) {
-      const l = this.lift[R.id] || 0, known = D.nodes.some((n) => n.r === R.id && seen.has(n.id)), name = [...(known ? t('cls.' + R.id) : '???').toUpperCase()];
-      const k = Math.max(2, Math.min(5, Math.round(z * 8))), r = (1205 + 22 * l) * z + 9 * k, step = (7 * k) / r;
-      const mx = X(Math.cos(R.angle) * (r / z)), my = Y(Math.sin(R.angle) * (r / z));
-      onRim = mx > 40 && mx < W - 40 && my > 20 && my < H - 20;
-      if (onRim && l > .05) {
-        const down = Math.sin(R.angle) > 0 ? -1 : 1;                          // w dolnej połowie litery nie stoją na głowie
-        g.globalAlpha = l;
-        name.forEach((ch, i) => {
-          const a = R.angle + (i - (name.length - 1) / 2) * step * down;
-          g.save(); g.translate(X(0) + Math.cos(a) * r, Y(0) + Math.sin(a) * r); g.rotate(a + down * Math.PI / 2);
-          label(g, ch, 0, 0, k, '#fff6dc', known ? R.color : '#8a80a0');
-          g.restore();
-        });
-        g.globalAlpha = 1;
-      }
-    }
-    this.plaque(seen, onRim);
-  }
-
-  // Wersja A (domyślna): tabliczka w pasku nad mapą, czyli poza nią
-  plaque(seen, hidden) {
-    const D = ST.treeData(), id = hidden ? null : this.seg, key = `${id}|${language()}`;
+  // nazwa wskazanego segmentu: tabliczka w pasku nad mapą, czyli poza nią
+  plaque(seen) {
+    const D = ST.treeData(), id = this.seg, key = `${id}|${language()}`;
     if (key === this.plaqueKey) return;
     this.plaqueKey = key;
     const el = $('tree-name'), R = D.regions.find((r) => r.id === id);
@@ -338,17 +319,5 @@ export class SkillTree {
     el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
   }
 
-  // Kolumna po prawej, gdy żaden węzeł nie jest wskazany: opis wskazanego segmentu (albo własnej klasy)
-  about(side) {
-    const c = this.char, D = ST.treeData(), id = this.seg && this.seg !== 'core' ? this.seg : this.seg === 'core' ? 'core' : c.cls;
-    const R = D.regions.find((r) => r.id === id);
-    if (!R) { const nm = h('div', 'tn-name'); for (const l of wrap(t('tree.core'), 14)) nm.append(pix(l, 2)); side.append(nm, h('p', '', t('tree.core.desc'))); return; }
-    const seen = ST.visible(c), known = D.nodes.some((n) => n.r === id && seen.has(n.id));
-    const ic = h('canvas', 'tn-icon'); ic.width = ic.height = 24; ic.getContext('2d').drawImage(treeIcon(iconFor(ST.treeNode(`${id}.title0`))), 0, 0);
-    const nm = h('div', 'tn-name'); nm.append(pix(known ? t('cls.' + id) : '???', 3, '#fff6dc', known ? R.color : '#8a80a0'));
-    if (!known) { side.append(nm, h('p', '', t('tree.hidden'))); return; }
-    const have = ST.owned(c), mine = D.nodes.filter((n) => n.r === id && n.t !== 'start');
-    side.append(ic, nm, h('p', '', t(`cls.${id}.desc`)), h('div', 'tn-row', t('tree.progress', { n: mine.filter((n) => have.has(n.id)).length, all: mine.length })), h('div', 'tn-row', t('tree.titles')));
-    for (const n of mine.filter((m) => m.t === 'title')) side.append(h('div', have.has(n.id) ? 'tn-own' : 'tn-small', `${have.has(n.id) ? '✓ ' : ''}${L(n.name)}`));
-  }
+
 }

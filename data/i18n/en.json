@@ -2320,9 +2320,5 @@
  "title.tree_guardian_title0": "Saint of Westerdale",
  "title.tree_guardian_title1": "Voice of the Wild",
  "tree.got.title": "New title",
- "tree.got.skill": "Skill unlocked",
- "tree.core.desc": "The shared heart of the web. Advanced skills reachable from every side.",
- "tree.hidden": "This region is still hidden in mist.",
- "tree.progress": "Unlocked: {n} of {all}",
- "tree.titles": "Titles"
+ "tree.got.skill": "Skill unlocked"
 }
