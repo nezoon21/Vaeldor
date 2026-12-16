@@ -86,7 +86,8 @@ export class Gear {
     const mods = look.mods.map((m) => ({ ...m, layer: (this.meta.mods[m.id] || {}).layer || 3, weapon: !!(this.meta.mods[m.id] || {}).weapon }))
       .sort((a, b) => a.layer - b.layer);
     const sheets = {}, masks = {};
-    for (const s of SHEETS) {
+    const bare = mods.some((m) => m.weapon) ? {} : null;     // bez broni na ciele: gdy broń jest w drodze do dłoni (chowanie)
+    const paint = (s, list, maskOut) => {
       const B = this.base[s], Mp = this.map[s], out = new ImageData(B.width, B.height);
       const o = out.data, bd = B.data, md = Mp.data;
       for (let i = 0; i < o.length; i += 4) {
@@ -97,11 +98,11 @@ export class Gear {
         else { o[i] = bd[i]; o[i + 1] = bd[i + 1]; o[i + 2] = bd[i + 2]; }
         o[i + 3] = 255;
       }
-      for (const m of mods) {
+      for (const m of list) {
         if (m.weapon && (s === 'attack' || s === 'stance' || s === 'great' || s === 'spear')) continue;       // w ataku i w postawie broń rysuje combat_fx
         if (!this.mods[m.id][s]) continue;
         const ov = this.mods[m.id][s].data, rm = {};
-        if (m.weapon && !masks[s]) masks[s] = new Uint8Array(B.width * B.height);
+        if (m.weapon && !maskOut[s]) maskOut[s] = new Uint8Array(B.width * B.height);
         for (const [mat, id] of Object.entries(M)) rm[id] = this.ramp((m.mats && m.mats[mat]) || (this.meta.mods[m.id].mats[mat]) || 'steel');
         for (let i = 0; i < o.length; i += 4) {
           if (!ov[i + 3]) continue;
@@ -109,13 +110,15 @@ export class Gear {
           const rp = rm[ov[i]]; if (!rp) continue;
           const c = rp[Math.min(ov[i + 1], rp.length - 1)];
           o[i] = c[0]; o[i + 1] = c[1]; o[i + 2] = c[2]; o[i + 3] = 255;
-          if (m.weapon) masks[s][i >> 2] = 1;
+          if (m.weapon) maskOut[s][i >> 2] = 1;
         }
       }
       const cv = document.createElement('canvas'); cv.width = B.width; cv.height = B.height;
       cv.getContext('2d').putImageData(out, 0, 0);
-      sheets[s] = cv;
-    }
+      return cv;
+    };
+    for (const s of SHEETS) sheets[s] = paint(s, mods, masks);
+    if (bare) bare.hero = paint('hero', mods.filter((m) => !m.weapon), {});
     // Rozmiar z płótna klatki (ataki i postawy są szersze niż chód), a przekształcenie zawsze od zera:
     // odbite klatki (lewo) mają w kontekście zostawione odbicie z assets.js, które znosiło nasze (lewo = prawo)
     for (const cut of this.hero._cuts) {
@@ -125,6 +128,14 @@ export class Gear {
       if (cut.mirror) ctx.setTransform(-1, 0, 0, 1, w, 0);
       ctx.drawImage(sheets[cut.sheet], cut.x, cut.y, w, h, 0, 0, w, h);
       ctx.setTransform(1, 0, 0, 1, 0, 0);
+      delete cut.cv.bare;
+      if (bare && bare[cut.sheet]) {
+        const c = document.createElement('canvas'); c.width = w; c.height = h;
+        const b = c.getContext('2d');
+        if (cut.mirror) b.setTransform(-1, 0, 0, 1, w, 0);
+        b.drawImage(bare[cut.sheet], cut.x, cut.y, w, h, 0, 0, w, h);
+        cut.cv.bare = c;
+      }
       cut.cv.blade = bladeOf(masks[cut.sheet], sheets[cut.sheet].width, cut, w, h);       // oś klingi w klatce (aura żywiołu)
     }
     if (this.hero.refreshGhost) this.hero.refreshGhost();

@@ -115,7 +115,7 @@ export class Enemy {
       const f = Math.pow(0.0012, dt); this.kx *= f; this.ky *= f;
       if (Math.hypot(this.kx, this.ky) < 6) this.kx = this.ky = 0;
     }
-    const aggro = this.def.aggro * (env.darkness > 0.5 ? 1.25 : 1) * (pl.crouch ? 0.55 : 1) * (stoneEnv.bonus === 'cma' && stoneEnv.night ? 0.85 : 1);   // skradanie zmniejsza zasięg wykrycia
+    const aggro = this.def.aggro * (env.darkness > 0.5 ? 1.25 : 1) * (pl.crouch ? 0.55 : 1) * (env.vis ?? 1) * (stoneEnv.bonus === 'cma' && stoneEnv.night ? 0.85 : 1);   // skradanie zmniejsza zasięg wykrycia
     const canSee = !pl.dead && dist < aggro && this.lineClear(pl, env.world);
     const tune = M();
     this.t += dt;

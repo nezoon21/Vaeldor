@@ -22,7 +22,7 @@ const WEIGHT_BY_CAT = { food: 0.3, goods: 0.5, material: 1, weapon: 1.5, armor: 
 export const itemWeight = (id) => ITEMS[id]?.w ?? WEIGHT_BY_CAT[ITEMS[id]?.cat] ?? 0.5;
 
 export const ATTRS = ['str', 'dex', 'int', 'con', 'per', 'cha', 'luck'];
-export const PROFESSIONS = ['mining', 'smithing', 'alchemy', 'cooking', 'farming', 'trade', 'taming'];
+export const PROFESSIONS = ['mining', 'smithing', 'alchemy', 'cooking', 'farming', 'trade', 'taming', 'weather'];
 export const MAX_LEVEL = 10;             // MVP; docelowo 50 + Przełamania
 export const POINTS_PER_LEVEL = 5;
 export const BASE_ATTR = 5;

@@ -1,5 +1,7 @@
 // Sklep z koszykami (Maeve): stan w flags.shop, oferta dnia, kasa, targowanie, kradzież i jej skutki.
 // Czysta logika (bez DOM), testowalna w node. Decyzje projektowe: decisions.md.
+import { MARKET_ON } from './market.js';
+import { isFestivalDay } from './festival.js';
 import { dateOf } from './calendar.js';
 import { buyPrice, ensureInv, addItem, removeItem, count } from './economy.js';
 import { npcState, changeRelation } from './relations.js';
@@ -62,7 +64,8 @@ export function offer(items, id, def, rel, day, flags) {
 }
 
 export function stationOffers(items, def, station, rel, day, flags) {
-  return def.stations[station].map((id) => offer(items, id, def, rel, day, flags));
+  const extra = [...(MARKET_ON && dateOf(day).market ? def.market?.[station] || [] : []), ...(def.festival?.[isFestivalDay(day)]?.[station] || [])];    // towary tylko na targ i na święto
+  return [...def.stations[station], ...extra].map((id) => offer(items, id, def, rel, day, flags));
 }
 
 export function cheapest(items, def, station, rel, day, flags) {

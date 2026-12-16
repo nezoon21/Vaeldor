@@ -9,7 +9,7 @@ export const FORMAT = 'vaeldor-save';
 export const VERSION = 1;
 
 // Stan gry -> zwykły obiekt JSON
-export function snapshot({ worldId, player, time, flags = {} }) {
+export function snapshot({ worldId, player, time, flags = {}, weather }) {
   return {
     format: FORMAT,
     version: VERSION,
@@ -18,6 +18,7 @@ export function snapshot({ worldId, player, time, flags = {} }) {
     player: { x: Math.round(player.x * 10) / 10, y: Math.round(player.y * 10) / 10, facing: player.facing },
     time: { day: time.day, minutes: Math.round(time.minutes) },
     flags,
+    ...(weather ? { weather: weather.save() } : {}),
   };
 }
 

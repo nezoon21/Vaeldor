@@ -10,11 +10,16 @@
 // na efekty ekranowe (scene.post) i odbiera mysz jak dotąd.
 // Jeszcze nie ma (kolejne etapy): efektów ziemi i walki (underlay/effects), wnętrz z bryłami ścian,
 // pogody, dymu, pełnej pory dnia.
+import { Outdoor3D } from './outdoor3d.js';
 import * as THREE from './three.js';
+import { mergeGroup, mergeLoose } from './merge.js';
 import { Player } from '../entities/player.js';
 import { Interior3D, interiorVariant } from './interior3d.js';
 import { atlasImage } from '../gfx/assets.js';
+import { seasonSprite, seasonGround, seasonRoof, OUTER } from '../gfx/season_look.js';
+import { edgeWood } from './edgewood.js';
 import { waterWheel } from './waterwheel.js';
+import { buildBridges } from './bridges.js';
 import { Walls3D } from './walls3d.js';
 import { wallDoor } from './doors3d.js';
 import { CAM } from './camtest.js';
@@ -97,6 +102,14 @@ function smokeTexture() {
   g.fillStyle = '#b4b0b4'; g.beginPath(); g.arc(7, 7, 4, 0, 7); g.fill();
   g.fillStyle = '#d4d0d0'; g.fillRect(6, 4, 3, 1);
   return pixTex(c);
+}
+
+let blobTex = null;
+function blobTexture() {                                // miękka plama cienia pod beczką, studnią, wozem
+  if (blobTex) return blobTex;
+  const [c, g] = canvasOf(32, 16);
+  for (let i = 7; i > 0; i--) { g.fillStyle = 'rgba(16,10,20,0.11)'; g.beginPath(); g.ellipse(16, 8, i * 2.2, i * 1.1, 0, 0, 7); g.fill(); }
+  return (blobTex = pixTex(c));
 }
 
 export class Renderer3D {
@@ -232,7 +245,7 @@ export class Renderer3D {
     this.fenceKit = null;
     this.world = world;
     const scene = this.scene = new THREE.Scene();
-    this.faders = []; this.statics = []; this.lampPool = []; this.chimneys = []; this.corners = [];
+    this.faders = []; this.statics = []; this.lampPool = []; this.chimneys = []; this.corners = []; this.loose = [];
     // Ziemia: gotowy canvas terenu z gry (kafelki, płaskie dekoracje)
     const W = world.w, H = world.h;
     // Na zewnątrz ziemia składana od nowa z kafelków (canvas gry ma namalowane cienie 2D, w 3D rzuca je słońce)
@@ -240,22 +253,35 @@ export class Renderer3D {
     this.inter = world.indoor && interiorVariant() ? new Interior3D(this, world, interiorVariant()) : null;
     const groundImg = world.indoor ? world.ground : this.tileGround(world);
     this.groundMat = new THREE.MeshLambertMaterial({ map: pixTex(groundImg) });
+    scene.userData.ground = groundImg; scene.userData.roofs = [];     // oryginały do barw pór roku
     const ground = new THREE.Mesh(new THREE.PlaneGeometry(W, H), this.groundMat);
     ground.rotation.x = -Math.PI / 2; ground.position.set(W / 2, 0, H / 2); ground.receiveShadow = true;
     if (!this.inter) scene.add(ground);
     if (!world.indoor) {
       const outer = new THREE.Mesh(new THREE.PlaneGeometry(300, 300), new THREE.MeshLambertMaterial({ color: 0x3c5a2c }));
+      // poza mapą: trawa w plamki i kępy zamiast gładkiej zielonej płachty (kolor pory roku ją barwi)
+      const cv = document.createElement('canvas'); cv.width = cv.height = 128;
+      const g = cv.getContext('2d'); g.fillStyle = '#dcdcdc'; g.fillRect(0, 0, 128, 128);
+      let k = 7; const rnd = () => (k = (k * 16807) % 2147483647) / 2147483647;
+      for (let i = 0; i < 900; i++) { g.fillStyle = ['#b4b4b4', '#c4c4c4', '#f4f4f4', '#ffffff', '#989898'][(rnd() * 5) | 0]; g.fillRect((rnd() * 126) | 0, (rnd() * 126) | 0, 2, rnd() < 0.3 ? 4 : 2); }
+      const tex = new THREE.CanvasTexture(cv);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(38, 38); tex.magFilter = THREE.NearestFilter; tex.colorSpace = THREE.SRGBColorSpace;
+      outer.material.map = tex;
       outer.rotation.x = -Math.PI / 2; outer.position.set(W / 2, -0.03, H / 2); outer.receiveShadow = true;
       scene.add(outer);
+      scene.userData.outer = outer;
+      const wood = edgeWood(world, T);
+      if (wood) { scene.add(wood); scene.userData.wood = wood; }
     }
     if (world.indoor && !this.inter) this.buildWalls(world);
     // Linia tylnej ściany wnętrza: meble przy niej stoją frontem do sali, nie obracają się z kamerą
     this.backY = Math.max(-1e9, ...world.objects.filter((o) => o.def.kind === 'wall').map((o) => o.y));
     // Trawa, kwiaty, grzyby: w 2D płaskie na ziemi, tu małe billboardy
-    if (!world.indoor) for (const o of world.decor || []) this.addStatic(o);
+    this.outdoor = world.indoor ? null : new Outdoor3D(this, world, T);
     // Mury Hollowmere w 3D zastępują płaską palisadę (kolizje zostają z mapy)
     this.walls = world.id === 'hollowmere' ? new Walls3D(this, world) : null;
     this.wheel = world.id === 'hollowmere' ? waterWheel(this.scene) : null;
+    this.bridges = world.id === 'hollowmere' && !location.search.includes('stary') ? buildBridges(this.scene, world) : null;
     for (const o of world.objects) {
       if (this.inter && this.inter.owns(o)) continue;
       if (this.walls && /^pal_/.test(o.def.name || '')) continue;
@@ -288,8 +314,12 @@ export class Renderer3D {
       sp.userData = { origin: ch, t: i / 9 };
       scene.add(sp); this.puffs.push(sp);
     }
+    // nieruchome bryły (budynki, mury, płoty) scalone: kilka razy mniej wywołań rysowania, ten sam obraz
+    for (const g of this.faders) if (g.userData.solid) mergeGroup(g);
+    mergeLoose(scene, this.loose); this.loose = [];
+
     const keep = {};
-    for (const k of ['scene', 'inter', 'walls', 'faders', 'statics', 'lampPool', 'chimneys', 'corners', 'groundMat', 'backY', 'hemi', 'sun', 'dyn', 'ul', 'ulC', 'ulX', 'ulTex', 'puffs']) keep[k] = this[k];
+    for (const k of ['scene', 'inter', 'walls', 'faders', 'statics', 'lampPool', 'chimneys', 'corners', 'groundMat', 'backY', 'hemi', 'sun', 'dyn', 'ul', 'ulC', 'ulX', 'ulTex', 'puffs', 'outdoor']) keep[k] = this[k];
     this.built.set(world, keep);
   }
 
@@ -398,6 +428,7 @@ export class Renderer3D {
     const rise = (d / 2) * cfg.pitch * 1.6, ohX = 0.35, ohZ = 0.55;
     const roof = new THREE.Mesh(roofGeo(w, d, rise, ohX, ohZ, rc.width, rc.height), new THREE.MeshLambertMaterial({ map: pixTex(rc, true), side: THREE.DoubleSide, transparent: true }));
     roof.position.y = h; roof.castShadow = roof.receiveShadow = true; g.add(roof);
+    this.scene.userData.roofs.push({ mesh: roof, base: rc });
     const wood = new THREE.MeshLambertMaterial({ color: 0x3b2516, transparent: true });
     const drop = rise * (ohZ / (d / 2));
     for (const s of [1, -1]) { const b = new THREE.Mesh(new THREE.BoxGeometry(w + ohX * 2, 0.16, 0.12), wood); b.position.set(0, h - drop - 0.08, s * (d / 2 + ohZ)); b.castShadow = true; g.add(b); }
@@ -427,6 +458,17 @@ export class Renderer3D {
   }
 
   // Płot z prawdziwych słupków i żerdzi (nie billboard), więc wygląda dobrze z każdego kąta.
+  // Pora roku: nowa tekstura ziemi i dachów (sprite'y roślin podmieniają się w pętli klatki)
+  applySeason(look) {
+    const u = this.scene.userData;
+    u.season = look.key;
+    const trees = this.world.objects.filter((o) => /^(oak|birch)/.test(o.def.name || ''));
+    this.groundMat.map.dispose();
+    this.groundMat.map = pixTex(seasonGround(u.ground, look, trees));
+    for (const r of u.roofs) { r.mesh.material.map.dispose(); r.mesh.material.map = pixTex(seasonRoof(r.base, look), true); }
+    if (u.outer) u.outer.material.color.setHex(OUTER[look.season]);
+  }
+
   addFence(o) {
     if (!this.fenceKit || this.fenceKit.world !== this.world) {
       const tex = (base, dark, light) => {
@@ -444,7 +486,7 @@ export class Renderer3D {
       };
     }
     const k = this.fenceKit, v = o.def.name === 'fence_v';
-    const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; this.scene.add(m); return m; };
+    const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; this.scene.add(m); this.loose.push(m); return m; };
     const post = (px, py) => {
       const key = `${px},${py}`; if (k.posts.has(key)) return; k.posts.add(key);
       add(k.gPost, k.post, px / T, 0.37, py / T); add(k.gCap, k.cap, px / T, 0.78, py / T);
@@ -458,6 +500,56 @@ export class Renderer3D {
     // ostatni odcinek pionowy domyka się z poziomym rzędem poniżej
     const below = o.y + T;
     if (!k.set.has(`fence_v,${o.x},${below}`) && (k.set.has(`fence_h,${o.x - T / 2},${below}`) || k.set.has(`fence_h,${o.x + T / 2},${below}`))) seg(o.x, o.y, o.x, below);
+  }
+
+  // Ozdoby świąteczne w przestrzeni świata (world/festival.js): sznury i girlandy to prawdziwe linie 3D między
+  // punktami zaczepienia, lampiony wiszą na nich jako osobne billboardy; wieńce i lampiony przy drzwiach leżą na ścianie.
+  // Punkty w pikselach mapy: x, z (stopy), h (wysokość). Sznur przy latarni uwzględnia odchylenie jej billboardu.
+  updateStrings(scene) {
+    const list = scene.strings || [], wall = scene.mounted || [];
+    let store = this.scene.userData.fest;
+    if (!store) { if (!list.length && !wall.length) return; store = this.scene.userData.fest = new Map(); }
+    for (const e of store.values()) e.group.visible = false;
+    const glow = 0.3 + 0.85 * (scene.nightImages || 0), N = 24;
+    const lean = this.lean ?? LEAN, sy = Math.sin(this.yawView), cy = Math.cos(this.yawView);
+    const point = (v, x, z, h) => { const back = (h / T) * Math.sin(-lean); return v.set(x / T - sy * back, (h / T) * Math.cos(lean), z / T - cy * back); };
+    const sprite = (img, emit) => {
+      const m = new THREE.Mesh(QUAD, new THREE.MeshLambertMaterial({ map: this.tex(img), alphaTest: 0.5, side: THREE.DoubleSide }));
+      if (emit) { m.material.emissiveMap = this.tex(img); m.material.emissive.setScalar(glow); }
+      m.scale.set(img.width / T, img.height / T, 1); m.position.x = -img.width / 2 / T;
+      const holder = new THREE.Group(); holder.rotation.order = 'YXZ'; holder.add(m); holder.userData.mesh = m;
+      return holder;
+    };
+    for (const s of list) {
+      let e = store.get(s.key);
+      if (!e) {
+        e = { group: new THREE.Group(), lines: [], hung: [] };
+        s.rope.forEach((color) => {
+          const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array((N + 1) * 3), 3));
+          const l = new THREE.Line(geo, new THREE.LineBasicMaterial({ color })); l.frustumCulled = false; e.group.add(l); e.lines.push(l);
+        });
+        for (const h of s.hung) { const o = sprite(h.img, h.glow); e.group.add(o); e.hung.push(o); }
+        store.set(s.key, e); this.scene.add(e.group);
+      }
+      e.group.visible = true;
+      const at = (v, u, drop = 0) => point(v, s.a[0] + (s.b[0] - s.a[0]) * u, s.a[1] + (s.b[1] - s.a[1]) * u, s.a[2] + (s.b[2] - s.a[2]) * u - s.sag * 4 * u * (1 - u) - drop);
+      const v = new THREE.Vector3();
+      e.lines.forEach((l, k) => {                              // grubość: równoległe linie co 1 px niżej
+        const a = l.geometry.attributes.position;
+        for (let i = 0; i <= N; i++) { at(v, i / N, k * 1.1); a.setXYZ(i, v.x, v.y, v.z); }
+        a.needsUpdate = true; l.material.color.set(s.rope[k]).multiplyScalar(1 - 0.35 * (scene.nightImages || 0));
+      });
+      s.hung.forEach((h, i) => {
+        const o = e.hung[i]; at(o.position, h.u); o.rotation.set(lean, this.yawView, 0);
+        const m = o.userData.mesh; m.position.y = (h.up || 0) / T; if (h.glow) m.material.emissive.setScalar(glow);
+      });
+    }
+    for (const w of wall) {
+      let e = store.get(w.key);
+      if (!e) { const o = sprite(w.img, w.glow); e = { group: o }; store.set(w.key, e); this.scene.add(o); }
+      e.group.visible = true; e.group.position.set(w.x / T, w.h / T, w.z / T);
+      if (w.glow) e.group.userData.mesh.material.emissive.setScalar(glow);
+    }
   }
 
   addStatic(o) {
@@ -500,6 +592,20 @@ export class Renderer3D {
     if (def.kind === 'tree' || holder.userData.fixed) { mesh.material.transparent = true; this.faders.push(holder); }
     this.statics.push(holder);
     this.scene.add(holder);
+    const name = def.name || '';
+    if (this.world.indoor || !/^(cart|well|barrel_stack|pa_barrel|pa_crate|sack)/.test(name)) return;
+    const blob = new THREE.Mesh(new THREE.PlaneGeometry(def.w * 1.05 / T, Math.max(0.7, def.w * 0.42 / T)), new THREE.MeshBasicMaterial({ map: blobTexture(), transparent: true, depthWrite: false }));
+    blob.rotation.x = -Math.PI / 2; blob.position.set(o.x / T, 0.02, o.y / T - 0.18);
+    this.scene.add(blob);
+    if (name === 'cart') {                              // kilka ciemniejszych warstw z tyłu: po obrocie widać bok
+      const back = new THREE.MeshLambertMaterial({ alphaTest: 0.5, side: THREE.DoubleSide, color: 0xb09c8c });
+      for (let i = 1; i <= 4; i++) {
+        const slab = new THREE.Mesh(QUAD, back);
+        slab.scale.copy(mesh.scale); slab.position.copy(mesh.position); slab.position.z = -i * 0.06;
+        holder.add(slab);
+      }
+      holder.userData.back = back;
+    }
   }
 
   // Kamera „za róg” (F2 włącza/wyłącza): na otwartym terenie stoi prosto, a przy bocznej ścianie budynku
@@ -624,6 +730,10 @@ export class Renderer3D {
     const pu = this.post.uniforms, UP = UF || { sat: 1, tint: [1, 1, 1, 0], vig: 0, ca: 0, rb: 0 };
     pu.usat.value = UP.sat; pu.utint.value.set(...UP.tint); pu.uvig.value = UP.vig; pu.uca.value = UP.ca; pu.urb.value = UP.rb;
 
+    if (!world.indoor && scene.season && this.scene.userData.season !== scene.season.key) this.applySeason(scene.season);
+
+    this.scene.userData.wood?.userData.update(this.yawView, this.lean, scene.season, (img) => this.tex(img));
+
     // Statyczne obiekty: obrót do kamery, klatki animacji, nocne wersje
     for (const hd of this.statics) {
       const { obj, mesh, fixed } = hd.userData;
@@ -634,7 +744,7 @@ export class Renderer3D {
       }
       const f = obj.frameIndex(time);
       const img = night && obj.def.night ? obj.def.night : obj.def.frames[f];
-      const t = this.tex(img);
+      const t = this.tex(world.indoor || !scene.season ? img : seasonSprite(img, obj.def.name, scene.season));
       if (mesh.material.map !== t) {
         mesh.material.map = t;
         // Latarnie i pochodnie: świecące piksele z gry (def.emis) jako własne światło sprite'a
@@ -642,6 +752,8 @@ export class Renderer3D {
         if (em) { mesh.material.emissiveMap = this.tex(em); mesh.material.emissive.set(0xffffff); mesh.material.emissiveIntensity = 1.2; }
         mesh.material.needsUpdate = true;
       }
+      const back = hd.userData.back;
+      if (back && back.map !== t) { back.map = t; back.needsUpdate = true; }
     }
 
     // Dynamiczne: bohater, NPC, wrogowie, pociski (scene.sortables z gry)
@@ -661,12 +773,18 @@ export class Renderer3D {
       if (img instanceof HTMLCanvasElement) t.needsUpdate = true;   // klatki składane co chwilę (sprzęt na postaci)
       if (m.material.map !== t) { m.material.map = t; m.material.needsUpdate = true; }
       m.material.opacity = d.alpha ?? 1;
+      const gl = d.glow ? this.tex(d.glow) : null;                  // świecące billboardy (lampiony)
+      if (m.material.emissiveMap !== gl) { m.material.emissiveMap = gl; m.material.needsUpdate = true; }
+      m.material.emissive.setScalar(gl ? 0.3 + 0.85 * scene.nightImages : 0);
+      m.castShadow = !gl;
       m.scale.set(img.width / T, img.height / T, 1);
       m.position.set((d.x - d.footX) / T, -(d.y - d.footY) / T, 0);
       hd.position.set(d.footX / T, (d.lift || 0) / T, d.footY / T);
       hd.rotation.set(this.lean, this.yawView, d.tilt || 0);
       hd.scale.set(1, d.sy || 1, 1);
     }
+
+    this.updateStrings(scene);
 
     // Warstwa ziemi: gra rysuje swoje efekty podłoża w układzie mapy, przesuwamy ją za kamerą (co kafelek)
     if (scene.underlay) {
@@ -680,17 +798,30 @@ export class Renderer3D {
       this.ulTex.needsUpdate = true;
       this.ul.position.set((ox + UL_W / 2) / T, 0.01, (oy + UL_H / 2) / T);
     }
-    // Dym z kominów
+    // Dym z kominów (blednie, gdy na ekranie wchodzi między kamerę a bohatera)
+    const me = window.vaeldor && window.vaeldor.player;
+    const hero = me && this.puffs.length ? new THREE.Vector3(me.x / T, 1, me.y / T) : null;
+    const heroDist = hero ? hero.distanceTo(this.camera.position) : 0;
+    if (hero) hero.project(this.camera);
+    const sv = new THREE.Vector3();
     for (const sp of this.puffs) {
       const u = sp.userData; u.t = (u.t + 0.0027) % 1; const k = u.t;
       sp.position.set(u.origin.x + Math.sin(k * 5 + u.origin.x) * 0.35 + k * 1.4, u.origin.y + k * 4.5, u.origin.z - k * 0.5);
       const sz = 0.5 + k * 1.3; sp.scale.set(sz, sz, 1);
       sp.material.opacity = (1 - k) * 0.5 * Math.min(1, k * 6);
+      if (hero && sp.position.distanceTo(this.camera.position) < heroDist + 1) {
+        sv.copy(sp.position).project(this.camera);
+        const d = Math.hypot((sv.x - hero.x) * this.camera.aspect, sv.y - hero.y);
+        sp.material.opacity *= THREE.MathUtils.clamp((d - 0.15) / 0.45, 0.06, 1);
+      }
       sp.material.color.setRGB(0.78 - dark * 0.4, 0.74 - dark * 0.3, 0.72 - dark * 0.15);
     }
 
     // Zasłanianie: bryły i korony między kamerą a środkiem widoku przezroczystnieją
-    const hit = new Set();
+    const again = this.world !== this.hitWorld || (this.hitAge = (this.hitAge || 0) + 1) >= 4;
+    const hit = again ? new Set() : this.hit;
+    if (again) {
+    this.hit = hit; this.hitWorld = this.world; this.hitAge = 0;
     // cele: bohater (stopy, pas, głowa) i ziemia 2 i 4 kafelki przed nim od strony kamery
     const toCam = new THREE.Vector3(Math.sin(this.yawView), 0, Math.cos(this.yawView));
     const targets = [[0, 0.3], [0, 1.3], [0, 2.3], [2, 0.2], [4, 0.2]];
@@ -699,6 +830,7 @@ export class Renderer3D {
       const dir = p.clone().sub(this.camera.position); const len = dir.length();
       this.ray.set(this.camera.position, dir.normalize()); this.ray.far = len - 0.6;
       for (const h of this.ray.intersectObjects(this.faders, true)) { let o = h.object; while (o.parent && !this.faders.includes(o)) o = o.parent; hit.add(o); }
+    }
     }
     for (const g of this.faders) {
       const tgt = hit.has(g) ? 0.14 : 1;
@@ -724,17 +856,20 @@ export class Renderer3D {
       this.sun.intensity = K.sunI * (1 - cloud * 0.75);
       grey(this.sun.color.setRGB(...K.sun), cloud * 0.5);
       this.sun.shadow.intensity = 1 - cloud * 0.7;
+      const storm = Wx.storm || 0, heat = Wx.heat || 0, flash = Wx.flash || 0;
+      this.hemi.intensity *= (1 - storm * 0.35) * (1 + flash * flash * 2.2);
+      if (heat > 0.01) { this.sun.intensity *= 1 + heat * 0.25 * (1 - dark); this.sun.color.g *= 1 - heat * 0.05; this.sun.color.b *= 1 - heat * 0.16; }
     }
     this.sun.target.position.copy(look); this.sun.position.copy(look).addScaledVector(sunDirAt(hour), 40);
-    const sky = grey(new THREE.Color().setRGB(...K.sky), cloud * 0.55).multiplyScalar(1 + (Wx.fog || 0) * 0.5);
+    const sky = grey(new THREE.Color().setRGB(...K.sky), cloud * 0.55).multiplyScalar(1 + (Wx.fog || 0) * 0.15);
     if (world.indoor) sky.setRGB(0.02, 0.015, 0.02);
     this.scene.background = sky; this.scene.fog.color.copy(sky);
-    this.scene.fog.density = world.indoor ? 0 : K.fog + (Wx.fog || 0) * 0.055 + (Wx.rain || 0) * 0.012 + (Wx.snow || 0) * 0.015;
+    this.scene.fog.density = world.indoor ? 0 : K.fog + (Wx.fog || 0) * 0.018 + (Wx.rain || 0) * 0.004 + Math.min(1, Wx.snow || 0) * 0.005;
     // Mokra ziemia ciemnieje, śnieg ją rozjaśnia
     if (this.groundMat) {
       const wet = world.indoor ? 0 : (Wx.wet || 0), cover = world.indoor ? 0 : (Wx.cover || 0);
       this.groundMat.color.setScalar(1 - wet * 0.28);
-      this.groundMat.emissive.setRGB(0.55, 0.6, 0.68).multiplyScalar(cover * 0.45);
+      this.groundMat.emissive.setRGB(0.55, 0.6, 0.68).multiplyScalar(cover * 0.45 * (1 - (scene.season?.snow || 0) * 0.7));   // zimą ziemia już jest biała
     }
     for (const g of this.faders) if (g.userData.glow) for (const m of g.userData.glow) m.emissiveIntensity = L(0.15, 1.4, dark);
     // Najbliższe światła gry (latarnie, okna, kominki) jako światła punktowe
@@ -754,11 +889,18 @@ export class Renderer3D {
 
     if (this.inter) this.inter.update(scene, look, dark, time, hour);
     if (this.walls) this.walls.update(scene.gates, dark, time);
+    if (this.outdoor) {
+      const now = performance.now(), dt = Math.min(0.05, (now - (this.fxT || now)) / 1000);
+      this.fxT = now;
+      this.outdoor.update({ dt, look, yaw: this.yawView, lean: this.lean, season: scene.season, weather: Wx, hero: pl, dark, torches: scene.gates?.torches });
+    }
     if (this.wheel) this.wheel.update(time);
+    if (this.bridges) this.bridges.update(time, dark);
     this.post.uniforms.focus.value = dist;
     this.post.uniforms.fx.value = QUALITY[this.q].fx;
     this.watchFps();
-    this.post.uniforms.grade.value.set(...(world.indoor ? [1.06, 0.98, 0.9] : K.grade));
+    const heatG = Wx.heat || 0, stormG = Wx.storm || 0;
+    this.post.uniforms.grade.value.set(...(world.indoor ? [1.06, 0.98, 0.9] : [K.grade[0] * (1 + heatG * 0.07 - stormG * 0.1), K.grade[1] * (1 - stormG * 0.07), K.grade[2] * (1 - heatG * 0.09)]));
     const r = this.three;
     r.setRenderTarget(this.rt); r.render(this.scene, this.camera);
     r.setRenderTarget(null); r.render(this.postScene, this.postCam);

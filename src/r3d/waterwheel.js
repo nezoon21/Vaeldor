@@ -1,5 +1,6 @@
 // Koło wodne kuźni (układ B, 12.12.2026): nasiębierne, z drewnianą rynną znad strumienia, na żywo się obraca.
 import * as THREE from './three.js';
+import { mergeMeshes } from './merge.js';
 
 const T = 16, X = 1238 / T, Z = 579 / T, R = 1.3, CY = 1.2;
 
@@ -48,6 +49,10 @@ export function waterWheel(scene) {
   }
   const drops = [];
   for (let i = 0; i < 26; i++) drops.push(box(root, water, fx, 0, Z, 0.06, i < 12 ? 0.2 : 0.07, 0.06));
+
+  // nieruchome części (koło w swoim układzie, stelaż w układzie całości) scalone; osobno zostaje tylko płynąca woda
+  mergeMeshes(wheel, [...wheel.children]);
+  mergeMeshes(root, root.children.filter((m) => m.isMesh && !flow.includes(m) && !drops.includes(m)));
 
   return {
     root,

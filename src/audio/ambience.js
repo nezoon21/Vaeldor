@@ -203,6 +203,12 @@ export class Ambience {
     this._tone(1480, 0.5, 'triangle', 0.012, 0, 1, 0.4);
     this._tone(2210, 0.35, 'sine', 0.008, 0.01, 1, 0.4);
   }
+  thunder(when, level) {                              // trzask i dwa przewalające się pomruki
+    const pan = rnd(-0.6, 0.6);
+    this._burst(0.18, rnd(700, 1100), 0.6, 0.12 * level, when, pan);
+    this._burst(1.6, rnd(120, 170), 0.7, 0.5 * level, when + 0.08, pan);
+    this._burst(2.4, rnd(60, 90), 0.8, 0.45 * level, when + 0.5, -pan);
+  }
   creak() {                                           // skrzypnięcie belek
     this._tone(rnd(110, 170), 0.35, 'sawtooth', 0.012, 0, rnd(0.8, 1.2));
   }
@@ -235,17 +241,21 @@ export class Ambience {
     this.breezeTick(breeze);
     // deszcz: w środku tylko stłumiony szum o dachu
     this.rain.set((out ? 0.04 * rain : 0.015 * rain) * wm, out ? 1400 : 600, 0.8);
+    // grzmot chwilę po błysku (weather.strikes rośnie przy każdej błyskawicy)
+    if (this.strikes !== undefined && w.strikes > this.strikes) this.thunder(rnd(0.4, 1.6), (out ? 1 : 0.45) * wm);
+    this.strikes = w.strikes;
     // niski pomruk ognia: tawerna (kominek), kuźnia (palenisko), chaty i sklep ciszej
     const fire = s.indoor ? (isTavern ? 0.035 : isForge ? 0.08 : isRoom ? 0.01 : 0.02) : 0;
     this.rumble.set(fire, undefined, 0.8);
     // gwar: tylko w tawernie, głośniej wieczorem
     const crowd = isTavern ? 0.025 + 0.025 * clamp((night - 0.3) / 0.7) : 0;
-    this.murmur.set(crowd, undefined, 1.0);
+    const bazaar = out && s.mapId === 'hollowmere' ? 0.035 * (s.market || 0) : 0;      // gwar targu
+    this.murmur.set(crowd + bazaar, undefined, 1.0);
     // świerszcze: ciepła noc na zewnątrz bez deszczu
     const warm = s.season === 'summer' ? 1 : s.season === 'spring' || s.season === 'autumn' ? 0.55 : 0;
     const crick = out * clamp((night - 0.55) / 0.35) * warm * (1 - clamp(rain * 3)) * (1 - clamp(wind - 0.5));
 
-    this.lvl = { wind: breeze, rain: (out ? 0.04 * rain : 0.015 * rain) * wm, fire, crowd, crick };
+    this.lvl = { wind: breeze, rain: (out ? 0.04 * rain : 0.015 * rain) * wm, fire, crowd: crowd + bazaar, crick };
 
     // ---- zdarzenia ----
     const day = 1 - clamp((night - 0.2) / 0.5);

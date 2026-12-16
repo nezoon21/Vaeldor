@@ -1,6 +1,6 @@
-// Ogólny interfejs: paski zdrowia/many/kondycji, kompas, pora dnia, szybkie sloty (1-5), sakiewka.
+// Ogólny interfejs: paski zdrowia/many/kondycji, kompas, pora dnia, szybkie sloty (1-6), sakiewka.
 // Wszystko na tych samych ramkach co reszta UI (frame_sm, pergamin, złoto). Szybkie sloty to przedmioty
-// użytkowe (pole "use" w data/items.json) z ekwipunku, w kolejności pliku; klawisze 1-5 lub klik.
+// z szybkiego plecaka (world/quickbag.js: przypięte, reszta to użytkowe z ekwipunku); klawisze 1-6 lub klik.
 import { t } from '../core/i18n.js';
 import { icon } from './icons.js';
 import { maxima } from '../world/vitals.js';
@@ -10,7 +10,7 @@ import { calmFrame, HeroFace, PixBar, slotMedal2, slotBelt2, keyBadgeURL } from 
 import { LiveCompass } from './compasslive.js';
 import { attachFrame, medal, compass, RIM, slotNiche, slotMedal, slotBelt } from './hudart.js';
 
-export const SLOT_COUNT = 5;
+export const SLOT_COUNT = 6;
 // Wygląd slotów (obie ciemne): ?sloty=2 (domyślne) medaliony z pergaminem na pasie, ?sloty=1 stara ciemna wnęka
 const SV = new URLSearchParams(location.search).get('sloty') === '1' ? 1 : 2;
 const SLOT_DARK = SV === 2;
@@ -94,11 +94,6 @@ export class Status {
     }
   }
 
-  // Przedmioty użytkowe z ekwipunku w stałej kolejności (kolejność pliku items.json)
-  usable(inv) {
-    return Object.entries(this.items).filter(([id, d]) => d && d.use && inv.items[id] > 0).map(([id]) => id).slice(0, SLOT_COUNT);
-  }
-
   refresh() { this.cache = {}; }
   // Stopy bohatera na ekranie (px CSS) i skala piksela świata: łuki życia rysują się pod nimi
   anchor(at, scale) { this.feet = at; this.feetScale = scale; }
@@ -161,21 +156,22 @@ export class Status {
       this.el.phase.textContent = '';
       this.el.phase.appendChild(icon(night ? 'moon' : 'sun', 2));
     }
-    // sloty
-    const ids = this.usable(flags.inv);
-    const sig = ids.map((id) => id + flags.inv.items[id]).join(',') ;
+    // sloty: wpisy paska (this.bar() ustawia main.js)
+    const list = this.bar ? this.bar() : [];
+    const sig = list.map((e) => (e ? `${e.k}:${e.id}:${e.id === 'elem' ? this.elem?.() : flags.inv.items[e.id] || 0}` : '')).join(',');
     if (this.cache.slots !== sig) {
       this.cache.slots = sig;
       this.slotEls.forEach((s, i) => {
-        const id = ids[i];
+        const e = list[i], n = e && flags.inv.items[e.id];
         s.querySelector('canvas:not(.pbg)')?.remove();
         const was = s.classList.contains('empty');
-        s.classList.toggle('empty', !id);
-        if (LAYOUT === 2 && was !== !id) s.frame.draw();
-        s.title = id ? t(`item.${id}`) : '';
-        s.querySelector('.sc').textContent = id && flags.inv.items[id] > 1 ? `×${flags.inv.items[id]}` : '';
-        if (id) s.insertBefore(icon(id, 3), s.querySelector('.sk'));
-        s.dataset.id = id || '';
+        s.classList.toggle('empty', !e);
+        s.classList.toggle('spent', !!e && e.k === 'item' && !n);
+        if (LAYOUT === 2 && was !== !e) s.frame.draw();
+        s.title = e ? this.nameOf(e) : '';
+        s.querySelector('.sc').textContent = e && e.k === 'item' && n !== 1 ? `×${n || 0}` : '';
+        if (e) s.insertBefore(this.iconOf(e), s.querySelector('.sk'));
+        s.dataset.id = e ? e.id : '';
       });
     }
   }

@@ -1,9 +1,11 @@
 // Gracz: bohater 24x40 (tools/art/hero.py). Ruch WASD, sprint z powidokami i kurzem,
 // kolizja tylko hitboxem stóp z podstawami obiektów, animacje w 4 kierunkach (stanie, chód, sprint).
 import { rect } from '../engine/objects.js';
+import { deckLift } from '../r3d/bridges.js';
 import { compose, tumble, WEAPONS, MARGIN, HIT_P } from '../gfx/combat_fx.js';
 import { STANCE } from '../world/character.js';
 import { composeRoll, RM } from '../gfx/roll.js';
+import { holster, anchor, freeArm, drawArm, ease, REACH } from '../gfx/draw_arm.js';
 import { composeGreat, greatStep, greatSkill, greatState, bladeAt, GM, MOVESET } from '../gfx/great.js';
 
 export const SIT_DRINK_FRAME = 0.32;   // czas jednej klatki picia (8 klatek, sitting.py)
@@ -11,6 +13,7 @@ export const SIT_DRINK_FRAME = 0.32;   // czas jednej klatki picia (8 klatek, si
 const WALK_SPEED = 64;   // piksele świata na sekundę
 const RUN_SPEED = 112;
 const FRAME_TIME = { idle: 0.3, walk: 0.075, run: 0.055 };
+const SLIP = true;   // poślizg przy sprincie po mokrej lub ośnieżonej drodze (false = wyłączony)
 const ATK_STYLE = { sword: 'slash', katana: 'iai', spear: 'thrust', axe: 'heavy', club: 'heavy', cleaver: 'heavy', knife: 'stab', fist: 'punch' };   // style z tools/art/hero_attack.py
 // Rozciąganie klatki od stóp (sq > 1 w górę, < 1 przysiad), jak w ulcie włóczni. ox, oy = stopy w płótnie.
 function squash(img, ox, oy, sq) {
@@ -48,6 +51,23 @@ const JUMP_PH = [0.12, 0.22, 0.42, 0.58, 0.8];   // granice klatek skoku: przysi
 const JUMP_H = 12, JUMP_DIST = 30, JUMP_DUR = 0.54;
 let DROP = null;
 
+const SHEATHE_DUR = 0.5;          // czas wyjmowania/chowania (s): sięgnięcie ręką, potem ruch z bronią
+const FACE_ANG = { right: 0, down: 90, left: 180, up: 270 };
+const lerp = (a, b, t) => a + (b - a) * t;
+const angLerp = (a, b, t) => a + ((((b - a) % 360) + 540) % 360 - 180) * t;
+
+// Wyjęta broń bez postawy z kreatora: kąt w dłoni (bezwzględny). Broń nisko przed sobą, włócznia grotem do góry.
+// Przodem i tyłem czubek odchyla się na zewnątrz, po stronie dłoni.
+function handAngle(kind, facing, handX) {
+  const spear = kind === 'spear' || kind === 'staff';
+  if (kind === 'bow') return facing === 'right' ? -80 : facing === 'left' ? -100 : handX < 0 ? -102 : -78;
+  if (kind === 'totem') return facing === 'right' ? -55 : facing === 'left' ? -125 : handX < 0 ? -112 : -68;
+  if (facing === 'right') return spear ? -65 : 55;
+  if (facing === 'left') return spear ? -115 : 125;
+  const out = handX < 0 ? 1 : -1;
+  return spear ? -90 - 12 * out : 90 + 22 * out;
+}
+
 export class Player {
   constructor(x, y, hero) {
     this.hero = hero;    // klatki, punkt stóp i hitbox z assets/manifest.json
@@ -63,12 +83,13 @@ export class Player {
     this.tired = false;  // brak kondycji: sprint zablokowany (ustawia main.js)
     this.running = false; this.moving = false;
     this.dustTimer = 0;
+    this.slippery = false; this.sliding = false; this.svx = 0; this.svy = 0;
     // walka: zamach {kind, t, dur, sign, hit}, niewrażliwość po ranie, błysk rany, odrzut, brak przytomności
     this.atk = null; this.nextSign = 1; this.invuln = 0; this.flash = 0; this.kx = 0; this.ky = 0; this.dead = false;
     this.seat = null; this.drinkT = -1;   // siedzenie (seat z mapy) i picie z kufla (czas animacji)
     this.crouch = false; this.act = null; this.jump = null; this.sleep = null; this.cool = 0;   // kucanie, emotka/akcja, skok, sen w łóżku
     this.wetT = 0; this.idleT = 0; this.drops = [];                                          // mokry po deszczu, bezczynność, krople
-    this.hitReady = false; this.buffer = 0; this.roll = null; this.dash = null; this.stumble = 0; this.atkGhost = 0; this.guardT = -1; this.guardKind = 'fist'; this.stance = null;
+    this.hitReady = false; this.buffer = 0; this.roll = null; this.dash = null; this.stumble = 0; this.atkGhost = 0; this.guardT = -1; this.guardKind = 'fist'; this.stance = null; this.sheathed = false; this.drawT = -1; this.drawDir = 'draw';
   }
 
   attacking() { return !!this.atk; }
@@ -230,6 +251,7 @@ export class Player {
   }
 
   update(dt, input, world) {
+    if (this.drawT >= 0) { this.drawT += dt; if (this.drawT >= SHEATHE_DUR) this.drawT = -1; }
     if (this.seat) {            // siedzi: tylko animacja; wstawanie i picie obsługuje main.js
       this.moving = false; this.running = false; this.anim = 'idle';
       this.animTime += dt;
@@ -258,19 +280,32 @@ export class Player {
     const anim = this.roll || this.dash ? 'run' : !moving ? 'idle' : running ? 'run' : 'walk';
     if (anim !== this.anim) { this.anim = anim; this.animTime = 0; }
 
-    if (moving) {
+    let vx = 0, vy = 0;   // zadana prędkość (px/s)
+    if (moving && dt > 0) {
       const len = Math.hypot(mx, my);
       const speed = (running ? RUN_SPEED : WALK_SPEED) * (this.crouch ? 0.5 : 1) * (this.speedMul ?? 1) * (this.jaw ? 0.5 : 1) * dt * (this.atk ? 0.3 : this.guardT >= 0 ? 0.4 : 1);
       // 2.5D (src/r3d): W idzie „od kamery” także przy obróconej kamerze; kierunek sprite'a liczony z klawiszy
       const yaw = Player.camYaw || 0, cs = Math.cos(yaw), sn = Math.sin(yaw);
       const wx = mx * cs + my * sn, wy = -mx * sn + my * cs;
-      this.tryMove((wx / len) * speed, 0, world);
-      this.tryMove(0, (wy / len) * speed, world);
+      vx = (wx / len) * speed / dt; vy = (wy / len) * speed / dt;
       if (this.atk) { /* kierunek zamachu jest zablokowany */ } else if (mx !== 0 && (my === 0 || Math.abs(mx) >= Math.abs(my))) this.facing = mx < 0 ? 'left' : 'right';
       else this.facing = my < 0 ? 'up' : 'down';
       // swobodna kamera (?kam): facing to kierunek w świecie, nie klawisz
       if (Player.camFree && !this.atk) this.facing = Math.abs(wx) > Math.abs(wy) ? (wx < 0 ? 'left' : 'right') : (wy < 0 ? 'up' : 'down');
     }
+    // ślisko: po sprincie pęd zostaje przez chwilę (skręt i stop z poślizgiem); zwykły chód jest pewny
+    const ice = SLIP && this.slippery && !this.roll && !this.dash && !this.jump && !this.dead;
+    const gliding = ice && (running || (this.sliding && !moving));
+    if (gliding) {
+      const k = Math.min(1, dt * 5);
+      this.svx += (vx - this.svx) * k; this.svy += (vy - this.svy) * k;
+      const off = Math.hypot(vx - this.svx, vy - this.svy);
+      if (off > 30 && Math.random() < dt * 30) this.dust.push({ x: this.x + Math.random() * 10 - 5, y: this.y - 1, vx: this.svx * 0.3 + Math.random() * 16 - 8, vy: -6 - Math.random() * 8, age: 0, life: 0.4, c: '#d8e8f8' });
+    } else { this.svx = running ? vx : 0; this.svy = running ? vy : 0; }
+    this.sliding = gliding && Math.hypot(this.svx, this.svy) > 10;
+    const mvx = gliding ? this.svx : vx, mvy = gliding ? this.svy : vy;
+    if (mvx) this.tryMove(mvx * dt, 0, world);
+    if (mvy) this.tryMove(0, mvy * dt, world);
     this.animTime += dt;
     if (this.act) {
       const a = this.act;
@@ -364,13 +399,31 @@ export class Player {
     return { x: this.x + dx * 10, y: this.y - 3 + dy * 10 };
   }
 
+  // Chowanie i wyjmowanie broni (klawisz „schowaj broń”); to = true schowaj, false wyjmij
+  setSheathed(to) {
+    if (this.sheathed === to) return false;
+    this.sheathed = to; this.drawT = 0; this.drawDir = to ? 'sheathe' : 'draw';
+    return true;
+  }
+
+  // broń widoczna w dłoni: łuk, kostur i totem walczą jak nóż lub pałka, ale w ręce są sobą
+  heldKind() { return this.noHand || this.guardKind; }
+
+  // punkt dłoni z wyrzeźbionych klatek (względem stóp); bez nich przybliżony
+  handPose() {
+    const foot = this.hero.foot, hs = this.hero.hands && this.hero.hands[this.facing] && this.hero.hands[this.facing][this.anim];
+    const h = hs && hs[this.frameIndex() % hs.length];
+    const at = h ? [h[0] - foot.x, h[1] - foot.y] : [this.facing === 'right' ? 3 : this.facing === 'left' ? -3 : 5, -17];
+    return { at, abs: handAngle(this.heldKind(), this.facing, at[0]), behind: this.facing === 'up' };
+  }
+
   frameIndex() {
     const n = this.hero.anims[this.facing][this.anim].length;
     return Math.floor(this.animTime / FRAME_TIME[this.anim]) % n;
   }
 
   drawPos(x = this.x, y = this.y) {
-    return { x: Math.round(x) - this.hero.foot.x, y: Math.round(y) - this.hero.foot.y };
+    return { x: Math.round(x) - this.hero.foot.x, y: Math.round(y) - this.hero.foot.y - deckLift(x, y) };
   }
 
   // Ciało postaci w świecie: do sprawdzania, czy zasłania ją dach lub korona
@@ -450,9 +503,49 @@ export class Player {
       out.push({ footY: Math.round(this.y), footX: Math.round(this.x), id: 0, x: p.x, y: p.y, img: list[i] });
       return out;
     }
+    // broń schowana na plecach lub przy pasie; wyjmowanie i chowanie ręką (setSheathed, gfx/draw_arm.js)
+    const kind = this.heldKind(), WK = WEAPONS[kind];
+    if (WK && WK.len && (this.sheathed || this.drawT >= 0) && !this.atk && this.guardT < 0 && !this.roll && !this.dead && this.stumble <= 0) {
+      const foot = this.hero.foot, fr = this.hero.anims[this.facing][this.anim][this.frameIndex()], H = holster(kind, this.facing);
+      const hs = this.hero.hands && this.hero.hands[this.facing] && this.hero.hands[this.facing][this.anim];
+      const h = hs && hs[this.frameIndex() % hs.length];
+      const rest = h ? [h[0] - foot.x, h[1] - foot.y] : this.handPose().at;
+      // m: 0 = broń schowana, 1 = gotowa w dłoni. reach: pusta dłoń między spoczynkiem a uchwytem.
+      let hand = null, carried_ = false, m = 0, reach = 0;
+      if (this.drawT >= 0) {
+        const k = Math.min(1, this.drawT / SHEATHE_DUR), s = this.drawDir === 'draw' ? k : 1 - k;
+        if (s < REACH) reach = ease(s / REACH); else { carried_ = true; m = ease((s - REACH) / (1 - REACH)); }
+      }
+      let rt = this.handPose();                                                             // cel: ten sam chwyt co potem w dłoni
+      const SS = this.hero.stance && STANCE.id && this.stance && this.hero.stance[this.facing] && this.hero.stance[this.facing][STANCE.id];
+      const sf = SS && SS.idle && SS.idle[0];
+      if (WK.big && h) rt = { at: rest, abs: (MOVESET[kind] === 'kiel' ? { right: -138, left: -42, down: -125, up: -55 } : { right: -42, left: 222, down: -38, up: 218 })[this.facing], behind: this.facing === 'up' };
+      else if (sf && sf.hand) rt = { at: [sf.hand.x - foot.x, sf.hand.y - foot.y], abs: SS.ang + FACE_ANG[this.facing], behind: !!SS.behind };
+      const behind0 = H.back && this.facing !== 'up';
+      let ang = H.ang, off = H.off, behind = behind0;
+      if (carried_) {
+        const arc = Math.sin(m * Math.PI);
+        hand = [lerp(H.at[0], rt.at[0], m), lerp(H.at[1], rt.at[1], m) - (H.back ? 5 : 2) * arc];
+        ang = angLerp(H.ang, rt.abs, m); off = H.off * (1 - m); behind = m < (WK.big ? 0.8 : 0.5) ? behind0 : rt.behind;
+      } else if (reach > 0) hand = [lerp(rest[0], H.at[0], reach), lerp(rest[1], H.at[1], reach) - (H.back ? 2 : 0) * Math.sin(reach * Math.PI)];
+      // póki broń wisi, rysuje ją sam sprite (moduł sprzętu); w ręce znika z ciała (przy katanie zostaje pochwa).
+      // Wielkie miecze nie mają modułu, więc na plecach dorysowujemy je sami.
+      let body = carried_ && !WK.big && kind !== 'katana' ? fr.bare || fr : fr;
+      const procedural = carried_ || WK.big || !fr.bare;
+      const at = anchor(carried_ ? hand : H.at, ang, off);
+      if (m > 0.88) hand = null;            // już w garści: wraca narysowana ręka z klatki
+      const arm = hand && freeArm(body, rest, foot, this.facing);
+      if (arm) body = arm.img;
+      const img = compose(body, { foot, facing: this.facing, hand: null, hold: procedural ? { kind, ang: ang - FACE_ANG[this.facing], behind, at } : null, elem: this.weaponElem, tint: this.flash > 0 ? '#ffffff' : null });
+      if (arm) drawArm(img, foot, this.facing, rest, hand, arm.col, H.back);
+      const blinkW = this.invuln > 0 && Math.floor(this.invuln / 0.06) % 2 === 0;
+      out.push({ footY: Math.round(this.y), footX: Math.round(this.x), id: 0, x: p.x - MARGIN, y: p.y - MARGIN, img, alpha: blinkW ? 0.55 : 1 });
+      carried();
+      return out;
+    }
     // postawa z bronią wybrana w kreatorze (low/shoulder/high/reverse): stanie i chód z bronią w dłoni; bieg, atak i garda jak dotąd
     const SS = this.hero.stance && STANCE.id && this.stance && this.hero.stance[this.facing] && this.hero.stance[this.facing][STANCE.id];
-    if (SS && WEAPONS[this.guardKind] && WEAPONS[this.guardKind].len && !WEAPONS[this.guardKind].big && this.anim !== 'run' && !this.atk && this.guardT < 0 && !this.roll && !this.dead && this.stumble <= 0) {
+    if (SS && WK && WK.len && !WK.big && !this.noHand && this.anim !== 'run' && !this.atk && this.guardT < 0 && !this.roll && !this.dead && this.stumble <= 0) {
       const list = this.moving ? SS.walk : SS.idle, fr = list[this.frameIndex() % list.length];
       const blinkS = this.invuln > 0 && Math.floor(this.invuln / 0.06) % 2 === 0;
       const img = compose(fr.img, { foot: this.hero.foot, facing: this.facing, hand: fr.hand, hold: { kind: this.guardKind, ang: SS.ang, behind: SS.behind }, elem: this.weaponElem, tint: this.flash > 0 ? '#ffffff' : null });
@@ -468,6 +561,16 @@ export class Player {
       const img = compose(fr, { foot: this.hero.foot, facing: this.facing, hand: hs ? { x: hs[i][0], y: hs[i][1] } : null, hold: { kind: this.guardKind, ang: abs - FA, behind: this.facing === 'up' }, elem: this.weaponElem, tint: this.flash > 0 ? '#ffffff' : null });
       const blinkB = this.invuln > 0 && Math.floor(this.invuln / 0.06) % 2 === 0;
       out.push({ footY: Math.round(this.y), footX: Math.round(this.x), id: 0, x: p.x - MARGIN, y: p.y - MARGIN, img, alpha: blinkB ? 0.55 : 1 });
+      carried();
+      return out;
+    }
+    // wyjęta broń bez wybranej postawy: trzymana w dłoni w staniu, chodzie i biegu (z ciała znika, przy katanie zostaje pochwa)
+    if ((!SS || this.noHand) && !BIG && !this.sheathed && WK && WK.len && !this.atk && this.guardT < 0 && !this.roll && !this.dead && this.stumble <= 0) {
+      const fr = this.hero.anims[this.facing][this.anim][this.frameIndex()], h = this.handPose();
+      const body = kind === 'katana' ? fr : fr.bare || fr;
+      const img = compose(body, { foot: this.hero.foot, facing: this.facing, hand: null, hold: { kind, ang: h.abs - FACE_ANG[this.facing], behind: h.behind, at: { x: h.at[0], y: h.at[1] } }, elem: this.weaponElem, tint: this.flash > 0 ? '#ffffff' : null });
+      const blinkH = this.invuln > 0 && Math.floor(this.invuln / 0.06) % 2 === 0;
+      out.push({ footY: Math.round(this.y), footX: Math.round(this.x), id: 0, x: p.x - MARGIN, y: p.y - MARGIN, img, alpha: blinkH ? 0.55 : 1 });
       carried();
       return out;
     }
@@ -526,7 +629,7 @@ export class Player {
     for (const d of this.dust) {
       const t = d.age / d.life;
       ctx.globalAlpha = 0.55 * (1 - t);
-      ctx.fillStyle = t < 0.4 ? '#a17a55' : '#866045';
+      ctx.fillStyle = d.c || (t < 0.4 ? '#a17a55' : '#866045');
       const s = t < 0.5 ? 2 : 1;
       ctx.fillRect(Math.round(d.x), Math.round(d.y), s, s);
     }

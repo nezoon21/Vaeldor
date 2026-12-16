@@ -227,7 +227,7 @@ export class ForgeFloor {
         const d = dateOf(this.time.day + row.r.days);
         this.smith.react = { anim: 'inspect', t: 2.4 };
         this.giveProf('trade', 3);
-        return { msg: t('forge.order_ok', { name: t(`item.${row.id}`), when: `${t('cal.wd.' + d.weekday)}, ${d.dom}. ${t('cal.month.' + d.month)}` }), sound: 'coin' };
+        return { msg: t('forge.order_ok', { name: t(`item.${row.id}`), when: `${t('cal.wd.' + d.weekday)}, ${d.dom}. ${t('cal.monthg.' + d.month)}` }), sound: 'coin' };
       },
       empty: () => '',
       help: () => t('forge.order_help'),

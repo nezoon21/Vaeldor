@@ -8,6 +8,7 @@ import { loadCreatorData } from './creator.js';
 import { ensureInv } from '../world/economy.js';
 import { icon } from './icons.js';
 import { Bag } from './bag.js';
+import { QuickEdit } from './quickedit.js';
 import { GemPanel } from './gems.js';
 
 // liczby pochodne bez brzydkich ułamków (2.9888 → 3, 6.4 zostaje)
@@ -58,6 +59,7 @@ export class Sheet {
       if (e.target.closest('#sheet-apply')) { this.apply(); return; }
       if (e.target.closest('#equip-act')) { this.equipAct(); return; }
       if (e.target.closest('[data-gems]')) { this.gemPanel.show(); return; }
+      if (e.target.closest('[data-quick]')) { this.quickEdit().show(); return; }
       const sk = e.target.closest('[data-sock]');
       if (sk) { const [sl, k] = sk.dataset.sock.split(':'); this.pullGem(sl, +k); return; }
       const sl = e.target.closest('[data-slot]');
@@ -94,6 +96,7 @@ export class Sheet {
     this.open = false;
     this.pending = {};
     this.gemPanel.hide();
+    if (this.quick) this.quick.hide();
     this.el.classList.remove('opening');
     this.el.classList.add('closing');
     play('close');
@@ -139,7 +142,8 @@ export class Sheet {
   update(input) {
     if (!this.open) return false;
     if (this.gemPanel.open) { this.gemPanel.key(input); return true; }
-    if (input.wasPressed('Escape', 'KeyC')) { this.hide(); return true; }
+    if (this.quick && this.quick.open) { this.quick.key(input); return true; }
+    if (input.wasPressed('Escape', 'KeyC', 'KeyI', 'Tab')) { this.hide(); return true; }
     if (input.wasPressed('KeyA', 'KeyD')) {
       const dir = input.wasPressed('KeyD') ? 1 : -1;
       this.setTab(TABS[(TABS.indexOf(this.tab) + dir + TABS.length) % TABS.length]);
@@ -172,6 +176,13 @@ export class Sheet {
   refresh() { if (this.open) this.draw(); }
   stanceList(c) { return (c.pref && this.crData && this.crData.stances && this.crData.stances[c.pref.wtype]) || []; }
   stanceCur(c) { return c.stance || (c.look && c.look.stance) || 'base'; }
+  quickEdit() {
+    const c = () => ensureChar(this.flags);
+    return this.quick || (this.quick = new QuickEdit(this.hooks.items, {
+      flags: () => this.flags, pose: () => ({ wtype: c().pref?.wtype, poses: this.crData?.poses }),
+      stances: () => this.stanceList(c()), changed: () => { play('tick'); this.hooks.onQuick?.(); },
+    }));
+  }
   cycleStance(d) {
     const c = this.char, all = this.stanceList(c), open = all.filter((id) => stanceOpen(c, id));
     if (open.length < 2) { play('error'); return; }
@@ -436,6 +447,9 @@ export class Sheet {
     const mid = h('div', 'eq-mid'); mid.append(pc, jw, rack);   // pierścienie i amulet w rzędzie pod portretem (nie nachodzą na plecak)
     doll.append(arm, mid);
     left.appendChild(doll);
+    const qb = h('button', 'eq-gembtn eq-quick'); qb.dataset.quick = '1';
+    qb.append(h('b', '', 'Tab'), document.createTextNode(t('quick.title')));
+    left.appendChild(qb);
     if (c.equip.weapon && gemsOf('weapon').length) {
       const gb = h('button', 'eq-gembtn'); gb.dataset.gems = '1';
       gb.append(h('b', '', 'K'), document.createTextNode(t('gems.title')));

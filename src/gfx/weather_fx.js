@@ -41,11 +41,12 @@ export class WeatherFx {
     this.fog = makeFogTile();
     this.puffTimer = new Map();
     this.t = 0;
+    this.density = 1;
+    this.motes = [];
   }
 
   // Dym z kominów (współrzędne świata); wołać z efektów świata, czyli przed światłem
   drawSmoke(ctx, dt, emitters, w, season, darkness, camX, camY, viewW, viewH) {
-    this.t += dt;
     const cold = { winter: 1, autumn: 0.8, spring: 0.55, summer: 0.3 }[season] + darkness * 0.25;
     for (const e of emitters) {
       if (e.x < camX - 40 || e.x > camX + viewW + 40 || e.y < camY - 60 || e.y > camY + viewH + 60) continue;
@@ -78,21 +79,44 @@ export class WeatherFx {
 
   // Opady, mgła i liście w całym widoku (po świetle). camX/camY dają paralaksę przy ruchu kamery.
   draw(ctx, dt, w, viewW, viewH, camX, camY, season, darkness) {
-    this.t += 0;
-    const area = (viewW * viewH) / (320 * 180);
+    this.t += dt;
+    const area = (viewW * viewH) / (320 * 180) * this.density;
     this.rain(ctx, dt, w, viewW, viewH, area);
     this.snow(ctx, dt, w, viewW, viewH, area);
     this.leavesFx(ctx, dt, w, viewW, viewH, camX, camY, season, darkness);
     this.fogFx(ctx, w, viewW, viewH, camX, camY, darkness);
+    if (w.heat > 0.05 && darkness < 0.5) this.heatFx(ctx, dt, w, viewW, viewH, area); else this.motes.length = 0;
+    if (w.snow > 1.05) {              // śnieżyca: biała zasłona
+      ctx.fillStyle = `rgba(200,212,232,${Math.min(0.2, (w.snow - 1) * 0.3) * (darkness > 0.5 ? 0.4 : 1)})`;
+      ctx.fillRect(0, 0, viewW, viewH);
+    }
+    if (w.storm > 0.05) {                                  // burza: chłodne przyciemnienie i miękki błysk
+      ctx.fillStyle = `rgba(14,18,36,${0.22 * w.storm})`; ctx.fillRect(0, 0, viewW, viewH);
+      if (w.flash > 0) { ctx.fillStyle = `rgba(214,226,255,${0.32 * w.flash * w.flash})`; ctx.fillRect(0, 0, viewW, viewH); }
+    }
+  }
+
+  // Upał: ciepły nalot i pył wolno unoszący się nad ziemią
+  heatFx(ctx, dt, w, vw, vh, area) {
+    ctx.fillStyle = `rgba(255,190,90,${0.09 * w.heat})`; ctx.fillRect(0, 0, vw, vh);
+    const want = Math.round(28 * w.heat * area);
+    while (this.motes.length < want) this.motes.push({ x: rnd(0, vw), y: rnd(0, vh), ph: rnd(0, 6), vy: rnd(4, 11) });
+    if (this.motes.length > want) this.motes.length = want;
+    ctx.fillStyle = 'rgba(255,232,170,.6)';
+    for (const m of this.motes) {
+      m.y -= m.vy * dt; m.x += Math.sin(this.t * 1.3 + m.ph) * 5 * dt;
+      if (m.y < -2) { m.y = vh + 2; m.x = rnd(0, vw); }
+      ctx.fillRect(Math.round(m.x), Math.round(m.y), 1, 1);
+    }
   }
 
   rain(ctx, dt, w, vw, vh, area) {
-    const want = Math.round(w.rain * 230 * area);
+    const want = Math.min(600, Math.round(w.rain * 230 * area));
     while (this.drops.length < want) {
       const near = Math.random() < 0.45;
       this.drops.push({ x: rnd(-40, vw + 40), y: rnd(-20, vh), near, vy: near ? rnd(210, 260) : rnd(150, 190), endY: rnd(vh * 0.18, vh) });
     }
-    if (this.drops.length > want + 20) this.drops.length = want;
+    if (this.drops.length > want) this.drops.length = want;      // bez zapasu: po deszczu nic nie zostaje
     const slant = w.dir * (0.18 + w.strength * 0.45);
     for (const d of this.drops) {                 // ruch i pluski
       d.y += d.vy * dt;
@@ -127,11 +151,11 @@ export class WeatherFx {
   }
 
   snow(ctx, dt, w, vw, vh, area) {
-    const want = Math.round(w.snow * 300 * area);
+    const want = Math.min(750, Math.round(w.snow * 300 * area));   // limit: śnieżyca na dużym oknie
     while (this.flakes.length < want) {
       this.flakes.push({ x: rnd(-30, vw + 30), y: rnd(-10, vh), near: Math.random() < 0.4, ph: rnd(0, 6), vy: rnd(16, 34) });
     }
-    if (this.flakes.length > want + 15) this.flakes.length = want;
+    if (this.flakes.length > want) this.flakes.length = want;
     const fl = this.flakes;
     for (const f of fl) {                       // ruch
       f.y += f.vy * (f.near ? 1.35 : 1) * dt;
@@ -149,8 +173,9 @@ export class WeatherFx {
 
   leavesFx(ctx, dt, w, vw, vh, camX, camY, season, darkness) {
     const pal = LEAF[season];
-    if (pal.length && w.strength > 0.3 && w.rain < 0.6 && w.snow < 0.1) {
-      this.leafAcc = (this.leafAcc || 0) + dt * (w.strength - 0.25) * 16;
+    const drift = season === 'autumn' ? 2.5 : 0;         // jesienią liście lecą nawet bez wiatru
+    if (pal.length && (drift || w.strength > 0.3) && w.rain < 0.6 && w.snow < 0.1) {
+      this.leafAcc = (this.leafAcc || 0) + dt * (drift + Math.max(0, w.strength - 0.25) * 16);
       while (this.leafAcc >= 1) {
         this.leafAcc -= 1;
         const fromLeft = w.dir > 0;

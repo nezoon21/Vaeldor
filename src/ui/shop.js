@@ -6,6 +6,7 @@ import { play } from './sfx.js';
 import { ensureInv, count, addItem, removeItem, buyPrice, sellPrice, drift, CURRENCY } from '../world/economy.js';
 import { npcState, changeRelation, levelOf } from '../world/relations.js';
 import { soldNow, markSold } from '../world/shopkeep.js';
+import { Npc } from '../entities/npc.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -84,7 +85,7 @@ export class Shop {
     if (this.ctx) return this.ctx.rows();
     const def = this.npc && this.npc.def.shop;
     if (this.mode === 'buy') {
-      return def.stock.map((id) => ({ id, price: buyPrice(this.items[id], id, this.rel, this.time.day), own: count(this.inv, id), left: this.leftOf(id) }));
+      return def.stock.concat(def.festivalStock?.[Npc.festival] || []).map((id) => ({ id, price: buyPrice(this.items[id], id, this.rel, this.time.day), own: count(this.inv, id), left: this.leftOf(id) }));
     }
     const ids = Object.keys(this.inv.items).filter((id) => this.items[id]);
     if (def && def.fence && this.mode !== 'inv') {          // paser: skupuje WYŁĄCZNIE kradzione, za mniej

@@ -5,8 +5,9 @@ import { ironJaw } from './gfx/ironjaw.js';
 import { Gear, lookOf } from './gfx/gear.js';
 import { loadMap, buildWorld } from './world/map.js';
 import { loadTexts, t, nextLanguage } from './core/i18n.js';
-import { GameTime } from './world/time.js';
+import { GameTime, MINUTES_PER_SECOND } from './world/time.js';
 import { Input } from './core/input.js';
+import { loadKeybinds, keyOf, keyName } from './core/keybinds.js';
 import { Camera } from './core/camera.js';
 import { Player, SIT_DRINK_FRAME } from './entities/player.js';
 import { Hud } from './ui/hud.js';
@@ -45,7 +46,14 @@ import { Weather, TYPES as WX_TYPES } from './world/weather.js';
 import { WeatherFx } from './gfx/weather_fx.js';
 import { AmbientFx } from './gfx/ambient_fx.js';
 import { GroundFx } from './gfx/ground_fx.js';
-import { dateOf } from './world/calendar.js';
+import { dateOf, awayDays, SEASONS } from './world/calendar.js';
+import { shelterLevel, visibility } from './world/conditions.js';
+import * as FC from './world/forecast.js';
+import { MARKET_ON, marketScale } from './world/market.js';
+import * as FS from './world/festival.js';
+import { Archery } from './world/contest.js';
+import { Fairs, hats } from './world/fairs.js';
+import { seasonLook, forceSeason, forcedSeason } from './gfx/season_look.js';
 import { Title } from './ui/title.js';
 import { bootProgress, bootDone } from './ui/boot.js';
 import { Creator, loadCreatorData, creatorRamps } from './ui/creator.js';
@@ -64,10 +72,14 @@ import { MOVESET } from './gfx/great.js';
 import { loadCombat, M, modeId, toggleMode, skillFor, skills as skillDefs, stanceOf, spearCfg, throwMode } from './world/combat_rules.js';
 import { Arrow, Javelin } from './entities/projectile.js';
 import { Skillbar } from './ui/skillbar.js';
+import { QuickWheel } from './ui/quickwheel.js';
+import { entryIcon, entryName, setElemSource } from './ui/quickentry.js';
+import { ensureQuick, barEntries, applyAddon, SWAP_CD, SKILL_KEYS } from './world/quickbag.js';
 import { Ult } from './gfx/ult.js';
 import * as CR from './world/crime.js';
 import { LockPick } from './ui/lockpick.js';
 import { Gates } from './world/gates.js';
+import { setDeckWorld, bridgeLights } from './r3d/bridges.js';
 import { Prison } from './ui/prison.js';
 import { npcState as relState, changeRelation as relChange } from './world/relations.js';
 import { ensureShop } from './world/shopkeep.js';
@@ -115,15 +127,25 @@ async function start() {
   const wfx = new WeatherFx();
   const afx = new AmbientFx();
   const gfx = new GroundFx();
-  const WX_FORCE = { deszcz: 'rain', snieg: 'snow', mgla: 'fog', wiatr: 'windy', chmury: 'cloudy', slonce: 'clear' };
+  const WX_FORCE = { burza: 'storm', sniezyca: 'blizzard', upal: 'heat', deszcz: 'rain', snieg: 'snow', mgla: 'fog', wiatr: 'windy', chmury: 'cloudy', slonce: 'clear' };
   if (params.has('pogoda')) weather.force(WX_FORCE[params.get('pogoda')] || params.get('pogoda'));
+  // Podgląd pory roku (wygląd i długość dnia): ?pora=wiosna|lato|jesien|zima albo Shift+P
+  const SUN = { spring: 0, summer: 1, autumn: 0, winter: -1 };
+  const setSeason = (s) => { forceSeason(s); time.sunForce = forcedSeason() ? SUN[forcedSeason()] : undefined; };
+  const PORA = { wiosna: 'spring', lato: 'summer', jesien: 'autumn', zima: 'winter' };
+  if (params.has('pora')) setSeason(PORA[params.get('pora')] || params.get('pora'));
+  let slipTold = false, warnDay = 0, newsDay = 0, bannerDay = 0, festNews = 0, festBanner = 0;
   const hudClock = () => {
     const d = dateOf(time.day);
     const hh = String(Math.floor(time.minutes / 60)).padStart(2, '0'), mm = String(Math.floor(time.minutes % 60)).padStart(2, '0');
-    const sub = d.holiday ? t(`cal.holiday.${d.holiday}`) : d.market ? t('cal.market') : `${t(`cal.season.${d.season}`)}, ${t(`wx.${weather.type}`).toLowerCase()}`;
+    const sky = t(`wx.${weather.type}`).toLowerCase() + (weather.wind > 0.7 && weather.type !== 'blizzard' && weather.type !== 'storm' ? `, ${t('wx.windy').toLowerCase()}` : '');
+    const extra = d.holiday ? t(`cal.holiday.${d.holiday}`) : d.market ? t('cal.market') : sky;
+    const sub = `${t(`cal.season.${d.season}`)} · ${extra}`;
     hud.setTime(`${hh}:${mm}`);
-    hud.setDate(`${t(`cal.wd.${d.weekday}`)}, ${d.dom} ${t(`cal.month.${d.month}`)}`, sub, d.holiday ? 'holiday' : d.market ? 'market' : '');
+    hud.setDate(`${t(`cal.wd.${d.weekday}`)}, ${d.dom} ${t(`cal.monthg.${d.month}`)}`, sub, d.holiday ? 'holiday' : d.market ? 'market' : '',
+      `${d.dom} ${t(`cal.monthg.${d.month}`)} · ${t(`cal.season.${d.season}`)}`, `wx_${weather.type}`);
   };
+  loadKeybinds();
   const input = new Input(canvas);
   const camera = new Camera();
   // Renderer 2.5D (HD-2D, src/r3d, docs/plan_25d.md); stary renderer 2D usunięty 10.12.2026
@@ -136,7 +158,11 @@ async function start() {
   const bubbles = new Bubbles(renderer);
   const companion = new Companion();
   const fauna = new Fauna(); fauna.load();      // zwierzęta Hollowmere (assets/animals, entities/animals.js)
-  const crowd = new Crowd({ npcGfx: assets.npcs, cfg: crowdCfg, bubbles, t });
+  const crowd = new Crowd({ npcGfx: assets.npcs, sprites: assets.sprites, cfg: crowdCfg, bubbles, t });
+  const festival = new FS.Festival(assets.sprites);
+  festival.npcGfx = assets.npcs; festival.bubbles = bubbles; festival.say = t;
+  const archery = new Archery(assets.sprites), fairs = new Fairs(assets.sprites);
+  if (params.has('swieto')) FS.forceFestival({ latarnie: 'lanterns', przesilenie: 'solstice', dozynki: 'harvest', odwilz: 'thaw', kowale: 'smiths', turniej: 'archery', targ: 'farmfair', lowy: 'hunt' }[params.get('swieto')] || null);
   const tavernLife = new TavernLife(npcs, bubbles, t);
   // Przeciwnicy z data/enemies.json: miejsce lęgowe przesuwane na wolny teren; blokują ich teren i NPC, ale nie ciało gracza (żeby nie utknąć w nakładających się podstawach)
   const fx = new CombatFx();
@@ -175,6 +201,7 @@ async function start() {
   const giveAll = (n = 1) => {
     const inv = ensureInv(flags), got = [];
     for (const [id, it] of Object.entries(items)) if (it && (it.slot || it.gem || id === 'lockpick') && !String(id).startsWith('_')) { if (!invCount(inv, id)) addItem(inv, id, n); got.push(id); }
+    if (inv.gold < 100000) inv.gold = 500099;      // dużo kasy na testy: 5000 złotych i 99 srebrników
     play('select');
     return got.length;
   };
@@ -189,7 +216,8 @@ async function start() {
   let debugOn = false;
   let msgKey = null;          // ostatnia wiadomość, żeby przetłumaczyć ją po zmianie języka
   let WORLD_W = world.w * TILE, WORLD_H = world.h * TILE;
-  const worldLights = (w) => [...w.objects.flatMap((o) => o.lights), ...((w.indoor && w.indoor.lights) || []).map(([x, y, r, s]) => ({ x, y, r, strength: s }))];
+  const worldLights = (w) => [...w.objects.flatMap((o) => o.lights), ...(w.id === 'hollowmere' ? bridgeLights() : []), ...((w.indoor && w.indoor.lights) || []).map(([x, y, r, s]) => ({ x, y, r, strength: s }))];
+  setDeckWorld(world.id);
   let lights = worldLights(world);   // stoją w miejscu, wariant C
   let fade = 0, fadeDir = 0, pending = null;              // przejście przez drzwi: ściemnienie i rozjaśnienie
 
@@ -205,7 +233,7 @@ async function start() {
     world = worlds[to];
     WORLD_W = world.w * TILE; WORLD_H = world.h * TILE;
     camera.resize(renderer.viewW, renderer.viewH);
-    lights = worldLights(world);
+    lights = worldLights(world); setDeckWorld(to);
     player.seat = null; player.drinkT = -1; player.sleep = null; player.act = null; player.jump = null;
     player.x = at[0]; player.y = at[1]; player.facing = facing || 'down';
     player.ghosts = []; player.dust = [];
@@ -281,7 +309,7 @@ async function start() {
     for (const n of npcs) if (n.present && n.mapId === worldId) people.push({ id: n.id, ref: n, x: n.x, y: n.y - 6, facing: n.facing, kind: n.id === 'guard' ? 'guard' : 'npc', owner: !!world.indoor && n.id === owner });
     if (worldId === 'hollowmere') for (const w of crowd.walkers) people.push({ id: 'w' + w.id, ref: w, x: w.x, y: w.y - 6, facing: w.facing, kind: 'walker' });
     const lit = lights.some((l) => l.strength >= 0.3 && Math.hypot(l.x - player.x, l.y - player.y) < l.r * 0.75);
-    return CR.scan(crimeCfg, { x: player.x, y: player.y, people, darkness: world.indoor ? 0.3 : time.darkness(), lit, crouch: spec.sneaking, masked: spec.masked });
+    return CR.scan(crimeCfg, { x: player.x, y: player.y, people, darkness: world.indoor ? 0.3 : time.darkness(), lit, crouch: spec.sneaking, masked: spec.masked, vis: world.indoor ? 1 : visibility(weather) });
   }
   function startPick(key, onOpen, after) {
     const inv = ensureInv(flags), c = CR.ensureCrime(flags), L = crimeCfg.locks[key];
@@ -499,7 +527,7 @@ async function start() {
     c.job = { need: j.need, reward: j.reward, got: 0 };
     return { lines: [{ key: 'fence.job_new', vars: c.job }] };
   }
-  dialogue.onAction = (npc, tp) => (tp.action === 'stone_quest' ? stoneQuest(tp) : npc.id === 'fence' ? fenceAction(npc, tp) : npc.id === FG.NPC_ID ? forge.onAction(npc, tp) : npc.id === FM.NPC_ID ? farm.onAction(npc, tp) : floor.onAction(npc, tp));
+  dialogue.onAction = (npc, tp) => (tp.action === 'weather' ? { lines: FC.talkLines(npc.id, npc.def.order, time.day, weather.type) } : tp.action === 'stone_quest' ? stoneQuest(tp) : npc.id === 'fence' ? fenceAction(npc, tp) : npc.id === FG.NPC_ID ? forge.onAction(npc, tp) : npc.id === FM.NPC_ID ? farm.onAction(npc, tp) : floor.onAction(npc, tp));
   function stoneQuest(tp) {
     const r = ST.talk(flags, tp.quest);
     if (r.got) { sys('stone.got', 'good', { name: t(`item.${r.got}`) }); play('coin'); giveXp(30); }
@@ -664,6 +692,12 @@ async function start() {
     return !it ? 'fist' : it.swing || (id === 'oak_club' ? 'club' : id === 'hunting_knife' ? 'knife' : 'sword');
   };
   const weaponItem = () => { const id = ensureChar(flags).equip.weapon; return id ? items[id] : null; };
+  // Chowanie/wyjmowanie broni (klawisz „schowaj broń”, domyślnie Y). Atak lub umiejętność przy schowanej broni najpierw ją wyjmuje.
+  const toggleSheath = (to = !player.sheathed) => {
+    if (weaponKind() === 'fist') { if (to) { say('combat.nowpn', 2); return false; } to = false; }
+    if (player.setSheathed(to)) { flags.sheathed = to; play('tick'); say(to ? 'combat.sheathed' : 'combat.drawn', 2); }
+    return true;
+  };
   const warnTired = () => { if (!tryAttack.warned || performance.now() - tryAttack.warned > 2500) { say('combat.tired', 2); tryAttack.warned = performance.now(); } play('error'); };
   const spend = (v, n) => { v.sta = Math.max(0, v.sta - n); staLock = Math.max(staLock, M().regenDelay); };
   // Cios: rytm serii. Za wcześnie (przed R.mash zamachu) = potknięcie; w środku = zapamiętany (bez premii);
@@ -735,6 +769,7 @@ async function start() {
   const SKILL_ORDER = ['dash', 'whirl', 'smash', 'throw'];
   const bigSkills = (kind) => !!(WEAPONS[kind] && WEAPONS[kind].big && player.hero.great && player.hero.great[player.facing][MOVESET[kind] || kind]?.skills);
   function trySkill(id) {
+    if (player.sheathed) { toggleSheath(false); return; }
     if (dying || dialogue.open || fadeDir || player.dead || player.seat || player.jump || player.sleep || player.roll || player.dash || whirl || player.stumble > 0) return;
     const kind = weaponKind(), S = skillFor(id, kind), v = ensureVit(flags);
     if (player.atk && !(player.atk.t / player.atk.dur > (player.atk.great && player.atk.skill ? 0.85 : 0.5))) return;
@@ -928,6 +963,9 @@ async function start() {
   function playerSortables() {                                              // aura żywiołu przy klindze w spoczynku (oś klingi z gear.js)
     const s = player.sortables(), e0 = s[0], b = e0 && e0.img && e0.img.blade, L = elemLc;
     fx.setBlade(b && L && (L.main || L.support) && !player.dead && !dying ? { x0: e0.x + b.bx, y0: e0.y + b.by, x1: e0.x + b.tx, y1: e0.y + b.ty, big: b.big, elem: L.main, sub: L.sub, lvl: L.lvl, support: onSprite(L.support) ? null : L.support } : null);
+    const AT = params.get('aura');                                          // aura mistrzostwa: ?aura=sakura|klon|kruk&alvl=1..3 (do testów, potem z mistrzostwa broni)
+    fx.aura.density = renderer.q === 'niska' ? 0.5 : 1;
+    fx.aura.set(AT && e0 && !player.dead && !dying ? { x: player.x, y: player.y, theme: AT, lvl: +(params.get('alvl') || 3), combat: !player.sheathed, blade: b ? { x0: e0.x + b.bx, y0: e0.y + b.by, x1: e0.x + b.tx, y1: e0.y + b.ty } : null } : null);
     // cierń i kamienie próbne są dorysowane w klatce bohatera, żeby trzymały się broni
     if (b && L && onSprite(L.support) && !player.dead && !dying) {
       e0.img = weaponFrame(e0.img, L.support, performance.now() / 1000, L.lvl, e0.footY - e0.y);
@@ -936,6 +974,7 @@ async function start() {
     return s;
   }
   function tryElemCast() {
+    if (player.sheathed) { toggleSheath(false); return; }
     if (dying || dialogue.open || fadeDir || player.dead || player.seat || player.jump || player.sleep || player.roll || player.dash || whirl || elemCast) return;
     const L = elemL(), v = ensureVit(flags);
     if (!L.main) { say('elem.none', 5); return; }
@@ -1098,7 +1137,7 @@ async function start() {
   // ---- zapis gry
   // Zapis w trakcie siedzenia: pozycja to miejsce, w którym gracz wstanie (nie wnętrze stołka)
   const placeKey = () => world.regionAt(Math.floor(player.x / TILE), Math.floor(player.y / TILE));
-  const currentState = () => ({ ...snapshot({ worldId, player: player.seat ? { ...standSpot(player.seat), facing: player.facing } : player, time, flags }), place: placeKey(), indoor: !!world.indoor, portrait: portraitOf === flags ? portrait : loadedPortrait });
+  const currentState = () => ({ ...snapshot({ worldId, player: player.seat ? { ...standSpot(player.seat), facing: player.facing } : player, time, flags, weather }), place: placeKey(), indoor: !!world.indoor, portrait: portraitOf === flags ? portrait : loadedPortrait });
   let portrait = null, portraitOf = null, loadedPortrait = saved?.portrait;
   let noSave = false;          // po „Nowej grze” nic nie może nadpisać skasowanego zapisu
   function save(manual) {
@@ -1118,6 +1157,9 @@ async function start() {
     enterWorld(s.world, at, s.player.facing);
     time.day = s.time.day;
     time.minutes = s.time.minutes;
+    const forced = weather.forced;            // ?pogoda= zostaje po wczytaniu
+    weather.load(s.weather, time);
+    if (params.has('pogoda')) weather.force(forced);
     flags = { ...s.flags };
     loadedPortrait = s.portrait;
     ensureInv(flags);
@@ -1132,14 +1174,38 @@ async function start() {
   }
 
   if (errorCount) sys('ui.validator', 'warn', { n: errorCount });
-  if (saved && applySave(saved)) sys('ui.continued', 'info', { day: saved.time.day });
+  if (saved && applySave(saved)) {
+    // Świat nie czekał: data przesuwa się o czas nieobecności (całe dni, godzina zostaje ta z zapisu)
+    const away = awayDays(saved.savedAt);
+    time.day += away;
+    if (away) weather.load(null, time);        // minęły dni: stan ziemi liczony od nowa z kalendarza
+    sys('ui.continued', 'info', { day: time.day });
+    if (away) sys('ui.away', 'info', { n: away });
+  }
   if (params.has('wszystko')) giveAll();
   else say('ui.intro', 7);
 
   // ---- interfejs: paski, szybkie sloty, ekran tytułowy
   function useSlot(i) {
-    const id = status.usable(ensureInv(flags))[i];
-    if (!id) return;
+    const e = barEntries(flags, items)[i];
+    if (e) useEntry(e, i);
+  }
+  // Użycie wpisu z paska, z Q/R/G albo z koła (Tab)
+  function useEntry(e, i = -1) {
+    if (dying || dialogue.open || fadeDir || player.dead || player.sleep) return;
+    if (e.k === 'skill') { if (e.id === 'elem') tryElemCast(); else trySkill(e.id); return; }
+    if (e.k === 'gem' || e.k === 'stance') {                             // dodatek broni: krótki cooldown
+      if (cds.swap > 0) { play('error'); say('quick.wait', 2); return; }
+      const r = applyAddon(flags, items, e);
+      if (!r.ok) { play('error'); sys(r.msg, 'warn', r.vars); return; }
+      cds.swap = SWAP_CD; elemLc = null; ensureVit(flags); play('select');
+      sys('quick.swapped', 'info', { name: entryName(e, quickPose().wtype, creatorData.poses) });
+      if (!forced) save(false);
+      return;
+    }
+    const id = e.id;
+    if (!invCount(ensureInv(flags), id)) { play('error'); say('quick.none', 2); return; }
+    if (!items[id].use) { trySkill('throw'); return; }                   // oszczep
     if (id === 'ale' && player.seat) { startDrink(); return; }          // siedząc: z animacją picia
     const consume = () => {
       if (!applyUse(flags, items[id].use)) { say('ui.noeffect', 3); return; }
@@ -1152,7 +1218,23 @@ async function start() {
     consume();
   }
   const status = new Status(items, useSlot);
+  const quickPose = () => ({ wtype: ensureChar(flags).pref?.wtype, poses: creatorData.poses });
+  status.bar = () => barEntries(flags, items);
+  status.elem = () => elemL().main;
+  setElemSource(() => elemL().main);
+  status.iconOf = (e) => entryIcon(items, e);
+  status.nameOf = (e) => entryName(e, quickPose().wtype, creatorData.poses);
+  const quickWheel = new QuickWheel(items, {
+    flags: () => flags, pose: quickPose, tick: () => play('tick'), use: (e) => useEntry(e),
+    assigned: (key, where, at) => {
+      play('select'); status.refresh(); sys('quick.assigned', 'info', { key });
+      if (where === 'bar') { status.update(flags, 0, player.facing, time); status.flash(at); } else { skills_ui.refresh(); skills_ui.used(SKILL_KEYS[at]); }
+      if (!forced) save(false);
+    },
+  });
   const skills_ui = new Skillbar(skillDefs(), (id, kind) => skillFor(id, kind), () => modeId());
+  skills_ui.override = (key) => flags.quick && flags.quick.keys && flags.quick.keys[key];
+  skills_ui.overrideIcon = (e) => entryIcon(items, e);
   // Ult broni (src/gfx/ult.js): osobny moduł, tu tylko podpięcie
   const NOINPUT = { isDown: () => false, wasPressed: () => false, mouse: {} };
   const ult = new Ult({
@@ -1167,6 +1249,7 @@ async function start() {
     onApply: (n) => { sys('sheet.applied', 'good'); if (!forced) save(false); },
     stoneMsg: (key, kind, vars) => sys(key, kind, vars),
     onEquip: () => { elemLc = null; ensureVit(flags); if (!forced) save(false); },
+    onQuick: () => { status.refresh(); skills_ui.refresh(); if (!forced) save(false); },
   };
   // Przeciążenie zwalnia ruch; sprzęt zmienia maksima zdrowia/many/kondycji
   const speedCheck = () => { player.speedMul = carried(flags) > derived(ensureChar(flags)).carry ? 0.7 : 1; };
@@ -1257,12 +1340,12 @@ async function start() {
     const dark = time.darkness();
     if (dark > 0.6) nightMusic = true; else if (dark < 0.4) nightMusic = false;   // histereza, żeby motyw nie skakał
     const id = world.id, house = world.indoor && id !== 'tavern_interior';
-    amb.update(dt, { mapId: id, indoor: !!world.indoor, weather, dark, season: dateOf(time.day).season });
+    amb.update(dt, { mapId: id, indoor: !!world.indoor, weather, dark, season: seasonLook(time.day).season, market: Math.max(marketScale(time.day, time.hour, weather), FS.phase(time.day, time.hour) === 2 ? 0.8 : 0) });
     // walka: któryś wróg w pobliżu jest czujny; po walce muzyka trzyma się jeszcze chwilę
     if (!player.dead && enemies.some((e) => e.present && e.state !== 'idle' && e.state !== 'return' && Math.hypot(e.x - player.x, e.y - player.y) < 260)) fightT = 4;
     else fightT = Math.max(0, fightT - dt);
     const mode = title.open ? 'day' :      // ekran tytułowy: zawsze któryś z dużych utworów, nie muzyka miejsca z zapisu
-      fightT > 0 ? 'combat' : id === 'tavern_interior' || id.startsWith('tavern_') ? 'tavern' : nightMusic ? 'night' : 'day';
+      fightT > 0 ? 'combat' : id === 'tavern_interior' || id.startsWith('tavern_') || (id === 'hollowmere' && FS.phase(time.day, time.hour) === 2) ? 'tavern' : nightMusic ? 'night' : 'day';
     const muffle = id.startsWith('tavern_room') ? 0.85 : house ? 0.7 : 0;
     const gain = (house ? 0.6 : id.startsWith('tavern_room') ? 0.6 : id === 'tavern_hall' ? 0.8 : 1) * (pause.open ? 0.55 : 1) * (1 - 0.3 * weather.rain);
     music.update(dt, { mode, gain, muffle, rain: weather.rain });
@@ -1281,14 +1364,25 @@ async function start() {
     });
   }
 
+  // Koło szybkiego plecaka: świat na 20% czasu, a sterowanie należy do koła (bohater go nie słyszy)
+  const TAB_HOLD = 230;                                              // ms
+  let tabWait = false;
   function update(dt) {
+    if (!quickWheel.open) { step(dt); return; }
+    if (dying || fadeDir || dialogue.open) quickWheel.hide(); else quickWheel.update(input);
+    const down = input.down;
+    input.down = new Set(); input.pressed.clear(); input.mouse.clicked = false; atkQueue = 0;
+    step(quickWheel.open ? dt * 0.2 : dt);
+    input.down = down;
+  }
+  function step(dt) {
     audioTick(dt);
     if ((title.open || pause.open) && (gearT -= dt) <= 0) syncGear();
     if (slowT > 0) { slowT -= dt; dt *= 0.35; }
     comboT = Math.max(0, comboT - dt); riposteT = Math.max(0, riposteT - dt);
     staLock = Math.max(0, staLock - dt); if (!player.atk) sinceSwing += dt; else sinceSwing = 0;
     for (const k of SKILL_ORDER) cds[k] = Math.max(0, cds[k] - dt);
-    cds.elem = Math.max(0, cds.elem - dt);
+    cds.elem = Math.max(0, cds.elem - dt); cds.swap = Math.max(0, (cds.swap || 0) - dt);
     status.setVisible(!(pause.open || sheet.open || calwin.open || wmap.open || shop.open || dialogue.open || title.open || creator.open));
     ult.setHidden(pause.open || sheet.open || calwin.open || wmap.open || shop.open || dialogue.open || title.open || creator.open || lockpick.open);   // pasek ulta nie zasłania okien
     status.update(flags, dt, player.facing, time);
@@ -1314,8 +1408,9 @@ async function start() {
     hud.setGold(ensureInv(flags).gold);
     if (lockpick.open) {                      // minigra zamka: świat żyje (świadkowie chodzą), gracz stoi
       hud.setHint(''); hud.hideMessage();
+      Npc.shelter = shelterLevel(weather, Npc.shelter); Npc.festival = FS.eveningId(time.day, time.hour);
       for (const n of npcs) n.update(dt, time, worldId, player);
-      { const dd = dateOf(time.day); crowd.update(dt, { worldId, world, hour: time.hour, season: dd.season, weather, player, npcs, market: dd.market, gameMin: time.day * 1440 + time.minutes }); }
+      { const dd = dateOf(time.day); crowd.update(dt, { worldId, world, hour: time.hour, season: dd.season, weather, player, npcs, market: MARKET_ON && dd.market, festival: FS.phase(time.day, time.hour) === 2, day: time.day, gameMin: time.day * 1440 + time.minutes }); }
       lockpick.update(input, dt);
       hud.update(dt); input.endFrame();
       return;
@@ -1367,7 +1462,16 @@ async function start() {
       return;
     }
     if (input.wasPressed('KeyM') && !dialogue.open && !fadeDir) { wmap.show(flags, world, player); input.endFrame(); return; }
-    if (input.wasPressed('KeyO') && !dialogue.open && !fadeDir) { calwin.show(time.day, weather.type, time.minutes); input.endFrame(); return; }
+    if (input.wasPressed('KeyO') && !dialogue.open && !fadeDir) { calwin.skill = FC.skillOf(flags), calwin.show(time.day, weather.type, time.minutes); input.endFrame(); return; }
+    // Tab: krótkie kliknięcie otwiera ekwipunek, przytrzymanie koło szybkiego plecaka
+    if (input.wasPressed('Tab') && !dialogue.open && !fadeDir && !dying) tabWait = true;
+    if (tabWait) {
+      if (dialogue.open || fadeDir || dying || input.wasPressed('Escape')) tabWait = false;
+      else if (!input.isDown('Tab')) {
+        tabWait = false;
+        if (input.heldFor.Tab < TAB_HOLD) { sheet.show(flags, sheetHooks, 'equip'); input.endFrame(); return; }
+      } else if (performance.now() - input.downAt.Tab >= TAB_HOLD && !player.sleep && !emoteWheel.open && !shop.open && !lockpick.open) { tabWait = false; atkQueue = 0; quickWheel.show(); }
+    }
     if (input.wasPressed('KeyI') && !dialogue.open && !fadeDir) { sheet.show(flags, sheetHooks, 'equip'); input.endFrame(); return; }
     if (input.wasPressed('Escape') && !dialogue.open && !fadeDir) {
       pause.show();
@@ -1387,32 +1491,71 @@ async function start() {
     elapsed += dt;
     time.update(dt, input.isDown('KeyT') ? 30 : 1);
     weather.update(dt, time);
-    if (input.wasPressed('KeyP')) { const i = WX_TYPES.indexOf(weather.forced || weather.type); weather.force(WX_TYPES[(i + 1) % WX_TYPES.length]); sys('wx.forced', 'info', { name: t(`wx.${WX_TYPES[(i + 1) % WX_TYPES.length]}`) }); }
+    if (MARKET_ON && time.day !== newsDay && time.hour >= 6) {      // ogłoszenie serwera: dzień wcześniej i w sam dzień
+      newsDay = time.day;
+      if (dateOf(time.day + 1).market) sys('market.tomorrow', 'info');
+      if (dateOf(time.day).market && time.hour < 18) sys('market.today', 'info');
+    }
+    if (time.day !== bannerDay && worldId === 'hollowmere' && marketScale(time.day, time.hour, weather)) {
+      bannerDay = time.day;
+      say(marketScale(time.day, time.hour, weather) < 1 ? 'market.banner_wet' : 'market.banner', 7);
+    }
+    festival.update(dt, { worldId, world, day: time.day, hour: time.hour, weather, player });
+    if (FS.FEST_ON && time.day !== festNews && time.hour >= 6) {     // ogłoszenie serwera: trzy dni, dzień wcześniej i w sam dzień
+      festNews = time.day;
+      for (const n of [3, 1]) { const id = FS.isFestivalDay(time.day + n); if (id && !FS.isFestivalDay(time.day)) sys('fest.soon', 'info', { n, name: t(`cal.holiday.${id}`) }); }
+      if (FS.isFestivalDay(time.day)) sys(`fest.today.${FS.isFestivalDay(time.day)}`, 'good');
+    }
+    if (festBanner !== time.day && festival.phase === 2) { festBanner = time.day; say(['smiths', 'archery'].includes(festival.id) && weather.storm > 0.5 ? `fest.banner.${festival.id}_storm` : `fest.banner.${festival.id}`, 7);
+      if (festival.id === 'farmfair' || festival.id === 'hunt') sys(`fest.rank.${festival.id}`, 'good');
+      if (festival.id === 'smiths' || (festival.id === 'archery' && weather.storm <= 0.5)) sys(`fest.rank.${festival.id}`, 'good', { name: ['Żelazna_Maja', 'Borys_Młot', 'Aldric77'].map((n, k) => festival.id === 'archery' ? ['Sokole_Oko', 'Lena_Strzała', 'Tomm_Kruk'][k] : n)[dateOf(time.day).year % 3] });   // ranking graczy MMO (symulowany)
+    }
+    {                                              // Znawstwo pogody rośnie pod gołym niebem; na szczycie ostrzega przed burzą i upałem
+      const xp = world.indoor ? 0 : FC.observe(dt * MINUTES_PER_SECOND, weather.type, ensureChar(flags).prof.farming.lvl);
+      if (xp) giveProf('weather', xp);
+      if (time.day !== warnDay) { warnDay = time.day; const w = FC.warning(flags, time.day); if (w) sys('wx.warn', 'warn', { n: w.day - time.day, name: t(`wx.${w.type}`).toLowerCase() }); }
+    }
+    // Debug: P przełącza wymuszoną pogodę (wszystkie stany, sam wiatr, powrót do kalendarza)
+    if (input.wasPressed('KeyP') && (input.isDown('ShiftLeft') || input.isDown('ShiftRight'))) {
+      const list = [...SEASONS, null];
+      setSeason(list[(list.indexOf(forcedSeason()) + 1) % list.length]);
+      sys('season.forced', 'info', { name: t(forcedSeason() ? `cal.season.${forcedSeason()}` : 'wx.auto') });
+    } else if (input.wasPressed('KeyP')) {
+      const list = [...WX_TYPES, 'windy', null], next = list[(list.indexOf(weather.forced) + 1) % list.length];
+      weather.force(next);
+      sys('wx.forced', 'info', { name: t(next ? `wx.${next}` : 'wx.auto') });
+    }
     ST.env.forge = worldId === 'forge_interior'; ST.env.night = time.darkness() > 0.5; ST.env.bonus = ST.bonus(flags);
     if (ST.env.bonus === 'korona') { const v = ensureVit(flags); v.mana = Math.min(maxima(flags).mana, v.mana + 0.3 * dt); }
     tickVitals(flags, dt, { running: player.running, moving: player.moving, noRegen: staLock > 0 || (M().regenMul < 1 && player.guardT >= 0), staMul: M().regenMul * (ST.env.bonus === 'motyle' ? 1.05 : 1) });
     player.tired = ensureVit(flags).tired;
     wmap.track(flags, world, player);
-    if (!dialogue.open && !fadeDir) for (let i = 0; i < 5; i++) if (input.wasPressed(`Digit${i + 1}`)) useSlot(i);
+    if (!dialogue.open && !fadeDir) for (let i = 0; i < 6; i++) if (!quickWheel.open && input.wasPressed(`Digit${i + 1}`)) useSlot(i);
 
-    if (input.wasPressed('KeyN')) {
+    if (input.wasPressed('KeyN') && (input.isDown('ShiftLeft') || input.isDown('ShiftRight'))) {      // debug: Noc Latarni
+      const id = FS.forceFestival();
+      if (id) time.minutes = (['harvest', 'smiths', 'archery', 'farmfair', 'hunt'].includes(id) ? 12 : 20) * 60;
+      setSeason({ solstice: 'winter', harvest: 'summer', thaw: 'spring', smiths: 'summer', archery: 'spring', farmfair: 'summer', hunt: 'autumn' }[id] || null);   // święto ogląda się w swojej porze roku
+      sys('fest.debug', 'info', { v: id ? t(`cal.holiday.${id}`) : 'OFF' });
+    } else if (input.wasPressed('KeyN')) {
       // Szybki podgląd: dzień <-> noc
       time.minutes = time.darkness() > 0.5 ? 9 * 60 : 22 * 60;
     }
     if (input.wasPressed('KeyL')) actions.language();
-    for (const n of npcs) n.update(dt, time, worldId, player);
+    Npc.shelter = shelterLevel(weather, Npc.shelter); Npc.festival = FS.eveningId(time.day, time.hour);
+      for (const n of npcs) n.update(dt, time, worldId, player);
     if (!dialogue.open && !title.open) {
       const dd = dateOf(time.day);
-      crowd.update(dt, { worldId, world, hour: time.hour, season: dd.season, weather, player, npcs, market: dd.market, gameMin: time.day * 1440 + time.minutes });
+      crowd.update(dt, { worldId, world, hour: time.hour, season: dd.season, weather, player, npcs, market: MARKET_ON && dd.market, festival: FS.phase(time.day, time.hour) === 2, day: time.day, gameMin: time.day * 1440 + time.minutes });
       tavernLife.update(dt, worldId, player);
-      fauna.update(dt, { worldId, world, hour: time.hour, player, bubbles, flags });
+      fauna.update(dt, { worldId, world, hour: time.hour, sky: { type: weather.type, season: dd.season }, player, bubbles, flags });
       companion.update(dt, { worldId, world, player, flags });
     }
     for (const h of homes) h.update(dt);
     if (time.day !== lastCrimeDay) { CR.dayTick(flags, crimeCfg, time.day); CR.cleanStolen(flags); lastCrimeDay = time.day; }
     alarmTick(dt); wantedTick(); suspicionTick(dt);
     fx.update(dt);
-    const env = { enemies, player, world, worldId, darkness: time.darkness(), frozen: !!fadeDir || dying, onStrike: enemyStrike, onAlert: enemyAlert, onTell: enemyTell, onShoot: enemyShoot, onJaw: enemyJaw, onHowl: enemyHowl };
+    const env = { enemies, player, world, worldId, vis: world.indoor ? 1 : visibility(weather), darkness: time.darkness(), frozen: !!fadeDir || dying, onStrike: enemyStrike, onAlert: enemyAlert, onTell: enemyTell, onShoot: enemyShoot, onJaw: enemyJaw, onHowl: enemyHowl };
     for (const e of enemies) e.update(dt, env);
     if (!env.frozen) { for (const e of enemies) { if (e.st) elemTick(e, dt, elemEnv()); if (e.thorn) thornTick(e, dt); } elemCastUpdate(dt); }
     { const L = elemL(), B = fx.blade; if (L.main && !dying && Math.random() < dt * (B ? (player.atk ? 70 : 22) : 9)) { const f = Math.random(); if (B) fx.eSpark(B.x0 + (B.x1 - B.x0) * (player.atk ? 0.7 + 0.3 * f : f), B.y0 + (B.y1 - B.y0) * f, Math.random() < 0.3 && L.sub ? L.sub : L.main, 1, Math.random() < 0.5 ? 2 : 1); else { const sd = player.facing === 'right' ? 1 : player.facing === 'left' ? -1 : 0; fx.eSpark(player.x + sd * 6 + (Math.random() - 0.5) * 5, player.y - 15 + (Math.random() - 0.5) * 8, L.main, 1); } } }
@@ -1447,17 +1590,33 @@ async function start() {
       const guarding = input.isDown('KeyF') && !dying && !player.atk && !player.roll && ensureVit(flags).sta > 2;
       player.guardT = guarding ? (player.guardT < 0 ? 0 : player.guardT + dt) : -1;
       player.guardKind = weaponKind();
+      player.noHand = ['bow', 'staff', 'totem'].find((w) => w === weaponItem()?.wtype) || null;   // w dłoni mają własny rysunek, cios rysuje nóż/pałkę
+      if (player.drawT < 0 && player.sheathed !== !!flags.sheathed) player.sheathed = !!flags.sheathed;     // po wczytaniu gry
+      if (input.wasPressed('KeyY') && !dying && !player.atk && !player.roll && !ult.active && !guarding) toggleSheath();
       { const c = ensureChar(flags); player.stance = prefActive(c) ? (creatorData.poses[c.pref.wtype] || null) : null; }
       if (input.wasPressed('KeyU') && !dying) { if (ult.active) ult.skip(); else ult.tryCast(); }
       else if (ult.active && input.wasPressed('Space', 'KeyJ')) ult.skip();
       if (input.wasPressed('F10')) { if (input.isDown('ShiftLeft', 'ShiftRight')) ult.toggleMode(); else ult.toggleStyle(); }
-      for (const id of SKILL_ORDER) if (input.wasPressed(skillDefs()[id].key) && !guarding && !ult.active) trySkill(id);
+      for (const id of SKILL_ORDER) {
+        const key = skillDefs()[id].key;
+        if (!input.wasPressed(key) || guarding || ult.active) continue;
+        const own = flags.quick && flags.quick.keys && flags.quick.keys[key];
+        if (own) useEntry(own); else trySkill(id);
+      }
       if (input.wasPressed(skillDefs().elem.key) && !guarding && !ult.active) tryElemCast();
       if (input.wasPressed('F8')) { const m = toggleMode(); sys('combat.mode', 'info', { mode: m, name: t(`combat.mode.${m}`) }); skills_ui.refresh(); }
       const pressed = input.wasPressed('KeyJ', 'Space') || input.mouse.clicked || atkQueue > 0, fromBuf = !pressed && player.buffer > 0 && !player.atk;
-      if ((pressed || fromBuf) && !dying && !guarding && !ult.active) { atkQueue = 0; if (fromBuf) player.buffer = 0; tryAttack(fromBuf); }
+      if ((pressed || fromBuf) && !dying && !guarding && !ult.active) {
+        if (player.sheathed) { toggleSheath(false); atkQueue = 0.6; }                       // najpierw wyjmij broń
+        else if (player.drawT >= 0 && player.drawDir === 'draw' && player.drawT < 0.24) atkQueue = 0.3;
+        else { atkQueue = 0; if (fromBuf) player.buffer = 0; tryAttack(fromBuf); }
+      }
       if (whirl) whirlUpdate(dt);
+      // ślisko na drodze i moście po deszczu lub w śniegu
+      const under = world.indoor ? '' : world.kindAt(Math.floor(player.x / TILE), Math.floor((player.y - 2) / TILE));
+      player.slippery = (under === 'path' || under === 'bridge') && (weather.wet > 0.45 || weather.cover > 0.3);
       player.update(dt, ult.active ? NOINPUT : input, world);
+      if (player.sliding && !slipTold) { slipTold = true; say('wx.slip', 4); }
       heroEnv(dt);
       if (player.consumeHit() && !ult.active) resolveSwing();
       const exit = world.exitAt(player.baseRect());
@@ -1500,7 +1659,58 @@ async function start() {
     else if (target && !fadeDir && lockKey(target) && invCount(ensureInv(flags), 'lockpick') && target.name !== 'obj.jail_door') hud.setHint(t('crime.pick_hint', { name: t(target.name) }), hintAt);
     else if (!target && !fadeDir && gates.hint()) hud.setHint(gates.hint(), hintAt);
     else hud.setHint(target && !fadeDir ? t(target.enter ? 'ui.enter' : 'ui.hint', { name: t(target.name) }) : '', hintAt);
-    if (!talkTo && !target && !pet && !seatHere && !fadeDir && !dialogue.open && !gates.talk && gates.near && input.wasPressed('KeyE')) {
+    // jedna drobna czynność na święto, raz w roku: lampion, gałązka do ognia albo dar z plonów
+    const fid = festival.id, solst = fid === 'solstice', yearKey = { lanterns: 'lanternYear', solstice: 'solsticeYear', harvest: 'harvestYear', thaw: 'thawYear', smiths: 'smithsYear' }[fid], spot = fid === 'thaw' ? FS.RIVER : fid === 'smiths' ? FS.EXHIBIT : FS.TABLE;
+    const atTable = festival.phase === 2 && !['archery', 'farmfair', 'hunt'].includes(fid) && !fadeDir && !dialogue.open && !talkTo && Math.hypot(player.x - spot[0], player.y - spot[1]) < 38 && flags[yearKey] !== dateOf(time.day).year;
+    {
+      const inv = ensureInv(flags);
+      fairs.update(dt, {
+        id: festival.id, phase: festival.phase, npcGfx: assets.npcs, player, weather, year: dateOf(time.day).year, flags, inv, count: invCount, removeItem, addItem,
+        press: input.wasPressed('KeyE'), ready: !fadeDir && !dialogue.open && !talkTo, play,
+        say: (k, secs, p) => say(k, secs, p?.veg ? { item: t(`item.${p.veg}`) } : p), win: (id) => { feat(id, 25); giveXp(10); },
+      });
+      if (fairs.hint) hud.setHint(t(fairs.hint), hintAt);
+    }
+    // zawody: strzelanie do tarczy przy linii na rynku
+    {
+      const free = !fadeDir && !dialogue.open && !talkTo, on = festival.id === 'archery' && festival.phase > 0;
+      const can = free && weather.storm <= 0.5 && festival.phase === 2 && flags.archeryYear !== dateOf(time.day).year;
+      archery.update(dt, {
+        active: on, open: festival.phase === 2, world, weather, player, npcGfx: assets.npcs, bubbles, t, play, say, ready: can, press: input.wasPressed('KeyE'),
+        done: (total) => {
+          flags.archeryYear = dateOf(time.day).year;
+          const inv = ensureInv(flags);
+          if (total >= 35) addItem(inv, 'archer_fletching', 1); else if (total >= 20) inv.gold += 15;
+          feat('archery_contest', 25); giveXp(10);
+          say(total >= 35 ? 'contest.win' : total >= 20 ? 'contest.good' : 'contest.poor', 9, { total });
+        },
+      });
+      if (on && can && !archery.busy && Math.hypot(player.x - 684, player.y - 668) < 22) hud.setHint(t('fest.hint.archery'), hintAt);
+    }
+    if (atTable) hud.setHint(t(fid === 'lanterns' ? 'fest.hint' : `fest.hint.${fid}`), hintAt);
+    // na wystawę trzeba coś przynieść; bez surowca nie tracisz rocznej szansy
+    const metal = fid === 'smiths' ? ['iron_ingot', 'iron_ore', 'copper_ore'].find((id) => invCount(ensureInv(flags), id)) : null;
+    if (atTable && input.wasPressed('KeyE') && fid === 'smiths' && !metal) say('fest.wish.smiths_empty', 8);
+    else if (atTable && input.wasPressed('KeyE')) {
+      flags[yearKey] = dateOf(time.day).year;
+      let gift = null;
+      if (fid === 'harvest') {                  // oddaje coś z plonów, jeśli ma; jak nie, snop od Pella
+        const inv = ensureInv(flags);
+        gift = ['pumpkin', 'cabbage', 'wheat', 'potato', 'carrot', 'onion', 'turnip', 'apple', 'pear', 'plum', 'egg', 'bread'].find((id) => invCount(inv, id)) || null;
+        if (gift) removeItem(inv, gift, 1);
+        relChange(relState(flags, 'farmer'), gift ? 3 : 1);
+      } else if (fid === 'smiths') {
+        const inv = ensureInv(flags);
+        removeItem(inv, metal, 1); addItem(inv, 'fair_horseshoe', 1);
+        relChange(relState(flags, 'smith'), 3);
+      } else if (fid === 'thaw') festival.launch();
+      else if (!solst) festival.release(player.x, player.y);
+      else for (let i = 0; i < 26; i++) festival.sparks.push({ x: FS.TABLE[0] + (Math.random() - 0.5) * 22, y: FS.TABLE[1], lift: 16, v: 30 + Math.random() * 40, ph: Math.random() * 7 });   // ogień bucha iskrami
+      feat({ lanterns: 'lantern_night', solstice: 'solstice_wish', harvest: 'harvest_gift', thaw: 'thaw_wreath', smiths: 'fair_exhibit' }[fid], 25); giveXp(10); play('select');
+      if (fid === 'harvest') say(gift ? 'fest.wish.harvest' : 'fest.wish.harvest_empty', 8, gift ? { item: t(`item.${gift}`) } : {});
+      else if (fid === 'smiths') say('fest.wish.smiths', 9, { item: t(`item.${metal}`) });
+      else say(fid === 'thaw' ? 'fest.wish.thaw' : solst ? 'fest.wish.solstice' : 'fest.wish', fid === 'thaw' ? 11 : 8);
+    } else if (!talkTo && !target && !pet && !seatHere && !fadeDir && !dialogue.open && !gates.talk && gates.near && input.wasPressed('KeyE')) {
       gates.openTalk();
     } else if (seatHere && input.wasPressed('KeyE')) {
       sitDown(seatHere);
@@ -1535,6 +1745,7 @@ async function start() {
       else if (target.station) floor.openStation(target);
       else if (target.baskets) floor.toggleBasket();
       else if (target.enter) travel(target.enter);
+      else if (!away && target.text === 'text.board') say('wx.board', 9, { news: t('text.board'), wx: t(`wx.board.${weather.type}`) });
       else say(away ? away.def.absent.text : target.text, 6);
     }
 
@@ -1579,9 +1790,10 @@ async function start() {
     }
     return emitterCache.get(world.id);
   }
-  const afxInfo = (camX, camY) => ({ world, season: dateOf(time.day).season, darkness: time.darkness(), weather, player, camX, camY, viewW: renderer.viewW, viewH: renderer.viewH, hour: time.hour });
+  const afxInfo = (camX, camY) => ({ world, season: seasonLook(time.day).season, darkness: time.darkness(), weather, player, camX, camY, viewW: renderer.viewW, viewH: renderer.viewH, hour: time.hour });
   let fxDt = 0, lastRender = performance.now();
   function render() {
+    if (title.open) { lastRender = performance.now(); return; }   // ekran tytułowy zasłania świat: nie rysujemy go (oszczędza GPU/CPU, koniec lagów menu)
     const nowMs = performance.now();
     fxDt = Math.min(0.05, (nowMs - lastRender) / 1000);
     lastRender = nowMs;
@@ -1590,12 +1802,13 @@ async function start() {
     emoteReact.update(fxDt);
     bubbles.update(fxDt, camX, camY, !!(dialogue.open || title.open || pause.open || sheet.open || shop.open));
     renderer.render({
-      world, camX, camY, c: 1, hour: time.hour, time: elapsed,
+      world, camX, camY, c: 1, hour: time.lightHour, season: seasonLook(time.day), time: elapsed,
       // Wnętrza: stały półmrok (światło z kominka i świec), okna jak na zewnątrz
       darkness: world.indoor ? Math.max(world.indoor.ambient, time.darkness()) : Math.max(time.darkness(), weather.dim),
-      nightImages: time.darkness(), dusk: world.indoor ? 0 : time.duskGlow(), gates: gates.view(), lights: [...lights, ...gates.lights(worldId), ...fx.lights(), ...(ST.env.night && ST.env.bonus === 'swietlik' ? [{ x: player.x, y: player.y - 16, r: 70, strength: 0.9 }] : []), ...ult.lights(), ...forge.lights(), ...farm.lights(), ...homes.flatMap((h) => h.lights())], fade,
-      sortables: [...playerSortables(), ...ult.sortables(), ...farm.sortables(), ...gates.sortables(worldId), ...npcs.flatMap((n) => n.sortables()), ...crowd.sortables(), ...fauna.sortables(worldId), ...companion.sortables(worldId), ...enemies.flatMap((e) => e.sortables()), ...jawSortable(), ...arrows.flatMap((a) => a.sortables()), ...javs.flatMap((a) => a.sortables())],
-      underlay: (ctx) => { if (!world.indoor) gfx.draw(ctx, fxDt, world, weather, camX, camY, renderer.viewW, renderer.viewH, time.darkness()); for (const n of npcs) n.drawUnderlay(ctx); crowd.drawUnderlay(ctx); fauna.drawUnderlay(ctx, worldId); companion.drawUnderlay(ctx, worldId); fx.drawGround(ctx); for (const e of enemies) e.drawUnderlay(ctx); for (const a of arrows) a.drawGround(ctx); for (const a of javs) a.drawGround(ctx); player.drawUnderlay(ctx); fx.drawCue(ctx); },
+      nightImages: time.darkness(), dusk: world.indoor ? 0 : time.duskGlow(), gates: gates.view(), lights: [...lights, ...gates.lights(worldId), ...fx.lights(), ...(ST.env.night && ST.env.bonus === 'swietlik' ? [{ x: player.x, y: player.y - 16, r: 70, strength: 0.9 }] : []), ...ult.lights(), ...forge.lights(), ...farm.lights(), ...festival.lights(), ...homes.flatMap((h) => h.lights())], fade,
+      strings: festival.phase ? festival.strings : [], mounted: festival.phase ? festival.mounted : [],
+      sortables: [...playerSortables(), ...ult.sortables(), ...farm.sortables(), ...gates.sortables(worldId), ...npcs.flatMap((n) => n.sortables()), ...crowd.sortables(seasonLook(time.day).season === 'winter'), ...festival.sortables(crowd.walkers), ...archery.sortables(), ...fairs.sortables(), ...(festival.phase ? hats(assets.sprites, festival.id, [...npcs.filter((n) => n.present), ...crowd.walkers.filter((w) => w.id % 2 === 0 || w.vendor)]) : []), ...fauna.sortables(worldId), ...companion.sortables(worldId), ...enemies.flatMap((e) => e.sortables()), ...jawSortable(), ...arrows.flatMap((a) => a.sortables()), ...javs.flatMap((a) => a.sortables())],
+      underlay: (ctx) => { if (!world.indoor) gfx.draw(ctx, fxDt, world, weather, camX, camY, renderer.viewW, renderer.viewH, time.darkness()); for (const n of npcs) n.drawUnderlay(ctx); crowd.drawUnderlay(ctx); fauna.drawUnderlay(ctx, worldId); companion.drawUnderlay(ctx, worldId); fx.drawGround(ctx); fairs.drawGround(ctx); for (const e of enemies) e.drawUnderlay(ctx); for (const a of arrows) a.drawGround(ctx); for (const a of javs) a.drawGround(ctx); player.drawUnderlay(ctx); fx.drawCue(ctx); },
       wind: world.indoor ? null : { amp: weather.strength * weather.dir * 1.6, t: elapsed },
       effects: (ctx) => {
         fx.drawWorld(ctx);
@@ -1608,14 +1821,15 @@ async function start() {
         for (const h of homes) h.drawWorld(ctx);
         for (const e of enemies) e.drawBar(ctx);
         if (world.indoor) return;
-        wfx.drawSmoke(ctx, fxDt, smokeEmitters(), weather, dateOf(time.day).season, time.darkness(), camX, camY, renderer.viewW, renderer.viewH);
+        wfx.drawSmoke(ctx, fxDt, smokeEmitters(), weather, seasonLook(time.day).season, time.darkness(), camX, camY, renderer.viewW, renderer.viewH);
         afx.world(ctx, fxDt, afxInfo(camX, camY));
       },
       post: (ctx, w, h) => {
         fx.drawPost(ctx, w, h, ensureVit(flags).hp / maxima(flags).hp);
         afx.glow(ctx, fxDt, afxInfo(camX, camY));
         ult.drawPost(ctx, w, h);
-        if (!world.indoor) wfx.draw(ctx, fxDt, weather, w, h, camX, camY, dateOf(time.day).season, time.darkness());
+        wfx.density = renderer.q === 'niska' ? 0.5 : 1;   // F8: mniej cząsteczek na niskiej jakości
+        if (!world.indoor) wfx.draw(ctx, fxDt, weather, w, h, camX, camY, seasonLook(time.day).season, time.darkness());
       },
       debug: debugOn ? (ctx) => drawDebug(ctx, {
         world, player, view: { x: camX, y: camY, w: renderer.viewW, h: renderer.viewH }, blink: Math.floor(elapsed * 3) % 2 === 0,
@@ -1630,12 +1844,17 @@ async function start() {
     last = now;
     fps = fps * 0.9 + (1 / Math.max(delta, 0.0001)) * 0.1;
     acc += delta;
-    while (acc >= STEP) {
-      update(STEP);
-      acc -= STEP;
+    requestAnimationFrame(frame);   // zamawiamy od razu: błąd w jednej klatce nie może zatrzymać gry
+    try {
+      while (acc >= STEP) {
+        update(STEP);
+        acc -= STEP;
+      }
+      render();
+    } catch (e) {
+      acc = 0;
+      window.vaeldorLog?.('klatka', e.stack ? `${e.message} | ${e.stack.split('\n').slice(0, 3).join(' < ')}` : String(e));
     }
-    render();
-    requestAnimationFrame(frame);
   }
   bootProgress(0.9);
   await renderer.prebuild(Object.values(worlds), (k) => bootProgress(0.9 + k * 0.08));
@@ -1644,7 +1863,7 @@ async function start() {
   requestAnimationFrame(frame);
 
   // Do podglądu w konsoli przeglądarki
-  window.vaeldor = { gates, cds, ult, startAlarm, giveAll, giveMoney, amb, music, farm, forge, weather, wfx, afx, gfx, get world() { return world; }, player, camera, renderer, time, assets, save: () => save(true), state: currentState, npcs, crowd, fauna, companion, bubbles, enemies, fx, dialogue, shop, sheet, calwin, wmap, status, title, notify, pause, giveXp, giveProf, feat, get flags() { return flags; } };
+  window.vaeldor = { quickWheel, gates, cds, ult, startAlarm, giveAll, giveMoney, amb, music, farm, forge, weather, wfx, afx, gfx, get world() { return world; }, player, camera, renderer, time, assets, save: () => save(true), state: currentState, npcs, crowd, fauna, companion, bubbles, enemies, fx, dialogue, shop, sheet, calwin, wmap, status, title, notify, pause, giveXp, giveProf, feat, get flags() { return flags; } };
 }
 
 start().catch((e) => {

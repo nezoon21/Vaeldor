@@ -1,32 +1,16 @@
 // Pasek umiejętności walki: trzy ikony (Doskok Q, Wir R, Rozbicie G) w kontenerze #hb-skills obok szybkich slotów (HUD v2).
-// Sloty to ten sam medalion co szybkie sloty, z czerwonym pierścieniem (hudart.js slotMedal 'blood'), ikony rysowane pikselami z map
-// znaków (12x12); odnowienie = ciemna zasłona od góry i liczba sekund, brak kondycji = przygaszona ikona, użycie = błysk.
+// Sloty to ten sam medalion co szybkie sloty, z czerwonym pierścieniem (hudart.js slotMedal 'blood'), ikony 24x24 z quickicons.js; odnowienie = ciemna zasłona od góry i liczba sekund, brak kondycji = przygaszona ikona, użycie = błysk.
 import { t } from '../core/i18n.js';
 import { attachFrame, slotMedal } from './hudart.js';
 import { slotMedal2 } from './herocard.js';
 import { LAYOUT } from './status.js';
-import { ELEMS } from '../world/elements.js';
+import { richIcon } from './quickicons.js';
 
-const PAL = { o: '#1a0e14', y: '#f4d878', Y: '#ffffff', g: '#c88a2a', s: '#c4cada', S: '#7a8094', d: '#3a3a4a', r: '#d85a4a', R: '#8a2030', b: '#58c8d8', B: '#1f7f8c', w: '#8a5a2c', W: '#c08a48' };
-const ICONS = {
-  dash: [
-    '............', '.....oo.....', '....osso....', '.Y..osYso...', '..Y.osYsso..', 'ooYYosYssso.', 'bbYYosYsssso', 'ooYYosYssso.', '..Y.osYsso..', '.Y..osYso...', '....osso....', '.....oo.....'],
-  whirl: [
-    '...oooooo...', '..oYYYYYYo..', '.oYoooooYYo.', 'oYo......oYo', 'oYo.......oo', 'oYYo........', '.oYYYo......', '..ooYYYo..o.', '.....ooYYoYo', '........oYYo', '.o.....oYYo.', '..oooooooo..'],
-  smash: [
-    '.....oo.....', '....osso....', '...osYYso...', '..osYrrYso..', '..osYrRrYso.', '..osYrRrYso.', '..osYrrRYso.', '..osYrRrYso.', '...osYrYso..', '....osYso...', '.....osso...', '......oo....'],
-  elem: [
-    '.....oo.....', '....oaao....', '...oabbao...', '..oabbbbao..', '.oabbbbbbao.', 'oaabbbbbbcco', 'obbbbbbbbcco', '.obbbbbbcco.', '..obbbbcco..', '...obbcco...', '....occo....', '.....oo.....'],
-  throw: [
-    '............', '.........oo.', '........oYso', '.......osYso', '......osso..', '.....ow.o...', '....owo.....', '...owo......', '..owo.......', '.rwo........', 'rRro........', '.rr.........'],
-};
 const KEYS = { dash: 'Q', whirl: 'R', smash: 'G', throw: 'B', elem: 'H' };
 
-function draw(id, dim, elem) {
-  const c = document.createElement('canvas'); c.width = c.height = 12;
-  const g = c.getContext('2d');
-  ICONS[id].forEach((row, y) => [...row].forEach((ch, x) => { const E = id === 'elem' && ELEMS[elem || 'fire'], col = E ? ({ a: E.hi, b: E.color, c: E.lo }[ch]) : null, c2 = col || PAL[ch]; if (c2) { g.fillStyle = c2; g.fillRect(x, y, 1, 1); } }));
-  if (dim) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(20,12,16,.55)'; g.fillRect(0, 0, 12, 12); }
+function draw(id, elem) {                                   // te same ikony co w kole szybkiego plecaka
+  const c = document.createElement('canvas'); c.width = c.height = 24;
+  c.getContext('2d').drawImage(richIcon(id === 'elem' ? `elem_${elem || 'fire'}` : id), 0, 0);
   return c;
 }
 
@@ -40,7 +24,7 @@ export class Skillbar {
       const el = document.createElement('div');
       el.className = 'slot skill'; el.id = `skill-${id}`;
       el.title = t(`skill.${id}`);
-      const ico = draw(id, false); ico.className = 'ico';
+      const ico = draw(id); ico.className = 'ico';
       const cd = document.createElement('div'); cd.className = 'cd';
       const num = document.createElement('b'); num.className = 'cdn';
       el.innerHTML = '<span class="sk"></span><span class="sc"></span>';
@@ -65,8 +49,15 @@ export class Skillbar {
       if (id === 'throw') sl.el.style.display = kind === 'spear' ? '' : 'none';
       if (id === 'elem') {                                                   // żywioł broni: ikona w kolorze kamienia, ukryta bez kamienia
         sl.el.style.display = this.elemMain ? '' : 'none';
-        if (this.elemMain && sl.elemShown !== this.elemMain) { sl.elemShown = this.elemMain; const n = draw('elem', false, this.elemMain); n.className = 'ico'; sl.el.replaceChild(n, sl.el.querySelector('.ico')); }
+        if (this.elemMain && sl.elemShown !== this.elemMain) { sl.elemShown = this.elemMain; const n = draw('elem', this.elemMain); n.className = 'ico'; sl.el.replaceChild(n, sl.el.querySelector('.ico')); }
       }      // rzut tylko z włócznią
+      const key = this.defs[id].key, ov = this.override && this.override(key);      // Q/R/G przypisane z szybkiego plecaka
+      const ovSig = ov ? `${ov.k}:${ov.id}:${ov.id === 'elem' ? this.elemMain : ''}` : '';
+      if ((sl.ov || '') !== ovSig) {
+        sl.ov = ovSig; this.last[id] = null;
+        const n = ov ? this.overrideIcon(ov) : draw(id); n.classList.add('ico'); sl.el.replaceChild(n, sl.el.querySelector('.ico'));
+      }
+      if (ov) { if (this.last[id] !== ovSig) { this.last[id] = ovSig; sl.cd.style.setProperty('--cd', '0deg'); sl.num.textContent = ''; sl.el.classList.remove('poor', 'cool'); sl.el.title = ''; } continue; }
       const frac = cd > 0 ? Math.min(1, cd / S.cd) : 0, txt = cd > 0 ? (cd >= 10 ? Math.ceil(cd) : cd.toFixed(1)) : '';
       const poor = sta < S.cost && cd <= 0;
       const sig = `${frac.toFixed(2)}|${txt}|${poor}|${S.cost}`;

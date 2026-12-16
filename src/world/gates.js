@@ -179,6 +179,10 @@ export class Gates {
     }
     const path = [];
     for (let i = a; i !== -1; i = prev[i]) path.push({ x: NODES[i][0], y: NODES[i][1] });
+    // Nie cofamy się do węzła w bramie, gdy start lub cel leży już po naszej stronie odcinka drogi
+    const past = (p, n, m) => (p.x - n.x) * (m.x - n.x) + (p.y - n.y) * (m.y - n.y) > 0;
+    if (path.length > 1 && past(from, path[0], path[1])) path.shift();
+    if (path.length > 1 && past(to, path[path.length - 1], path[path.length - 2])) path.pop();
     return [...path, to];
   }
 

@@ -1,5 +1,5 @@
-// Kamera „jak w Fortnite” (12.12.2026, Anthony wybrał wariant A). Domyślnie: widok z góry 3/4, mysz obraca o 360°;
-// we wnętrzach o ±35° (są zbudowane pod widok od południa).
+// Kamera „jak w Fortnite” (12.12.2026, Anthony wybrał wariant A). Domyślnie: widok z góry 3/4, mysz obraca o ±35°
+// (14.12.2026: modele 2.5D są dopracowane tylko w tym zakresie); przy granicy obrót płynnie zwalnia.
 //   ?kam=b  nisko zza pleców (szkic)    ?kam=0  dawna kamera bez myszy
 // Kliknięcie w grę łapie kursor (Esc oddaje); obracać można też przeciągając prawym przyciskiem.
 import { Player } from '../entities/player.js';
@@ -8,6 +8,15 @@ import { Enemy } from '../entities/enemy.js';
 import { Crowd } from '../entities/crowd.js';
 
 const q = (new URLSearchParams(location.search).get('kam') || 'a').toLowerCase();
+// Limit obrotu w radianach; na dworze było bez limitu (żeby przywrócić 360°: out = Infinity)
+const YAW_MAX = { out: 35 * Math.PI / 180, indoor: 0.6 }, YAW_SOFT = 10 * Math.PI / 180;
+const clampYaw = (y, indoor) => { const m = indoor ? YAW_MAX.indoor : YAW_MAX.out; return Math.max(-m, Math.min(m, y)); };
+// obrót od gracza: w stronę granicy coraz wolniej, z powrotem normalnie
+function turn(d) {
+  const m = CAM.indoor ? YAW_MAX.indoor : YAW_MAX.out;
+  if (d * CAM.yaw > 0) d *= Math.max(0, Math.min(1, (m - Math.abs(CAM.yaw)) / YAW_SOFT));
+  CAM.yaw = clampYaw(CAM.yaw + d, CAM.indoor);
+}
 export const CAM = q === 'a' || q === 'b' ? {
   mode: q, yaw: 0,
   pitch: q === 'a' ? 0.74 : 0.24,
@@ -25,7 +34,7 @@ export const CAM = q === 'a' || q === 'b' ? {
       this.yaw = world.indoor ? 0 : this.out;
       this.world = world; this.indoor = !!world.indoor;
     }
-    if (this.indoor) this.yaw = Math.max(-0.6, Math.min(0.6, this.yaw));
+    this.yaw = clampYaw(this.yaw, this.indoor);
   },
 } : null;
 
@@ -77,20 +86,20 @@ if (CAM) {
     const locked = !!document.pointerLockElement;
     const dx = locked ? e.movementX : e.clientX - last[0], dy = locked ? e.movementY : e.clientY - last[1];
     last = [e.clientX, e.clientY];
-    CAM.yaw -= dx * 0.0045;
+    turn(-dx * 0.0045);
     if (CAM.mode === 'b') CAM.pitch = Math.max(0.08, Math.min(0.6, CAM.pitch + dy * 0.002));
   });
   // gładzik: przesunięcie dwoma palcami w bok obraca (w górę i w dół dalej przybliża)
   window.addEventListener('wheel', (e) => {
     if (e.target !== game()) return;
     e.preventDefault();                               // Safari: bez cofania strony gestem
-    if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) CAM.yaw += Math.max(-60, Math.min(60, e.deltaX)) * 0.005;
+    if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) turn(Math.max(-60, Math.min(60, e.deltaX)) * 0.005);
   }, { passive: false });
   // okna gry potrzebują kursora
   window.addEventListener('keydown', (e) => {
     if (/^(KeyE|KeyI|KeyM|KeyK|KeyC|KeyP|Tab|Escape)$/.test(e.code) && document.pointerLockElement) document.exitPointerLock();
     if (e.code === 'Slash') CAM.yaw = 0;
-    if (e.code === 'Comma') CAM.yaw -= 0.08;
-    if (e.code === 'Period') CAM.yaw += 0.08;
+    if (e.code === 'Comma') turn(-0.08);
+    if (e.code === 'Period') turn(0.08);
   });
 }

@@ -4,6 +4,36 @@ Ostatnia aktualizacja: 10.12.2026 (kreator postaci 2: płeć, budowa, postawy z 
 
 ## Zrobione
 
+- Woda i mosty (15.12.2026): src/r3d/bridges.js. Woda: pętla 16 klatek (assets/water_strip.png z zatwierdzonego GIF-a, 10 kl/s) na meshu nad kaflami w/b strumienia, brzegi z odsadzeniem 3 px. Mosty z brył jak koło wodne: C2 kamienny niski łuk z kutą balustradą i lampionami na istniejącej drodze wschodniej (rzędy 37-38), C1 drewniany wysoki łuk z lampionami na NOWYM szlaku północnym (rzędy 8-9, od drogi głównej x=41 do krawędzi mapy; tools/bridges_layout.py, usunięto 33 drzewa/dekoracje z pasa). Pokład jest przechodni; bohater i NPC wchodzą po łuku (deckLift w player.js drawPos i npc.js sortables), lampiony świecą nocą (emissive + słabe światło w worldLights). ?stary=1 wyłącza mosty (porównania). Test: tools/test/bridges_test.py (WebKit, ±35°, przejście przez oba mosty, bez błędów); zrzuty docs/mosty/, porównanie mosty_przed_po.png, mapa z góry odświeżona (w ścianach: 0). Uwaga: nocą po 21 brama wschodnia jest zamknięta, więc test przejścia nocą na wschodzie nie przechodzi (to zamierzone). Nie zrobione: rozpryski wody pod mostem i kamienie z koncepcji, odbicia lampionów w wodzie.
+- Szybki plecak pod Tab (14.12.2026, logika i grafika B gotowe): koło 6–12 miejsc, świat na 20% czasu. Mysz lub WASD; 1–6 i Q/R/G przypisują z koła. Wpisy:
+  zużywalne, skille, kamienie (cooldown 4 s, wspomagający z poziomem wyjmiesz tylko u kowala), postawy. Pasek ma 6 slotów.
+  Układanie: ekwipunek -> przycisk „Tab Szybki plecak” (przeciągnij/klik, prawy klik czyści). Klawisz w opcjach (kb.quick).
+  Kod: world/quickbag.js, ui/quickwheel.js, ui/quickedit.js, ui/quickentry.js; test tools/test/quickbag_test.py (WebKit, OK).
+  Koncepcje grafiki: docs/szybki_plecak_A_B.png (A pas z sakwami, B astrolabium z łukami kategorii), tools/art/quickwheel_concepts.py.
+  WYBRANE B „Astrolabium” (14.12) i wdrożone: src/ui/astrolabe.js (rysunek), ui/quickicons.js (nowe ikony 24x24), ui/quickwheel.js
+  (animacje; prefers-reduced-motion je wyłącza). Koło zawsze ma 12 pól: otwarte ułożone kategoriami pod łukami, reszta to migawki.
+  Te same ikony ma edytor w ekwipunku i dolny pasek (sloty 1-6, Q/R/G/B/H): ui/quickentry.js, ui/skillbar.js. Czeka na ocenę właściciela w grze (Safari).
+  POPRAWKA UŻYCIA (14.12, po uwagach): PRZYTRZYMANIE Tab (230 ms, czas z samych zdarzeń klawiatury) = koło, krótkie kliknięcie =
+  zwykły ekwipunek (drugie zamyka); trybu „koło zostaje otwarte” już nie ma. Puszczenie używa podświetlonego; środek tarczy
+  lub Esc anuluje; po przypisaniu puszczenie nic nie zużywa. Pod tarczą pola 1–6 i Q R G (klawisz albo przeciągnięcie).
+  Start koła: Q/R/G, chleb, to co pod ręką, postawa (flags.quick.v=2 dopełnia tylko puste miejsca w starych zapisach).
+  PROPOZYCJA: +1 miejsce za każde 2 czyny i za każdy zawód od poziomu 3 (plecaka z rzemiosła brak). Nie zrobione: gamepad, opis
+  docs/szybki_plecak.md nie jest zapisany w repo.
+- Chowanie broni i przebindowanie klawiszy (14.12.2026, wątek „Dodaj chowanie broni i własne klawisze”): klawisz Y (domyślnie) chowa/wyjmuje broń,
+  schowana wisi na plecach (duże miecze, włócznia, topór) albo przy pasie (reszta), animacja 0,4 s z łukiem ręki (entities/player.js, hold.at w gfx/combat_fx.js);
+  cios lub umiejętność przy schowanej broni najpierw ją wyjmuje; stan w flags.sheathed. Przebindowanie: core/keybinds.js (localStorage 'vaeldor.keys'),
+  Input tłumaczy klawisz fizyczny na kod domyślny akcji, więc reszta gry się nie zmieniła; ekran: Esc, Ustawienia, Przypisanie klawiszy (ui/pause.js),
+  zamiana przy konflikcie, „Przywróć domyślne”. I zamyka też okno ekwipunku. TODO: domyślny układ czeka na wybór Anthony'ego (karta A klasyk / B akcja
+  z szybkim plecakiem), H i B były zajęte (żywioł, rzut), więc schowanie = Y.
+  Test w WebKit 14.12.2026 (bez błędów konsoli): poprawiona podwójna broń po schowaniu (małą broń nosi sam sprite z gfx/gear.js, więc nie
+  dorysowujemy drugiej; cut.cv.bare = ciało bez broni na czas animacji), wielki miecz wyjmowany przez ramię zamiast w poprzek twarzy,
+  lista klawiszy przewija się w ramce, WASD/strzałki/Enter/Shift/1-5/F3-F10 zarezerwowane. Zrzuty: docs/chowanie_przed_po.png, docs/chowanie_broni.png,
+  docs/przypisanie_klawiszy.png.
+  Wyjęta broń bez postawy z kreatora jest trzymana w dłoni w staniu, chodzie i biegu (decyzja Anthony'ego 14.12; player.js handPose/handAngle,
+  docs/bron_w_dloni_przed_po.png); łuk, kostur i totem zostają na ciele (brak własnego rysunku w dłoni). Z postawą z kreatora bieg dalej bez broni w ręce.
+  Otwarte: Życzenie Anthony'ego 14.12: główny ekwipunek + osobny mały, szybki (sloty 1-6, skille, dodatki do broni, w walce); niezrobione, przed budową 2 koncepcje.
+
+
 - Kamera myszą domyślna (12.12.2026, wybór Anthony'ego: A). Obrót 360° na zewnątrz, ±35° w środku; przy
   przeszkodzie kamera unosi się wyżej. ?kam=b szkic zza pleców, ?kam=0 dawna. Kompas = kierunek patrzenia.
   Wchodzenie do domów: wszystkie sceny budowane na ekranie wczytywania i trzymane w pamięci
@@ -1110,3 +1140,157 @@ Zgłoszenie: gra laguje przy śniegu. Pomiar w przeglądarce wbudowanej (pane be
 - Ciosy: 10 faz, osobny styl per broń w tools/art/hero_attack.py (slash, iai, thrust, heavy, stab, punch), mapowanie ATK_STYLE w player.js. Duże miecze mają własne klatki (bez zmian).
 - Po zmianie klatek: hero.png/attack/stance + wpisy w manifest.json, potem export_gear.py i zsh export_bodies.sh 4 (ok. 45 min). Wychylenie tułowia w ciosach max 3 px, inaczej hełmy wychodzą poza 24 px.
 - Test: tools/test/anim_test.py port plik.png; porównanie docs/anim/przed_po.png.
+
+## Pogoda i kalendarz, krok 1: rdzeń kalendarza (14.12.2026)
+- docs/pogoda_kalendarz.md: zatwierdzone decyzje. Zastępuje założenia z 8.12 (12×28 dni, fantasy nazwy).
+- world/calendar.js: 12×30, rok 301, dzień 1 = śr. 8 Wrześnika; miesiące od Stycznika (cal.month + cal.monthg), dni tygodnia zwykłe (decyzja Anthony'ego 14.12: Poniedziałek... / Monday...) Targ w piątek. `dateOf(day).veil` = Dzień Cienkiej Zasłony (raz na porę roku, bez efektów).
+- Doba = DAY_REAL_MINUTES = 24 (1 s = 1 min gry, było 12 min).
+- Data wynika z time.day z zapisu. Po starcie z autozapisu nadrabianie: całe dni (1 na 24 min nieobecności, max 7), godzina bez zmian; wczytanie slotu/pliku w grze nie przesuwa daty.
+- HUD: data · pora roku pod godziną przy kompasie; w rozwiniętym panelu pora roku zawsze w linii opisu. Okno O: siatka od właściwego dnia tygodnia.
+- Test (WebKit): tools/test/calendar_test.py katalog. Przy 960×640 szczegóły dnia w oknie O trzeba przewinąć.
+
+## Pogoda i kalendarz, krok 2: pogoda (14.12.2026)
+- world/weather.js: 8 stanów (pogodnie, pochmurno, deszcz, burza, mgła, śnieg, śnieżyca, upał) + wiatr jako warstwa. Typ dnia z tabeli pory roku (ziarno = data, 35% szans na przedłużenie frontu), 4 bloki po 6 h, 1. godzina bloku to płynne przejście. Śnieg/śnieżyca tylko zimą, upał tylko latem.
+- Zapis: snapshot.weather = {type, wet, cover}.
+- Efekty: istniejąca warstwa weather_fx (deszcz, śnieg, liście, mgła) + burza (błyski, grzmot w ambience.js), śnieżyca, upał; światło i mgła w renderer3d. Jakość „niska” = połowa cząsteczek.
+- HUD: ikona pogody obok godziny i w rozwiniętym panelu. Debug: P (stany, sam wiatr, powrót do kalendarza), ?pogoda=deszcz|burza|mgla|snieg|sniezyca|upal|wiatr|chmury|slonce.
+- Test: tools/test/weather_test.py plik.png (zestawienie: docs/pogoda_stany.png). Dźwięk grzmotu bez odsłuchu.
+- Zauważone, nie ruszane: F8 robi naraz jakość grafiki i tryb walki.
+- Dalej: krok 3 (wygląd pór roku), krok 4 (wpływ pogody na NPC, poślizg).
+
+## Pogoda i kalendarz, krok 3: wygląd pór roku (14.12.2026)
+- src/gfx/season_look.js: podmiana palety sprite'ów roślin (cache), ziemi i dachów; bez osobnych map. Wiosna jasna zieleń + kwiecie, lato głęboka zieleń, jesień czerwień/złoto + liście pod drzewami, zima gołe liściaste drzewa, oszronione sosny, śnieg na ziemi i dachach.
+- Przejście: ostatnie 10 dni pory, płatami, w 4 krokach.
+- Długość dnia: time.lightHour (płynnie przez rok; lato ok. 4:50–20:35, zima ok. 7:10–17:25). Godziny NPC, bram i sklepów bez zmian.
+- Debug: Shift+P (pory roku, powrót do kalendarza), ?pora=wiosna|lato|jesien|zima. Sam wygląd i długość dnia, data i pogoda bez zmian.
+- Test: tools/test/season_test.py plik.png [x y]; zestawienie docs/pory_roku.png.
+- Bez zmian zimą: mury, płoty (bryły 3D), stragany. Dalej: krok 4 (wpływ pogody na NPC, poślizg).
+
+## Pogoda i kalendarz, krok 4: wpływ pogody (14.12.2026)
+- world/conditions.js: shelterLevel, visibility, isWeatherOk({weather, notWeather, season}), rareChance (haczyk, Cienka Zasłona ×3), CROP_GROWTH (haczyk).
+- NPC (npcs.json pole `shelter`): deszcz: Pell i leśnik do domów, żebrak/podróżny/handlarka znikają; burza/śnieżyca: także Sera na strażnicę. Mniej przechodniów.
+- Zwierzęta (fauna.js OUT_RULE): ptaki, koty, kury chowają się przed złą pogodą.
+- Poślizg: sprint po drodze/moście przy wet>0.45 lub cover>0.3 (player.js SLIP=false wyłącza).
+- Mgła/śnieżyca: krótszy wzrok wrogów i świadków (do 45%). Dźwięk bez zmian.
+- Test: tools/test/weather_effects_test.py.
+- Haki na później: rareChance, CROP_GROWTH, isWeatherOk dla surowców i ziół (zbierania jeszcze nie ma).
+
+## Lagi ekranu tytułowego (14.12.2026)
+- Przyczyny (z kodu): (1) main.js render() rysował cały świat 3D pod nieprzezroczystym ekranem tytułowym; teraz `if (title.open) return` (render pomijany). (2) Title.draw() przy KAŻDYM ruchu kursora budował od nowa winietę progu tawerny (doorCanvas, tysiące fillRect + asynchroniczne ładowanie obrazów = miganie/„przepisywanie” awatara); teraz karta jest cache'owana (klucz: pora dnia zapisu), przebudowa tylko po refresh() (zmiana języka, wyglądu bohatera).
+- NIE przetestowane w przeglądarce (z tej sesji nie dało się uruchomić serwera na Macu); sprawdzona składnia modułów. Do sprawdzenia: płynność menu i brak migania awatara.
+- Migotanie przy W/S w menu tytułowym: draw() przebudowywał listę i odtwarzał item-in na każdym li (biały błysk). Teraz ruch kursora tylko przełącza klasę (step/mark), a `#title-list li { animation: none }`. Nie testowane w przeglądarce.
+
+## Playtest pogody i kalendarza (14.12.2026)
+- tools/test/weather_play_test.py: kombinacje pór i pogody, sprint na lodzie (losowe kierunki, 0 wejść w ściany/wodę), drzwi tawerny, wnętrze bez opadów, zapis/wczytanie. Bez błędów w konsoli.
+- Naprawione: po stopniowym przejaśnieniu zostawało do 20 kropel / 15 płatków; limit cząsteczek (600 kropel, 750 płatków). Rysowanie opadów ~0,5 ms na klatkę.
+- Do sprawdzenia na Macu: płynność w śnieżycy (test bez ekranu pokazał mniej klatek, ale nie jest miarodajny).
+
+## Pogoda krok 5: znawstwo pogody (14.12.2026)
+- src/world/forecast.js, zawód `weather`, prognoza w kalendarzu (O), ostrzeżenie o burzy/upale, temat „Co z pogodą?”, kartka na tablicy w tawernie. Progi poziomów: NEED = [2, 4, 7].
+- Zmiana: kalendarz nie pokazuje już 2 dni w przód za darmo; przyszłość zależy od znawstwa.
+- Testy: tools/test/forecast_test.mjs (zgodność prognozy i zasięg), rozmowa i kalendarz sprawdzone w WebKit.
+
+## Krok 6a: dzień targowy (14.12.2026)
+- src/world/market.js (MARKET_ON wyłącza): piątek 8–18, 4 kupców przy wozach, tłum ×2,2, gwar, ogłoszenie dzień wcześniej i w dniu, napis po wejściu do Hollowmere, pogoda zmniejsza targ.
+- Towary tylko na targ u Maeve: `shop.market` w data/npcs.json (jajka, dynia, zioła, wytrych, srebrna obrączka).
+- Kramy w pasy: koncepcje A (pawilon) i B (wóz), tools/art/market_concepts.py, porównanie docs/targ_A_B.png. CZEKA NA WYBÓR, nie wpięte; na razie stoją istniejące wozy.
+- 14.12: Anthony wybrał „Mieszane A i B”. 6 kramów stoi na rynku w godzinach targu (src/world/market.js STALLS, grafika tools/art/export_market.py, potem tools/pack_atlas.py); w burzy zostają 2, poza targiem znikają. Test: tools/test/market_test.py (kolizje, ścieżki, wejścia). Porównanie: docs/targ_przed_po.png.
+
+## Gemini przez Antigravity CLI (14.12.2026)
+- Program: `~/.local/bin/agy` (1.5.30, nie ma go w PATH, wołaj pełną ścieżką). Zalogowany kontem Google właściciela; sprawdzenie: `agy login --status`, limit: `agy usage`.
+- Tekst (działa): `~/.local/bin/agy -p "pytanie" --model gemini-4-hydrogen-low --print-timeout 2m </dev/null`
+- Modele: `gemini-4-hydrogen-{low,medium,high,xhigh}` (`agy models`).
+- Obrazy: `generate_image` jest, ale 14.12 zwracał HTTP 500 (3 próby w 2 wywołaniach i ponowieniu). Spróbować później: z folderu `concept/gemini/`, `--mode accept-edits --print-timeout 5m`, w poleceniu nazwa pliku i „nie rysuj kodem”.
+- Nie używaj `--dangerously-skip-permissions`. Do agy wysyłaj tylko to, co potrzebne (idzie do Google).
+
+## Święto: Noc Latarni (14.12.2026)
+- 15 Paździerzeca. src/world/festival.js (FEST_ON): sznury lampionów między latarniami, lampiony przy drzwiach; od 18:00 do 2:00 lecące lampiony, przechodnie z ręcznymi, mieszkańcy na rynku (`festival` w data/npcs.json), muzyka z tawerny. Stolik na rynku: E puszcza własny lampion (czyn `lantern_night`, raz w roku). U Maeve miodowe ciastko latarni. Ogłoszenia 3 i 1 dzień wcześniej.
+- Debug: Shift+N albo ?swieto=latarnie. Grafika: tools/art/export_festival.py (potem tools/pack_atlas.py). Świecące billboardy: pole `glow` w sortables (renderer3d).
+- Bez strojów świątecznych NPC (wymagałyby nowych sprite'ów). Wschodni wóz targowy przesunięty od kuźni.
+
+## Święto: Przesilenie i poprawka sznurów (14.12.2026)
+- 16 Grudzenia, wspólny mechanizm w src/world/festival.js (FEST_IDS): ognisko na rynku (E: gałązka z życzeniem, czyn `solstice_wish`), świerkowe girlandy, wieńce na drzwiach, mieszkańcy przy ogniu, grzany cydr i chleb przesilenia u Maeve, stragany ośnieżone zimą. Debug: Shift+N (kolejne święto) albo ?swieto=przesilenie. Bez wymiany podarunków. Mury i płoty 3D nieośnieżone.
+- Sznury i girlandy to linie 3D w świecie (renderer3d.updateStrings), lampiony wiszą na nich, wieńce i lampiony przy drzwiach leżą na ścianie.
+- STAŁA ZASADA: każdy nowy model sprawdzać przy kątach 0, ±20, ±35 (tools/test/festival_angles.py; zestawienia docs/katy_*.png).
+
+## Święto: Dożynki (14.12.2026)
+- 21 Września (data z kalendarza i farmy), dzienne: zbiórka 9–20. Snopy, stogi, stół, wóz, ołtarzyk, chorągiewki i wstęgi 3D, kłosowe wieńce na drzwiach; u Maeve chleb dożynkowy, placek, piwo. E przy ołtarzyku: dar z plonów (relacja z Pellem, czyn `harvest_gift`). Debug: Shift+N lub ?swieto=dozynki. Konkursu nie ma. Deszcz działa tylko przez zwykłe chowanie mieszkańców.
+
+## Kamera ±35° i przegląd modeli (14.12.2026)
+- Obrót na dworze ograniczony do ±35° z wyhamowaniem (src/r3d/camtest.js: YAW_MAX; 360° wraca po out = Infinity). Wnętrza ±34°.
+- Zestawienia: tools/test/model_angles.py → docs/katy/*.png (domy, latarnie, płoty, mury, drzewa, rekwizyty, postacie, wnętrza). Nic się nie rozpada.
+- Naprawione: gładka zielona płachta poza mapą ma teraz fakturę trawy.
+- Zostaje: poza mapą (kuźnia, obora) brak drzew, widać koniec lasu; dym z kominów na pierwszym planie potrafi zasłonić postać; wozy, studnia i beczki to płaskie rysunki obracające się z kamerą (nie razi przy ±35°).
+
+## Święto: Odwilż (14.12.2026)
+- 1 Marcowca (istniejące `thaw` w kalendarzu), zbiórka 18–24: chorągiewki i wianki na drzwiach, kamień pamięci z trzema świecami (trzecia zgaszona), błędne światełka, mgiełka, donice; u Maeve polewka z pierwszych ziół i miodowy kołacz. E na brzegu strumienia przy kuźni: wianek na wodę (czyn `thaw_wreath`). Brama wschodnia zamyka się o 21. Debug: Shift+N lub ?swieto=odwilz.
+- Do decyzji: Dzień Cienkiej Zasłony wiosną wypada losowo (dni 11–80 pory); propozycja: ustawić go na 2 Marcowca, obok święta (world/calendar.js veilOn). Niezmienione.
+- Test: tools/test/thaw_test.py, docs/katy_odwilz.png, docs/odwilz_przed_po.png.
+
+## Jarmark Kowali (14.12.2026)
+- 14 dnia 7. miesiąca (`smiths` w calendar.js), 10–20: palenisko polowe na rynku, trzej kowale goście przy kowadłach (iskry, dymki), Brogan przy swoim, chorągwie z kowadłem, stojaki z bronią. U Brogana tego dnia dodatkowo miecz, topór, tarcza i jarmarczny sierp.
+- E przy stole wystawowym z rudą lub sztabką: jarmarczna podkowa (tylko tak), relacja z Broganem, czyn `fair_exhibit`; bez metalu nic nie przepada. Ranking serwera ogłasza mistrza kowali. Deszcz: jeden gość mniej; burza: goście znikają, ogień mały.
+- Debug: Shift+N lub ?swieto=kowale. Test: tools/test/fair_test.py, docs/katy_kowale.png, docs/jarmark_przed_po.png.
+
+## Zmiana warty bez zaglądania do bramy (14.12.2026)
+- gates.js roadPath: pomija węzeł drogi w bramie, gdy start lub cel leży już po wewnętrznej stronie tego odcinka. Zmiennik idzie prosto do wartownika (salut, wymiana), zmieniony wraca bez cofania do bramy. Sprawdzone w WebKit (playwright) na 8 posterunkach: nikt nie podchodzi bliżej bramy niż posterunek, nie wchodzi w obiekty, bez błędów. Niezacommitowane.
+
+## Turniej Łuczników (14.12.2026)
+- 12 Majnika (`archery`), 10–20. Trzy tarcze na rynku, dwoje łuczników-gości; gracz na linii przed środkową tarczą: E, celownik krąży, 5 strzał (wiatr znosi, deszcz rozedrga, burza odwołuje). Raz w roku: ≥35 pkt mistrzowska lotka, ≥20 pkt 15 srebrników; czyn `archery_contest`, ranking serwera. Własna prosta celowanka (src/world/contest.js), nie używa oszczepów z walki.
+- Debug: Shift+N lub ?swieto=turniej. Test: tools/test/archery_test.py, docs/katy_turniej.png, docs/turniej_przed_po.png.
+
+## Targ Farmerów, Dzień Łowców, lina, czapki (14.12.2026)
+- Targ Farmerów 10 Sierpnia (`farmfair`), 9–20: kramy, dynia-olbrzym; E przy dyni oddaje plon (dynia = wstęga + 20 srebrników, inne = 6).
+- Dzień Łowców 8 Listopada (`hunt`), 8–20: stojak z trofeami; trzy tropy za murami (przy strumieniu, zachód, południe), widoczne przy dobrej pogodzie; nagroda: kieł na rzemyku.
+- Dożynki: przeciąganie liny przy (640,724): klepanie E przez 7 s; wygrana = wstęga + 10 srebrników.
+- Czapki świąteczne mieszkańców (wianki, kłosy, czapy zimowe, piórka) jako nakładki (world/fairs.js `hats`).
+- Logika: src/world/fairs.js; grafika: tools/art/export_fairs.py; test: tools/test/fairs_test.py, docs/katy_targi.png. Podgląd: ?swieto=targ / lowy / dozynki.
+
+## Poprawki modeli (14.12.2026)
+- Dym z kominów blednie, gdy wchodzi między kamerę a bohatera (renderer3d.js).
+- Las i pas krzaków za krawędzią mapy (src/r3d/edgewood.js, InstancedMesh, bez cieni); od południa drzewa dalej od brzegu.
+- Wóz ma grubość (warstwy z tyłu), pod wozem, studnią, beczkami, workami i skrzynkami miękki cień.
+- Porównanie: docs/modele_przed_po.png, zrzuty: tools/test/models_ba.py przed|po.
+- Zostało: droga urywa się na krawędzi mapy; szaliki świąteczne; płynność z nowym lasem niesprawdzona na prawdziwym komputerze (headless nie mierzy).
+
+## Wyrzucanie do tytułu (14.12.2026)
+- Przyczyna: gra chodzi przez Live Server (port 5500), który przeładowuje stronę po każdym zapisie dowolnego pliku w folderze (także przez inne wątki, testy, POSTEP.md). Po przeładowaniu startuje ekran tytułowy.
+- Poprawka w index.html: gniazdo Live Servera zastąpione atrapą. Po zmianach w plikach odśwież grę ręcznie (Cmd+R); `?live=1` przywraca auto-odświeżanie.
+- Dziennik: błędy, utrata kontekstu WebGL i nagłe przeładowania trafiają do localStorage `vaeldor.log` (w konsoli `vaeldorLog()`). Błąd w klatce nie zatrzymuje już pętli gry (src/main.js frame).
+- Ramka menu bez obrazków (zrzut od właściciela, 22:32): pliki całe, nie udało się odtworzyć; dodane preload w index.html i kolor zapasowy w style.css.
+
+## Efekty otoczenia w Hollowmere (14.12.2026)
+- src/r3d/outdoor3d.js (nowe, 3D): trawa i kwiaty stoją i kołyszą się falami z wiatrem, rozchylają się przed bohaterem (InstancedMesh, ok. 700 osobnych meshy mniej); liście z dębów i brzóz (jesień gęsto, wiosną płatki, latem rzadko, zimą nic; na wietrze więcej); kurz na drogach / zrywany śnieg przy wietrze i suchej pogodzie; iskry z pochodni.
+- Ptaki (ambient_fx.js): miejsca liczone z mapy (stare, wpisane ręcznie, były sprzed przebudowy układu). Stare płaskie liście 2D usunięte. Iskry z kuźni, ćmy i świetliki bez zmian.
+- Test WebKit 0/±20/±35, zima, tawerna: bez błędów; klatka nie droższa niż przed (calls 1331 → 1252, efekty ok. 0,5 ms). Płynności na prawdziwym ekranie nie sprawdzono.
+- Porównanie: docs/otoczenie_przed_po.gif. Kopie sprzed: backup/przed_otoczeniem/.
+
+## Wyjmowanie broni ręką (14.12.2026)
+- Pod Y ręka najpierw sięga tam, gdzie broń widać na sprite'ie (plecy: miecz, włócznia, kostur, łuk, duże miecze; pas: katana, pałka, nóż, totem), potem wyciąga ją do dłoni; chowanie odwrotnie. 0,5 s. Kod: src/gfx/draw_arm.js (uchwyty w tabeli G, ręka rysowana w locie, działa z każdym strojem), player.js sortables.
+- Łuk, kostur i totem mają teraz rysunek w dłoni (combat_fx drawWeapon: pole/held/fetish); ciosy bez zmian.
+- ?wszystko=1 daje też 5000 złotych i 99 srebrników (giveAll w main.js).
+- Test w WebKit: klawisz Y przy 7 broniach i kącie 0/±20/±35 bez błędów. Porównanie: docs/bron_reka_przed_po.png.
+
+## Podwójna muzyka (14.12.2026)
+- Ślad nut przy wejściach i wyjściach (kuźnia, tawerna, noc): jedna strona gry ma jeden odtwarzacz i utwory się nie nakładają poza wybrzmieniem przy zmianie. Najbardziej prawdopodobna przyczyna dwóch muzyk: gra otwarta w dwóch kartach/oknach (nie potwierdzone).
+- Teraz gra tylko karta, w której ostatnio grano; schowana milknie (ui/sfx.js). Stary utwór gaśnie do końca przy zmianie nastroju, a szybkie wejście i wyjście nie zaczyna nowego (audio/music.js).
+
+## Do zrobienia: gniazda żywiołów (prośba z 14.12.2026)
+- Nie da się włożyć żywiołów, które się ze sobą nie łączą (np. burza w pierwszym i ogień w drugim gnieździe); gniazda mają być ładnie poukładane, żeby żywioły się nie mieszały.
+
+## Płynność / FPS (14.12.2026)
+- Nieruchome bryły (budynki, mury, płoty, pochodnie, koło wodne) scalone po materiałach (r3d/merge.js): w Hollowmere 1640 -> 735 wywołań rysowania, obraz bez zmian.
+- Promienie sprawdzające, co zasłania bohatera, co 4. klatkę zamiast co klatkę.
+- Pomiar (WebKit headless, bez limitu klatek, dwie tury na zmianę): klatka renderera 12-17 ms -> 7-10 ms, wieś ok. 31-50 -> 49-73 FPS. Tawerna bez zmian.
+- Dalej, gdyby trzeba: ok. 370 osobnych billboardów (drzewa, krzaki) i ok. 17 wgrań tekstur postaci na klatkę.
+
+## Dźwięki klikania (14.12.2026)
+- Monety: plik wybrany przez Anthony'ego (assets/audio/ui/coin_drop.mp3, Pixabay), bez przeróbek.
+- Zamiast „pip”: nagrania z Kenneya (CC0) w assets/audio/ui/, ui/uisounds.js (kursor, wybór, tekst, błąd, monety, okna). Syntezowane zestawy zostały odrzucone. Czeka na ocenę Anthony'ego.
+- Dzwonek Systemu, pieczęć i odgłosy walki bez zmian.
+
+## Aury mistrzostwa (15.12.2026, w toku)
+- Silnik: src/gfx/aura_fx.js (AuraFx w CombatFx: tył w drawGround, przód w drawWorld). Motywy sakura/klon/kruk, poziomy I-III, limit 40 cząstek, połowa na niskiej jakości, w mieście przygasa. Koncepcja A „Wir płatków”.
+- Test ręczny: ?aura=sakura|klon|kruk&alvl=1..3. Podpięcie do mistrzostwa broni i nowe bronie (katana, topór, sztylet) jeszcze nie zrobione.
+- Test w WebKit (WKWebView, tawerna): płatki krążą wokół postaci przód i tył, subtelnie; bez broni w ręce nie ma połysku ostrza. Do zrobienia: test z bronią i ±35°, katana, topór, sztylet.
+- docs/bronie_aury.md sekcja 7: tabelka inspiracji do dopisywania.

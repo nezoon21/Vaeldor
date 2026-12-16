@@ -3,13 +3,16 @@
 // i wychodzi z niej. Co jakiś czas rzucają krótką uwagę (dymek) zależną od pory dnia, pogody, pory roku i dnia targowego.
 import { rect } from '../engine/objects.js';
 import { reactOffset } from '../world/emotes.js';
+import { snowed } from '../gfx/season_look.js';
+import { marketScale, CROWD_MULT, VENDORS, STALLS } from '../world/market.js';
 
 const FR = { idle: 0.7, walk: 0.15 };
 const dirOf = (dx, dy) => (Math.abs(dx) > Math.abs(dy) * 1.2 ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down'));
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 
 export class Crowd {
-  constructor({ npcGfx, cfg, bubbles, t }) {
+  constructor({ npcGfx, sprites, cfg, bubbles, t }) {
+    this.gfxSprites = sprites; this.stalls = []; this.fresh = true;
     this.cfg = cfg; this.bubbles = bubbles; this.t = t;
     this.variants = Object.entries(npcGfx).filter(([id]) => id.startsWith('cr_')).map(([id, g]) => ({ id, g, tag: g.tag }));
     this.walkers = [];
@@ -24,12 +27,56 @@ export class Crowd {
     return n ? this.t(`${prefix}${1 + Math.floor(Math.random() * n)}`) : null;
   }
 
+  // Pasiaste kramy: po wejściu na mapę stoją od razu, potem rozkładają się i zwijają tylko poza wzrokiem gracza
+  placeStalls(scale, ctx) {
+    const want = Math.round(STALLS.length * scale), { player } = ctx;
+    const unseen = (x, y) => this.fresh || Math.hypot(x - player.x, y - player.y) > 260;
+    if (this.stalls.length > want) {
+      const s = this.stalls.find((o, i) => i >= want && unseen(o.x, o.y));
+      if (s) this.dropStall(s);
+    }
+    for (const [i, [x, y, name, half]] of STALLS.slice(0, want).entries()) {
+      if (this.stalls.some((s) => s.i === i) || !unseen(x, y)) continue;
+      const d = this.gfxSprites[name], r = rect(x - half, y - 12, half * 2, 12), p = player.baseRect();
+      if (!d || (r.x < p.x + p.w && p.x < r.x + r.w && r.y < p.y + p.h && p.y < r.y + r.h)) continue;
+      const s = { i, x, y, img: d.frames[0], w: d.w, h: d.h, baseRect: () => r };
+      this.stalls.push(s);
+      this.world.collision.dynamic.push(s);
+    }
+    this.fresh = false;
+  }
+
+  dropStall(s) {
+    this.stalls.splice(this.stalls.indexOf(s), 1);
+    const d = this.world?.collision.dynamic, i = d ? d.indexOf(s) : -1;
+    if (i >= 0) d.splice(i, 1);
+  }
+
+  // Kupcy dnia targowego: stoją przy wozach, pojawiają się i znikają, gdy gracz nie patrzy
+  vendors(scale, ctx) {
+    const want = Math.round(VENDORS.length * scale);
+    const here = this.walkers.filter((w) => w.vendor);
+    const far = (x, y) => Math.hypot(x - ctx.player.x, y - ctx.player.y) > 150;
+    if (here.length > want) { const w = here.find((v) => far(v.x, v.y)); if (w) this.remove(w); return; }
+    for (const [x, y] of VENDORS.slice(0, want)) {
+      if (here.some((w) => w.x === x && w.y === y) || !far(x, y) || !this.variants.length) continue;
+      const v = pick(this.variants);
+      const w = { id: this.uid++, v, gfx: v.g, vendor: true, route: { pts: [[x, y]] }, i: 0, x, y, present: true, alpha: 1, speed: 0,
+        facing: 'down', anim: 'idle', animTime: Math.random() * 2, wait: 0, blocked: 0, spoke: -99, def: { order: 3000 + this.uid % 900 } };
+      const b = w.gfx.base;
+      if (this.world.collision.hit(rect(x + b.x, y + b.y, b.w, b.h), w)) continue;    // zajęte miejsce: bez kupca
+      w.baseRect = () => rect(w.x + b.x, w.y + b.y, b.w, b.h);
+      this.walkers.push(w);
+      this.world.collision.dynamic.push(w);
+    }
+  }
+
   target(hour, weather) {
     const d = this.cfg.density;
     let a = d[0], b = d[d.length - 1];
     for (let i = 0; i < d.length; i++) { if (d[i][0] <= hour) a = d[i]; if (d[i][0] > hour) { b = d[i]; break; } }
     let n = a[1];
-    if (weather.rain > 0.3) n *= 0.45; else if (weather.snow > 0.3) n *= 0.6;
+    if (weather.storm > 0.5 || weather.snow > 1.05) n *= 0.08; else if (weather.rain > 0.3) n *= 0.35; else if (weather.snow > 0.3) n *= 0.6;
     return Math.round(n);
   }
 
@@ -73,16 +120,27 @@ export class Crowd {
 
   update(dt, ctx) {
     const { worldId, world, player } = ctx;
-    if (worldId !== this.cfg.map) { if (this.walkers.length) this.clear(); this.world = null; this.pushed = false; this.balls.length = 0; this.puffs.length = 0; return; }
+    if (worldId !== this.cfg.map) { if (this.walkers.length) this.clear(); for (const s of [...this.stalls]) this.dropStall(s); this.fresh = true; this.world = null; this.pushed = false; this.balls.length = 0; this.puffs.length = 0; return; }
     this.world = world;
     if (!this.pushed) { for (const m of this.snowmen) world.collision.dynamic.push(m); this.pushed = true; }
+    const scale = marketScale(ctx.day, ctx.hour, ctx.weather);
+    this.placeStalls(scale, ctx);
+    this.vendors(scale, ctx);
+    let want = Math.round(this.target(ctx.hour, ctx.weather) * (1 + (CROWD_MULT - 1) * scale));
+    if (ctx.festival) want = Math.max(want * 2, this.target(12, ctx.weather) + 3);      // święto: ulice pełne także nocą
+    const walking = () => this.walkers.filter((w) => !w.vendor);
     this.spawnCd -= dt;
     if (this.spawnCd <= 0) {
-      this.spawnCd = 3 + Math.random() * 6;
-      if (this.walkers.length < this.target(ctx.hour, ctx.weather) && this.variants.length) this.spawn(ctx);
+      this.spawnCd = (3 + Math.random() * 6) * (1 - 0.6 * scale);
+      if (walking().length < want && this.variants.length) this.spawn(ctx);
     }
-    // zbyt wielu na raz (zmiana godziny / pogody): najdalsze odchodzą
-    for (const w of [...this.walkers]) this.step(w, dt, ctx);
+    // zbyt wielu na raz (zmiana godziny / pogody): najdalsze odchodzą (poza zasięgiem wzroku gracza)
+    if (walking().length > want) {
+      const d = (w) => Math.hypot(w.x - ctx.player.x, w.y - ctx.player.y);
+      const far = walking().filter((w) => d(w) > 230).sort((a, b) => d(b) - d(a))[0];
+      if (far) this.remove(far);
+    }
+    for (const w of [...this.walkers]) if (w.vendor) w.animTime += dt; else this.step(w, dt, ctx);
     this.snow(dt, ctx);
     this.chatter(dt, ctx);
   }
@@ -123,7 +181,7 @@ export class Crowd {
     if (this.talkCd > 0) return;
     const { player, npcs, hour, season, weather, market } = ctx;
     const near = (o) => Math.hypot(o.x - player.x, o.y - player.y);
-    const cands = [...this.walkers.filter((w) => w.alpha > 0.9 && w.wait <= 0.01 || w.wait > 0), ...(npcs || []).filter((n) => n.present && n.def.bg && n.def.bark && !n.talking)]
+    const cands = [...this.walkers.filter((w) => w.vendor || w.alpha > 0.9 && w.wait <= 0.01 || w.wait > 0), ...(npcs || []).filter((n) => n.present && n.def.bg && n.def.bark && !n.talking)]
       .filter((o) => near(o) < 96 && !this.bubbles.has(o));
     if (!cands.length) { this.talkCd = 1.5; return; }
     cands.sort((a, b) => near(a) - near(b));
@@ -140,6 +198,7 @@ export class Crowd {
       if (weather.rain > 0.3) cats.push('rain', 'rain', 'rain');
       if (weather.snow > 0.3) cats.push('snow', 'snow');
       if (market) cats.push('market', 'market');
+      if (o.vendor) cats.push('vendor', 'vendor', 'vendor', 'vendor', 'vendor', 'vendor');
       if (o.route.enter) cats.push('tavern', 'tavern', 'tavern');
       cats.push(season);
       cats.push(hour < 8 ? 'morning' : hour < 17 ? 'day' : hour < 21 ? 'evening' : 'night');
@@ -261,13 +320,14 @@ export class Crowd {
     ctx.globalAlpha = 1;
   }
 
-  sortables() {
-    return [...this.snowmanSortables(), ...this.walkers.map((w) => {
+  sortables(winter = false) {
+    const stalls = this.stalls.map((s) => ({ footY: s.y, footX: s.x, id: 3950 + s.i, x: s.x - (s.w >> 1), y: s.y - s.h, img: winter ? snowed(s.img) : s.img }));
+    return stalls.concat([...this.snowmanSortables(), ...this.walkers.map((w) => {
       const list = w.gfx.anims[w.facing][w.anim] || w.gfx.anims[w.facing].idle;
       const img = list[Math.floor(w.animTime / FR[w.anim]) % list.length];
       const ro = w.react ? reactOffset(w, 0) || { x: 0, y: 0 } : { x: 0, y: 0 };
       return { footY: Math.round(w.y), footX: Math.round(w.x), id: 3000 + w.id, alpha: w.alpha, x: Math.round(w.x) - w.gfx.foot.x + ro.x, y: Math.round(w.y) - w.gfx.foot.y + ro.y, img };
-    })];
+    })]);
   }
 
   drawUnderlay(ctx) {

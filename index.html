@@ -6,6 +6,10 @@
   <title>Vaeldor</title>
   <link rel="stylesheet" href="fonts/fonts.css">
   <link rel="stylesheet" href="style.css">
+  <link rel="preload" as="image" href="assets/ui/frame_md.png">
+  <link rel="preload" as="image" href="assets/ui/frame_sm.png">
+  <link rel="preload" as="image" href="assets/ui/parchment.png">
+  <link rel="preload" as="image" href="assets/ui/pointer.png">
   <!-- preload:start -->
   <link rel="modulepreload" href="vendor/three.module.js">
   <link rel="modulepreload" href="src/main.js">
@@ -16,6 +20,7 @@
   <link rel="modulepreload" href="src/core/format.js">
   <link rel="modulepreload" href="src/core/i18n.js">
   <link rel="modulepreload" href="src/core/input.js">
+  <link rel="modulepreload" href="src/core/keybinds.js">
   <link rel="modulepreload" href="src/core/save.js">
   <link rel="modulepreload" href="src/engine/collision.js">
   <link rel="modulepreload" href="src/engine/debug.js">
@@ -40,22 +45,33 @@
   <link rel="modulepreload" href="src/gfx/ironjaw.js">
   <link rel="modulepreload" href="src/gfx/palette.js">
   <link rel="modulepreload" href="src/gfx/roll.js">
+  <link rel="modulepreload" href="src/gfx/season_look.js">
+  <link rel="modulepreload" href="src/gfx/skill_fx.js">
+  <link rel="modulepreload" href="src/gfx/spikes.js">
   <link rel="modulepreload" href="src/gfx/sprites.js">
+  <link rel="modulepreload" href="src/gfx/stone_fx.js">
+  <link rel="modulepreload" href="src/gfx/thorn_fx.js">
+  <link rel="modulepreload" href="src/gfx/trial_fx.js">
   <link rel="modulepreload" href="src/gfx/ult.js">
+  <link rel="modulepreload" href="src/gfx/ult_spear.js">
   <link rel="modulepreload" href="src/gfx/weather_fx.js">
   <link rel="modulepreload" href="src/r3d/camtest.js">
   <link rel="modulepreload" href="src/r3d/doors3d.js">
+  <link rel="modulepreload" href="src/r3d/edgewood.js">
   <link rel="modulepreload" href="src/r3d/interior3d.js">
+  <link rel="modulepreload" href="src/r3d/outdoor3d.js">
   <link rel="modulepreload" href="src/r3d/renderer3d.js">
   <link rel="modulepreload" href="src/r3d/three.js">
   <link rel="modulepreload" href="src/r3d/walls3d.js">
   <link rel="modulepreload" href="src/r3d/waterwheel.js">
+  <link rel="modulepreload" href="src/ui/astrolabe.js">
   <link rel="modulepreload" href="src/ui/audiorows.js">
   <link rel="modulepreload" href="src/ui/bag.js">
   <link rel="modulepreload" href="src/ui/beasts.js">
   <link rel="modulepreload" href="src/ui/boot.js">
   <link rel="modulepreload" href="src/ui/bubbles.js">
   <link rel="modulepreload" href="src/ui/calendar.js">
+  <link rel="modulepreload" href="src/ui/chronicle.js">
   <link rel="modulepreload" href="src/ui/compassart.js">
   <link rel="modulepreload" href="src/ui/compasslive.js">
   <link rel="modulepreload" href="src/ui/creator.js">
@@ -75,9 +91,12 @@
   <link rel="modulepreload" href="src/ui/notify.js">
   <link rel="modulepreload" href="src/ui/orb.js">
   <link rel="modulepreload" href="src/ui/pause.js">
-  <link rel="modulepreload" href="src/ui/chronicle.js">
-  <link rel="modulepreload" href="src/ui/scene.js">
   <link rel="modulepreload" href="src/ui/prison.js">
+  <link rel="modulepreload" href="src/ui/quickedit.js">
+  <link rel="modulepreload" href="src/ui/quickentry.js">
+  <link rel="modulepreload" href="src/ui/quickicons.js">
+  <link rel="modulepreload" href="src/ui/quickwheel.js">
+  <link rel="modulepreload" href="src/ui/scene.js">
   <link rel="modulepreload" href="src/ui/sfx.js">
   <link rel="modulepreload" href="src/ui/sheet.js">
   <link rel="modulepreload" href="src/ui/shop.js">
@@ -94,17 +113,25 @@
   <link rel="modulepreload" href="src/world/calendar.js">
   <link rel="modulepreload" href="src/world/character.js">
   <link rel="modulepreload" href="src/world/combat_rules.js">
+  <link rel="modulepreload" href="src/world/conditions.js">
+  <link rel="modulepreload" href="src/world/contest.js">
   <link rel="modulepreload" href="src/world/crime.js">
   <link rel="modulepreload" href="src/world/defs.js">
   <link rel="modulepreload" href="src/world/economy.js">
   <link rel="modulepreload" href="src/world/elements.js">
   <link rel="modulepreload" href="src/world/emotes.js">
+  <link rel="modulepreload" href="src/world/fairs.js">
   <link rel="modulepreload" href="src/world/farm.js">
+  <link rel="modulepreload" href="src/world/festival.js">
+  <link rel="modulepreload" href="src/world/forecast.js">
   <link rel="modulepreload" href="src/world/forge.js">
   <link rel="modulepreload" href="src/world/gates.js">
   <link rel="modulepreload" href="src/world/map.js">
+  <link rel="modulepreload" href="src/world/market.js">
+  <link rel="modulepreload" href="src/world/quickbag.js">
   <link rel="modulepreload" href="src/world/relations.js">
   <link rel="modulepreload" href="src/world/shopkeep.js">
+  <link rel="modulepreload" href="src/world/stones.js">
   <link rel="modulepreload" href="src/world/time.js">
   <link rel="modulepreload" href="src/world/vitals.js">
   <link rel="modulepreload" href="src/world/weather.js">
@@ -139,7 +166,7 @@
           </div>
         </div>
       </div>
-      <div id="hotbar"><div id="hb-items"></div><div id="hb-skills"></div></div>
+      <div id="hotbar"><div id="hb-items"></div><div id="hb-skills"></div><div id="hb-tab">Tab</div></div>
       <div id="purse" class="hudp"><div id="hud-gold"></div></div>
     </div>
     <div id="hud-hint" class="hidden"><canvas id="hint-key" width="13" height="14"></canvas><span id="hint-txt"></span></div>
@@ -225,6 +252,40 @@
   </div>
 
   <script>
+  /* Live Server (VS Code) przeładowuje stronę po każdym zapisie dowolnego pliku w folderze, co w trakcie gry
+     wyrzucało do ekranu tytułowego. Atrapa zamiast jego gniazda to wyłącza. Po zmianach w plikach odśwież sam (Cmd+R);
+     ?live=1 w adresie przywraca auto-odświeżanie. */
+  (function () {
+    var WS = window.WebSocket;
+    if (!WS || /[?&]live\b/.test(location.search)) return;
+    window.WebSocket = function (url, protocols) {
+      if (String(url).indexOf('//' + location.host + '/') > -1 && /\/ws$/.test(url)) return { send: function () {}, close: function () {} };
+      return protocols === undefined ? new WS(url) : new WS(url, protocols);
+    };
+  })();
+
+  /* Dziennik problemów: błędy, utrata obrazu 3D i nagłe przeładowania. Podgląd w konsoli: vaeldorLog() */
+  (function () {
+    var KEY = 'vaeldor.log', ALIVE = 'vaeldor.alive', seen = {};
+    function read() { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { return []; } }
+    window.vaeldorLog = function (kind, msg) {
+      if (kind === undefined) return read();
+      var line = kind + ': ' + msg;
+      if (seen[line]) return; seen[line] = 1;           // ten sam błąd z każdej klatki zapisujemy raz
+      console.warn('[vaeldor]', line);
+      try { var list = read(); list.push(new Date().toLocaleString('pl-PL') + ' ' + line); localStorage.setItem(KEY, JSON.stringify(list.slice(-40))); } catch (e) {}
+    };
+    window.addEventListener('error', function (e) { if (e.message) window.vaeldorLog('błąd', e.message + ' (' + String(e.filename || '').split('/').pop() + ':' + e.lineno + ')'); });
+    window.addEventListener('unhandledrejection', function (e) { window.vaeldorLog('błąd', String((e.reason && (e.reason.stack || e.reason.message)) || e.reason)); });
+    document.addEventListener('webglcontextlost', function () { window.vaeldorLog('obraz', 'utrata kontekstu WebGL'); }, true);
+    try {   // znacznik zostaje tylko wtedy, gdy poprzednia strona zniknęła bez zamknięcia (np. Safari ubiło ją z braku pamięci)
+      if (sessionStorage.getItem(ALIVE)) window.vaeldorLog('przeładowanie', 'przeglądarka przerwała poprzednią sesję');
+      sessionStorage.setItem(ALIVE, '1');
+      window.addEventListener('pagehide', function () { sessionStorage.removeItem(ALIVE); });
+      window.addEventListener('pageshow', function () { sessionStorage.setItem(ALIVE, '1'); });
+    } catch (e) {}
+  })();
+
   /* Strażnik startu: jeśli główny moduł gry nie ruszy (błąd w którymś pliku, stara kopia w pamięci przeglądarki),
      najpierw raz pobiera pliki od nowa, a potem pokazuje błąd na ekranie wczytywania zamiast wisieć na 0%. */
   (function () {

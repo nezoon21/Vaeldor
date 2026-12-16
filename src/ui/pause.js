@@ -3,10 +3,14 @@
 import { t, language } from '../core/i18n.js';
 import { play } from './sfx.js';
 import { audioItems, adjustVol, activateAudio } from './audiorows.js';
+import { ACTIONS, keyOf, keyName, setBind, resetBinds, isReserved } from '../core/keybinds.js';
 import { el, icon, sceneCanvas, sceneKind, placeName, whenInGame, whoIs, keys } from './scene.js';
 
-const CONTROLS = [
-  ['WASD / ↑↓←→', 'ctl.move'], ['Shift', 'ctl.sprint'], ['Z / X', 'ctl.crouchjump'], ['V', 'ctl.emotes'], ['E', 'ctl.use'], ['J / Spacja', 'ctl.attack'], ['Q / R / G', 'ctl.skills'], ['F8', 'ctl.combatmode'], ['I', 'ctl.inv'], ['C', 'ctl.sheet'], ['O', 'ctl.cal'], ['M', 'ctl.map'], ['Esc', 'ctl.menu'],
+const kn = (id) => keyName(keyOf(id));
+const controls = () => [
+  ['WASD / ↑↓←→', 'ctl.move'], ['Shift', 'ctl.sprint'], [`${kn('crouch')} / ${kn('jump')}`, 'ctl.crouchjump'], [kn('emotes'), 'ctl.emotes'], [kn('use'), 'ctl.use'],
+  [`${kn('attack')} / Spacja`, 'ctl.attack'], [`${kn('skill1')} / ${kn('skill2')} / ${kn('skill3')}`, 'ctl.skills'], [kn('sheathe'), 'kb.sheathe'], ['F8', 'ctl.combatmode'],
+  [kn('inv'), 'ctl.inv'], [kn('sheet'), 'ctl.sheet'], [kn('cal'), 'ctl.cal'], [kn('map'), 'ctl.map'], ['Esc', 'ctl.menu'],
   ['F5 / F9', 'ctl.saveload'], ['F2', 'ctl.dyncam'], ['N', 'ctl.daynight'], ['T', 'ctl.time'], ['L', 'ctl.lang'], ['F3', 'ctl.debug'],
 ];
 
@@ -17,7 +21,9 @@ export class PauseMenu {
     this.el = document.getElementById('pause');
     this.list = document.getElementById('pause-list');
     this.open = false;
-    this.view = 'main';          // 'main' | 'settings' | 'audio' | 'controls'
+    this.view = 'main';          // 'main' | 'settings' | 'audio' | 'controls' | 'keys'
+    this.waitFor = null;         // id akcji, której klawisza czekamy
+    this.note = '';
     this.cursor = 0;
     this.list.addEventListener('mousemove', (e) => {
       const li = e.target.closest('li');
@@ -36,11 +42,19 @@ export class PauseMenu {
   items() {
     if (this.view === 'controls') return [];
     if (this.view === 'audio') return audioItems();
+    if (this.view === 'keys') {
+      return [
+        ...ACTIONS.map((a) => ({ id: 'bind:' + a.id, label: t(a.label), val: this.waitFor === a.id ? t('kb.press') : keyName(keyOf(a.id)) })),
+        { id: 'resetkeys', label: t('kb.reset') },
+        { id: 'back', label: t('pause.back') },
+      ];
+    }
     if (this.view === 'settings') {
       return [
         { id: 'language', label: t('pause.language', { lang: language() === 'pl' ? 'Polski' : 'English' }), key: 'L' },
         { id: 'sound', label: t('pause.audio') },
         { id: 'controls', label: t('pause.controls') },
+        { id: 'keys', label: t('kb.title') },
         { id: 'back', label: t('pause.back') },
       ];
     }
@@ -65,6 +79,7 @@ export class PauseMenu {
   }
 
   hide() {
+    if (this.input) this.input.capture = null; this.waitFor = null;
     this.ctx.chron.close();
     this.open = false;
     this.el.classList.remove('opening');
@@ -79,7 +94,7 @@ export class PauseMenu {
     if (this.view === 'main') { this.hide(); return; }
     play('select');
     if (this.view === 'settings') this.go('main', 2);
-    else this.go('settings', this.view === 'audio' ? 1 : 2);
+    else this.go('settings', this.view === 'audio' ? 1 : this.view === 'keys' ? 3 : 2);
   }
 
   activate(i) {
@@ -96,12 +111,30 @@ export class PauseMenu {
     if (it.id === 'settings') { this.go('settings'); return; }
     if (it.id === 'sound') { this.go('audio'); return; }
     if (it.id === 'controls') { this.go('controls'); return; }
+    if (it.id === 'keys') { this.go('keys'); return; }
+    if (it.id === 'resetkeys') { resetBinds(); this.note = t('kb.resetdone'); this.draw(); return; }
+    if (it.id.startsWith('bind:') && this.input) { this.startBind(it.id.slice(5)); return; }
     this.actions[it.id]();
     this.draw();
   }
 
+  // Czekanie na klawisz dla akcji: Esc anuluje, systemowe klawisze są zarezerwowane
+  startBind(id) {
+    this.waitFor = id; this.note = ''; this.draw();
+    this.input.capture = (code) => {
+      this.input.capture = null; this.waitFor = null;
+      if (code === 'Escape') { this.draw(); return; }
+      if (isReserved(code)) { this.note = t('kb.reserved'); play('error'); this.draw(); return; }
+      const sw = setBind(id, code);
+      this.note = sw ? t('kb.swapped', { name: t(ACTIONS.find((a) => a.id === sw).label) }) : '';
+      play('select'); this.draw();
+    };
+  }
+
   update(input) {
+    this.input = input;
     if (!this.open) return false;
+    if (this.waitFor) return true;
     if (this.ctx.chron.open) return this.ctx.chron.update(input);
     if (this.view === 'settings' && input.wasPressed('KeyL')) { this.actions.language(); this.draw(); }
     if (input.wasPressed('Escape')) { this.back(); return true; }
@@ -127,9 +160,10 @@ export class PauseMenu {
 
   draw() {
     const main = this.view === 'main';
-    const titles = { main: 'pause.title', settings: 'menu.settings', audio: 'pause.audio', controls: 'pause.controls' };
+    const titles = { main: 'pause.title', settings: 'menu.settings', audio: 'pause.audio', controls: 'pause.controls', keys: 'kb.title' };
     document.getElementById('pause-title').textContent = t(titles[this.view]);
     const sub = document.getElementById('pause-sub');
+    this.list.classList.toggle('bindlist', this.view === 'keys');
     const card = document.getElementById('pause-card'), bars = document.getElementById('pause-bars');
     this.el.classList.toggle('wide', main);
     card.classList.toggle('hidden', !main);
@@ -149,7 +183,8 @@ export class PauseMenu {
       }
     } else if (this.view === 'settings' && window.__bootMs) {        // ile trwał start (diagnostyka)
       sub.textContent = `wczytano w ${(window.__bootMs / 1000).toFixed(1)} s`;
-    } else sub.textContent = this.view === 'audio' && window.vaeldor?.amb ? window.vaeldor.amb.playing() : '';
+    } else if (this.view === 'keys') sub.textContent = this.note || t('kb.hint');
+    else sub.textContent = this.view === 'audio' && window.vaeldor?.amb ? window.vaeldor.amb.playing() : '';
     document.getElementById('pause-keys').replaceChildren(keys(main
       ? [['W S', t('chron.k_sel')], ['E', t('chron.k_ok')], ['F5 / F9', t('ctl.saveload')]]
       : [['W S', t('chron.k_sel')], ['E', t('chron.k_ok')], ['Esc', t('chron.k_back')]]));
@@ -162,11 +197,12 @@ export class PauseMenu {
     ctl.classList.toggle('hidden', this.view !== 'controls');
     back.classList.toggle('hidden', this.view !== 'controls');
     if (this.view === 'controls') {
-      ctl.replaceChildren(...CONTROLS.map(([k, label]) => { const row = el('div'); row.append(el('kbd', '', k), el('span', '', t(label))); return row; }));
+      ctl.replaceChildren(...controls().map(([k, label]) => { const row = el('div'); row.append(el('kbd', '', k), el('span', '', t(label))); return row; }));
       return;
     }
     this.list.classList.toggle('still', !this.fresh);
     this.fresh = false;
+    const top = this.list.scrollTop;           // przerysowanie po przypisaniu nie przewija listy na górę
     this.list.replaceChildren();
     this.items().forEach((it, i) => {
       const li = el('li', '', it.label);
@@ -176,10 +212,12 @@ export class PauseMenu {
       li.style.animationDelay = `${i * 30}ms`;
       this.list.appendChild(li);
     });
+    this.list.scrollTop = top;
     this.mark();
   }
 
   mark() {
     [...this.list.children].forEach((li, i) => li.classList.toggle('sel', i === this.cursor));
+    if (this.view === 'keys') this.list.children[this.cursor]?.scrollIntoView({ block: 'nearest' });      // długa lista: kursor zawsze widoczny
   }
 }

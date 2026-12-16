@@ -2,6 +2,7 @@
 // Włączanie/wyłączanie w menu pauzy, zapamiętane w localStorage.
 
 import { getBank } from '../audio/theme.js';
+import { UI_SOUNDS, loadUi } from './uisounds.js';
 
 const KEY = 'vaeldor.sound';
 const VKEY = 'vaeldor.vol';
@@ -19,6 +20,16 @@ function applyVols() {
   for (const k of ['music', 'sfx', 'amb']) buses[k].gain.setTargetAtTime(vols[k], t, 0.05);
 }
 
+// Gra otwarta w kilku kartach lub oknach grałaby naraz kilka muzyk: dźwięk ma tylko ta, w której ostatnio grano,
+// a schowana karta milknie (inaczej ciągną się w niej tło i wybrzmienia).
+let yielded = false;
+const owner = typeof BroadcastChannel === 'function' ? new BroadcastChannel('vaeldor-audio') : null;
+if (owner) owner.onmessage = () => { yielded = true; if (ctx && ctx.state === 'running') ctx.suspend(); };
+document.addEventListener('visibilitychange', () => {
+  if (!ctx) return;
+  if (document.hidden) ctx.suspend(); else if (!yielded) ctx.resume();
+});
+
 function ac() {
   if (!ctx) {
     const AC = window.AudioContext || window.webkitAudioContext;
@@ -31,8 +42,9 @@ function ac() {
     buses.tap = buses.master;
     for (const k of ['music', 'sfx', 'amb']) { buses[k] = ctx.createGain(); buses[k].connect(buses.master); }
     applyVols();
+    loadUi(ctx).catch(() => {});
   }
-  if (ctx.state === 'suspended') ctx.resume();
+  if (ctx.state === 'suspended' && !yielded && !document.hidden) ctx.resume();
   return ctx;
 }
 
@@ -45,7 +57,7 @@ export function setVol(k, v) {
   applyVols();
 }
 // Przeglądarki startują dźwięk dopiero po geście gracza
-for (const ev of ['keydown', 'pointerdown']) window.addEventListener(ev, () => { ac(); }, { passive: true });
+for (const ev of ['keydown', 'pointerdown']) window.addEventListener(ev, () => { yielded = false; ac(); if (owner) owner.postMessage(1); }, { passive: true });
 
 function env(g, t0, a, d, peak) {
   g.gain.setValueAtTime(0.0001, t0);
@@ -101,8 +113,9 @@ const SOUNDS = {
 };
 
 export function play(name) {
-  if (!enabled || !SOUNDS[name]) return;
-  try { SOUNDS[name](); } catch { /* brak dźwięku nie psuje gry */ }
+  const ui = UI_SOUNDS[name];                  // kursor, wybór, okna i monety: nagrania zamiast „pip”
+  if (!enabled || (!ui && !SOUNDS[name])) return;
+  try { const c = ui && ac(); if (c) ui(c, buses.sfx, c.currentTime); else SOUNDS[name](); } catch { /* brak dźwięku nie psuje gry */ }
 }
 
 export function soundOn() { return enabled; }

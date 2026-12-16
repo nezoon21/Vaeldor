@@ -14,7 +14,9 @@ JS=r'''async()=>{
  const v=window.vaeldor,w=v.world,R=v.renderer,T=16;
  const c=document.createElement('canvas');c.width=v.world.w*16*2;c.height=v.world.h*16*2;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.scale(2,2);
  g.drawImage(w.ground,0,0);
- for(const o of [...w.objects].sort((a,b)=>a.y-b.y)){const d=o.def;if(/^pal_/.test(d.name))continue;g.drawImage(d.frames[0],o.x-d.foot.x,o.y-d.foot.y,d.w,d.h);}
+ const MK=await import('/src/world/market.js');     // kramy dnia targowego rysowane jak obiekty
+ const stalls=await Promise.all(MK.STALLS.map(async([x,y,n])=>{const im=new Image();im.src=`/assets/sprites/${n}.png`;await im.decode();return{x,y,def:{name:n,frames:[im],w:im.width,h:im.height,foot:{x:im.width>>1,y:im.height}}}}));
+ for(const o of [...w.objects,...stalls].sort((a,b)=>a.y-b.y)){const d=o.def;if(/^pal_/.test(d.name))continue;g.drawImage(d.frames[0],o.x-d.foot.x,o.y-d.foot.y,d.w,d.h);}
  const box=(x,y,wd,h,col,fill)=>{g.strokeStyle=col;g.lineWidth=1.5;g.strokeRect(x,y,wd,h);if(fill){g.fillStyle=fill;g.fillRect(x,y,wd,h)}};
  for(const k of R.corners) box(k.x0*T,k.z0*T,(k.x1-k.x0)*T,(k.z1-k.z0)*T,'#ff2020','rgba(255,40,40,.25)');
  for(const s of v.gates.solids){const r=s.baseRect();box(r.x,r.y,r.w,r.h,'#404040','rgba(90,90,90,.75)')}

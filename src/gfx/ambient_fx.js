@@ -1,21 +1,28 @@
-// Efekty otoczenia (pikselami w buforze gry): liście z brzóz, iskry z kuźni, ćmy i świetliki nocą,
+// Efekty otoczenia (pikselami w buforze gry): iskry z kuźni, ćmy i świetliki nocą,
 // ptaki zrywające się przy podejściu oraz kurz w smugach światła w tawernie.
-// world(): przed światłem (liście, ptaki, cienie). glow(): po świetle, więc świeci (iskry, owady, kurz).
+// Liście, trawa na wietrze i kurz są w 3D (src/r3d/outdoor3d.js).
+// world(): przed światłem (ptaki, cienie). glow(): po świetle, więc świeci (iskry, owady, kurz).
 
 const rnd = (a, b) => a + Math.random() * (b - a);
 const px = (ctx, x, y, c, a = 1) => { ctx.globalAlpha = a; ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), 1, 1); };
 
-const BIRCH_LEAF = {
-  autumn: ['#e0b02a', '#c88a1e', '#a8601a'],
-  summer: ['#9ab84a', '#7ea03c'],
-  spring: ['#b8d86a', '#d8e8a0'],
-  winter: [],
-};
-
-// stałe miejsca ptaków w wiosce (na trawie, z dala od budynków)
-const BIRD_SPOTS = {
-  hollowmere: [[240, 680], [880, 470], [230, 300], [900, 230], [1090, 440], [600, 880]],
-};
+// Miejsca ptaków liczone z mapy (po przebudowie układu stare, wpisane ręcznie, wypadały w domach):
+// otwarta trawa albo droga w obrębie wsi, z dala od sprite'ów, które mogłyby ptaka zasłaniać.
+function birdSpots(world) {
+  if (world.indoor) return [];
+  const boxes = world.objects.map((o) => ({ x0: o.x - o.def.w / 2 - 14, x1: o.x + o.def.w / 2 + 14, y0: o.y - o.def.h - 6, y1: o.y + 14 }));
+  const out = [];
+  let k = 41;
+  const next = () => (k = (k * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 1500 && out.length < 9; i++) {
+    const x = Math.round((0.14 + next() * 0.72) * world.w * 16), y = Math.round((0.16 + next() * 0.68) * world.h * 16);
+    const kind = world.kindAt(x >> 4, y >> 4);
+    if (kind !== 'grass' && kind !== 'path') continue;
+    if (boxes.some((b) => x > b.x0 && x < b.x1 && y > b.y0 && y < b.y1) || out.some(([a, c]) => Math.hypot(a - x, c - y) < 210)) continue;
+    out.push([x, y]);
+  }
+  return out;
+}
 
 // źródła: kuźnia (ognisko z manifestu smithy: 115,79) i lampy
 const FORGE_OFF = [46, -22];       // względem stóp kuźni
@@ -42,52 +49,21 @@ function fireflySprite(lvl) {
 export class AmbientFx {
   constructor() {
     this.t = 0;
-    this.leaves = []; this.sparks = []; this.bugs = []; this.birds = new Map(); this.motes = []; this.embers = [];
-    this.timers = { leaf: 0, spark: 0 };
+    this.sparks = []; this.bugs = []; this.birds = new Map(); this.motes = []; this.embers = [];
+    this.timers = { spark: 0 };
   }
 
   // ---------- warstwa świata (przed światłem) ----------
   world(ctx, dt, o) {
     this.t += dt;
-    const { world, season, darkness, weather, player, camX, camY, viewW, viewH, hour } = o;
+    const { world, darkness, weather, player, camX, camY, viewW, viewH } = o;
     if (world.indoor) return;
     const vis = (x, y, m = 40) => x > camX - m && x < camX + viewW + m && y > camY - m && y < camY + viewH + m;
 
-    // liście z brzóz: lecą z korony, kołyszą się i opadają
-    const cols = BIRCH_LEAF[season];
-    const calm = weather.type === 'windy' ? 3 : 1;
-    this.timers.leaf -= dt;
-    if (this.timers.leaf <= 0 && cols.length) {
-      this.timers.leaf = rnd(0.25, 0.6) / calm;
-      const vb = this.birches(world).filter((b) => vis(b.x, b.y, 20));
-      if (vb.length) {
-        const b = vb[Math.floor(Math.random() * vb.length)];
-        this.leaves.push({ x: b.x + rnd(-10, 10), y: b.y - rnd(24, 44), vy: rnd(7, 12), ph: rnd(0, 6), c: cols[Math.floor(Math.random() * cols.length)], ground: b.y + rnd(-2, 8), age: 0 });
-      }
-    }
-    const wind = weather.dir * (4 + weather.strength * 26);
-    for (let i = this.leaves.length - 1; i >= 0; i--) {
-      const l = this.leaves[i];
-      l.age += dt;
-      l.y += l.vy * dt; l.x += (wind + Math.sin(this.t * 2.4 + l.ph) * 7) * dt;
-      if (l.y >= l.ground) {
-        if (l.age > 40) { this.leaves.splice(i, 1); continue; }
-        l.y = l.ground; l.vy = 0; l.rest = (l.rest || 0) + dt;
-        if (l.rest > 6) { this.leaves.splice(i, 1); continue; }
-        ctx.globalAlpha = Math.min(1, 6 - l.rest);
-        ctx.fillStyle = l.c; ctx.fillRect(Math.round(l.x), Math.round(l.y), 3, 1); ctx.fillRect(Math.round(l.x) + 1, Math.round(l.y) + 1, 1, 1);
-        ctx.globalAlpha = 1; continue;
-      }
-      const f = Math.floor(this.t * 5 + l.ph) % 3;
-      ctx.fillStyle = l.c;
-      const x = Math.round(l.x), y = Math.round(l.y);
-      if (f === 0) { ctx.fillRect(x, y, 3, 1); ctx.fillRect(x + 1, y + 1, 1, 1); } else if (f === 1) { ctx.fillRect(x, y, 2, 2); } else { ctx.fillRect(x + 1, y, 1, 2); ctx.fillRect(x, y + 1, 2, 1); }
-    }
-    ctx.globalAlpha = 1;
-
     // ptaki: siedzą, zrywają się gdy gracz podejdzie, wracają po jakimś czasie
-    if (darkness < 0.55 && weather.type !== 'rain') {
-      const spots = BIRD_SPOTS[world.id] || [];
+    if (darkness < 0.55 && weather.rain < 0.25) {
+      if (this.spotWorld !== world.id) { this.spotWorld = world.id; this.spots = world.id === 'hollowmere' ? birdSpots(world) : []; }
+      const spots = this.spots;
       spots.forEach((s, i) => {
         let flock = this.birds.get(world.id + i);
         if (!flock) {
@@ -150,11 +126,6 @@ export class AmbientFx {
     }
   }
 
-  birches(world) {
-    if (this._bw !== world.id) { this._bw = world.id; this._b = world.objects.filter((b) => /^birch/.test(b.def.name || '')); }
-    return this._b;
-  }
-
   // ---------- warstwa blasku (po świetle) ----------
   glow(ctx, dt, o) {
     const { world, season, darkness, weather, camX, camY, viewW, viewH, hour } = o;
@@ -166,7 +137,7 @@ export class AmbientFx {
     // iskry z kuźni (gdy palenisko pracuje: dniem w godzinach pracy kowala, aż do wieczora)
     const forges = world.objects.filter((b) => b.def.name === 'smithy');
     this.timers.spark -= dt;
-    const working = hour >= 6 && hour < 21 && weather.type !== 'rain';
+    const working = hour >= 6 && hour < 21 && weather.rain < 0.25;
     for (const f of forges) {
       const fx = f.x + FORGE_OFF[0], fy = f.y + FORGE_OFF[1];
       if (!vis(fx, fy, 60)) continue;
@@ -188,7 +159,7 @@ export class AmbientFx {
     }
 
     // owady przy lampach (ćmy) i na łąkach (świetliki w ciepłe noce)
-    const night = darkness > 0.45 && weather.type !== 'rain';
+    const night = darkness > 0.45 && weather.rain < 0.25;
     if (night) {
       if (!this.bugReady || this.bugWorld !== world.id) {
         this.bugWorld = world.id; this.bugReady = true; this.bugs = [];

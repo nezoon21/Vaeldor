@@ -27,6 +27,7 @@ const GOSSIP = ['gossip', 'crowns', 'town', 'nations', 'night', 'posters', 'odo'
 const PERSONAL = ['who', 'found', 'past', 'husband', 'sons', 'light', 'voices', 'medallion', 'how', 'song', 'legend'];
 function catOf(tp) {
   if (tp.cat) return tp.cat;
+  if (tp.action === 'weather') return 'talk';
   if (tp.action) return 'svc';
   if (PERSONAL.includes(tp.id)) return 'personal';
   if (GOSSIP.includes(tp.id)) return 'gossip';

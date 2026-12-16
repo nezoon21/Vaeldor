@@ -101,15 +101,15 @@ export class Title {
       }
     }
     if (input.wasPressed('Escape')) { this.back(); return true; }
-    if (input.wasPressed('KeyW', 'ArrowUp')) { this.cursor = (this.cursor + n - 1) % n; this.confirm = false; this.draw(); play('tick'); }
-    if (input.wasPressed('KeyS', 'ArrowDown')) { this.cursor = (this.cursor + 1) % n; this.confirm = false; this.draw(); play('tick'); }
+    if (input.wasPressed('KeyW', 'ArrowUp')) { this.cursor = (this.cursor + n - 1) % n; this.dirty = this.confirm; this.confirm = false; this.step(); play('tick'); }
+    if (input.wasPressed('KeyS', 'ArrowDown')) { this.cursor = (this.cursor + 1) % n; this.dirty = this.confirm; this.confirm = false; this.step(); play('tick'); }
     if (this.view !== 'audio' && input.wasPressed('KeyL')) { this.actions.language(); this.draw(); }
     if (this.view === 'main') for (let i = 0; i < Math.min(9, n); i++) if (input.wasPressed(`Digit${i + 1}`)) { this.cursor = i; this.activate(i); }
     if (input.wasPressed('KeyE', 'Enter', 'Space')) this.activate(this.cursor);
     return true;
   }
 
-  refresh() { if (this.open) this.draw(); }
+  refresh() { this.cardKey = null; if (this.open) this.draw(); }
 
   draw() {
     document.getElementById('title-sub').textContent = t('title.sub');
@@ -118,8 +118,13 @@ export class Title {
     const card = document.getElementById('title-card');
     card.classList.toggle('hidden', !save);
     document.getElementById('title-menu').classList.toggle('wide', !!save);
-    card.replaceChildren();
-    if (save) card.append(sceneCanvas(sceneKind(save), this.actions.hero, 64, 62, null, true));
+    // winieta z progiem tawerny jest kosztowna i ładuje obrazy asynchronicznie: budujemy ją raz (miga przy każdym przerysowaniu menu)
+    const ck = save ? `${sceneKind(save)}|${save.time?.minutes}` : '';
+    if (ck !== this.cardKey || !this.cardEl) {
+      this.cardKey = ck; card.replaceChildren();
+      this.cardEl = save ? sceneCanvas(sceneKind(save), this.actions.hero, 64, 62, null, true) : null;
+      if (this.cardEl) card.append(this.cardEl);
+    } else if (this.cardEl && !card.contains(this.cardEl)) card.append(this.cardEl);
     this.list.replaceChildren();
     this.items().forEach((it, i) => {
       const li = el('li', it.id, it.label);
@@ -131,6 +136,9 @@ export class Title {
     });
     this.mark();
   }
+
+  // zmiana wyboru: bez przebudowy listy (przebudowa odtwarzała animację pojawiania = biały błysk)
+  step() { if (this.dirty) { this.dirty = false; this.draw(); } else this.mark(); }
 
   mark() { [...this.list.children].forEach((li, i) => li.classList.toggle('sel', i === this.cursor)); }
 }

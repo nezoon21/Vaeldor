@@ -125,7 +125,16 @@ export class Music {
   }
   _send(node, pan) {
     const c = this.c;
-    if (pan && c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = pan; node.connect(p).connect(this.out); } else node.connect(this.out);
+    const to = this.voice || this.out;
+    if (pan && c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = pan; node.connect(p).connect(to); } else node.connect(to);
+  }
+
+  // każdy utwór gra przez własny regulator: przy zmianie nastroju stary gaśnie do końca (także długie nuty),
+  // więc dwa utwory nigdy nie brzmią naraz
+  _newVoice(now) {
+    const old = this.voice;
+    if (old) { old.gain.setTargetAtTime(0, now, 0.15); setTimeout(() => old.disconnect(), 1500); }
+    this.voice = this.c.createGain(); this.voice.connect(this.out);
   }
 
   // ---------- kompozycja ----------
@@ -234,9 +243,11 @@ export class Music {
 
     // zmiana nastroju: wyciszenie, potem start nowego
     if (this.mode === null) { this.mode = s.mode; this.nextT = now + 0.3; this.fade = 1; }
+    // wejście i szybkie wyjście: nastrój wrócił, zanim się zmienił, więc gra dalej ten sam utwór
+    if (this.switching && s.mode === this.mode) { this.switching = false; this.fade = 1; }
     if (s.mode !== this.mode && !this.switching) { this.switching = true; this.switchAt = now + (s.mode === 'combat' ? 0.4 : 2.4); this.fade = 0; }
     if (this.switching && now >= this.switchAt) {
-      this.mode = s.mode; this.switching = false; this.section = null; this.queue = null; this.stepN = 0; this.bar = 0; this.nextT = now + (s.mode === 'combat' ? 0.05 : 0.6); this.fade = 1;
+      this.mode = s.mode; this.switching = false; this._newVoice(now); this.section = null; this.queue = null; this.stepN = 0; this.bar = 0; this.nextT = now + (s.mode === 'combat' ? 0.05 : 0.6); this.fade = 1;
     }
 
     // zaczyna padać: nie czekamy do końca ciszy między utworami

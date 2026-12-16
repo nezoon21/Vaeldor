@@ -1,3 +1,4 @@
+import { AuraFx } from './aura_fx.js';
 // Efekty walki: smear (biały łuk) i broń w ręce, iskry, krew na ziemi, błysk trafienia, cyfry obrażeń,
 // drgnięcie ekranu, czerwony błysk przy ranie. Wszystko rysowane pikselowo (1 px = 1 px świata).
 // Broń i smuga rysują się na płótnie sprite'a (compose), więc sortują się razem z postacią.
@@ -22,6 +23,10 @@ export const WEAPONS = {
   kiel:    { dur: 0.34, reach: 28, len: BIG_LEN, arc: [-85, 75], smear: [31, 41], head: '#ffffff', tail: '#e8dcc0', stamina: 9, big: 'B' },
   katana:  { dur: 0.26, reach: 25, len: 17, arc: [-80, 70], smear: [11, 25], head: '#ffffff', tail: '#cdbfff', stamina: 6, blade: ['#2a2438', '#8a8ca8', '#d8dcec', '#ffffff'], grip: ['#2a1020', '#a02838'], katana: true },
   axe:     { dur: 0.42, reach: 21, len: 14, arc: [-82, 62], smear: [10, 22], head: '#fff2d6', tail: '#e0b88a', stamina: 9, blade: ['#2c2a38', '#7e8296', '#c8ccd8', '#f4f6fc'], grip: ['#241a1c', '#573830'], shaft: ['#2e1e10', '#6e4a28', '#9a7240'], axe: true },
+  // tylko do trzymania w dłoni po wyjęciu (cios łukiem, kosturem i totemem rysuje nóż lub pałkę)
+  staff:   { dur: 0.3, len: 26, pole: true },
+  bow:     { dur: 0.3, len: 16, held: true },
+  totem:   { dur: 0.3, len: 9, fetish: true },
   cleaver: { dur: 0.46, reach: 19, len: 11, arc: [-80, 65], smear: [9, 20],  head: '#ffd8d0', tail: '#c07070', stamina: 0, blade: ['#3a3234', '#8a7a78', '#c4b0a4', '#ece0d0'], grip: ['#1e1416', '#3c2420'] },
 };
 
@@ -138,6 +143,27 @@ function drawWeapon(ctx, kind, facing, p, sign, cx, cy, big, rel = null, el = nu
     }
     put(cx + dx * (r1 + 2), cy + dy * (r1 + 2), EL.hi); put(cx + dx * (r1 + 3), cy + dy * (r1 + 3), EL.color);
   };
+  if (w.pole) {                                                                                               // kostur: długie drzewce, ciemna głowica z czerwonym okiem
+    for (let r = -12; r <= 16; r += 0.5) { const x = cx + dx * r, y = cy + dy * r; put(x, y, '#8a5a3c'); put(x - nx * lightSide * 0.9, y - ny * lightSide * 0.9, '#3a2420'); }
+    for (const [a, b] of [[17, -1], [17, 0], [17, 1], [18, -2], [18, -1], [18, 1], [18, 2], [19, -2], [19, 2], [20, -1], [20, 0], [20, 1]]) put(cx + dx * a + nx * b, cy + dy * a + ny * b, '#241a28');
+    put(cx + dx * 18.5, cy + dy * 18.5, '#d8304a'); put(cx + dx * 19, cy + dy * 19, '#ff7080');
+    return;
+  }
+  if (w.held) {                                                                                               // łuk: wygięte ramiona i cięciwa, trzymany w połowie
+    for (let r = -10; r <= 10; r += 0.5) {
+      const bend = 4 * (1 - (r / 10) ** 2) - 0.5, x = cx + dx * r + nx * bend, y = cy + dy * r + ny * bend;
+      put(x, y, Math.abs(r) < 2 ? '#4a2c24' : '#a8724a'); put(x - nx * 0.8, y - ny * 0.8, '#4a2c24');
+      put(cx + dx * r - nx * 0.6, cy + dy * r - ny * 0.6, '#d8d4c4');
+    }
+    return;
+  }
+  if (w.fetish) {                                                                                             // totem: rzeźbiony kołek z główką i piórem
+    for (let r = -2; r <= 6; r += 0.5) { put(cx + dx * r, cy + dy * r, '#8a8494'); put(cx + dx * r - nx * lightSide, cy + dy * r - ny * lightSide, '#3c3846'); }
+    for (const [a, b] of [[7, -1], [7, 0], [7, 1], [8, -1], [8, 1], [9, 0]]) put(cx + dx * a + nx * b, cy + dy * a + ny * b, '#b8b2c0');
+    put(cx + dx * 8, cy + dy * 8, '#2a2030');
+    for (const [a, b] of [[5, 2], [4, 2.6], [3, 3]]) put(cx + dx * a + nx * b, cy + dy * a + ny * b, '#c0303c');
+    return;
+  }
   for (let r = 0; r <= 4; r += 0.5) put(cx + dx * r, cy + dy * r, w.grip[r > 2 ? 1 : 0]);               // rękojeść
   if (w.spear) {                                                                                              // włócznia: drzewiec + liściasty grot
     const head = 7, shaftEnd = 4.5 + w.len - head;
@@ -238,6 +264,7 @@ export function compose(img, opts) {
   const fx = MARGIN + opts.foot.x + lx + (pose ? Math.round(side * pose.shift) : 0), fy = MARGIN + opts.foot.y + ly;
   let hx = fx + side * 3 + Math.round(pose ? side * pose.lean * 0.5 : 0), hy = fy - 21 + (pose ? Math.round(pose.drop) : 0);
   if (opts.hand) { hx = MARGIN + lx + Math.round(opts.hand.x); hy = MARGIN + ly + Math.round(opts.hand.y); }   // broń wychodzi z narysowanej dłoni
+  if (opts.hold && opts.hold.at && !opts.hand) { hx = fx + opts.hold.at.x; hy = fy + opts.hold.at.y; }   // broń schowana: punkt zaczepienia względem stóp
   lastBlade = null;
   const hold = !a && opts.hold && WEAPONS[opts.hold.kind] ? opts.hold : null;   // postawa: broń w dłoni pod stałym kątem (hero_stance.py)
   if (hold && hold.behind) drawWeapon(ctx, hold.kind, opts.facing, 0, 1, hx, hy, false, hold.ang, opts.elem);
@@ -297,6 +324,7 @@ function drawText(ctx, text, x, y, color, scale = 1) {
 // ---- cząsteczki i efekty świata
 export class CombatFx {
   constructor() {
+    this.aura = new AuraFx();                                                  // aura mistrzostwa (aura_fx.js)
     this.great = new GreatFx(); this.great.onShake = (m) => this.shake(m);   // efekty dużych mieczy (great.js)
     this.sparks = []; this.stains = []; this.numbers = []; this.stars = []; this.rings = [];
     this.shakeMag = 0; this.hurt = 0; this.lowPulse = 0; this.white = 0; this.slashes = []; this.waves = [];
@@ -470,7 +498,7 @@ export class CombatFx {
   }
 
   update(dt) {
-    this.great.update(dt);
+    this.great.update(dt); this.aura.update(dt);
     for (const s of this.sparks) {
       s.age += dt; s.vy += s.g * dt; s.x += s.vx * dt; s.y += s.vy * dt;
       if (s.kind === 'blood' && s.y >= s.ground && !s.landed) { s.landed = true; this.stains.push({ x: Math.round(s.x), y: Math.round(s.ground), age: 0, s: Math.random() < 0.3 ? 2 : 1 }); s.age = s.life; }
@@ -518,7 +546,7 @@ export class CombatFx {
 
   // Plamy krwi leżą na ziemi (pod postaciami)
   drawGround(ctx) {
-    this.great.drawGround(ctx);
+    this.great.drawGround(ctx); this.aura.drawBack(ctx);
     for (const s of this.stains) {
       ctx.globalAlpha = 0.7 * Math.min(1, (14 - Math.max(0, s.age)) / 5);
       ctx.fillStyle = s.age < 1 ? '#7a1a24' : '#4a1018';
@@ -529,7 +557,7 @@ export class CombatFx {
 
   // Iskry, gwiazdy uderzenia, kółka kurzu i cyfry (nad postaciami)
   drawWorld(ctx) {
-    this.great.draw(ctx, performance.now() / 1000);
+    this.great.draw(ctx, performance.now() / 1000); this.aura.drawFront(ctx);
     for (const r of this.rings) {
       const t = r.age / 0.3, rad = 3 + t * 9;
       ctx.globalAlpha = 0.6 * (1 - t);

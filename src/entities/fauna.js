@@ -3,6 +3,7 @@
 // ruchu (nie trafiają do collision.dynamic), same omijają podstawy obiektów i trasy przechodniów
 // (ulica, droga północ-południe, studnia, wejście do tawerny), żeby nie wchodzić im w drogę.
 import { loadAtlas } from '../gfx/assets.js';
+import { isWeatherOk } from '../world/conditions.js';
 import { Animal, spawnGroup } from './animals.js';
 import { t, language } from '../core/i18n.js';
 import { ensureInv, count, addItem, removeItem } from '../world/economy.js';
@@ -55,6 +56,9 @@ const PLAN = [
 
 
 // ---------------------------------------------------------------- przyjaźń ze zwierzętami (głaskanie E, karmienie)
+// Kto chowa się przed pogodą (warunki: world/conditions.js); reszta zostaje w zagrodach i na dworze
+const BAD = ['rain', 'storm', 'blizzard', 'snow'];
+const OUT_RULE = { pigeon: { notWeather: BAD }, sparrow: { notWeather: BAD }, cat: { notWeather: BAD }, hen: { notWeather: ['rain', 'storm', 'blizzard'] }, rooster: { notWeather: ['rain', 'storm', 'blizzard'] } };
 const PETTABLE = new Set(['cat', 'dog', 'hound', 'hen', 'rooster', 'duck', 'pig', 'cow', 'sheep', 'goat', 'horse', 'donkey']);
 const FOOD = {   // co lubi jeść (pierwszy dostępny w plecaku zostaje zużyty)
   cat: ['cheese'], dog: ['bread', 'cheese'], hound: ['bread', 'cheese'], hen: ['wheat'], rooster: ['wheat'], duck: ['wheat', 'bread'],
@@ -114,6 +118,7 @@ export class Fauna {
         this.list.push(a);
       }
     }
+    this.all = this.list;
     this.spawned = true;
   }
 
@@ -122,10 +127,11 @@ export class Fauna {
     return owner ? `${nm} · ${t(owner)}` : nm;
   }
 
-  update(dt, { worldId, world, hour, player, bubbles, flags }) {
+  update(dt, { worldId, world, hour, player, bubbles, flags, sky }) {
     if (!this.ready) return;
     if (worldId !== HOME) return;
     if (!this.spawned) this.spawnAll(world);
+    if (sky) this.list = this.all.filter((a) => a.follow || isWeatherOk(OUT_RULE[a.species], sky));
     this.syncCd = (this.syncCd || 0) - dt;
     if (flags && this.syncCd <= 0) { this.syncTame(flags); this.syncCd = 3; }
     const night = hour >= 21 || hour < 5;
@@ -187,7 +193,7 @@ export class Fauna {
   foodFor(a, inv) { return (FOOD[a.species] || []).find((id) => count(inv, id) > 0) || null; }
 
   // przywraca poziomy przyjaźni po wczytaniu gry
-  syncTame(flags) { for (const a of this.list) { const s = (flags.animals || {})[this.key(a)]; a.tame = s ? levelOf(s.f) : 0; } }
+  syncTame(flags) { for (const a of this.all || []) { const s = (flags.animals || {})[this.key(a)]; a.tame = s ? levelOf(s.f) : 0; } }
 
   hint(a, flags) {
     const inv = ensureInv(flags), name = a.names ? (language() === 'en' ? a.names[1] : a.names[0]) : L('zwierzę', 'animal');

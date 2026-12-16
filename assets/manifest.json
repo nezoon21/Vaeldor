@@ -4515,6 +4515,1340 @@
     "rx": 5,
     "ry": 2
    }
+  },
+  "market_a_warzywa": {
+   "frames": [
+    "sprites/market_a_warzywa.png"
+   ],
+   "w": 76,
+   "h": 84,
+   "foot": [
+    38,
+    84
+   ],
+   "base": [
+    -30,
+    -12,
+    60,
+    12
+   ],
+   "shadow": {
+    "type": "ellipse",
+    "dx": 3,
+    "dy": 0,
+    "rx": 34,
+    "ry": 3
+   }
+  },
+  "market_a_piekarz": {
+   "frames": [
+    "sprites/market_a_piekarz.png"
+   ],
+   "w": 76,
+   "h": 84,
+   "foot": [
+    38,
+    84
+   ],
+   "base": [
+    -30,
+    -12,
+    60,
+    12
+   ],
+   "shadow": {
+    "type": "ellipse",
+    "dx": 3,
+    "dy": 0,
+    "rx": 34,
+    "ry": 3
+   }
+  },
+  "market_a_sukno": {
+   "frames": [
+    "sprites/market_a_sukno.png"
+   ],
+   "w": 76,
+   "h": 84,
+   "foot": [
+    38,
+    84
+   ],
+   "base": [
+    -30,
+    -12,
+    60,
+    12
+   ],
+   "shadow": {
+    "type": "ellipse",
+    "dx": 3,
+    "dy": 0,
+    "rx": 34,
+    "ry": 3
+   }
+  },
+  "market_b_warzywa": {
+   "frames": [
+    "sprites/market_b_warzywa.png"
+   ],
+   "w": 92,
+   "h": 76,
+   "foot": [
+    46,
+    76
+   ],
+   "base": [
+    -40,
+    -12,
+    80,
+    12
+   ],
+   "shadow": {
+    "type": "ellipse",
+    "dx": 3,
+    "dy": 0,
+    "rx": 44,
+    "ry": 3
+   }
+  },
+  "market_b_piekarz": {
+   "frames": [
+    "sprites/market_b_piekarz.png"
+   ],
+   "w": 92,
+   "h": 76,
+   "foot": [
+    46,
+    76
+   ],
+   "base": [
+    -40,
+    -12,
+    80,
+    12
+   ],
+   "shadow": {
+    "type": "ellipse",
+    "dx": 3,
+    "dy": 0,
+    "rx": 44,
+    "ry": 3
+   }
+  },
+  "market_b_sukno": {
+   "frames": [
+    "sprites/market_b_sukno.png"
+   ],
+   "w": 92,
+   "h": 76,
+   "foot": [
+    46,
+    76
+   ],
+   "base": [
+    -40,
+    -12,
+    80,
+    12
+   ],
+   "shadow": {
+    "type": "ellipse",
+    "dx": 3,
+    "dy": 0,
+    "rx": 44,
+    "ry": 3
+   }
+  },
+  "fest_round": {
+   "frames": [
+    "sprites/fest_round.png"
+   ],
+   "w": 13,
+   "h": 17,
+   "foot": [
+    6,
+    17
+   ],
+   "base": [
+    -1,
+    -1,
+    2,
+    1
+   ]
+  },
+  "fest_long": {
+   "frames": [
+    "sprites/fest_long.png"
+   ],
+   "w": 9,
+   "h": 18,
+   "foot": [
+    4,
+    18
+   ],
+   "base": [
+    -1,
+    -1,
+    2,
+    1
+   ]
+  },
+  "fest_hex": {
+   "frames": [
+    "sprites/fest_hex.png"
+   ],
+   "w": 13,
+   "h": 18,
+   "foot": [
+    6,
+    18
+   ],
+   "base": [
+    -1,
+    -1,
+    2,
+    1
+   ]
+  },
+  "fest_bell": {
+   "frames": [
+    "sprites/fest_bell.png"
+   ],
+   "w": 13,
+   "h": 18,
+   "foot": [
+    6,
+    18
+   ],
+   "base": [
+    -1,
+    -1,
+    2,
+    1
+   ]
+  },
+  "fest_moon": {
+   "frames": [
+    "sprites/fest_moon.png"
+   ],
+   "w": 11,
+   "h": 17,
+   "foot": [
+    5,
+    17
+   ],
+   "base": [
+    -1,
+    -1,
+    2,
+    1
+   ]
+  },
+  "fest_sky_0": {
+   "frames": [
+    "sprites/fest_sky_0.png"
+   ],
+   "w": 11,
+   "h": 12,
+   "foot": [
+    5,
+    12
+   ],
+   "base": [
+    -1,
+    -1,
+    2,
+    1
+   ]
+  },
+  "fest_sky_1": {
+   "frames": [
+    "sprites/fest_sky_1.png"
+   ],
+   "w": 11,
+   "h": 12,
+   "foot": [
+    5,
+    12
+   ],
+   "base": [
+    -1,
+    -1,
+    2,
+    1
+   ]
+  },
+  "fest_sky_2": {
+   "frames": [
+    "sprites/fest_sky_2.png"
+   ],
+   "w": 11,
+   "h": 12,
+   "foot": [
+    5,
+    12
+   ],
+   "base": [
+    -1,
+    -1,
+    2,
+    1
+   ]
+  },
+  "fest_sky_own": {
+   "frames": [
+    "sprites/fest_sky_own.png"
+   ],
+   "w": 11,
+   "h": 12,
+   "foot": [
+    5,
+    12
+   ],
+   "base": [
+    -1,
+    -1,
+    2,
+    1
+   ]
+  },
+  "fest_table": {
+   "frames": [
+    "sprites/fest_table.png"
+   ],
+   "w": 40,
+   "h": 30,
+   "foot": [
+    20,
+    30
+   ],
+   "base": [
+    -1,
+    -1,
+    2,
+    1
+   ]
+  },
+  "fest_fire_0": {
+   "frames": [
+    "sprites/fest_fire_0.png"
+   ],
+   "w": 48,
+   "h": 62,
+   "foot": [
+    24,
+    62
+   ],
+   "base": [
+    -1,
+    -1,
+    2,
+    1
+   ]
+  },
+  "fest_fire_1": {
+   "frames": [
+    "sprites/fest_fire_1.png"
+   ],
+   "w": 48,
+   "h": 62,
+   "foot": [
+    24,
+    62
+   ],
+   "base": [
+    -1,
+    -1,
+    2,
+    1
+   ]
+  },
+  "fest_fire_2": {
+   "frames": [
+    "sprites/fest_fire_2.png"
+   ],
+   "w": 48,
+   "h": 62,
+   "foot": [
+    24,
+    62
+   ],
+   "base": [
+    -1,
+    -1,
+    2,
+    1
+   ]
+  },
+  "fest_fire_3": {
+   "frames": [
+    "sprites/fest_fire_3.png"
+   ],
+   "w": 48,
+   "h": 62,
+   "foot": [
+    24,
+    62
+   ],
+   "base": [
+    -1,
+    -1,
+    2,
+    1
+   ]
+  },
+  "fest_wreath_0": {
+   "frames": [
+    "sprites/fest_wreath_0.png"
+   ],
+   "w": 17,
+   "h": 21,
+   "foot": [
+    8,
+    21
+   ],
+   "base": [
+    -1,
+    -1,
+    2,
+    1
+   ]
+  },
+  "fest_wreath_1": {
+   "frames": [
+    "sprites/fest_wreath_1.png"
+   ],
+   "w": 17,
+   "h": 21,
+   "foot": [
+    8,
+    21
+   ],
+   "base": [
+    -1,
+    -1,
+    2,
+    1
+   ]
+  },
+  "fest_sheaf_0": {
+   "frames": [
+    "sprites/fest_sheaf_0.png"
+   ],
+   "w": 22,
+   "h": 30,
+   "foot": [
+    11,
+    30
+   ],
+   "base": [
+    -1,
+    -1,
+    2,
+    1
+   ]
+  },
+  "fest_sheaf_1": {
+   "frames": [
+    "sprites/fest_sheaf_1.png"
+   ],
+   "w": 22,
+   "h": 30,
+   "foot": [
+    11,
+    30
+   ],
+   "base": [
+    -1,
+    -1,
+    2,
+    1
+   ]
+  },
+  "fest_hwreath_0": {
+   "frames": [
+    "sprites/fest_hwreath_0.png"
+   ],
+   "w": 19,
+   "h": 23,
+   "foot": [
+    9,
+    23
+   ],
+   "base": [
+    -1,
+    -1,
+    2,
+    1
+   ]
+  },
+  "fest_hwreath_1": {
+   "frames": [
+    "sprites/fest_hwreath_1.png"
+   ],
+   "w": 19,
+   "h": 23,
+   "foot": [
+    9,
+    23
+   ],
+   "base": [
+    -1,
+    -1,
+    2,
+    1
+   ]
+  },
+  "fest_bales": {
+   "frames": [
+    "sprites/fest_bales.png"
+   ],
+   "w": 46,
+   "h": 32,
+   "foot": [
+    23,
+    32
+   ],
+   "base": [
+    -1,
+    -1,
+    2,
+    1
+   ]
+  },
+  "fest_feast": {
+   "frames": [
+    "sprites/fest_feast.png"
+   ],
+   "w": 66,
+   "h": 34,
+   "foot": [
+    33,
+    34
+   ],
+   "base": [
+    -1,
+    -1,
+    2,
+    1
+   ]
+  },
+  "fest_hcart": {
+   "frames": [
+    "sprites/fest_hcart.png"
+   ],
+   "w": 62,
+   "h": 48,
+   "foot": [
+    31,
+    48
+   ],
+   "base": [
+    -1,
+    -1,
+    2,
+    1
+   ]
+  },
+  "fest_altar": {
+   "frames": [
+    "sprites/fest_altar.png"
+   ],
+   "w": 42,
+   "h": 40,
+   "foot": [
+    21,
+    40
+   ],
+   "base": [
+    -1,
+    -1,
+    2,
+    1
+   ]
+  },
+  "fest_flag_0": {
+   "frames": [
+    "sprites/fest_flag_0.png"
+   ],
+   "w": 7,
+   "h": 11,
+   "foot": [
+    3,
+    11
+   ],
+   "base": [
+    -1,
+    -1,
+    2,
+    1
+   ]
+  },
+  "fest_flag_1": {
+   "frames": [
+    "sprites/fest_flag_1.png"
+   ],
+   "w": 7,
+   "h": 11,
+   "foot": [
+    3,
+    11
+   ],
+   "base": [
+    -1,
+    -1,
+    2,
+    1
+   ]
+  },
+  "fest_flag_2": {
+   "frames": [
+    "sprites/fest_flag_2.png"
+   ],
+   "w": 7,
+   "h": 11,
+   "foot": [
+    3,
+    11
+   ],
+   "base": [
+    -1,
+    -1,
+    2,
+    1
+   ]
+  },
+  "fest_flag_3": {
+   "frames": [
+    "sprites/fest_flag_3.png"
+   ],
+   "w": 7,
+   "h": 11,
+   "foot": [
+    3,
+    11
+   ],
+   "base": [
+    -1,
+    -1,
+    2,
+    1
+   ]
+  },
+  "fest_ribbon": {
+   "frames": [
+    "sprites/fest_ribbon.png"
+   ],
+   "w": 7,
+   "h": 11,
+   "foot": [
+    3,
+    11
+   ],
+   "base": [
+    -1,
+    -1,
+    2,
+    1
+   ]
+  },
+  "fest_swreath_0": {
+   "frames": [
+    "sprites/fest_swreath_0.png"
+   ],
+   "w": 19,
+   "h": 24,
+   "foot": [
+    9,
+    24
+   ],
+   "base": [
+    -1,
+    -1,
+    2,
+    1
+   ]
+  },
+  "fest_swreath_1": {
+   "frames": [
+    "sprites/fest_swreath_1.png"
+   ],
+   "w": 19,
+   "h": 24,
+   "foot": [
+    9,
+    24
+   ],
+   "base": [
+    -1,
+    -1,
+    2,
+    1
+   ]
+  },
+  "fest_shrine": {
+   "frames": [
+    "sprites/fest_shrine.png"
+   ],
+   "w": 40,
+   "h": 44,
+   "foot": [
+    20,
+    44
+   ],
+   "base": [
+    -1,
+    -1,
+    2,
+    1
+   ]
+  },
+  "fest_tub_0": {
+   "frames": [
+    "sprites/fest_tub_0.png"
+   ],
+   "w": 20,
+   "h": 22,
+   "foot": [
+    10,
+    22
+   ],
+   "base": [
+    -1,
+    -1,
+    2,
+    1
+   ]
+  },
+  "fest_tub_1": {
+   "frames": [
+    "sprites/fest_tub_1.png"
+   ],
+   "w": 20,
+   "h": 22,
+   "foot": [
+    10,
+    22
+   ],
+   "base": [
+    -1,
+    -1,
+    2,
+    1
+   ]
+  },
+  "fest_wwreath_00": {
+   "frames": [
+    "sprites/fest_wwreath_00.png"
+   ],
+   "w": 22,
+   "h": 15,
+   "foot": [
+    11,
+    15
+   ],
+   "base": [
+    -1,
+    -1,
+    2,
+    1
+   ]
+  },
+  "fest_wwreath_01": {
+   "frames": [
+    "sprites/fest_wwreath_01.png"
+   ],
+   "w": 22,
+   "h": 15,
+   "foot": [
+    11,
+    15
+   ],
+   "base": [
+    -1,
+    -1,
+    2,
+    1
+   ]
+  },
+  "fest_wwreath_10": {
+   "frames": [
+    "sprites/fest_wwreath_10.png"
+   ],
+   "w": 22,
+   "h": 15,
+   "foot": [
+    11,
+    15
+   ],
+   "base": [
+    -1,
+    -1,
+    2,
+    1
+   ]
+  },
+  "fest_wwreath_11": {
+   "frames": [
+    "sprites/fest_wwreath_11.png"
+   ],
+   "w": 22,
+   "h": 15,
+   "foot": [
+    11,
+    15
+   ],
+   "base": [
+    -1,
+    -1,
+    2,
+    1
+   ]
+  },
+  "fest_sflag_0": {
+   "frames": [
+    "sprites/fest_sflag_0.png"
+   ],
+   "w": 7,
+   "h": 11,
+   "foot": [
+    3,
+    11
+   ],
+   "base": [
+    -1,
+    -1,
+    2,
+    1
+   ]
+  },
+  "fest_sflag_1": {
+   "frames": [
+    "sprites/fest_sflag_1.png"
+   ],
+   "w": 7,
+   "h": 11,
+   "foot": [
+    3,
+    11
+   ],
+   "base": [
+    -1,
+    -1,
+    2,
+    1
+   ]
+  },
+  "fest_sflag_2": {
+   "frames": [
+    "sprites/fest_sflag_2.png"
+   ],
+   "w": 7,
+   "h": 11,
+   "foot": [
+    3,
+    11
+   ],
+   "base": [
+    -1,
+    -1,
+    2,
+    1
+   ]
+  },
+  "fest_sflag_3": {
+   "frames": [
+    "sprites/fest_sflag_3.png"
+   ],
+   "w": 7,
+   "h": 11,
+   "foot": [
+    3,
+    11
+   ],
+   "base": [
+    -1,
+    -1,
+    2,
+    1
+   ]
+  },
+  "fest_wisp_0": {
+   "frames": [
+    "sprites/fest_wisp_0.png"
+   ],
+   "w": 11,
+   "h": 11,
+   "foot": [
+    5,
+    11
+   ],
+   "base": [
+    -1,
+    -1,
+    2,
+    1
+   ]
+  },
+  "fest_wisp_1": {
+   "frames": [
+    "sprites/fest_wisp_1.png"
+   ],
+   "w": 11,
+   "h": 11,
+   "foot": [
+    5,
+    11
+   ],
+   "base": [
+    -1,
+    -1,
+    2,
+    1
+   ]
+  },
+  "fest_mist": {
+   "frames": [
+    "sprites/fest_mist.png"
+   ],
+   "w": 56,
+   "h": 18,
+   "foot": [
+    28,
+    18
+   ],
+   "base": [
+    -1,
+    -1,
+    2,
+    1
+   ]
+  },
+  "fest_anvil": {
+   "frames": [
+    "sprites/fest_anvil.png"
+   ],
+   "w": 26,
+   "h": 24,
+   "foot": [
+    13,
+    24
+   ],
+   "base": [
+    -1,
+    -1,
+    2,
+    1
+   ]
+  },
+  "fest_forge_0": {
+   "frames": [
+    "sprites/fest_forge_0.png"
+   ],
+   "w": 46,
+   "h": 52,
+   "foot": [
+    23,
+    52
+   ],
+   "base": [
+    -1,
+    -1,
+    2,
+    1
+   ]
+  },
+  "fest_forge_1": {
+   "frames": [
+    "sprites/fest_forge_1.png"
+   ],
+   "w": 46,
+   "h": 52,
+   "foot": [
+    23,
+    52
+   ],
+   "base": [
+    -1,
+    -1,
+    2,
+    1
+   ]
+  },
+  "fest_forge_2": {
+   "frames": [
+    "sprites/fest_forge_2.png"
+   ],
+   "w": 46,
+   "h": 52,
+   "foot": [
+    23,
+    52
+   ],
+   "base": [
+    -1,
+    -1,
+    2,
+    1
+   ]
+  },
+  "fest_rack": {
+   "frames": [
+    "sprites/fest_rack.png"
+   ],
+   "w": 40,
+   "h": 38,
+   "foot": [
+    20,
+    38
+   ],
+   "base": [
+    -1,
+    -1,
+    2,
+    1
+   ]
+  },
+  "fest_toolbench": {
+   "frames": [
+    "sprites/fest_toolbench.png"
+   ],
+   "w": 44,
+   "h": 30,
+   "foot": [
+    22,
+    30
+   ],
+   "base": [
+    -1,
+    -1,
+    2,
+    1
+   ]
+  },
+  "fest_kflag_0": {
+   "frames": [
+    "sprites/fest_kflag_0.png"
+   ],
+   "w": 9,
+   "h": 13,
+   "foot": [
+    4,
+    13
+   ],
+   "base": [
+    -1,
+    -1,
+    2,
+    1
+   ]
+  },
+  "fest_kflag_1": {
+   "frames": [
+    "sprites/fest_kflag_1.png"
+   ],
+   "w": 9,
+   "h": 13,
+   "foot": [
+    4,
+    13
+   ],
+   "base": [
+    -1,
+    -1,
+    2,
+    1
+   ]
+  },
+  "fest_target": {
+   "frames": [
+    "sprites/fest_target.png"
+   ],
+   "w": 27,
+   "h": 36,
+   "foot": [
+    13,
+    36
+   ],
+   "base": [
+    -1,
+    -1,
+    2,
+    1
+   ]
+  },
+  "fest_stuck": {
+   "frames": [
+    "sprites/fest_stuck.png"
+   ],
+   "w": 5,
+   "h": 5,
+   "foot": [
+    2,
+    5
+   ],
+   "base": [
+    -1,
+    -1,
+    2,
+    1
+   ]
+  },
+  "fest_arrow": {
+   "frames": [
+    "sprites/fest_arrow.png"
+   ],
+   "w": 5,
+   "h": 16,
+   "foot": [
+    2,
+    16
+   ],
+   "base": [
+    -1,
+    -1,
+    2,
+    1
+   ]
+  },
+  "fest_reticle": {
+   "frames": [
+    "sprites/fest_reticle.png"
+   ],
+   "w": 9,
+   "h": 9,
+   "foot": [
+    4,
+    9
+   ],
+   "base": [
+    -1,
+    -1,
+    2,
+    1
+   ]
+  },
+  "fest_quiver": {
+   "frames": [
+    "sprites/fest_quiver.png"
+   ],
+   "w": 20,
+   "h": 26,
+   "foot": [
+    10,
+    26
+   ],
+   "base": [
+    -1,
+    -1,
+    2,
+    1
+   ]
+  },
+  "fest_bow": {
+   "frames": [
+    "sprites/fest_bow.png"
+   ],
+   "w": 9,
+   "h": 18,
+   "foot": [
+    4,
+    18
+   ],
+   "base": [
+    -1,
+    -1,
+    2,
+    1
+   ]
+  },
+  "fest_aflag_0": {
+   "frames": [
+    "sprites/fest_aflag_0.png"
+   ],
+   "w": 9,
+   "h": 12,
+   "foot": [
+    4,
+    12
+   ],
+   "base": [
+    -1,
+    -1,
+    2,
+    1
+   ]
+  },
+  "fest_aflag_1": {
+   "frames": [
+    "sprites/fest_aflag_1.png"
+   ],
+   "w": 9,
+   "h": 12,
+   "foot": [
+    4,
+    12
+   ],
+   "base": [
+    -1,
+    -1,
+    2,
+    1
+   ]
+  },
+  "fest_gpumpkin": {
+   "frames": [
+    "sprites/fest_gpumpkin.png"
+   ],
+   "w": 36,
+   "h": 34,
+   "foot": [
+    18,
+    34
+   ],
+   "base": [
+    -1,
+    -1,
+    2,
+    1
+   ]
+  },
+  "fest_trophies": {
+   "frames": [
+    "sprites/fest_trophies.png"
+   ],
+   "w": 44,
+   "h": 40,
+   "foot": [
+    22,
+    40
+   ],
+   "base": [
+    -1,
+    -1,
+    2,
+    1
+   ]
+  },
+  "fest_tracks": {
+   "frames": [
+    "sprites/fest_tracks.png"
+   ],
+   "w": 20,
+   "h": 16,
+   "foot": [
+    10,
+    16
+   ],
+   "base": [
+    -1,
+    -1,
+    2,
+    1
+   ]
+  },
+  "fest_knot": {
+   "frames": [
+    "sprites/fest_knot.png"
+   ],
+   "w": 7,
+   "h": 12,
+   "foot": [
+    3,
+    12
+   ],
+   "base": [
+    -1,
+    -1,
+    2,
+    1
+   ]
+  },
+  "fest_rope": {
+   "frames": [
+    "sprites/fest_rope.png"
+   ],
+   "w": 48,
+   "h": 4,
+   "foot": [
+    24,
+    4
+   ],
+   "base": [
+    -1,
+    -1,
+    2,
+    1
+   ]
+  },
+  "fest_hat_flowers": {
+   "frames": [
+    "sprites/fest_hat_flowers.png"
+   ],
+   "w": 14,
+   "h": 6,
+   "foot": [
+    7,
+    6
+   ],
+   "base": [
+    -1,
+    -1,
+    2,
+    1
+   ]
+  },
+  "fest_hat_wheat": {
+   "frames": [
+    "sprites/fest_hat_wheat.png"
+   ],
+   "w": 14,
+   "h": 7,
+   "foot": [
+    7,
+    7
+   ],
+   "base": [
+    -1,
+    -1,
+    2,
+    1
+   ]
+  },
+  "fest_hat_winter": {
+   "frames": [
+    "sprites/fest_hat_winter.png"
+   ],
+   "w": 14,
+   "h": 9,
+   "foot": [
+    7,
+    9
+   ],
+   "base": [
+    -1,
+    -1,
+    2,
+    1
+   ]
+  },
+  "fest_hat_feather": {
+   "frames": [
+    "sprites/fest_hat_feather.png"
+   ],
+   "w": 14,
+   "h": 8,
+   "foot": [
+    7,
+    8
+   ],
+   "base": [
+    -1,
+    -1,
+    2,
+    1
+   ]
   }
  },
  "tiles": {
@@ -13523,6 +14857,229 @@
     10,
     3
    ]
+  },
+  "guest_maja": {
+   "image": "npc_guest_maja.png",
+   "w": 24,
+   "h": 40,
+   "foot": [
+    12,
+    40
+   ],
+   "base": [
+    -6,
+    -5,
+    12,
+    5
+   ],
+   "anims": {
+    "down": {
+     "idle": [
+      [
+       0,
+       0
+      ],
+      [
+       24,
+       0
+      ]
+     ],
+     "hammer": [
+      [
+       48,
+       0
+      ],
+      [
+       72,
+       0
+      ],
+      [
+       96,
+       0
+      ],
+      [
+       120,
+       0
+      ]
+     ]
+    }
+   }
+  },
+  "guest_borys": {
+   "image": "npc_guest_borys.png",
+   "w": 24,
+   "h": 40,
+   "foot": [
+    12,
+    40
+   ],
+   "base": [
+    -6,
+    -5,
+    12,
+    5
+   ],
+   "anims": {
+    "down": {
+     "idle": [
+      [
+       0,
+       0
+      ],
+      [
+       24,
+       0
+      ]
+     ],
+     "hammer": [
+      [
+       48,
+       0
+      ],
+      [
+       72,
+       0
+      ],
+      [
+       96,
+       0
+      ],
+      [
+       120,
+       0
+      ]
+     ]
+    }
+   }
+  },
+  "guest_aldric": {
+   "image": "npc_guest_aldric.png",
+   "w": 24,
+   "h": 40,
+   "foot": [
+    12,
+    40
+   ],
+   "base": [
+    -6,
+    -5,
+    12,
+    5
+   ],
+   "anims": {
+    "down": {
+     "idle": [
+      [
+       0,
+       0
+      ],
+      [
+       24,
+       0
+      ]
+     ],
+     "hammer": [
+      [
+       48,
+       0
+      ],
+      [
+       72,
+       0
+      ],
+      [
+       96,
+       0
+      ],
+      [
+       120,
+       0
+      ]
+     ]
+    }
+   }
+  },
+  "guest_lena": {
+   "image": "npc_guest_lena.png",
+   "w": 24,
+   "h": 40,
+   "foot": [
+    12,
+    40
+   ],
+   "base": [
+    -6,
+    -5,
+    12,
+    5
+   ],
+   "anims": {
+    "down": {
+     "idle": [
+      [
+       0,
+       0
+      ],
+      [
+       24,
+       0
+      ]
+     ]
+    },
+    "up": {
+     "idle": [
+      [
+       48,
+       0
+      ],
+      [
+       72,
+       0
+      ]
+     ]
+    }
+   }
+  },
+  "guest_tomm": {
+   "image": "npc_guest_tomm.png",
+   "w": 24,
+   "h": 40,
+   "foot": [
+    12,
+    40
+   ],
+   "base": [
+    -6,
+    -5,
+    12,
+    5
+   ],
+   "anims": {
+    "down": {
+     "idle": [
+      [
+       0,
+       0
+      ],
+      [
+       24,
+       0
+      ]
+     ]
+    },
+    "up": {
+     "idle": [
+      [
+       48,
+       0
+      ],
+      [
+       72,
+       0
+      ]
+     ]
+    }
+   }
   }
  },
  "hero_stance": {

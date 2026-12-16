@@ -3,6 +3,7 @@
 // Wybór Anthony'ego (12.12.2026): A, przytulny gród (domyślny); ?mury=b pogranicze po Nocy Dwóch Koron.
 // 1 jednostka = 1 kafelek (16 px).
 import * as THREE from './three.js';
+import { mergeMeshes } from './merge.js';
 import { GATES, WALLS, CORNERS, WALK, gatePoint } from '../world/gates.js';
 
 const T = 16;
@@ -332,6 +333,7 @@ export class Walls3D {
       this.flames.push({ p, f, i });
       return p;
     });
+    mergeMeshes(g, g.children.filter((o) => o.isMesh));
   }
 
   update(state, dark, time) {

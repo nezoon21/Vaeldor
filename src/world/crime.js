@@ -73,6 +73,7 @@ export function scan(cfg, o) {
   const s = cfg.sight;
   let base = o.darkness > 0.6 ? s.night : o.darkness > 0.25 ? s.dusk : s.day;
   if (o.lit) base = Math.max(base, s.lit);
+  base *= o.vis ?? 1;                          // mgła i śnieżyca
   if (o.crouch) base *= s.crouch;
   if (o.masked) base *= s.masked;
   let rate = 0, best = null;

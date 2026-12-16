@@ -1,5 +1,17 @@
 {
  "_info": "Przedmioty: value = bazowa cena w srebrnikach (sr). cat: food, goods, material, weapon, quest. Opisy i nazwy w i18n (item.<id>, item.<id>.d). use: {hp,mana,sta} = efekt użycia z szybkiego slotu (klawisze 1-5). Ekwipunek: wtype, hands (1|2), sockets (gniazda na kamienie), gem {elem,power} dla cat gem, slot 'ring' = ring1/ring2.",
+ "spiced_cider": {"cat": "food", "value": 5, "use": {"hp": 16}},
+ "solstice_bread": {"cat": "food", "value": 7, "use": {"hp": 26}},
+ "harvest_bread": {"cat": "food", "value": 6, "use": {"hp": 24}},
+ "harvest_pie": {"cat": "food", "value": 9, "use": {"hp": 32}},
+ "nettle_broth": {"cat": "food", "value": 6, "use": {"hp": 26}},
+ "honey_kolach": {"cat": "food", "value": 8, "use": {"hp": 30}},
+ "fair_sickle": {"cat": "material", "value": 24},
+ "fair_horseshoe": {"cat": "material", "value": 40},
+ "archer_fletching": {"cat": "material", "value": 35},
+ "fair_ribbon": {"cat": "material", "value": 20},
+ "hunter_fang": {"cat": "material", "value": 30},
+ "lantern_cake": {"cat": "food", "value": 6, "use": {"hp": 22}},
  "bread": {
   "cat": "food",
   "value": 3,

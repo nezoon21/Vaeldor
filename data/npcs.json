@@ -45,6 +45,7 @@
    "rel.confidant": "npc.innkeeper.bye_friendly"
   },
   "topics": [
+   {"id": "weather", "label": "dlg.weather", "action": "weather"},
    {
     "id": "who",
     "label": "npc.innkeeper.t.who",
@@ -174,7 +175,7 @@
   "sprite": "smith",
   "startRelation": 5,
   "dailyTalkGain": 1,
-  "routine": [
+  "festival": {"smiths": {"map": "hollowmere", "at": [646, 588], "facing": "down", "anim": "hammer"}}, "routine": [
    {
     "from": 6,
     "to": 19,
@@ -483,7 +484,7 @@
    "object": "obj.smithy",
    "text": "npc.smith.absent"
   },
-  "shop": {
+  "shop": {"festivalStock": {"smiths": ["iron_sword", "war_axe", "iron_shield", "fair_sickle"]}, 
    "hours": [
     6,
     19
@@ -881,6 +882,8 @@
     "jewel"
    ],
    "sellOnly": true,
+   "festival": {"lanterns": {"larder": ["lantern_cake"]}, "solstice": {"larder": ["spiced_cider", "solstice_bread"]}, "harvest": {"larder": ["harvest_bread", "harvest_pie", "ale"]}, "thaw": {"larder": ["nettle_broth", "honey_kolach"]}, "farmfair": {"larder": ["apple", "pear", "plum", "pumpkin", "harvest_pie"]}, "hunt": {"larder": ["cheese", "bread", "ale"]}},
+   "market": {"larder": ["egg", "pumpkin"], "goods": ["herb", "lockpick"], "arms": ["silver_ring"]},
    "stations": {
     "fruit": [
      "apple",
@@ -914,6 +917,8 @@
   }
  },
  "farmer": {
+   "festival": {"lanterns": {"map": "hollowmere", "at": [596, 648], "facing": "right", "anim": "idle"}, "harvest": {"map": "hollowmere", "at": [656, 590], "facing": "down", "anim": "idle"}, "thaw": {"map": "hollowmere", "at": [646, 590], "facing": "up", "anim": "idle"}, "smiths": {"map": "hollowmere", "at": [724, 622], "facing": "up", "anim": "idle"}, "archery": {"map": "hollowmere", "at": [640, 704], "facing": "up", "anim": "idle"}, "farmfair": {"map": "hollowmere", "at": [660, 604], "facing": "down", "anim": "idle"}, "hunt": {"map": "hollowmere", "at": [730, 620], "facing": "up", "anim": "idle"}, "solstice": {"map": "hollowmere", "at": [646, 578], "facing": "right", "anim": "idle"}},
+   "shelter": {"level": 1, "use": 0},
   "order": 4,
   "name": "npc.farmer.name",
   "title": "npc.farmer.title",
@@ -1409,6 +1414,7 @@
    "rel.confidant": "npc.farmer.bye_friendly"
   },
   "topics": [
+   {"id": "weather", "label": "dlg.weather", "action": "weather"},
    {
     "id": "buy",
     "label": "npc.farmer.t.buy",
@@ -1533,6 +1539,8 @@
   }
  },
  "forester": {
+   "festival": {"lanterns": {"map": "hollowmere", "at": [668, 650], "facing": "left", "anim": "idle"}, "harvest": {"map": "hollowmere", "at": [722, 582], "facing": "left", "anim": "idle"}, "thaw": {"map": "hollowmere", "at": [722, 590], "facing": "left", "anim": "idle"}, "smiths": {"map": "hollowmere", "at": [662, 640], "facing": "up", "anim": "idle"}, "archery": {"map": "hollowmere", "at": [722, 704], "facing": "up", "anim": "idle"}, "farmfair": {"map": "hollowmere", "at": [730, 620], "facing": "up", "anim": "idle"}, "hunt": {"map": "hollowmere", "at": [660, 604], "facing": "down", "anim": "idle"}, "solstice": {"map": "hollowmere", "at": [722, 578], "facing": "left", "anim": "idle"}},
+   "shelter": {"level": 1, "use": 0},
   "order": 5,
   "name": "npc.forester.name",
   "title": "npc.forester.title",
@@ -1700,6 +1708,7 @@
    "rel.confidant": "npc.forester.bye_friendly"
   },
   "topics": [
+   {"id": "weather", "label": "dlg.weather", "action": "weather"},
    {
     "id": "who",
     "label": "npc.forester.t.who",
@@ -1793,6 +1802,7 @@
   ]
  },
  "guard": {
+   "shelter": {"level": 2, "use": 1},
   "order": 6,
   "name": "npc.guard.name",
   "title": "npc.guard.title",
@@ -1914,6 +1924,7 @@
    "rel.confidant": "npc.guard.bye_friendly"
   },
   "topics": [
+   {"id": "weather", "label": "dlg.weather", "action": "weather"},
    {
     "id": "who",
     "label": "npc.guard.t.who",
@@ -2073,6 +2084,7 @@
   "attend": 0.75
  },
  "beggar": {
+   "shelter": {"level": 1, "hide": true},
   "order": 12,
   "name": "npc.beggar.name",
   "title": "npc.beggar.title",
@@ -2100,6 +2112,8 @@
   ]
  },
  "traveler": {
+   "festival": {"lanterns": {"map": "hollowmere", "at": [706, 590], "facing": "left", "anim": "idle"}, "harvest": {"map": "hollowmere", "at": [612, 600], "facing": "left", "anim": "idle"}, "thaw": {"map": "hollowmere", "at": [708, 616], "facing": "up", "anim": "idle"}, "smiths": {"map": "hollowmere", "at": [604, 622], "facing": "right", "anim": "idle"}, "archery": {"map": "hollowmere", "at": [606, 712], "facing": "up", "anim": "idle"}, "farmfair": {"map": "hollowmere", "at": [612, 640], "facing": "up", "anim": "idle"}, "hunt": {"map": "hollowmere", "at": [618, 640], "facing": "up", "anim": "idle"}, "solstice": {"map": "hollowmere", "at": [712, 610], "facing": "up", "anim": "idle"}},
+   "shelter": {"level": 1, "hide": true},
   "order": 13,
   "name": "npc.traveler.name",
   "title": "npc.traveler.title",
@@ -2155,6 +2169,8 @@
   ]
  },
  "wanderess": {
+   "festival": {"lanterns": {"map": "hollowmere", "at": [566, 590], "facing": "right", "anim": "idle"}, "harvest": {"map": "hollowmere", "at": [544, 602], "facing": "right", "anim": "idle"}, "thaw": {"map": "hollowmere", "at": [660, 616], "facing": "up", "anim": "idle"}, "smiths": {"map": "hollowmere", "at": [766, 614], "facing": "left", "anim": "idle"}, "archery": {"map": "hollowmere", "at": [764, 708], "facing": "up", "anim": "idle"}, "farmfair": {"map": "hollowmere", "at": [756, 616], "facing": "up", "anim": "idle"}, "hunt": {"map": "hollowmere", "at": [752, 620], "facing": "up", "anim": "idle"}, "solstice": {"map": "hollowmere", "at": [656, 610], "facing": "up", "anim": "idle"}},
+   "shelter": {"level": 1, "hide": true},
   "order": 14,
   "name": "npc.wanderess.name",
   "title": "npc.wanderess.title",

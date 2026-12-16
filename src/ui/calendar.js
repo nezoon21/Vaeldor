@@ -5,10 +5,10 @@ import { t } from '../core/i18n.js';
 import { play } from './sfx.js';
 import { icon } from './icons.js';
 import { dateOf, monthIdxOf, dayFrom, nextDay, WEEK, MONTH } from '../world/calendar.js';
-import { weatherFor } from '../world/weather.js';
+import { weatherFor, dayType } from '../world/weather.js';
+import { HORIZON, WARN } from '../world/forecast.js';
 
 const $ = (id) => document.getElementById(id);
-const FORECAST = 2;
 const MAX_AHEAD_MONTHS = 36;
 
 function h(tag, cls, text) {
@@ -24,6 +24,7 @@ export class CalendarWin {
     this.body = $('cal-body');
     this.open = false;
     this.today = 1; this.sel = 1; this.month = 0; this.nowType = 'clear';
+    this.skill = 0;          // stopień prognozy (world/forecast.js), ustawia main.js przed otwarciem
     $('cal-seal').addEventListener('click', () => { if (this.open) this.hide(); });
     this.el.addEventListener('click', (e) => {
       if (!this.open) return;
@@ -92,8 +93,8 @@ export class CalendarWin {
   refresh() { if (this.open) this.draw(); }
 
   // Pogoda dnia: dla bieżącego dnia tylko to, co już widać (typ teraz), dla reszty wartość z kalendarza o południu
-  known(day) { return day <= this.today + FORECAST; }
-  wxOf(day) { return day === this.today ? this.nowType : weatherFor(day, 12).type; }
+  known(day) { return day <= this.today + HORIZON[this.skill]; }
+  wxOf(day) { return day === this.today ? this.nowType : dayType(day); }
 
   draw() {
     $('cal-sys').textContent = t('sheet.sys');
@@ -112,9 +113,10 @@ export class CalendarWin {
     head.append(prev, mid, next);
     this.body.appendChild(head);
 
-    // siatka 7 x 4 (każdy miesiąc zaczyna się w dniu tygodnia 0)
+    // siatka 7 kolumn; miesiąc zaczyna się w swoim dniu tygodnia (puste pola przed 1.)
     const grid = h('div', 'cal-grid');
     for (let w = 0; w < WEEK; w++) grid.appendChild(h('span', 'cal-wd', t(`cal.wd.${w}`).slice(0, 3)));
+    for (let i = 0; i < ((first - dayFrom(0, 1)) % WEEK + WEEK) % WEEK; i++) grid.appendChild(h('div', 'cal-cell void'));
     for (let dom = 1; dom <= MONTH; dom++) {
       const day = dayFrom(this.month, dom);
       const real = day >= 1;
@@ -159,7 +161,7 @@ export class CalendarWin {
     const day = this.sel, d = dateOf(day);
     const box = h('div', 'cal-detail');
     const top = h('div', 'cal-dtop');
-    const title = h('div', 'cal-dtitle', `${t(`cal.wd.${d.weekday}`)}, ${d.dom} ${t(`cal.month.${d.month}`)}`);
+    const title = h('div', 'cal-dtitle', `${t(`cal.wd.${d.weekday}`)}, ${d.dom} ${t(`cal.monthg.${d.month}`)}`);
     top.appendChild(title);
     const rel = day === this.today ? t('cal.today') : day < this.today ? t('cal.ago', { n: this.today - day }) : t('cal.in', { n: day - this.today });
     top.appendChild(h('span', 'cal-rel' + (day === this.today ? ' now' : ''), rel));
@@ -180,8 +182,9 @@ export class CalendarWin {
       for (let b = 0; b < 4; b++) {
         const hr = b * 6 + 3;
         const type = day === this.today && this.currentBlock() === b ? this.nowType : weatherFor(day, hr).type;
+        const hidden = day === this.today && b > this.currentBlock() && !this.skill;   // bez znawstwa: dalsza część dnia to zagadka
         const c = h('div', 'cal-blk' + (day === this.today && this.currentBlock() === b ? ' now' : ''));
-        c.append(h('span', 'bk', t(`cal.block.${b}`)), icon(`wx_${type}`, 3), h('span', 'bw', t(`wx.${type}`)));
+        c.append(h('span', 'bk', t(`cal.block.${b}`)), icon(hidden ? 'wx_unknown' : `wx_${type}`, 3), h('span', 'bw', hidden ? '?' : t(`wx.${type}`)));
         wx.appendChild(c);
       }
     } else {
@@ -190,6 +193,14 @@ export class CalendarWin {
       wx.appendChild(c);
     }
     box.appendChild(wx);
+    const skill = h('p', 'cal-note', t(`cal.skill.${this.skill}`));
+    box.appendChild(skill);
+    if (this.skill >= 3) {
+      for (let d2 = this.today + 1; d2 <= this.today + HORIZON[3]; d2++) {
+        const ty = dayType(d2);
+        if (WARN.includes(ty)) { box.appendChild(h('p', 'cal-note', t('wx.warn', { n: d2 - this.today, name: t(`wx.${ty}`).toLowerCase() }))); break; }
+      }
+    }
 
     // najbliższe święto i targ względem dziś
     if (day === this.today) {

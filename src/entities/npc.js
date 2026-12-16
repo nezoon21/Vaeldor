@@ -2,6 +2,7 @@
 // Grafika z assets.npcs (tools/art/npc.py), sortowanie po stopach jak gracz i obiekty.
 import { rect } from '../engine/objects.js';
 import { reactOffset } from '../world/emotes.js';
+import { deckLift } from '../r3d/bridges.js';
 
 const FRAME_TIME = { idle: 0.7, sit: 1.1, hold: 0.9, drink: 0.32, wipe: 0.22, walk: 0.17, sweep: 0.2, tidy: 0.45, weigh: 0.4, angry: 0.25, hammer: 0.17, bellows: 0.3, quench: 0.45, grind: 0.2, inspect: 0.5, cook: 0.3, repair: 0.17, count: 0.35, maul: 0.2, sharpen: 0.22, thatch: 0.3, sleep: 1.5, play: 0.2 };
 const NOTICE_DIST = 44;      // z tej odległości NPC odwraca się do gracza
@@ -35,7 +36,14 @@ export class Npc {
     if (this.react) reactOffset(this, dt);
     // bywalcy tawerny (def.attend 0..1): nie każdego dnia ich widać, więc sala nie jest zawsze pełna
     const away = this.def.attend !== undefined && ((Math.imul((time.day | 0) * 2654435761 ^ this.def.order * 40503, 2246822519) >>> 0) % 1000) / 1000 > this.def.attend;
-    const slot = away ? null : this.routineAt(time.hour);
+    let slot = away ? null : this.routineAt(time.hour);
+    // zła pogoda (def.shelter, Npc.shelter z main.js): z dworu do wnętrza albo do domu; w trakcie rozmowy nic się nie zmienia
+    const sh = this.def.shelter;
+    if (sh && slot && slot.map === 'hollowmere' && Npc.shelter >= sh.level) slot = sh.hide ? null : this.def.routine[sh.use];
+    // święto (def.festival, Npc.festival z main.js): wieczorem na rynek, o ile pogoda nie zagoniła pod dach
+    const fs = Npc.festival && this.def.festival?.[Npc.festival];
+    if (fs && !away && !(sh && Npc.shelter >= sh.level)) slot = fs;
+    if (this.talking && this.slot) slot = this.slot;
     if (slot !== this.slot) {
       this.slot = slot; this.cy = null; this.lift = 0;
       if (slot && slot.at) { this.x = slot.at[0]; this.y = slot.at[1]; this.facing = slot.facing || 'down'; }
@@ -181,7 +189,7 @@ export class Npc {
     const ro = reactOffset(this, 0) || { x: 0, y: 0 };   // reakcja na emotkę gracza (world/emotes.js)
     return [{
       footY: Math.round(this.y), footX: Math.round(this.x), id: 1000 + this.def.order,
-      x: Math.round(this.x) - this.gfx.foot.x + (this.sway || 0) + ro.x, y: Math.round(this.y - this.lift) - this.gfx.foot.y + ro.y, img: this.frame(),
+      x: Math.round(this.x) - this.gfx.foot.x + (this.sway || 0) + ro.x, y: Math.round(this.y - this.lift - deckLift(this.x, this.y)) - this.gfx.foot.y + ro.y, img: this.frame(),
     }];
   }
 
@@ -196,3 +204,5 @@ export class Npc {
   // Klatka do portretu w oknie rozmowy (zawsze przodem)
   portrait() { return this.gfx.anims.down.idle[0]; }
 }
+Npc.shelter = 0;
+Npc.festival = false;

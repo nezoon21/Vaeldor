@@ -1,5 +1,5 @@
 import { t } from '../core/i18n.js';
-import { money } from './icons.js';
+import { money, icon } from './icons.js';
 import { attachFrame, crest, keycap } from './hudart.js';
 import { calmFrame } from './herocard.js';
 import { LAYOUT } from './status.js';
@@ -44,6 +44,9 @@ export class Hud {
     document.body.classList.add(`loc-${this.locMode}`);
     this.top = document.getElementById('hud-top');
     this.mini = document.createElement('div'); this.mini.id = 'hud-mini'; this.top.appendChild(this.mini);
+    this.miniWx = document.createElement('i'); this.mini.appendChild(this.miniWx);
+    this.wxSlot = document.createElement('i'); this.wxSlot.id = 'hud-wx';
+    document.getElementById('hud-clock').insertBefore(this.wxSlot, document.getElementById('hud-date'));
     this.topTimer = 6; this.hover = false;
     this.top.addEventListener('mouseenter', () => { this.hover = true; this.syncTop(); });
     this.top.addEventListener('mouseleave', () => { this.hover = false; this.syncTop(); });
@@ -69,7 +72,7 @@ export class Hud {
     if (this.cache[key] === text) return;
     this.cache[key] = text;
     this.el[key].textContent = text;
-    if (key === 'time' && this.mini) this.mini.textContent = text;
+    if (key === 'time' && this.mini) this.mini.dataset.time = text;
   }
 
   // Teksty stałe (po zmianie języka)
@@ -83,7 +86,14 @@ export class Hud {
   }
   setTime(label) { this.set('time', label); }
   // Data i opis dnia: święto (złoto), targ (czerwień) albo pora roku i pogoda
-  setDate(date, sub, kind) {
+  // short = data z porą roku pod godziną przy zwiniętym kompasie
+  setDate(date, sub, kind, short = '', wx = '') {
+    if (this.mini && this.mini.dataset.date !== short) this.mini.dataset.date = short;
+    if (wx && this.cache.wx !== wx) {                       // ikona pogody przy dacie (kompas i rozwinięty panel)
+      this.cache.wx = wx;
+      this.miniWx.replaceChildren(icon(wx, 2));
+      this.wxSlot.replaceChildren(icon(wx, 1.5));
+    }
     this.set('date', date);
     this.set('sub', sub);
     this.el.sub.dataset.kind = kind || '';
