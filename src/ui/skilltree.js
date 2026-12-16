@@ -20,8 +20,6 @@ const $ = (id) => document.getElementById(id);
 const h = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 const L = (o) => (o ? o[language()] || o.pl : '');
 const KIND_SIZE = SIZE;
-const box = (x, y, w, h, id) => ({ x0: x - w / 2, y0: y - h / 2, x1: x + w / 2, y1: y + h / 2, id });
-const hit = (a, b) => a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
 const calm = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 export class SkillTree {
@@ -38,7 +36,7 @@ export class SkillTree {
         return;
       }
       const seg = this.segment(e);
-      if (seg !== this.seg) { this.seg = seg; if (seg) play('tick'); this.draw(); }
+      if (seg !== this.seg) { this.seg = seg; if (seg) play('tick'); if (!this.sel && !this.hover) this.panel(); this.draw(); }
       const n = this.pick(e);
       if (n !== this.hover) { this.hover = n; if (n) play('tick'); if (!this.sel) this.panel(); this.draw(); }
     });
@@ -46,7 +44,7 @@ export class SkillTree {
       if (drag && !drag.moved && this.open) { const n = this.pick(e); this.sel = n; this.hover = n; if (n) play('select'); this.panel(); this.draw(); }
       drag = null;
     });
-    this.cv.addEventListener('pointerleave', () => { if (!drag) this.seg = null; if (this.hover && !drag) { this.hover = null; if (!this.sel) this.panel(); this.draw(); } });
+    this.cv.addEventListener('pointerleave', () => { if (!drag && this.seg) { this.seg = null; if (!this.sel) this.panel(); } if (this.hover && !drag) { this.hover = null; if (!this.sel) this.panel(); this.draw(); } });
     this.cv.addEventListener('wheel', (e) => { e.preventDefault(); if (this.open) this.zoomAt(Math.exp(-e.deltaY * .0015), e); }, { passive: false });
     $('tree-close').addEventListener('click', () => { if (this.open) this.hide(); });
     $('tree-side').addEventListener('click', (e) => { if (e.target.closest('#tree-buy')) this.buy();
@@ -59,7 +57,9 @@ export class SkillTree {
     if (!ST.treeData()) return;
     this.flags = flags; this.hooks = hooks; this.char = ensureChar(flags);
     ST.ensureTree(this.char);
-    this.open = true; this.sel = null; this.hover = null; this.anim = null; this.seg = null; this.lift = {}; this.liftAt = 0;
+    this.open = true; this.sel = null; this.hover = null; this.anim = null; this.seg = null; this.lift = {}; this.liftAt = 0; this.plaqueKey = '';
+    this.arc = new URLSearchParams(location.search).get('napis') === 'luk';
+    $('tree-name').classList.remove('on', 'pop');
     this.el.classList.remove('hidden');
     this.zoom = .8; this.home(); this.panel(); this.draw();
     document.fonts?.ready.then(() => { if (this.open) this.draw(); });
@@ -156,9 +156,8 @@ export class SkillTree {
     $('tree-note').textContent = note; $('tree-note').classList.toggle('hidden', !note);
     $('tree-help').textContent = t('tree.help');
     const side = $('tree-side'), n = ST.treeNode(this.sel || this.hover);
-    side.classList.toggle('hidden', !n);
     side.innerHTML = '';
-    if (!n) return;
+    if (!n) { this.about(side); return; }
     const ic = h('canvas', 'tn-icon'); ic.width = ic.height = 24; ic.getContext('2d').drawImage(treeIcon(iconFor(n)), 0, 0);
     const name = h('div', 'tn-name'); for (const line of wrap(L(n.name), 17)) name.append(pix(line, 2));
     side.append(ic, name, h('div', 'tn-kind', `${t('tree.kind.' + n.t)} · ${n.r === 'core' ? t('tree.core') : t('cls.' + n.r)}`));
@@ -253,7 +252,7 @@ export class SkillTree {
       else if ((onPath.has(ia) || have.has(ia)) && (onPath.has(ib) || have.has(ib))) { line(a, b, '#0c2a30', 8); line(a, b, '#4fc0cc', 3); }
       else { line(a, b, '#1a141c', 7); line(a, b, have.has(ia) || have.has(ib) ? '#a8823c' : '#66545a', 3); }
     }
-    const names = [], boxes = [];
+    let tip = null;
     let fx = null;
     for (const n of D.nodes) {
       if (!seen.has(n.id)) continue;
@@ -269,24 +268,8 @@ export class SkillTree {
         const d = size / 2 + 5 + (now ? Math.sin(now * 5) * 2 : 0), k = Math.max(4, size / 4);
         for (const sx of [-1, 1]) for (const sy of [-1, 1]) { g.fillRect(x + sx * d - (sx > 0 ? k : 0), y + sy * d - 1, k, 2); g.fillRect(x + sx * d - 1, y + sy * d - (sy > 0 ? k : 0), 2, k); }
       }
-      boxes.push(box(x, y, size * (n.t === 'title' || n.t === 'spec' ? 1.5 : 1.12), size * (n.t === 'title' || n.t === 'spec' ? 1.5 : 1.12), n.id));
-      const focus = n.id === this.sel || n.id === this.hover;
-      if (n.t !== 'small' && (focus || (n.t === 'title' || n.t === 'great' ? z > .55 : z > 1.05))) names.push({ n, x, y, size, state, rank: focus ? 0 : n.t === 'title' ? 1 : n.t === 'great' ? 2 : 3 });
+      if (n.id === (this.hover || this.sel)) tip = { n, x, y, size };
     }
-    // nazwy węzłów: pod, nad, z prawej albo z lewej — tam, gdzie nic nie zasłonią; bez wolnego miejsca nazwa czeka na najechanie
-    const placed = [];
-    for (const { n, x, y, size, state, rank } of names.sort((a, b) => a.rank - b.rank)) {
-      const k = z > 1.45 ? 2 : 1, lines = wrap(L(n.name), 16), w = Math.max(...lines.map((l) => l.length)) * 6 * k + 2 * k, hh = lines.length * 11 * k;
-      const gap = size * (n.t === 'title' || n.t === 'spec' ? .8 : .58) + 4;
-      const spots = [[x, y + gap + hh / 2], [x, y - gap - hh / 2], [x + gap + w / 2, y], [x - gap - w / 2, y]];
-      let spot = spots.find(([a, b]) => { const r = box(a, b, w, hh); return !boxes.some((o) => o.id !== n.id && hit(r, o)) && !placed.some((o) => hit(r, o)); });
-      if (!spot && rank) continue;
-      spot = spot || spots[0];
-      placed.push(box(spot[0], spot[1], w, hh));
-      if (!rank) { g.fillStyle = 'rgba(14,10,22,.92)'; g.fillRect(spot[0] - w / 2 - 4, spot[1] - hh / 2 - 3, w + 8, hh + 6); }
-      lines.forEach((l, i) => label(g, l, spot[0], spot[1] - hh / 2 + 11 * k * i + 5.5 * k, k, state === 'locked' ? '#cfc6da' : '#fff3c8', state === 'locked' ? '#877e98' : '#e8ac38'));
-    }
-    this.boxes = boxes.concat(placed);
     // mgła nad rejonami, których jeszcze nie widać
     for (const R of D.regions) {
       const hidden = !D.nodes.some((n) => n.r === R.id && seen.has(n.id));
@@ -298,51 +281,74 @@ export class SkillTree {
         g.fillStyle = gr; g.fillRect(X(fx) - size * z, Y(fy) - size * z, size * 2 * z, size * 2 * z);
       }
     }
-    this.plate = null;
-    this.segmentName(g, W, H, X, Y, seen);
+    this.rimName(g, W, H, X, Y, seen);
+    if (tip) this.nodeTip(g, W, H, tip);
     if (A && fx) {
       burst(g, fx.x, fx.y, fx.size, at - TRAVEL, A.big);
       if (A.big) { const n = ST.treeNode(A.id); banner(g, W, H, t(n.t === 'title' ? 'tree.got.title' : 'tree.got.skill'), L(n.name), treeIcon(iconFor(n)), at - TRAVEL, 2.5); }
     }
   }
 
-  // Miejsce na plakietkę segmentu: jak najbliżej jego zewnętrznej krawędzi, bez zasłaniania węzłów i paneli okna.
-  // Raz wybrane trzyma się, dopóki widok się nie zmieni (nie skacze przy najeżdżaniu na węzły).
-  plateSpot(R, w, hh, W, H, X, Y) {
-    const key = [R.id, this.zoom.toFixed(3), Math.round(this.cam.x), Math.round(this.cam.y), W, H].join();
-    const ui = ['tree-head', 'tree-side', 'tree-close', 'tree-note', 'tree-help'].map($).filter((e) => !e.classList.contains('hidden'))
-      .map((e) => (e.id === 'tree-help' ? box(W / 2, H - 22, 700, 24) : box(e.offsetLeft + e.offsetWidth / 2 - (e.id === 'tree-note' ? e.offsetWidth / 2 : 0), e.offsetTop + e.offsetHeight / 2, e.offsetWidth + 12, e.offsetHeight + 12)));
-    const free = (p) => !ui.some((o) => hit(box(p[0], p[1], w, hh), o));
-    if (this.plateKey === key && free(this.plateAt)) return this.plateAt;
-    const ax = Math.max(w / 2, Math.min(W - w / 2, X(Math.cos(R.angle) * 1215))), ay = Math.max(hh / 2 + 8, Math.min(H - 50, Y(Math.sin(R.angle) * 1215)));
-    let best = null, score = Infinity;
-    for (let y = hh / 2 + 8; y <= H - 50; y += 12) for (let x = w / 2 + 8; x <= W - w / 2 - 8; x += 16) {
-      if (!free([x, y])) continue;
-      const r = box(x, y, w + 10, hh + 10);
-      const v = this.boxes.reduce((a, o) => a + (hit(r, o) ? 1 : 0), 0) * 5000 + Math.hypot(x - ax, y - ay);
-      if (v < score) { score = v; best = [x, y]; }
-    }
-    this.plateKey = key; this.plateAt = best || [ax, ay];
-    return this.plateAt;
+  // Jedna nazwa na mapie: wskazanego węzła, rysowana na samym wierzchu we własnej ramce
+  nodeTip(g, W, H, { n, x, y, size }) {
+    const lines = wrap(L(n.name), 18), k = 2, w = Math.max(...lines.map((l) => l.length)) * 6 * k + 22, hh = lines.length * 22 + 12;
+    const gap = size * (n.t === 'title' || n.t === 'spec' ? .85 : .65) + 8;
+    const cx = Math.max(w / 2 + 4, Math.min(W - w / 2 - 4, x)), cy = y - gap - hh / 2 > 4 ? y - gap - hh / 2 : y + gap + hh / 2;
+    g.fillStyle = 'rgba(14,10,22,.96)'; g.fillRect(cx - w / 2, cy - hh / 2, w, hh);
+    g.strokeStyle = '#c8923a'; g.lineWidth = 2; g.strokeRect(cx - w / 2, cy - hh / 2, w, hh);
+    lines.forEach((l, i) => label(g, l, cx, cy - hh / 2 + 17 + i * 22, k));
   }
 
-  // Nazwa wskazanego segmentu: przy jego zewnętrznej krawędzi, a gdy ta jest poza ekranem — dosunięta do brzegu okna
-  segmentName(g, W, H, X, Y, seen) {
-    const D = ST.treeData(), z = this.zoom;
-    if (this.seg === 'core') { label(g, t('tree.core'), Math.max(120, Math.min(W - 120, X(0))), Math.max(40, Math.min(H - 60, Y(0))), 3, '#e8ffff', '#63ccd8'); return; }
-    for (const R of D.regions) {
-      const l = this.lift[R.id] || 0;
-      if (this.seg !== R.id || l < .05) continue;
-      const known = D.nodes.some((n) => n.r === R.id && seen.has(n.id)), name = known ? t('cls.' + R.id) : '? ? ?';
-      const k = 4, w = name.length * 6 * k + 40, hh = 48;
-      const spot = this.plateSpot(R, w, hh, W, H, X, Y), x = spot[0], y = spot[1], half = w / 2;
-      this.plate = box(x, y, w, hh);
-      g.globalAlpha = l;
-      g.fillStyle = 'rgba(14,10,22,.92)'; g.fillRect(x - half, y - 24, half * 2, 48);
-      g.strokeStyle = '#c8923a'; g.lineWidth = 3; g.strokeRect(x - half, y - 24, half * 2, 48);
-      g.strokeStyle = R.color; g.lineWidth = 1; g.strokeRect(x - half + 5, y - 19, half * 2 - 10, 38);
-      label(g, name, x, y + (1 - l) * 10, k, '#fff6dc', known ? R.color : '#8a80a0');
-      g.globalAlpha = 1;
+  // Wersja B (?napis=luk): litery wyryte po łuku za obrzeżem koła. Poza kołem nie ma węzłów, więc nic nie zasłaniają.
+  rimName(g, W, H, X, Y, seen) {
+    const D = ST.treeData(), z = this.zoom, R = D.regions.find((r) => r.id === this.seg);
+    let onRim = false;
+    if (this.arc && R) {
+      const l = this.lift[R.id] || 0, known = D.nodes.some((n) => n.r === R.id && seen.has(n.id)), name = [...(known ? t('cls.' + R.id) : '???').toUpperCase()];
+      const k = Math.max(2, Math.min(5, Math.round(z * 8))), r = (1205 + 22 * l) * z + 9 * k, step = (7 * k) / r;
+      const mx = X(Math.cos(R.angle) * (r / z)), my = Y(Math.sin(R.angle) * (r / z));
+      onRim = mx > 40 && mx < W - 40 && my > 20 && my < H - 20;
+      if (onRim && l > .05) {
+        const down = Math.sin(R.angle) > 0 ? -1 : 1;                          // w dolnej połowie litery nie stoją na głowie
+        g.globalAlpha = l;
+        name.forEach((ch, i) => {
+          const a = R.angle + (i - (name.length - 1) / 2) * step * down;
+          g.save(); g.translate(X(0) + Math.cos(a) * r, Y(0) + Math.sin(a) * r); g.rotate(a + down * Math.PI / 2);
+          label(g, ch, 0, 0, k, '#fff6dc', known ? R.color : '#8a80a0');
+          g.restore();
+        });
+        g.globalAlpha = 1;
+      }
     }
+    this.plaque(seen, onRim);
+  }
+
+  // Wersja A (domyślna): tabliczka w pasku nad mapą, czyli poza nią
+  plaque(seen, hidden) {
+    const D = ST.treeData(), id = hidden ? null : this.seg, key = `${id}|${language()}`;
+    if (key === this.plaqueKey) return;
+    this.plaqueKey = key;
+    const el = $('tree-name'), R = D.regions.find((r) => r.id === id);
+    el.classList.toggle('on', !!id);
+    if (!id) return;                                                         // znikająca tabliczka zachowuje napis
+    const known = !R || D.nodes.some((n) => n.r === id && seen.has(n.id)), color = R ? (known ? R.color : '#8a80a0') : '#63ccd8';
+    el.innerHTML = '';
+    el.style.setProperty('--tone', color);
+    el.append(h('i'), pix(R ? (known ? t('cls.' + id) : '???') : t('tree.core'), 4, '#fff6dc', color), h('i'));
+    el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+  }
+
+  // Kolumna po prawej, gdy żaden węzeł nie jest wskazany: opis wskazanego segmentu (albo własnej klasy)
+  about(side) {
+    const c = this.char, D = ST.treeData(), id = this.seg && this.seg !== 'core' ? this.seg : this.seg === 'core' ? 'core' : c.cls;
+    const R = D.regions.find((r) => r.id === id);
+    if (!R) { const nm = h('div', 'tn-name'); for (const l of wrap(t('tree.core'), 14)) nm.append(pix(l, 2)); side.append(nm, h('p', '', t('tree.core.desc'))); return; }
+    const seen = ST.visible(c), known = D.nodes.some((n) => n.r === id && seen.has(n.id));
+    const ic = h('canvas', 'tn-icon'); ic.width = ic.height = 24; ic.getContext('2d').drawImage(treeIcon(iconFor(ST.treeNode(`${id}.title0`))), 0, 0);
+    const nm = h('div', 'tn-name'); nm.append(pix(known ? t('cls.' + id) : '???', 3, '#fff6dc', known ? R.color : '#8a80a0'));
+    if (!known) { side.append(nm, h('p', '', t('tree.hidden'))); return; }
+    const have = ST.owned(c), mine = D.nodes.filter((n) => n.r === id && n.t !== 'start');
+    side.append(ic, nm, h('p', '', t(`cls.${id}.desc`)), h('div', 'tn-row', t('tree.progress', { n: mine.filter((n) => have.has(n.id)).length, all: mine.length })), h('div', 'tn-row', t('tree.titles')));
+    for (const n of mine.filter((m) => m.t === 'title')) side.append(h('div', have.has(n.id) ? 'tn-own' : 'tn-small', `${have.has(n.id) ? '✓ ' : ''}${L(n.name)}`));
   }
 }

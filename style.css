@@ -1578,8 +1578,17 @@ canvas.scene.door { width: 184px; }
 
 /* ---- Sieć Zasłony (drzewko umiejętności): ciemne panele ze złotą listwą na gwiezdnym niebie */
 #tree { position: absolute; inset: 0; z-index: 40; pointer-events: auto; background: #07060e; font-family: var(--font-body); color: #e9dcc0; }
-#tree-cv { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+/* mapa ma własny prostokąt: nagłówek, nazwa segmentu, opis i pomoc leżą poza nią, więc nic jej nie zasłania */
+#tree-cv { position: absolute; left: 0; top: 102px; width: calc(100% - 296px); height: calc(100% - 136px); cursor: grab; touch-action: none; border-top: 2px solid #5a3f1c; border-right: 2px solid #5a3f1c; }
 #tree-cv:active { cursor: grabbing; }
+#tree-name { position: absolute; top: 14px; left: 330px; right: 296px; height: 66px; display: flex; align-items: center; justify-content: center; gap: 14px; pointer-events: none; opacity: 0; transition: opacity .15s; overflow: hidden; }
+#tree-name.on { opacity: 1; }
+#tree-name i { flex: 0 1 90px; height: 3px; background: linear-gradient(90deg, transparent, var(--tone, #c8923a)); }
+#tree-name i:last-child { background: linear-gradient(90deg, var(--tone, #c8923a), transparent); }
+#tree-name .tx-pix { margin: 0; flex: none; }
+#tree-name.pop .tx-pix { animation: tx-pop .28s steps(5); }
+@keyframes tx-pop { from { transform: translateY(14px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { #tree-name.pop .tx-pix { animation: none; } }
 .tx-panel { background: linear-gradient(180deg, rgba(38, 26, 50, .96), rgba(14, 10, 22, .96)); border: 3px solid #b8893a;
   box-shadow: 0 0 0 3px #0a070c, 0 0 0 5px #5a3f1c, inset 0 0 0 2px #0a070c, inset 0 0 0 3px #6a4c22, 0 8px 22px rgba(0, 0, 0, .6); }
 .tx-panel::before, .tx-panel::after { content: ''; position: absolute; width: 7px; height: 7px; top: -6px; background: #7fe4ec; border: 2px solid #0a070c; transform: rotate(45deg); }
@@ -1591,8 +1600,8 @@ canvas.scene.door { width: 184px; }
 #tree-points b { color: #ffd978; }
 #tree-points b.q { color: #7fe4ec; }
 #tree-close { position: absolute; top: 14px; right: 14px; cursor: pointer; font-size: 18px; padding: 2px 11px; color: #ffd978; }
-#tree-note { position: absolute; left: 50%; bottom: 44px; transform: translateX(-50%); white-space: nowrap; font-size: 15px; padding: 4px 14px; }
-#tree-side { position: absolute; right: 14px; top: 68px; width: 262px; max-height: calc(100% - 140px); overflow-y: auto; box-sizing: border-box; padding: 12px 14px; font-size: 15px; line-height: 1.35; text-align: center; }
+#tree-note { position: absolute; left: calc(50% - 148px); bottom: 44px; transform: translateX(-50%); white-space: nowrap; font-size: 15px; padding: 4px 14px; }
+#tree-side { position: absolute; right: 14px; top: 102px; width: 268px; height: calc(100% - 136px); overflow-y: auto; box-sizing: border-box; padding: 12px 14px; font-size: 15px; line-height: 1.35; text-align: center; }
 #tree-side::before, #tree-side::after { display: none; }
 #tree-side p { margin: 8px 0; text-align: left; }
 #tree-side .tn-icon { width: 72px; height: 72px; image-rendering: pixelated; border: 3px solid #c8963c; box-shadow: 0 0 0 3px #0a070c, 0 0 18px rgba(255, 196, 90, .45); margin-bottom: 8px; }
@@ -1608,5 +1617,5 @@ canvas.scene.door { width: 184px; }
 #tree-buy, #tree-wear { display: block; width: 100%; margin-top: 10px; padding: 7px; font: 800 17px var(--font-body); background: linear-gradient(180deg, #a42a3a, #5c1220); color: #ffeab0; border: 3px solid #e0ac48; box-shadow: 0 0 0 3px #0a070c; cursor: pointer; }
 #tree-buy:not(:disabled):hover, #tree-wear:not(:disabled):hover { filter: brightness(1.25); }
 #tree-buy:disabled, #tree-wear:disabled { background: #2a2434; border-color: #57506a; color: #8d86a0; cursor: default; }
-#tree-help { position: absolute; bottom: 12px; left: 0; right: 0; text-align: center; font-size: 13px; color: #b7a8cc; pointer-events: none; text-shadow: 1px 1px 0 #000; }
+#tree-help { position: absolute; bottom: 9px; left: 0; right: 296px; text-align: center; font-size: 13px; color: #b7a8cc; pointer-events: none; text-shadow: 1px 1px 0 #000; }
 .tree-link { color: #1f6a74 !important; }

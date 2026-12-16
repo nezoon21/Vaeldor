@@ -2320,5 +2320,9 @@
  "title.tree_guardian_title0": "Święty Westerdale",
  "title.tree_guardian_title1": "Głos Puszczy",
  "tree.got.title": "Nowy tytuł",
- "tree.got.skill": "Umiejętność zdobyta"
+ "tree.got.skill": "Umiejętność zdobyta",
+ "tree.core.desc": "Wspólne serce sieci. Zaawansowane umiejętności dostępne z każdej strony.",
+ "tree.hidden": "Ten rejon kryje jeszcze mgła.",
+ "tree.progress": "Odblokowane: {n} z {all}",
+ "tree.titles": "Tytuły"
 }
