@@ -144,7 +144,7 @@ export class SkillTree {
     if (a) {
       const t = performance.now() / 1000 - a.t0;
       const fx = FX, sounds = fx.sounds(a.big);
-      while (a.played < sounds.length && t >= sounds[a.played][0]) { const name = sounds[a.played++][1]; if (a.big) playWith(PACKS[this.pref('snd')][name]); else play(name); }
+      while (a.played < sounds.length && t >= sounds[a.played][0]) { const name = sounds[a.played++][1]; if (a.big) playWith(PACKS[this.pref('snd2')][name]); else play(name); }
       if (t > fx.end(a.big)) { this.anim = null; if (a.big) this.panel(); }
     }
     this.draw();                       // niebo, poświaty i animacje żyją cały czas
@@ -200,14 +200,14 @@ export class SkillTree {
   draw() {
     const cv = this.cv, g = this.g, W = cv.clientWidth, H = cv.clientHeight;
     if (!W || !H) return;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const dpr = this.anim?.big ? 1 : Math.min(2, window.devicePixelRatio || 1);   // wielka animacja: mniej pikseli, płynniej
     if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     const D = ST.treeData(), c = this.char, z = this.zoom, have = ST.owned(c), seen = ST.visible(c);
     const X = (x) => Math.round(W / 2 + (x - this.cam.x) * z), Y = (y) => Math.round(H / 2 + (y - this.cam.y) * z);
     this.easeLift();
     const now = calm() ? 0 : performance.now() / 1000, A = this.anim, at = A ? now - A.t0 : 0, F = A && FX, reveal = F ? F.reveal(A.big) : 0;
-    const shake = F ? F.shake(at, A.big) * (A.big && this.pref('fx') === 2 ? .35 : 1) : 0, punch = F ? F.zoom(at, A.big) : 1;
+    const shake = F ? F.shake(at, A.big) * (A.big ? [1, .45, .2][this.pref('fx')] : 1) : 0, punch = F ? 1 + (F.zoom(at, A.big) - 1) * (A.big && this.pref('fx') ? .4 : 1) : 1;
     g.save(); if (shake) g.translate(Math.round(Math.sin(at * 83) * shake), Math.round(Math.cos(at * 61) * shake));
     if (punch !== 1) { g.translate(W / 2, H / 2); g.scale(punch, punch); g.translate(-W / 2, -H / 2); }
     sky(g, W, H, this.cam, z, now);
@@ -309,7 +309,7 @@ export class SkillTree {
   }
   testBar() {
     const el = $('tree-test'); el.innerHTML = '';
-    for (const [k, title, names] of [['fx', 'Animacja', VARIANT_NAMES], ['snd', 'Dźwięk', PACK_NAMES]]) {
+    for (const [k, title, names] of [['fx', 'Animacja', VARIANT_NAMES], ['snd2', 'Dźwięk', PACK_NAMES]]) {
       const row = h('div', 'tt-row'); row.append(h('span', '', title));
       names.forEach((name, i) => { const b = h('button', this.pref(k) === i ? 'on' : '', `${i + 1}. ${name}`); b.addEventListener('click', () => { localStorage.setItem('vaeldor.tree.' + k, i); this.testBar(); this.demo(); }); row.append(b); });
       el.append(row);

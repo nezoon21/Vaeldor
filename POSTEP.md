@@ -20,7 +20,8 @@ Ostatnia aktualizacja: 10.12.2026 (kreator postaci 2: płeć, budowa, postawy z 
   Układ napisów przyjęty (17.12): mapa na całą szerokość, nazwa segmentu tylko na tabliczce nad mapą (wersję z łukiem i kolumnę z opisem
   klasy usunięto), na mapie tylko nazwa wskazanego węzła; opis węzła wyskakuje po przeciwnej stronie.
   Animacja odblokowania (ui/unlockfx.js): zwykły węzeł krótki (przyjęty). Tytuł/wielka umiejętność — 3 warianty (Wybuch run, Cień, Gwiazdy)
-  i 3 zestawy dźwięków (ui/unlocksounds.js: Runy, Głębia, Kryształ). W drzewku tymczasowy przełącznik i klawisz R (pokaz bez punktów).
+  i 3 zestawy dźwięków (ui/unlocksounds.js: Głębia — przyjęta jako kierunek, Katedra, Burza). Uwaga właściciela 17.12: nie „arcade” —
+  kinowo, miękkie warstwy, pogłos. Cień i Gwiazdy przerobione w tym duchu. W drzewku tymczasowy przełącznik i klawisz R (pokaz bez punktów).
   Po wyborze usunąć przełącznik (#tree-test, demo/pref/testBar) i niewybrane warianty.
   Debug pogody przeniesiony z P na F4. Test: tools/test/skilltree_test.py (WebKit, OK), zrzut docs/drzewka_okno.png.
 

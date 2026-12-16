@@ -1,4 +1,4 @@
-// Trzy zestawy dźwięków animacji tytułu: 1 Runy (dzwonki i fanfara), 2 Głębia (niski pomruk, serce, gong), 3 Kryształ (8-bit).
+// Trzy zestawy dźwięków animacji tytułu: 1 Głębia (pomruk, serce, gong), 2 Katedra (chór, organy, dzwon), 3 Burza (róg, bębny, grom).
 // Każda faza to funkcja (kontekst, wyjście, czas startu) — ta sama gra w grze i przy zapisie próbek.
 function env(g, t, a, dur, peak) { g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); }
 function tone(c, out, t, f, dur, type, peak, o = {}) {
@@ -19,19 +19,6 @@ function noise(c, out, t, dur, freq, q, peak, o = {}) {
   s.connect(f).connect(g).connect(out); s.start(t);
 }
 
-const runy = {
-  run: (c, o, t) => [523, 659, 784, 1047].forEach((f, i) => tone(c, o, t + i * .18, f, .2, 'triangle', .06 + i * .006)),
-  charge: (c, o, t) => { for (const s of [0, .5]) { tone(c, o, t + s, 110, .7, 'sawtooth', .02, { to: 330 }); tone(c, o, t + s, 220, .7, 'sine', .04, { to: 660 }); noise(c, o, t + s + .1, .6, 2400, 3, .02); } },
-  hold: (c, o, t) => tone(c, o, t, 880, .05, 'square', .03),
-  boom: (c, o, t) => {
-    tone(c, o, t, 70, .5, 'sine', .16, { to: 35 }); noise(c, o, t, .3, 1200, .7, .09); tone(c, o, t + .03, 1976, .4, 'sine', .03);
-    [523, 659, 784, 1047, 1319].forEach((f, i) => { const w = [0, .06, .12, .2, .3][i]; tone(c, o, t + w, f, 1.3 - w, 'triangle', .05); tone(c, o, t + w + .05, f * 2, .6, 'sine', .012); });
-    tone(c, o, t, 131, 1.1, 'sine', .1);
-  },
-  letters: (c, o, t) => [0, .15, .3, .45].forEach((s) => tone(c, o, t + s, 1200 + s * 400, .03, 'square', .012)),
-  land: (c, o, t) => { tone(c, o, t, 1244, .45, 'triangle', .07); tone(c, o, t, 96, .14, 'sine', .16, { to: 58 }); noise(c, o, t, .05, 4200, 2, .08); },
-};
-
 const glebia = {
   run: (c, o, t) => { tone(c, o, t, 55, 1.1, 'sawtooth', .07, { a: .3, lp: 220, lpTo: 700 }); noise(c, o, t, .7, 300, 1, .06, { a: .5, to: 1600 }); },
   charge: (c, o, t) => {
@@ -48,21 +35,79 @@ const glebia = {
   land: (c, o, t) => { tone(c, o, t, 80, .6, 'sine', .25, { to: 34 }); noise(c, o, t, .25, 400, 1, .1, { type: 'lowpass' }); },
 };
 
-const krysztal = {
-  run: (c, o, t) => [392, 494, 587, 784, 988, 1175].forEach((f, i) => tone(c, o, t + i * .11, f, .1, 'square', .035)),
+// pogłos wielkiej sali (szum gasnący wykładniczo) — to on odróżnia dźwięk „z kina” od dźwięku „z automatu”
+const halls = new WeakMap();
+function hall(c, out) {
+  let h = halls.get(c);
+  if (!h) {
+    const len = Math.floor(c.sampleRate * 3.2), ir = c.createBuffer(2, len, c.sampleRate);
+    for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0, v = 0; i < len; i++) { v = v * .55 + (Math.random() * 2 - 1) * .45; d[i] = v * (1 - i / len) ** 2.6; } }
+    const send = c.createGain(), conv = c.createConvolver(), wet = c.createGain();
+    conv.buffer = ir; wet.gain.value = .9; send.connect(out); send.connect(conv).connect(wet).connect(out);
+    halls.set(c, (h = send));
+  }
+  return h;
+}
+// głos chóru: dwie rozstrojone piły z wibrato przez filtry formantowe samogłoski „a”
+function voice(c, out, t, f, dur, peak, a = .5) {
+  const g = c.createGain(); env(g, t, a, dur, peak); g.connect(out);
+  const bands = [[700, 6, 1], [1150, 7, .55], [2700, 9, .2]].map(([freq, q, v]) => { const bp = c.createBiquadFilter(), w = c.createGain(); bp.type = 'bandpass'; bp.frequency.value = freq; bp.Q.value = q; w.gain.value = v * 3; bp.connect(w).connect(g); return bp; });
+  for (const d of [-9, 8]) {
+    const s = c.createOscillator(), lfo = c.createOscillator(), depth = c.createGain();
+    s.type = 'sawtooth'; s.frequency.value = f; s.detune.value = d; lfo.frequency.value = 4.6 + d * .03; depth.gain.value = f * .007; lfo.connect(depth).connect(s.frequency);
+    bands.forEach((b) => s.connect(b)); s.start(t); lfo.start(t); s.stop(t + dur + .05); lfo.stop(t + dur + .05);
+  }
+}
+// dzwon: nieharmoniczne alikwoty z lekkim dudnieniem, wyższe gasną szybciej
+function bell(c, out, t, f, peak, dur) {
+  for (const [m, v, d] of [[.5, .5, 1], [1, 1, .85], [1.183, .6, .7], [1.506, .4, .55], [2, .45, .5], [2.514, .22, .35], [3.01, .14, .25], [4.17, .08, .18]]) for (const dt of [0, 4]) tone(c, out, t, f * m, dur * d, 'sine', peak * v * .5, { detune: dt, a: .004 });
+  noise(c, out, t, .05, 2500, 1, peak * .5);
+}
+// róg: piły z otwierającym się filtrem i lekkim podjazdem stroju
+function horn(c, out, t, f, dur, peak) {
+  for (const d of [-6, 0, 7]) tone(c, out, t, f * .97, dur, 'sawtooth', peak, { to: f, glide: .18, detune: d, a: .14, lp: 320, lpTo: 1500 });
+}
+function drum(c, out, t, peak) {                            // wielki bęben: membrana i uderzenie pałki
+  tone(c, out, t, 115, .55, 'sine', peak, { to: 44, glide: .12, a: .003 }); tone(c, out, t, 172, .22, 'triangle', peak * .3, { to: 80, a: .003 });
+  noise(c, out, t, .09, 700, .7, peak * .55, { type: 'lowpass', a: .002 });
+}
+
+const katedra = {
+  run: (c, o, t) => { const h = hall(c, o); voice(c, h, t, 146.8, 1.3, .03, .6); voice(c, h, t + .15, 220, 1.1, .022, .6); tone(c, h, t, 36.7, 1.3, 'sine', .09, { a: .6 }); },
   charge: (c, o, t) => {
-    tone(c, o, t, 196, 1.05, 'square', .025, { a: .7, to: 1568 });
-    for (let i = 0, s = 0; i < 16; i++) { tone(c, o, t + s, [523, 659, 784, 1047][i % 4] * (i > 7 ? 2 : 1), .06, 'square', .022 + i * .0012); s += .11 - i * .004; }
+    const h = hall(c, o);
+    [[73.4, 0], [110, .15], [146.8, .3], [185, .45], [220, .6], [293.7, .75]].forEach(([f, s], i) => { for (const m of [1, 2.001, 3]) tone(c, h, t + s, f * m, 1.25 - s, 'sine', .035 / m, { a: (1.1 - s) * .8 }); if (i > 1) voice(c, h, t + s, f, 1.25 - s, .02, (1.1 - s) * .7); });   // organy i chór narastają
+    noise(c, h, t, 1.05, 500, 1.4, .025, { a: .9, to: 3000 });
   },
-  hold: (c, o, t) => tone(c, o, t, 2093, .1, 'square', .03),
+  hold: () => {},                                           // cisza przed uderzeniem dzwonu
   boom: (c, o, t) => {
-    noise(c, o, t, .6, 2000, .5, .11, { crush: 9, to: 200 }); tone(c, o, t, 220, .35, 'square', .07, { to: 40 });
-    [[784, 0, .11], [784, .12, .11], [784, .24, .11], [1047, .36, .34], [932, .72, .16], [1047, .9, .9]].forEach(([f, s, d]) => { tone(c, o, t + .1 + s, f, d, 'square', .045); tone(c, o, t + .1 + s, f / 4, d, 'triangle', .08); });   // dżingiel zwycięstwa
-    [2637, 3136, 3951, 4186, 3136, 3951].forEach((f, i) => tone(c, o, t + .5 + i * .09, f, .25, 'sine', .02));
+    const h = hall(c, o);
+    bell(c, h, t, 110, .17, 3.4); tone(c, h, t, 73, 1.8, 'sine', .2, { to: 36, glide: .6 });
+    for (const [f, v] of [[146.8, .03], [220, .026], [293.7, .022], [370, .018], [440, .012]]) voice(c, h, t + .12, f, 2.7, v, .7);
   },
-  letters: (c, o, t) => [0, .1, .2, .3, .4, .5].forEach((s, i) => tone(c, o, t + s, 1319 + i * 131, .04, 'square', .016)),
-  land: (c, o, t) => { tone(c, o, t, 988, .08, 'square', .05); tone(c, o, t + .08, 1319, .5, 'square', .045); tone(c, o, t, 131, .2, 'triangle', .14, { to: 65 }); },
+  letters: (c, o, t) => { const h = hall(c, o); [587, 740, 880].forEach((f, i) => tone(c, h, t + i * .24, f, .9, 'sine', .016, { a: .12 })); },
+  land: (c, o, t) => { const h = hall(c, o); bell(c, h, t, 220, .07, 1.4); tone(c, h, t, 73, .6, 'sine', .14, { to: 40 }); },
 };
 
-export const PACKS = [runy, glebia, krysztal];
-export const PACK_NAMES = ['Runy', 'Głębia', 'Kryształ'];
+const burza = {
+  run: (c, o, t) => { const h = hall(c, o); noise(c, h, t, 1.3, 250, .8, .09, { a: .8, to: 900 }); noise(c, h, t + .1, 1.0, 900, 5, .035, { a: .6, to: 1700 }); horn(c, h, t + .05, 73.4, 1.0, .02); },   // wiatr i daleki róg
+  charge: (c, o, t) => {
+    const h = hall(c, o);
+    [0, .3, .52, .7, .84, .95].forEach((s, i) => drum(c, h, t + s, .1 + i * .022));            // werbel wojenny coraz gęściej
+    horn(c, h, t + .1, 98, 1.05, .022); horn(c, h, t + .35, 146.8, .8, .016);
+    noise(c, h, t, 1.05, 90, .7, .09, { type: 'lowpass', a: .9, to: 420 });                   // kamień trze o kamień
+  },
+  hold: (c, o, t) => noise(c, hall(c, o), t, .14, 3500, .7, .025, { a: .12, to: 200 }),
+  boom: (c, o, t) => {
+    const h = hall(c, o);
+    noise(c, h, t, .12, 1800, .4, .2, { type: 'highpass', a: .002 });                          // trzask pioruna
+    for (const [s, d, v] of [[.03, .5, .14], [.18, .7, .11], [.45, 1.0, .09], [.9, 1.4, .06]]) noise(c, h, t + s, d, 260, .5, v, { type: 'lowpass', to: 55, a: .05 });   // przetaczający się grom
+    drum(c, h, t, .3); tone(c, h, t, 60, 1.6, 'sine', .22, { to: 27, glide: .5 });
+    for (const f of [73.4, 110, 146.8]) horn(c, h, t + .22, f, 2.1, .022);
+  },
+  letters: (c, o, t) => { const h = hall(c, o); [0, .26, .52].forEach((s, i) => drum(c, h, t + s, .07 + i * .02)); },
+  land: (c, o, t) => { const h = hall(c, o); drum(c, h, t, .24); noise(c, h, t, .5, 180, .6, .12, { type: 'lowpass', to: 60 }); },
+};
+
+export const PACKS = [glebia, katedra, burza];
+export const PACK_NAMES = ['Głębia', 'Katedra', 'Burza'];
