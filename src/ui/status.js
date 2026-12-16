@@ -4,7 +4,7 @@
 import { t } from '../core/i18n.js';
 import { icon } from './icons.js';
 import { maxima } from '../world/vitals.js';
-import { xpToNext } from '../world/character.js';
+import { MAX_LEVEL, xpToNext } from '../world/character.js';
 import { Orb } from './orb.js';
 import { calmFrame, HeroFace, PixBar, slotMedal2, slotBelt2, keyBadgeURL } from './herocard.js';
 import { LiveCompass } from './compasslive.js';
@@ -112,7 +112,7 @@ export class Status {
     this.text('name', this.el.name, c.name || t('ui.name'));
     this.text('lvl', this.el.lvl, t('ui.lvl', { n: c.level }));
     this.text('cls', this.clsEl, c.cls ? t(`cls.${c.cls}`) : LAYOUT === 2 ? '' : t('sheet.noclass'));
-    const xpPct = c.level >= 10 ? 100 : Math.floor((c.xp / xpToNext(c.level)) * 100);
+    const xpPct = c.level >= MAX_LEVEL ? 100 : Math.floor((c.xp / xpToNext(c.level)) * 100);
     if (LAYOUT === 2) {    // pasek XP w pixel arcie (PixBar 'xp'), przy awansie błysk całej karty
       if (!this.xpBar) { this.el.xp.parentElement.classList.add('pix'); this.xpBar = new PixBar(this.el.xp.parentElement, 'xp'); this.lvlSeen = c.level; }
       if (c.level > this.lvlSeen) {

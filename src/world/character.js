@@ -1,5 +1,5 @@
 // Postać gracza: poziom, PD, atrybuty, rasa, klasa, zawody, Księga Czynów. Stan w flags.char (zapisywany z grą).
-// Liczby z dokumentu świata: 7 atrybutów, 5 wolnych punktów za poziom, 7 zawodów, MVP do poziomu 10.
+// Liczby z dokumentu świata: 7 atrybutów, 5 wolnych punktów za poziom, 7 zawodów.
 // ZAŁOŻENIA (dokument nie podaje liczb): start 5 w każdym atrybucie i poziom 1, krzywa PD, wzory zdrowia/many/kondycji,
 // progi rangi rasy, Ludzie jako domyślna rasa (kreatora postaci jeszcze nie ma).
 
@@ -24,7 +24,7 @@ export const itemWeight = (id) => ITEMS[id]?.w ?? WEIGHT_BY_CAT[ITEMS[id]?.cat] 
 
 export const ATTRS = ['str', 'dex', 'int', 'con', 'per', 'cha', 'luck'];
 export const PROFESSIONS = ['mining', 'smithing', 'alchemy', 'cooking', 'farming', 'trade', 'taming', 'weather'];
-export const MAX_LEVEL = 10;             // MVP; docelowo 50 + Przełamania
+export const MAX_LEVEL = 100;           // decyzja Anthony’ego 16.12: na razie 100, w razie potrzeby podnieść
 export const POINTS_PER_LEVEL = 5;
 export const BASE_ATTR = 5;
 export const RACES = {                    // MVP: Ludzie i Durgowie; skill rasowy z dokumentu świata
