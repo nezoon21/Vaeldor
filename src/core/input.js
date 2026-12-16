@@ -12,7 +12,7 @@ export class Input {
     this.downAt = {}; this.heldFor = {};      // czas naciśnięcia z samych zdarzeń: krótkie kliknięcie od przytrzymania także przy wolnych klatkach
     window.addEventListener('keydown', (e) => {
       const raw = e.code;
-      if (['F3', 'F5', 'F6', 'F7', 'F9', 'F10', 'Space', 'Tab'].includes(raw) || raw.startsWith('Arrow')) e.preventDefault();
+      if (['F3', 'F4', 'F5', 'F6', 'F7', 'F9', 'F10', 'Space', 'Tab'].includes(raw) || raw.startsWith('Arrow')) e.preventDefault();
       if (this.capture) { if (!e.repeat) this.capture(raw); return; }
       const k = translate(raw);
       if (!k) return;

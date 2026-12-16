@@ -5,6 +5,7 @@
 
 import { addItem, removeItem, count, ensureInv } from './economy.js';
 import { env as stoneEnv } from './stones.js';
+import { treeBonus } from './skilltree.js';
 
 // 12 slotów. Przedmiot ma slot logiczny (item.slot); 'ring' pasuje do ring1 i ring2.
 // Wzór przedmiotu (items.json) pod modułowość: wtype (sword/spear/axe/mace/dagger/bow/staff...), hands 1|2 (dwuręczna blokuje tarczę),
@@ -187,16 +188,19 @@ export function derived(c) {
   const sb = stoneEnv.bonus, res = { ...g.res };                                  // bonus kamienia wspomagającego (poziom 3)
   const sr = { klon: 'earth', popiol: 'fire', szron: 'frost' }[sb];
   if (sr) res[sr] = (res[sr] || 0) + 2;
+  const tb = treeBonus(c), up = (v, pct) => Math.round(v * (1 + (pct || 0) / 100));      // pasywy z Sieci Zasłony
+  for (const [k, el] of [['resFire', 'fire'], ['resFrost', 'frost'], ['resStorm', 'storm'], ['resEarth', 'earth']]) if (tb[k]) res[el] = (res[el] || 0) + tb[k];
+  const atkK = 1 + (tb.atkPct || 0) / 100;
   return {
-    hp: 50 + e('con') * 10 + c.level * 5,
-    mana: 20 + e('int') * 6 + c.level * 2,
-    stamina: 80 + e('con') * 4 + e('dex') * 2,
-    carry: 20 + e('str') * 3,
-    crit: Math.min(50, 2 + e('per') * 0.8 + e('luck') * 0.3 + (sb === 'piora' ? 3 : 0)),
-    atk: Math.round((1 + g.atk + e('str') * 0.5) * 10) / 10,
-    def: Math.round(g.def * 10) / 10,
+    hp: up(50 + e('con') * 10 + c.level * 5, tb.hpPct),
+    mana: up(20 + e('int') * 6 + c.level * 2, tb.manaPct),
+    stamina: up(80 + e('con') * 4 + e('dex') * 2, tb.staPct),
+    carry: 20 + e('str') * 3 + (tb.carry || 0),
+    crit: Math.min(50, 2 + e('per') * 0.8 + e('luck') * 0.3 + (sb === 'piora' ? 3 : 0) + (tb.crit || 0)),
+    atk: Math.round((1 + g.atk + e('str') * 0.5) * atkK * 10) / 10,
+    def: Math.round((g.def + (tb.def || 0)) * 10) / 10,
     elem: g.elem, res,
-    hit: Math.round((1 + g.atk + e('str') * 0.5 + Object.values(g.elem).reduce((a, b) => a + b, 0)) * 10) / 10,   // atak + obrażenia żywiołu (używa walka)
+    hit: Math.round(((1 + g.atk + e('str') * 0.5) * atkK + Object.values(g.elem).reduce((a, b) => a + b, 0)) * 10) / 10,   // atak + obrażenia żywiołu (używa walka)
   };
 }
 

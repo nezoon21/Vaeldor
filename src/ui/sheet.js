@@ -47,6 +47,7 @@ export class Sheet {
     this.gemPanel = new GemPanel(this);   // duża scena gniazd broni (src/ui/gems.js)
     $('sheet-seal').addEventListener('click', () => { if (this.open) this.hide(); });
     $('sheet-tabs').addEventListener('click', (e) => {
+      if (this.open && e.target.closest('[data-tree]')) { this.onTree?.(); return; }
       const b = e.target.closest('[data-tab]');
       if (b && this.open) this.setTab(b.dataset.tab);
     });
@@ -202,6 +203,9 @@ export class Sheet {
       s.dataset.tab = id;
       tabs.appendChild(s);
     }
+    const tr = h('span', 'tree-link', `ᛉ ${t('tree.title')}`);
+    tr.dataset.tree = '1';
+    tabs.appendChild(tr);
     this.body.innerHTML = '';
     if (this.tab === 'char') this.drawChar(c);
     else if (this.tab === 'equip') this.drawEquip(c);

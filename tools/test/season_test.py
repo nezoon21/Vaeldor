@@ -22,14 +22,14 @@ with sync_playwright() as p:
     pg.evaluate("() => { const w = window.vaeldor.weather; w.wet = 0; w.cover = 0; }")
     shots = []
     for name in ['wiosna', 'lato', 'jesien', 'zima']:
-        if name != 'wiosna': pg.keyboard.press('Shift+KeyP')
-        else: pg.keyboard.press('Shift+KeyP')
+        if name != 'wiosna': pg.keyboard.press('Shift+F4')
+        else: pg.keyboard.press('Shift+F4')
         pg.wait_for_timeout(3500)
         pg.evaluate("() => { window.vaeldor.time.minutes = 720; }"); pg.wait_for_timeout(800)
         img = Image.open(io.BytesIO(pg.screenshot())).convert('RGB').resize((480, 320))
         ImageDraw.Draw(img).rectangle((0, 300, 80, 320), fill=(0, 0, 0)); ImageDraw.Draw(img).text((6, 305), name, fill=(255, 230, 160))
         shots.append(img)
-    pg.keyboard.press('Shift+KeyP'); pg.wait_for_timeout(1500)
+    pg.keyboard.press('Shift+F4'); pg.wait_for_timeout(1500)
     # przejście jesień -> zima w kalendarzu (dzień 79 = ok. 26 Listopadnika) i długość dnia
     pg.evaluate("() => { window.vaeldor.time.day = 79; }"); pg.wait_for_timeout(2500)
     pg.screenshot(path=out.replace('.png', '_przejscie.png'))

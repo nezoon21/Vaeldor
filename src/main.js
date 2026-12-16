@@ -30,6 +30,8 @@ import { toggleSound, play } from './ui/sfx.js';
 import { Ambience } from './audio/ambience.js';
 import { Music } from './audio/music.js';
 import { Sheet } from './ui/sheet.js';
+import { SkillTree } from './ui/skilltree.js';
+import { setTreeData, treeData, ensureTree, points as treePoints, passTrial, grantQuestPoint, resetTree } from './world/skilltree.js';
 import { CalendarWin } from './ui/calendar.js';
 import { WorldMap, ensureMap } from './ui/worldmap.js';
 import { equipItem, unequipSlot, setItemDefs, ensureChar, derived, prefActive, carried, gainXp, gainProf, addFeat } from './world/character.js';
@@ -189,6 +191,8 @@ async function start() {
   const shop = new Shop(items);
   shop.stolenOf = (id) => CR.stolenOf(flags, id);
   const sheet = new Sheet();
+  const tree = new SkillTree();
+  setTreeData(await (await fetch('data/skilltree.json')).json());
   const calwin = new CalendarWin();
   const wmap = new WorldMap();
   let sinceSave = 0;
@@ -480,6 +484,7 @@ async function start() {
   function giveXp(n) {
     const r = gainXp(flags, n);
     giveXp.last = r.gain;
+    if (r.levels && treeData() && r.level >= treeData().openLevel && r.level - r.levels < treeData().openLevel) sys('tree.opened', 'good');
     if (r.levels) sys('sys.levelup', 'good', { level: r.level, n: ensureChar(flags).free });
     if (r.ranks) sys('sys.rank', 'good', { rank: ensureChar(flags).raceRank });
     return r.gain;
@@ -1251,6 +1256,15 @@ async function start() {
     onEquip: () => { elemLc = null; ensureVit(flags); if (!forced) save(false); },
     onQuick: () => { status.refresh(); skills_ui.refresh(); if (!forced) save(false); },
   };
+  const treeHooks = { onApply: () => { ensureVit(flags); if (!forced) save(false); } };
+  sheet.onTree = () => { sheet.hide(); tree.show(flags, treeHooks); };
+  // podgląd i testy: Próby u mistrzów i questy z punktami jeszcze nie istnieją w grze
+  window.vaeldorTree = {
+    trial: (r) => { passTrial(ensureChar(flags), r); tree.refresh(); },
+    quest: (id) => { grantQuestPoint(ensureChar(flags), id); tree.refresh(); },
+    reset: () => { resetTree(ensureChar(flags)); tree.refresh(); },
+    points: () => treePoints(ensureChar(flags)),
+  };
   // Przeciążenie zwalnia ruch; sprzęt zmienia maksima zdrowia/many/kondycji
   const speedCheck = () => { player.speedMul = carried(flags) > derived(ensureChar(flags)).carry ? 0.7 : 1; };
 
@@ -1383,8 +1397,8 @@ async function start() {
     staLock = Math.max(0, staLock - dt); if (!player.atk) sinceSwing += dt; else sinceSwing = 0;
     for (const k of SKILL_ORDER) cds[k] = Math.max(0, cds[k] - dt);
     cds.elem = Math.max(0, cds.elem - dt); cds.swap = Math.max(0, (cds.swap || 0) - dt);
-    status.setVisible(!(pause.open || sheet.open || calwin.open || wmap.open || shop.open || dialogue.open || title.open || creator.open));
-    ult.setHidden(pause.open || sheet.open || calwin.open || wmap.open || shop.open || dialogue.open || title.open || creator.open || lockpick.open);   // pasek ulta nie zasłania okien
+    status.setVisible(!(tree.open || pause.open || sheet.open || calwin.open || wmap.open || shop.open || dialogue.open || title.open || creator.open));
+    ult.setHidden(tree.open || pause.open || sheet.open || calwin.open || wmap.open || shop.open || dialogue.open || title.open || creator.open || lockpick.open);   // pasek ulta nie zasłania okien
     status.update(flags, dt, player.facing, time);
     if (creator.open) { creator.update(input, dt); input.endFrame(); return; }
     // Ekran tytułowy: świat stoi
@@ -1431,6 +1445,14 @@ async function start() {
       input.endFrame();
       return;
     }
+    if (tree.open) {
+      hud.setHint('');
+      hud.hideMessage();
+      tree.update(input);
+      hud.update(dt);
+      input.endFrame();
+      return;
+    }
     if (wmap.open) {
       hud.setHint('');
       hud.hideMessage();
@@ -1461,6 +1483,7 @@ async function start() {
       input.endFrame();
       return;
     }
+    if (input.wasPressed('KeyP') && !dialogue.open && !fadeDir) { tree.show(flags, treeHooks); input.endFrame(); return; }
     if (input.wasPressed('KeyM') && !dialogue.open && !fadeDir) { wmap.show(flags, world, player); input.endFrame(); return; }
     if (input.wasPressed('KeyO') && !dialogue.open && !fadeDir) { calwin.skill = FC.skillOf(flags), calwin.show(time.day, weather.type, time.minutes); input.endFrame(); return; }
     // Tab: krótkie kliknięcie otwiera ekwipunek, przytrzymanie koło szybkiego plecaka
@@ -1515,12 +1538,12 @@ async function start() {
       if (xp) giveProf('weather', xp);
       if (time.day !== warnDay) { warnDay = time.day; const w = FC.warning(flags, time.day); if (w) sys('wx.warn', 'warn', { n: w.day - time.day, name: t(`wx.${w.type}`).toLowerCase() }); }
     }
-    // Debug: P przełącza wymuszoną pogodę (wszystkie stany, sam wiatr, powrót do kalendarza)
-    if (input.wasPressed('KeyP') && (input.isDown('ShiftLeft') || input.isDown('ShiftRight'))) {
+    // Debug: F4 przełącza wymuszoną pogodę (wszystkie stany, sam wiatr, powrót do kalendarza)
+    if (input.wasPressed('F4') && (input.isDown('ShiftLeft') || input.isDown('ShiftRight'))) {
       const list = [...SEASONS, null];
       setSeason(list[(list.indexOf(forcedSeason()) + 1) % list.length]);
       sys('season.forced', 'info', { name: t(forcedSeason() ? `cal.season.${forcedSeason()}` : 'wx.auto') });
-    } else if (input.wasPressed('KeyP')) {
+    } else if (input.wasPressed('F4')) {
       const list = [...WX_TYPES, 'windy', null], next = list[(list.indexOf(weather.forced) + 1) % list.length];
       weather.force(next);
       sys('wx.forced', 'info', { name: t(next ? `wx.${next}` : 'wx.auto') });
@@ -1800,7 +1823,7 @@ async function start() {
     const [shx, shy] = fx.shakeOffset();
     const camX = Math.round(camera.x) + shx, camY = Math.round(camera.y) + shy;
     emoteReact.update(fxDt);
-    bubbles.update(fxDt, camX, camY, !!(dialogue.open || title.open || pause.open || sheet.open || shop.open));
+    bubbles.update(fxDt, camX, camY, !!(dialogue.open || title.open || pause.open || sheet.open || tree.open || shop.open));
     renderer.render({
       world, camX, camY, c: 1, hour: time.lightHour, season: seasonLook(time.day), time: elapsed,
       // Wnętrza: stały półmrok (światło z kominka i świec), okna jak na zewnątrz
@@ -1863,7 +1886,7 @@ async function start() {
   requestAnimationFrame(frame);
 
   // Do podglądu w konsoli przeglądarki
-  window.vaeldor = { quickWheel, gates, cds, ult, startAlarm, giveAll, giveMoney, amb, music, farm, forge, weather, wfx, afx, gfx, get world() { return world; }, player, camera, renderer, time, assets, save: () => save(true), state: currentState, npcs, crowd, fauna, companion, bubbles, enemies, fx, dialogue, shop, sheet, calwin, wmap, status, title, notify, pause, giveXp, giveProf, feat, get flags() { return flags; } };
+  window.vaeldor = { tree, quickWheel, gates, cds, ult, startAlarm, giveAll, giveMoney, amb, music, farm, forge, weather, wfx, afx, gfx, get world() { return world; }, player, camera, renderer, time, assets, save: () => save(true), state: currentState, npcs, crowd, fauna, companion, bubbles, enemies, fx, dialogue, shop, sheet, calwin, wmap, status, title, notify, pause, giveXp, giveProf, feat, get flags() { return flags; } };
 }
 
 start().catch((e) => {

@@ -32,7 +32,7 @@ with sync_playwright() as p:
     pg.evaluate("() => window.vaeldor.weather.force(null)")
     seen = []
     for _ in range(10):
-        pg.keyboard.press('KeyP'); pg.wait_for_timeout(250); seen.append(pg.evaluate("() => window.vaeldor.weather.forced"))
+        pg.keyboard.press('F4'); pg.wait_for_timeout(250); seen.append(pg.evaluate("() => window.vaeldor.weather.forced"))
     print('P:', seen)
     b.close()
 sheet = Image.new('RGB', (960, 1280))

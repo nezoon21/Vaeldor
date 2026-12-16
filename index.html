@@ -36,8 +36,10 @@
   <link rel="modulepreload" href="src/entities/projectile.js">
   <link rel="modulepreload" href="src/gfx/ambient_fx.js">
   <link rel="modulepreload" href="src/gfx/assets.js">
+  <link rel="modulepreload" href="src/gfx/aura_fx.js">
   <link rel="modulepreload" href="src/gfx/big_swords.js">
   <link rel="modulepreload" href="src/gfx/combat_fx.js">
+  <link rel="modulepreload" href="src/gfx/draw_arm.js">
   <link rel="modulepreload" href="src/gfx/enemy_props.js">
   <link rel="modulepreload" href="src/gfx/gear.js">
   <link rel="modulepreload" href="src/gfx/great.js">
@@ -55,10 +57,12 @@
   <link rel="modulepreload" href="src/gfx/ult.js">
   <link rel="modulepreload" href="src/gfx/ult_spear.js">
   <link rel="modulepreload" href="src/gfx/weather_fx.js">
+  <link rel="modulepreload" href="src/r3d/bridges.js">
   <link rel="modulepreload" href="src/r3d/camtest.js">
   <link rel="modulepreload" href="src/r3d/doors3d.js">
   <link rel="modulepreload" href="src/r3d/edgewood.js">
   <link rel="modulepreload" href="src/r3d/interior3d.js">
+  <link rel="modulepreload" href="src/r3d/merge.js">
   <link rel="modulepreload" href="src/r3d/outdoor3d.js">
   <link rel="modulepreload" href="src/r3d/renderer3d.js">
   <link rel="modulepreload" href="src/r3d/three.js">
@@ -102,12 +106,14 @@
   <link rel="modulepreload" href="src/ui/shop.js">
   <link rel="modulepreload" href="src/ui/shopfloor.js">
   <link rel="modulepreload" href="src/ui/skillbar.js">
+  <link rel="modulepreload" href="src/ui/skilltree.js">
   <link rel="modulepreload" href="src/ui/status.js">
   <link rel="modulepreload" href="src/ui/stoneart.js">
   <link rel="modulepreload" href="src/ui/tavernlife.js">
   <link rel="modulepreload" href="src/ui/tips.js">
   <link rel="modulepreload" href="src/ui/title.js">
   <link rel="modulepreload" href="src/ui/titlebg.js">
+  <link rel="modulepreload" href="src/ui/uisounds.js">
   <link rel="modulepreload" href="src/ui/vitarcs.js">
   <link rel="modulepreload" href="src/ui/worldmap.js">
   <link rel="modulepreload" href="src/world/calendar.js">
@@ -131,6 +137,7 @@
   <link rel="modulepreload" href="src/world/quickbag.js">
   <link rel="modulepreload" href="src/world/relations.js">
   <link rel="modulepreload" href="src/world/shopkeep.js">
+  <link rel="modulepreload" href="src/world/skilltree.js">
   <link rel="modulepreload" href="src/world/stones.js">
   <link rel="modulepreload" href="src/world/time.js">
   <link rel="modulepreload" href="src/world/vitals.js">
@@ -195,6 +202,14 @@
       <div id="shop-desc"></div>
       <div id="shop-msg"></div>
       <div id="shop-help"></div>
+    </div>
+    <div id="tree" class="hidden">
+      <canvas id="tree-cv"></canvas>
+      <div id="tree-head" class="frame-sm"><div id="tree-title"></div><div id="tree-points"></div></div>
+      <div id="tree-close" class="frame-sm">✕</div>
+      <div id="tree-note" class="frame-sm hidden"></div>
+      <div id="tree-side" class="frame-md hidden"></div>
+      <div id="tree-help"></div>
     </div>
     <div id="sheet" class="frame-md hidden">
       <div id="sheet-seal" class="seal-x" title="Esc"></div>

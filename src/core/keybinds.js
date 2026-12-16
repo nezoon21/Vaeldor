@@ -19,13 +19,14 @@ export const ACTIONS = [
   { id: 'inv', code: 'KeyI', label: 'kb.inv' },
   { id: 'quick', code: 'Tab', label: 'kb.quick' },
   { id: 'sheet', code: 'KeyC', label: 'kb.sheet' },
+  { id: 'tree', code: 'KeyP', label: 'kb.tree' },
   { id: 'map', code: 'KeyM', label: 'kb.map' },
   { id: 'cal', code: 'KeyO', label: 'kb.cal' },
 ];
 const KEY = 'vaeldor.keys';
 // systemowe i na stałe zajęte przez grę (ruch, sprint, szybkie sloty, menu): przypisanie po cichu by je zepsuło
 const RESERVED = new Set(['Escape', 'Enter', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ShiftLeft', 'ShiftRight',
-  'Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6', 'F3', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10']);
+  'Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10']);
 
 let binds = {};            // akcja -> kod fizyczny (tylko zmienione)
 let map = new Map();       // kod fizyczny -> kod domyślny | null (zablokowany)
