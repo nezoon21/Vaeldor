@@ -31,7 +31,7 @@ export class SkillTree {
     this.cv.addEventListener('pointerdown', (e) => { if (this.anim?.big && performance.now() / 1000 - this.anim.t0 > 2.6) { this.anim = null; this.panel(); }   // klik pomija końcówkę
       drag = { x: e.clientX, y: e.clientY, moved: false }; this.cv.setPointerCapture(e.pointerId); });
     this.cv.addEventListener('pointermove', (e) => {
-      if (!this.open) return;
+      if (!this.open || this.anim?.big) return;
       if (drag) {
         const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
         if (drag.moved || Math.hypot(dx, dy) > 4) { drag.moved = true; this.cam.x -= dx / this.zoom; this.cam.y -= dy / this.zoom; drag.x = e.clientX; drag.y = e.clientY; this.clamp(); this.draw(); }
@@ -43,7 +43,7 @@ export class SkillTree {
       if (n !== this.hover) { this.hover = n; if (n) play('tick'); if (!this.sel) this.panel(); this.draw(); }
     });
     this.cv.addEventListener('pointerup', (e) => {
-      if (drag && !drag.moved && this.open) { const n = this.pick(e); this.sel = n; this.hover = n; if (n) play('select'); this.panel(); this.draw(); }
+      if (drag && !drag.moved && this.open && !this.anim?.big) { const n = this.pick(e); this.sel = n; this.hover = n; if (n) play('select'); this.panel(); this.draw(); }
       drag = null;
     });
     this.cv.addEventListener('pointerleave', () => { if (!drag) this.seg = null; if (this.hover && !drag) { this.hover = null; if (!this.sel) this.panel(); this.draw(); } });
@@ -142,7 +142,7 @@ export class SkillTree {
       const t = performance.now() / 1000 - a.t0;
       const fx = FX, sounds = fx.sounds(a.big);
       while (a.played < sounds.length && t >= sounds[a.played][0]) play(sounds[a.played++][1]);
-      if (t > fx.end(a.big)) { this.anim = null; this.panel(); }
+      if (t > fx.end(a.big)) { this.anim = null; if (a.big) this.panel(); }
     }
     this.draw();                       // niebo, poświaty i animacje żyją cały czas
   }
